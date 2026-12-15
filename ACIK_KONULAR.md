@@ -87,3 +87,6 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 
 ## v0.69j-vertical-review
 Eksik mod sınırı, işaretli yatay ve düşey istasyon eşlemesi, fiziksel iOS ve bağımsız eş model teyidi bekliyor.
+
+## v0.69j-vertical-bound
+Beş modelde son kesimde hiçbir bileşen için %1 koşulu gösterilemedi. Yaklaşık mod hatasını kapsayan ve mobil belleğe uygun bir sınır gerekli.

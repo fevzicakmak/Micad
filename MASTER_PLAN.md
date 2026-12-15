@@ -120,3 +120,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-review
 - [x] Çubuk ve bileşen bazında son üç kapalı mod grubu değişimi, sayısal denetim ve birleşim engeli.
 - [ ] Eksik mod etkisi için güvenilir sınır, işaretli istasyon sonuçları ve yatay yük eşlemesi. Long 2 Hz ve Ritz yeterliliği açık.
+
+## v0.69j-vertical-bound
+- [x] Tam özuzay varsayımıyla düşey CQC kesme sınırı, 600 sentetik durum ve altı modelde iki kesim.
+- [ ] Sınırı daraltmak için kütlesiz yönleri ayır, yaklaşık özuzay ve sayısal hata payını denetle. İşaretli yatay ve düşey yük eşlemesi bekliyor.

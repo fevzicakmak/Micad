@@ -1,7 +1,9 @@
-## MiniCad 8 · v0.69j-vertical-review
+## MiniCad 8 · v0.69j-vertical-bound
 
-Aktif düşey analizde panel ve indirilen JSON artık her çubuk için altı uç kuvveti ve moment bileşenindeki değişimi gösteriyor. 48 mod seçildiğinde son üç kapalı frekans grubu geçişindeki en büyük mutlak istasyon farkı, son kapalı kesimdeki eleman tepe genliğine bölünür. Yerel Ritz durumu ayrıca verilir.
+Çevrimdışı doğrulama modülüne düşey CQC kesme hatası için koşullu üst sınır eklendi. Tarayıcı uygulaması v0.69j-vertical-review sürümünde kaldı.
 
-Altı modelde 144 çubuk ve 864 bileşen bağımsız sayısal denetimden geçti. En yüksek bağıl değişim R5’te %2,87 oldu. Dört aktif panel senaryosu ve altı regresyon modeli geçti. Long örneğinde 2 Hz uyarlamalı kontrolü engelli, Ritz yeterliliği çözümsüz kaldı.
+Altı modelde 3.456 uç bileşeni iki kesimde tam spektrumla karşılaştırıldı. 6.912 karşılaştırmada sayısal toleransı aşan ihlal görülmedi. 600 sentetik durum geçti. Sınıra ulaşan sentetik örnekte yaklaşık 10⁻¹⁰ bağıl yuvarlama farkı gözlendi.
 
-%1 inceleme eşiği yönetmelik ölçütü değildir. Küçük değişim eksik mod etkisini sınırlamaz. İşaretli istasyon kuvvetleri ve yatay etkilerle eşleme eksik olduğu için yeni raporda birleşim satırı üretilmez. Kesin tasarım ve donatı aktarımı kapalıdır. Fiziksel iOS cihazı, ideCAD eş modeli ve standart uygunluğu doğrulanmadı.
+Sınır genellikle geniş kaldı. Son kesimde yalnız R1 modelinde 120 bileşen %1 araştırma ölçütünü karşıladı. Diğer beş modelde bu ölçütle yeterlilik gösterilemedi. Bu bulgu gerçek hatanın %1’i aştığı anlamına gelmez.
+
+Yöntem tam özuzay ve geçerli spektral tavan varsayıyor. Yaklaşık özuzay hatası, fiziksel iOS ölçümü, bağımsız eş model ve yönetmelik teyidi açık. Birleşim ve kesin tasarım aktarımı kilitli.

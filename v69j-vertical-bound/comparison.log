@@ -1,0 +1,12 @@
+R1 10 192 max tail/bound 0.11423440515032945 within 1% of nonzero prefix 0 browser outside exact bound 0
+R1 47 192 max tail/bound 0.2741371689204824 within 1% of nonzero prefix 120 browser outside exact bound 0
+L1 13 432 max tail/bound 0.11348641616478963 within 1% of nonzero prefix 0 browser outside exact bound 0
+L1 46 432 max tail/bound 0.11552265710106495 within 1% of nonzero prefix 0 browser outside exact bound 0
+R5 10 960 max tail/bound 0.07670356512078935 within 1% of nonzero prefix 0 browser outside exact bound 0
+R5 47 960 max tail/bound 0.12873299813397576 within 1% of nonzero prefix 0 browser outside exact bound 0
+W2-equal 10 624 max tail/bound 0.0886536479072007 within 1% of nonzero prefix 0 browser outside exact bound 0
+W2-equal 47 624 max tail/bound 0.1776371012953436 within 1% of nonzero prefix 0 browser outside exact bound 0
+W2-centered 10 624 max tail/bound 0.11516908547961532 within 1% of nonzero prefix 0 browser outside exact bound 0
+W2-centered 47 624 max tail/bound 0.18832774165344218 within 1% of nonzero prefix 0 browser outside exact bound 0
+W2-offset 10 624 max tail/bound 0.13956778096892294 within 1% of nonzero prefix 0 browser outside exact bound 0
+W2-offset 47 624 max tail/bound 0.24578407338081384 within 1% of nonzero prefix 0 browser outside exact bound 0

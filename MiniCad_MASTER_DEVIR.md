@@ -95,3 +95,6 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 
 ## v0.69j-vertical-review
 R5 en büyük geçiş değişimi %2,87. Küçük değişimle yeterlilik kararı verme. Eksik mod sınırını tam spektrum örnekleriyle sına.
+
+## v0.69j-vertical-bound
+Çevrimdışı sınır hesabı v69j-vertical-bound altında. Aktif arayüz review sürümünde. Sırada kütlesiz yönler ve yaklaşık özuzay hatası var.
