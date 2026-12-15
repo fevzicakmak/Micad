@@ -26,7 +26,7 @@ jobs:
       - working-directory: v69j-vertical-clusters
         run: |
           python build.py
-          cmp index.html ../01_Guncel_Uygulama/index.html
+          git diff --exit-code -- index.html
           python safety.py
           python test.py
           python regression.py R1 L1 R5 W2-equal W2-centered W2-offset
