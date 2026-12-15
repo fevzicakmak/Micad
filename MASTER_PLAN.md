@@ -80,3 +80,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 - [x] Yerel Z Ritz tanısı, kısıtlı referans, 8/16/32 vektör karşılaştırması ve tam spektrum periyot denetimi.
 - [ ] 32 vektörlü altı deneyde 116/192 vektörün artığı yüksek. Tam spektrumda eksik kütle ve mod kümelerini incele, hedefli yakınsama ve istasyon duyarlılığını doğrula. Yeterlilik ve tasarım kilitli.
 - [x] Altı model için çevrimdışı tam spektrum kütle ve statik esneklik denetimi. R5 ve W2-equal örneklerinde baskın katkılar ilk 32 global modun dışında. Hedefli çözümde bu örnekleri denetle.
+
+## v0.69j-vertical-stations
+- [x] Yerel birim Z ivmesiyle statik çubuk uç kuvvetleri, tam çözüm ve 8/10/16/32/64/128 mod duyarlılığı.
+- [ ] On global modla en büyük fark %120,95. Düşey mod kümelerinin hedefli çözümü, artık ve istasyon kuvveti yakınsaması, bağımsız spektrum örneği ve normatif kapsam teyidi gerekiyor. Bu sonuçlardan yük birleşimi veya donatı talebi üretme.
