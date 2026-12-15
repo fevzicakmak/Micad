@@ -1,0 +1,3 @@
+mutation {'message': 'RED: Proje değişti', 'once': True, 'revoked': True, 'ignored': True, 'idle': True}
+detach {'message': 'RED: Panel kapatıldı', 'once': True, 'revoked': True, 'ignored': True, 'idle': True}
+timeout {'message': 'RED: Hesap süresi sınırı aşıldı', 'once': True, 'revoked': True, 'ignored': True, 'idle': True}
