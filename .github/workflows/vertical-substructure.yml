@@ -13,7 +13,7 @@ jobs:
       - working-directory: v69j-vertical-substructure
         run: |
           python build.py
-          cmp index.html ../01_Guncel_Uygulama/index.html
+          git diff --exit-code -- index.html
           node safety.cjs
           python boundary.py
           python classification-test.py

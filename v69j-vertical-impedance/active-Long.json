@@ -1,0 +1,52 @@
+{
+  "impedance": {
+    "scope": "\u0130lk d\u00f6rt aday i\u00e7in global yo\u011funla\u015ft\u0131r\u0131lm\u0131\u015f operat\u00f6r denemesi. D\u0131\u015f y\u00fck s\u0131f\u0131r. Yerel eleman rijitli\u011fine eklenmez.",
+    "skipped": [],
+    "systems": [
+      {
+        "seed": "0:5:R1-0-5",
+        "cases": [
+          {
+            "hz": 0,
+            "status": "CONDENSED",
+            "residual": 1.5628395184218016e-15,
+            "exteriorCount": 937
+          },
+          {
+            "hz": 0.5,
+            "status": "CONDENSED",
+            "residual": 1.3074675153358544e-15,
+            "exteriorCount": 937
+          }
+        ]
+      },
+      {
+        "seed": "0:7:R1-0-7",
+        "cases": [
+          {
+            "hz": 0,
+            "status": "CONDENSED",
+            "residual": 2.0664919159559592e-15,
+            "exteriorCount": 937
+          },
+          {
+            "hz": 0.5,
+            "status": "CONDENSED",
+            "residual": 1.3535336134188228e-15,
+            "exteriorCount": 937
+          }
+        ]
+      }
+    ]
+  },
+  "systems": 2,
+  "model": "active:a3709f99a8f872acbff22d9bd44edfbadb69cd60b66c4983c77f019226302faf",
+  "physical": 10,
+  "parts": 448,
+  "massT": 213.9835213859982,
+  "ratio": 0.2541427054066502,
+  "locked": true,
+  "unchanged": true,
+  "downloadEnabled": true,
+  "panelInvalidation": true
+}
