@@ -1,13 +1,6 @@
-# v0.69j-vertical-tail
-İsteğe bağlı ek çözüm 48 moda çıkarıldı. Önceki 42 modlu sürümde dışarıda kalan W2-equal 42. ve R5 45. mod katkıları karşılaştırmaya girdi. Son açık küme korunuyor.
+# v0.69j-vertical-worker
+Aktif proje düşey tanı hesabı ve isteğe bağlı 48 modlu genişletme arka plana alındı. Altı aşamalı ilerleme, iptal ve eski sonuçların reddi eklendi. Veri özeti ile indirme paketi ana sayfaya birlikte döner.
 
-| Model | 10 mod farkı | 48 modlu taramada kullanılan son mod | Tam referansa fark |
-|---|---:|---:|---:|
-| R1 | %13,24 | 47 | %0,0000075 |
-| L1 | %16,56 | 46 | %0,00175 |
-| R5 | %3,42 | 47 | %0,0962 |
-| W2-equal | %99,21 | 47 | %0,1036 |
-| W2-centered | %97,53 | 47 | %0,0544 |
-| W2-offset | %10,12 | 47 | %0,0491 |
+Chromium ve WebKit'te R1 Worker sonucu aynı sürümün eşzamanlı motoruyla birebir eşleşti. İki iptal yolu, altı aşama, proje değişikliği, desteklenmeyen ortam ve kilitler denetlendi. İlk paketleme denemesinde çift kaynak Long örneğinin tekil metin kontrolünü bozdu. Ortak kaynak dilimleri ve eşit uzunlukta örnek girdisiyle çözülerek dört Chromium panel testi ve altı global regresyon geçti. HTML boyutu 2.572.693 bayttan 2.598.674 bayta çıktı.
 
-Fark tüm çubukların I/J uçlarında bileşen bazında tam CQC tepesine normalize edilmiş en büyük mutlak farktır. Altı sentetik model, 576 uç istasyonu, altı global regresyon ve dört mobil Chromium panel kontrolü geçti. Sonuçlar 48 modun her model için yeterli olduğunu göstermez. Saha ve normatif kapsam, fiziksel cihaz, gerçek proje, ideCAD eş model ve bağımsız mühendis denetimi açık. Tasarım ve betonarme aktarımı kilitli.
+Yerel WebKit için eksik Linux kitaplıkları tarayıcı dizinine eklendi ve Playwright sistem ön kontrolü atlandı. Fiziksel iPhone ve iPad bellek, enerji ve performans testleri açık. Kesin tasarım ve betonarme aktarımı kapalıdır.

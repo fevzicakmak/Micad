@@ -108,3 +108,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-tail
 - [x] 48 modlu ek çözüm, tam referansa göre tüm kapalı grup sonları taraması ve CQC uç kuvveti denetimi. W2-equal %0,104 ve R5 %0,096.
 - [ ] Mobil arka plan çözümü, iptal ve bellek bütçesi. Yeni yapılarda eksik modları tam spektruma erişmeden sınırlama, yerel yeterlilik ve bağımsız eş model teyidi. Tasarım izni yok.
+
+## v0.69j-vertical-worker
+- [x] Aktif düşey analiz için arka plan işlemi, iptal, aşama gösterimi, özet ve indirme ayrımı, Chromium ve WebKit testleri.
+- [ ] Fiziksel iOS bellek ve süre ölçümü, büyük model sınırları, proje değişiminde erken durdurma, eksik mod ve tasarım yeterliliği. Üretim kilitli.

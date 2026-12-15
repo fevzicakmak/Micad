@@ -1,5 +1,5 @@
 # Devir ve kaldığımız nokta — 15.12.2026
-**Aktif kaynak:** `v69j-vertical-tail/index.html`; modül ve build aynı klasörde. `01_Guncel_Uygulama/index.html` aynı baytlar. Son sürüm kaydı `Son_Teknik_Surum_Kaydi.md`. `v69j` önceki zarf aşaması; `v69j-story` sonraki tam ağırlık aşaması. Geriye giderek önceki adımları tekrarlama. Otomasyonun yeni sürümü varsa doğrulanmış dosya, test ve kaynak karşılaştırması yap; sadece sürüm adına güvenme.
+**Aktif kaynak:** `v69j-vertical-worker/index.html`; modül ve build aynı klasörde. `01_Guncel_Uygulama/index.html` aynı baytlar. Son sürüm kaydı `Son_Teknik_Surum_Kaydi.md`. `v69j` önceki zarf aşaması; `v69j-story` sonraki tam ağırlık aşaması. Geriye giderek önceki adımları tekrarlama. Otomasyonun yeni sürümü varsa doğrulanmış dosya, test ve kaynak karşılaştırması yap; sadece sürüm adına güvenme.
 
 Önceki statik kayıt: altı referans model / 24 statik durum, 52 kat-durum ve 416 uç çifti. 9 olumsuz girdi testi; mobil Chromium panel kaydı. Statik ikinci mertebe göstergeleri deneysel; hiçbiri gerçek projede uygulanmış βII değildir. Önceki 24 arayüz kesme ve 12 yön zarf denetimleri mevcuttur. Test kayıtları `v69j-story/tests.json`, `safety.json`, `live-panel.json` ve `v69j` kayıtlarıdır.
 
@@ -84,3 +84,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-tail
 - [x] 48 modlu ek çözüm, tam referansa göre tüm kapalı grup sonları taraması ve CQC uç kuvveti denetimi. W2-equal %0,104 ve R5 %0,096.
 - [ ] Mobil arka plan çözümü, iptal ve bellek bütçesi. Yeni yapılarda eksik modları tam spektruma erişmeden sınırlama, yerel yeterlilik ve bağımsız eş model teyidi. Tasarım izni yok.
+
+## v0.69j-vertical-worker
+- [x] Aktif düşey analiz için arka plan işlemi, iptal, aşama gösterimi, özet ve indirme ayrımı, Chromium ve WebKit testleri.
+- [ ] Fiziksel iOS bellek ve süre ölçümü, büyük model sınırları, proje değişiminde erken durdurma, eksik mod ve tasarım yeterliliği. Üretim kilitli.
