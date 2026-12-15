@@ -1,5 +1,5 @@
 # Devir ve kaldığımız nokta — 15.12.2026
-**Aktif kaynak:** `v69j-vertical-partition/index.html`; modül ve build aynı klasörde. `01_Guncel_Uygulama/index.html` aynı baytlar. Son sürüm kaydı `Son_Teknik_Surum_Kaydi.md`. `v69j` önceki zarf aşaması; `v69j-story` sonraki tam ağırlık aşaması. Geriye giderek önceki adımları tekrarlama. Otomasyonun yeni sürümü varsa doğrulanmış dosya, test ve kaynak karşılaştırması yap; sadece sürüm adına güvenme.
+**Aktif kaynak:** `v69j-vertical-condensation/index.html`; modül ve build aynı klasörde. `01_Guncel_Uygulama/index.html` aynı baytlar. Son sürüm kaydı `Son_Teknik_Surum_Kaydi.md`. `v69j` önceki zarf aşaması; `v69j-story` sonraki tam ağırlık aşaması. Geriye giderek önceki adımları tekrarlama. Otomasyonun yeni sürümü varsa doğrulanmış dosya, test ve kaynak karşılaştırması yap; sadece sürüm adına güvenme.
 
 Önceki statik kayıt: altı referans model / 24 statik durum, 52 kat-durum ve 416 uç çifti. 9 olumsuz girdi testi; mobil Chromium panel kaydı. Statik ikinci mertebe göstergeleri deneysel; hiçbiri gerçek projede uygulanmış βII değildir. Önceki 24 arayüz kesme ve 12 yön zarf denetimleri mevcuttur. Test kayıtları `v69j-story/tests.json`, `safety.json`, `live-panel.json` ve `v69j` kayıtlarıdır.
 
@@ -47,3 +47,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 - [x] Özel GitHub deposuna development dalı ve sürüm etiketleri aktarıldı. Önceki erişim engeli giderildi. Tam eski MASTER geçmişi ve manifesto hâlâ eksik.
 - [x] Fiziksel katkılar MPC öncesinde ayrıldı ve global toplamlarla karşılaştırıldı.
 - [ ] Sırada ortak T dönüşümünde dış yük ve dinamik rijitlik yoğunlaştırması, tam sistem karşılaştırması, ardından yerel mod yeterliliği var. Tasarım kilitli.
+
+## v0.69j-vertical-condensation
+- [x] Ortak MPC dönüşümü, dış dinamik tepki ve yük yoğunlaştırması, kısıtlı kütle tahmini ve tam sistem denetimleri.
+- [ ] Yerel Z uyarısına özel Ritz çözümü ve mod yakınsaması. Ardından istasyon kuvveti ve birleşim denetimleri. Tasarım kilitli.
