@@ -8,3 +8,6 @@ Her vektörde ‖Kφ−λMφ‖ / (‖Kφ‖ + λ‖Mφ‖) hesaplanır. 1e−6 
 constrainedRatio tüm yaklaşık vektörlerin izdüşümünü, resolvedRatio yalnız artık sınırını sağlayanların katkısını kısıtlı kütle tahminine böler. Artık kontrolünün tek başına mod yeterliliği veya mühendislik uygunluğu sağladığı kabul edilmez.
 
 test.py statik ve 0,5 Hz skaler esnekliği tam SciPy çözümüyle karşılaştırır. Mφ = μKφ ters özprobleminin spektrumunda artık sınırını sağlayan her vektör için en yakın periyodu denetler. Yakın periyot tekrarlı özvektör eşleşmesini kanıtlamaz. comparison.log sonuçları ve .github/workflows/vertical-ritz.yml çalıştırma sırasını içerir.
+
+## Tam spektrum karşılaştırması
+spectrum.py altı referansta aynı test kirişinin yerel yükü için SciPy ile tüm sonlu periyotların kütle katılımını inceler. Sayısal sıfır eşiği n·ε·max(μ) olarak alınır. Toplam kütle, bağımsız kısıtlı kütle çözümüyle ve statik esneklik doğrudan çözümle karşılaştırılır. spectrum.json içinde firstModes, artan frekansa göre ilk N global özmodun kısıtlı kütle oranıdır. dominant, bağıl frekans farkı 1e−7 içindeki komşu kökleri gruplayarak en çok katkı veren sekiz kümeyi listeler. Bu rapor çevrimdışı referans hesabıdır. Global özmod sıra numaraları Ritz vektörü sayılarıyla eşitlenmez.

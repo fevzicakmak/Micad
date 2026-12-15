@@ -47,3 +47,4 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-ritz
 - [x] Yerel Z Ritz tanısı, kısıtlı referans, 8/16/32 vektör karşılaştırması ve tam spektrum periyot denetimi.
 - [ ] 32 vektörlü altı deneyde 116/192 vektörün artığı yüksek. Tam spektrumda eksik kütle ve mod kümelerini incele, hedefli yakınsama ve istasyon duyarlılığını doğrula. Yeterlilik ve tasarım kilitli.
+- [x] Altı model için çevrimdışı tam spektrum kütle ve statik esneklik denetimi. R5 ve W2-equal örneklerinde baskın katkılar ilk 32 global modun dışında. Hedefli çözümde bu örnekleri denetle.
