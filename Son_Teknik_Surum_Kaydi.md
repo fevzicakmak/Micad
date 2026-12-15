@@ -1,4 +1,6 @@
-# v0.69j-vertical-damped
-Aktif düşey panelde Rayleigh sönümlü karmaşık harmonik tanı eklendi. Altı sentetik modelin her birinde bir test kirişi, iki hedef sönüm oranı ve dört deneme noktasıyla 48 karşılaştırma geçti. SciPy ile en büyük normalize uç kuvveti farkı 8,85e-11, en büyük bağıl denge artığı 3,61e-11. Aynı indirgenmiş model kullanıldı. Deneme frekansları yaklaşık Ritz çözümünden gelir.
+# v0.69j-vertical-clusters
+Global düşey spektrumun imzalı modal tepkileri her frekans kümesi sonunda CQC ile birleştirildi. %1 komşu frekans aralığı sayısal raporlama seçimidir. Son küme açık tutulur. Uygunluk ve tasarım kilitli.
 
-Beş tek serbestlik dereceli analitik kontrol, iki engelleme testi, altı global regresyon ve dört mobil Chromium panel testi geçti. Gerçek kullanıcı projesi, fiziksel iOS, ideCAD eş model ve normatif yeterlilik açık. Sönümsüz çözüm engelleri korunuyor. Kesin tasarıma aktarım kapalı.
+Altı sentetik modelde 576 çubuk uç istasyonunda aynı on modun bütün küme sonuçları bağımsız hesapla eşleşti. Tam pozitif spektrumla karşılaştırıldığında on modun en büyük normalize farkı W2-equal modelinde My bileşeninde %99,21, W2-centered modelinde N bileşeninde %97,53 oldu. Bu sonuçlar eksik mod etkisini gösterir. On modlu yaklaşım genellenemez.
+
+Eş frekans, karşıt işaret, küme sınırı, yedi geçersiz giriş, altı global regresyon ve dört Chromium mobil panel denetimi geçti. Fiziksel cihaz, gerçek proje, ideCAD eş model ve tam normatif kontrol açık.

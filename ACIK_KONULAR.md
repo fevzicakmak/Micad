@@ -64,3 +64,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-damped
 - [x] Mobil tarayıcıda Rayleigh sönümlü tam sistem ve karmaşık I/J kuvvetleri. 48 SciPy karşılaştırması.
 - [ ] Ritz frekans seçiminin tam mod kümelerine göre kontrolü, bağımsız spektrum ve istasyon yakınsaması. Sönümsüz kapsam engelleri, gerçek proje, fiziksel cihaz ve mevzuat kontrolleri açık. Tasarım aktarımı kapalı.
+
+## v0.69j-vertical-clusters
+- [x] Global Z frekans kümeleri, çubuk uçlarında CQC gelişimi ve altı modelin tam pozitif spektrum karşılaştırması.
+- [ ] W2-equal My için %99,21 ve W2-centered N için %97,53 normalize fark. Otomatik mod genişletme, son kümenin kapanış denetimi ve yerel istasyon yeterliliği gerekiyor. Tasarım kapalı.
