@@ -1,0 +1,336 @@
+{
+  "condensation": {
+    "status": "CHECKED",
+    "designAllowed": false,
+    "skipped": [],
+    "note": "G ve Q ayr\u0131 say\u0131sal denemelerdir. Yerel k\u00fctle oran\u0131 mod yeterlili\u011fini g\u00f6stermez.",
+    "systems": [
+      {
+        "seed": "0:5:R1-0-5",
+        "retained": 345,
+        "errors": {
+          "K": 1.2018082593569054e-16,
+          "M": 4.202274762171192e-16
+        },
+        "coverage": {
+          "referenceMassT": 49.8601969072007,
+          "capturedMassT": 38.806530499749336,
+          "referenceRatio": 0.7783068039617986,
+          "upperBoundT": 49.8601969072007,
+          "constrainedBoundT": 46.5707197366686,
+          "globalMassChecked": true,
+          "modes": [
+            {
+              "mode": 1,
+              "gamma": 1.3493674547952056e-11,
+              "effectiveMassT": 1.8207925280604912e-22,
+              "referenceRatio": 3.651795702791411e-24
+            },
+            {
+              "mode": 2,
+              "gamma": -8.768480353697067e-12,
+              "effectiveMassT": 7.688624771317143e-23,
+              "referenceRatio": 1.5420365839363079e-24
+            },
+            {
+              "mode": 3,
+              "gamma": 0.003917073690099944,
+              "effectiveMassT": 1.5343466293673194e-05,
+              "referenceRatio": 3.077297573098297e-07
+            },
+            {
+              "mode": 4,
+              "gamma": 5.579920481753207,
+              "effectiveMassT": 31.13551258268894,
+              "referenceRatio": 0.624456270011088
+            },
+            {
+              "mode": 5,
+              "gamma": -1.1930857255644238,
+              "effectiveMassT": 1.4234535485455877,
+              "referenceRatio": 0.02854889544850585
+            },
+            {
+              "mode": 6,
+              "gamma": -1.98843762636014e-14,
+              "effectiveMassT": 3.9538841939247477e-28,
+              "referenceRatio": 7.929940993381308e-30
+            },
+            {
+              "mode": 7,
+              "gamma": 0.09025995357768202,
+              "effectiveMassT": 0.008146859219845313,
+              "referenceRatio": 0.00016339404425153327
+            },
+            {
+              "mode": 8,
+              "gamma": -4.956008693712821e-11,
+              "effectiveMassT": 2.4562022172157064e-21,
+              "referenceRatio": 4.926178333766241e-23
+            },
+            {
+              "mode": 9,
+              "gamma": -8.41192197495455e-10,
+              "effectiveMassT": 7.076043131272326e-19,
+              "referenceRatio": 1.419176732182223e-20
+            },
+            {
+              "mode": 10,
+              "gamma": 2.4978795338904303,
+              "effectiveMassT": 6.239402165828674,
+              "referenceRatio": 0.12513793672819595
+            }
+          ],
+          "scope": "Yerel Z y\u00fck\u00fcn\u00fcn mevcut global modlara izd\u00fc\u015f\u00fcm\u00fc. K\u0131s\u0131tl\u0131 k\u00fctle tahminidir. Yeterlilik karar\u0131 verilmez.",
+          "designAllowed": false,
+          "realDesignAllowed": false,
+          "dynamicDesignAllowed": false,
+          "rcDesignAllowed": false,
+          "combinationTransferAllowed": false,
+          "fullShiftAuthorized": false,
+          "adequacyConfirmed": false,
+          "impedanceConfirmed": false,
+          "localAdequacyConfirmed": false,
+          "bound": {
+            "estimateT": 46.5707197366686,
+            "residual": 2.992423360322239e-13,
+            "iterations": 12,
+            "designAllowed": false
+          },
+          "constrainedRatio": 0.8332817426739072
+        },
+        "cases": [
+          {
+            "hz": 0,
+            "status": "CHECKED",
+            "residual": 3.110450767676326e-13
+          },
+          {
+            "hz": 0.5,
+            "status": "CHECKED",
+            "residual": 1.98693937213878e-13
+          }
+        ]
+      },
+      {
+        "seed": "0:7:R1-0-7",
+        "retained": 345,
+        "errors": {
+          "K": 1.4313232839113415e-16,
+          "M": 4.202274762171192e-16
+        },
+        "coverage": {
+          "referenceMassT": 49.8601969072007,
+          "capturedMassT": 38.8065304905937,
+          "referenceRatio": 0.7783068037781725,
+          "upperBoundT": 49.8601969072007,
+          "constrainedBoundT": 46.570719736668586,
+          "globalMassChecked": true,
+          "modes": [
+            {
+              "mode": 1,
+              "gamma": -1.3410493147816144e-11,
+              "effectiveMassT": 1.7984132646762374e-22,
+              "referenceRatio": 3.6069116775118764e-24
+            },
+            {
+              "mode": 2,
+              "gamma": 9.076197584299839e-12,
+              "effectiveMassT": 8.237736258925023e-23,
+              "referenceRatio": 1.652166812388851e-24
+            },
+            {
+              "mode": 3,
+              "gamma": -0.003917073690105262,
+              "effectiveMassT": 1.5343466293714854e-05,
+              "referenceRatio": 3.0772975731066525e-07
+            },
+            {
+              "mode": 4,
+              "gamma": 5.579920481753192,
+              "effectiveMassT": 31.13551258268878,
+              "referenceRatio": 0.6244562700110848
+            },
+            {
+              "mode": 5,
+              "gamma": 1.1930857255644867,
+              "effectiveMassT": 1.4234535485457376,
+              "referenceRatio": 0.02854889544850886
+            },
+            {
+              "mode": 6,
+              "gamma": 6.715255521788643e-14,
+              "effectiveMassT": 4.5094656722912865e-27,
+              "referenceRatio": 9.044219541860733e-29
+            },
+            {
+              "mode": 7,
+              "gamma": -0.0902599535988212,
+              "effectiveMassT": 0.008146859223661356,
+              "referenceRatio": 0.0001633940443280681
+            },
+            {
+              "mode": 8,
+              "gamma": -4.7277470133222366e-11,
+              "effectiveMassT": 2.235159182197733e-21,
+              "referenceRatio": 4.4828526978298715e-23
+            },
+            {
+              "mode": 9,
+              "gamma": -7.545129208919032e-10,
+              "effectiveMassT": 5.692897477928314e-19,
+              "referenceRatio": 1.1417719606129671e-20
+            },
+            {
+              "mode": 10,
+              "gamma": 2.497879532056985,
+              "effectiveMassT": 6.239402156669222,
+              "referenceRatio": 0.1251379365444933
+            }
+          ],
+          "scope": "Yerel Z y\u00fck\u00fcn\u00fcn mevcut global modlara izd\u00fc\u015f\u00fcm\u00fc. K\u0131s\u0131tl\u0131 k\u00fctle tahminidir. Yeterlilik karar\u0131 verilmez.",
+          "designAllowed": false,
+          "realDesignAllowed": false,
+          "dynamicDesignAllowed": false,
+          "rcDesignAllowed": false,
+          "combinationTransferAllowed": false,
+          "fullShiftAuthorized": false,
+          "adequacyConfirmed": false,
+          "impedanceConfirmed": false,
+          "localAdequacyConfirmed": false,
+          "bound": {
+            "estimateT": 46.570719736668586,
+            "residual": 3.775815285710506e-13,
+            "iterations": 12,
+            "designAllowed": false
+          },
+          "constrainedRatio": 0.8332817424773111
+        },
+        "cases": [
+          {
+            "hz": 0,
+            "status": "CHECKED",
+            "residual": 2.2438739759665768e-13
+          },
+          {
+            "hz": 0.5,
+            "status": "CHECKED",
+            "residual": 2.9764017791101814e-13
+          }
+        ]
+      }
+    ]
+  },
+  "partition": {
+    "designAllowed": false,
+    "realDesignAllowed": false,
+    "rcDesignAllowed": false,
+    "combinationTransferAllowed": false,
+    "impedanceConfirmed": false,
+    "localAdequacyConfirmed": false,
+    "systems": [
+      {
+        "seed": "0:5:R1-0-5",
+        "local": {
+          "massT": 49.8601969072007,
+          "GkN": 445.2274999999999,
+          "QkN": 145.77999999999992,
+          "parts": 94,
+          "springs": 0,
+          "upperEntries": 6726
+        },
+        "external": {
+          "massT": 164.12332447879743,
+          "GkN": 1546.5000000000005,
+          "QkN": 209.99999999999991,
+          "parts": 354,
+          "springs": 567,
+          "upperEntries": 23964
+        },
+        "errors": {
+          "K": 0,
+          "G": 0,
+          "Q": 0,
+          "mass": 4.202274762171192e-16
+        }
+      },
+      {
+        "seed": "0:7:R1-0-7",
+        "local": {
+          "massT": 49.8601969072007,
+          "GkN": 445.2274999999999,
+          "QkN": 145.77999999999992,
+          "parts": 94,
+          "springs": 0,
+          "upperEntries": 6726
+        },
+        "external": {
+          "massT": 164.12332447879743,
+          "GkN": 1546.5000000000005,
+          "QkN": 209.99999999999991,
+          "parts": 354,
+          "springs": 567,
+          "upperEntries": 23964
+        },
+        "errors": {
+          "K": 0,
+          "G": 0,
+          "Q": 0,
+          "mass": 4.202274762171192e-16
+        }
+      }
+    ],
+    "skipped": [],
+    "status": "CHECKED"
+  },
+  "impedance": {
+    "scope": "\u0130lk d\u00f6rt aday i\u00e7in global yo\u011funla\u015ft\u0131r\u0131lm\u0131\u015f operat\u00f6r denemesi. D\u0131\u015f y\u00fck s\u0131f\u0131r. Yerel eleman rijitli\u011fine eklenmez.",
+    "skipped": [],
+    "systems": [
+      {
+        "seed": "0:5:R1-0-5",
+        "cases": [
+          {
+            "hz": 0,
+            "status": "CONDENSED",
+            "residual": 1.5628395184218016e-15,
+            "exteriorCount": 937
+          },
+          {
+            "hz": 0.5,
+            "status": "CONDENSED",
+            "residual": 1.3074675153358544e-15,
+            "exteriorCount": 937
+          }
+        ]
+      },
+      {
+        "seed": "0:7:R1-0-7",
+        "cases": [
+          {
+            "hz": 0,
+            "status": "CONDENSED",
+            "residual": 2.0664919159559592e-15,
+            "exteriorCount": 937
+          },
+          {
+            "hz": 0.5,
+            "status": "CONDENSED",
+            "residual": 1.3535336134188228e-15,
+            "exteriorCount": 937
+          }
+        ]
+      }
+    ]
+  },
+  "systems": 2,
+  "model": "active:a3709f99a8f872acbff22d9bd44edfbadb69cd60b66c4983c77f019226302faf",
+  "physical": 10,
+  "parts": 448,
+  "massT": 213.9835213859982,
+  "ratio": 0.2541427054066502,
+  "locked": true,
+  "unchanged": true,
+  "downloadEnabled": true,
+  "panelInvalidation": true
+}

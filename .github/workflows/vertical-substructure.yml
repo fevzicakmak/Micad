@@ -1,5 +1,8 @@
 name: Vertical 3D substructure
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [development, main]
+  workflow_dispatch:
 jobs:
   verify:
     runs-on: ubuntu-latest

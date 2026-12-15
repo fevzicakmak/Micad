@@ -6679,7 +6679,7 @@ let global=U.map(()=>Array(m.n).fill(0)),records=[],drifts=[],operators=[];for(l
 else{let b=memTri(f.xyz,f.tCm,f.E,f.nu,f.effective.slice(0,2)),t=dkmtTri(f.xyz,f.tCm,f.E,f.nu,f.effective.slice(2));K=dkmtShellTri(f.xyz,f.tCm,f.E,f.nu,f.effective).Kglobal;let {u,v,normal}=b.axes;let parts=local.map(x=>{let tr=[],rot=[];for(let i=0;i<3;i++){let d=x.slice(6*i,6*i+3),rr=x.slice(6*i+3,6*i+6);tr.push(dot(u,d),dot(v,d));rot.push(dot(normal,d),-dot(v,rr),dot(u,rr))}return {N:sc(mv(b.D,mv(b.B,tr)),b.thicknessM),rot}});for(let j=0;j<3;j++)add(j+1,parts.map(x=>[...x.N,...mv(t.bendingD,mv(t.curvatureBAtGauss[j],x.rot)),...sc(mv(t.shearBAtGauss[j],x.rot),t.shearS)]));op={axes:b.axes,B:b.B,D:b.D,thickness:b.thicknessM,bendingD:t.bendingD,curvatureB:t.curvatureBAtGauss,shearB:t.shearBAtGauss,shearS:t.shearS}}
 local.forEach((x,j)=>mv(K,x).forEach((y,i)=>global[j][f.dofs[i]-1]+=y));records.push(rec);operators.push({id:f.id,dofs:f.dofs,...op})}
 let Kg=sparse63eRows(m.upper,m.n),assembly=U.map((u,j)=>{let h=global[j].slice();for(let s of r.horizontal)h[s.dof-1]+=(s.kKNperM??s.k)*u[s.dof-1];let ku=Array.from(sparse63eMV(Kg,u));return Math.hypot(...ku)<1e-9?Math.hypot(...h):rel(h,ku)});need(Math.max(...assembly)<1e-7,'Eleman kuvvet montajı');
-return {...locks,version:'0.69j-vertical',model:r.id,axis,sign,method,profile:pp,modal,correlation:C,records,drifts,assembly,referenceInertiaKN:spectrum68uh.cqc(modal.map(x=>x.inertialKN),C),referenceMassRatio:v.e.cumulativeRatio[k],scaleApplied:false,A1Status:'REQUIRES_EQUIVALENT_STATIC',baseStatus:'REQUIRES_VERIFIED_BASE_MASS_PERIOD_IRREGULARITIES',combinationStatus:'REQUIRES_SIGNED_STATIC_AND_VERTICAL_EFFECTS',scope:'Global düşük frekanslı düşey mod deneyi; yerel TBDY 4.4.3.1 çözümü veya tasarım sonucu değildir. CQC eşzamanlı değildir.',audit:{U,red,forces,motion,operators,K:D.K,T:D.T,diagonal:D.fullMassDiagonal,axes:D.translationAxes}}}
+return {...locks,version:'0.69j-vertical',model:r.id,axis,sign,method,profile:pp,modal,correlation:C,records,drifts,assembly,basis69j:ms,referenceInertiaKN:spectrum68uh.cqc(modal.map(x=>x.inertialKN),C),referenceMassRatio:v.e.cumulativeRatio[k],scaleApplied:false,A1Status:'REQUIRES_EQUIVALENT_STATIC',baseStatus:'REQUIRES_VERIFIED_BASE_MASS_PERIOD_IRREGULARITIES',combinationStatus:'REQUIRES_SIGNED_STATIC_AND_VERTICAL_EFFECTS',scope:'Global düşük frekanslı düşey mod deneyi; yerel TBDY 4.4.3.1 çözümü veya tasarım sonucu değildir. CQC eşzamanlı değildir.',audit:{U,red,forces,motion,operators,K:D.K,T:D.T,diagonal:D.fullMassDiagonal,axes:D.translationAxes}}}
 
 // Isolated Euler-Bernoulli beam vertical response: diagnostic only; kN, m, t, s.
 const verticalLocal69j=(()=>{
@@ -6714,18 +6714,26 @@ function panelVerticalCoupled69j(parent){let p=make('section',undefined,parent);
 const verticalIntegration69j=(()=>{
 const F=Number.isFinite,need=(b,m)=>{if(!b)throw Error(m)},locks=vertical69j.locks,dist=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i])),horizontal=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function template(){return {...template66b(),dts:null,SDS:null,SD1:null,modeCount:10}}
-function assemble(input){need(input?.confirm===true&&typeof input.source==='string'&&input.source.trim(),'Etkin rijitlik ve kaynak beyanı gerekli');need(['1','1a','2','2a','3','3a','4','4a'].includes(input.dts),'DTS gerekli');vertical69j.parameters(input.SDS,input.SD1);need(Number.isInteger(input.modeCount)&&input.modeCount>=2&&input.modeCount<=40,'Mod sayısı 2–40');need(!common68fEnabled&&!wallContinuity68eEnabled&&!wallContinuity68bEnabled&&!wallContinuity68cEnabled,'İç içe referans deneyi');let s=live65d.input(input.static),before=center65a.canonical(M),raw=[],x=live65dMesh(s.h,s),v=x.b61,G=v.loads.loadVectors.G,Q=v.loads.loadVectors.Q,n=x.j62.trial.dofCount,F0=G.map((a,i)=>a+Q[i]);need(s.elements.every(e=>e.massG&&e.massQ),'Bu sürüm yalnız G ve Q kütle kapsamı açıkça dahil edilmiş modelleri çözer');let classes=input.classes;need(classes&&Object.keys(classes).length===s.elements.length&&s.elements.every(e=>Object.hasOwn(classes,e.key)&&classes[e.key]),'Tüm eleman sınıfları açıkça girilmeli');let a=effective68mBuild(x,{confirm:true,source:input.source,classes,psi:s.psi,excludeRaft:false},f=>raw.push(f));let k=gauge63z.clean(a.effective,v.loads.massDiagonalT,[F0]).k,continuity=column68h(k,x.d61,false);k=continuity.k;let nodes=[...k.stations,...k.shellNodes],mass=massAudit68i(nodes,v.loads),contact=contact61rSolve(k,F0,x.i62.vertical);need(contact.contacts.length===x.i62.vertical.length,'Temel temas kapsamı');need(center65a.canonical(M)===before,'Aktif proje değişti');let r={...locks,id:'active:'+s.modelHash,version:'0.69j-vertical-partition',variant:'effective',classes,counts:a.counts,assemblyError:a.assemblyError,columnAudit:continuity.audit,repair:false,mass,geometry63f:modes63fGeometry(k),n,upper:k.upper,rows:k.constraints,nodes,vertical:x.i62.vertical,horizontal:k.springs,solutions:[{name:'G+Q',contacts:contact.contacts,F:F0,displacements:contact.displacements,equilibriumError:contact.equilibriumError}]};let source={G,Q,records:v.loads.records,materials:v.stiffness.material.byElement,stations:v.loads.stations,shellNodes:v.loads.shellNodes};return {r,raw,source,modelHash:s.modelHash,inputHash:hash65a(center65a.canonical(input))}}
+function assemble(input){need(input?.confirm===true&&typeof input.source==='string'&&input.source.trim(),'Etkin rijitlik ve kaynak beyanı gerekli');need(['1','1a','2','2a','3','3a','4','4a'].includes(input.dts),'DTS gerekli');vertical69j.parameters(input.SDS,input.SD1);need(Number.isInteger(input.modeCount)&&input.modeCount>=2&&input.modeCount<=40,'Mod sayısı 2–40');need(!common68fEnabled&&!wallContinuity68eEnabled&&!wallContinuity68bEnabled&&!wallContinuity68cEnabled,'İç içe referans deneyi');let s=live65d.input(input.static),before=center65a.canonical(M),raw=[],x=live65dMesh(s.h,s),v=x.b61,G=v.loads.loadVectors.G,Q=v.loads.loadVectors.Q,n=x.j62.trial.dofCount,F0=G.map((a,i)=>a+Q[i]);need(s.elements.every(e=>e.massG&&e.massQ),'Bu sürüm yalnız G ve Q kütle kapsamı açıkça dahil edilmiş modelleri çözer');let classes=input.classes;need(classes&&Object.keys(classes).length===s.elements.length&&s.elements.every(e=>Object.hasOwn(classes,e.key)&&classes[e.key]),'Tüm eleman sınıfları açıkça girilmeli');let a=effective68mBuild(x,{confirm:true,source:input.source,classes,psi:s.psi,excludeRaft:false},f=>raw.push(f));let k=gauge63z.clean(a.effective,v.loads.massDiagonalT,[F0]).k,continuity=column68h(k,x.d61,false);k=continuity.k;let nodes=[...k.stations,...k.shellNodes],mass=massAudit68i(nodes,v.loads),contact=contact61rSolve(k,F0,x.i62.vertical);need(contact.contacts.length===x.i62.vertical.length,'Temel temas kapsamı');need(center65a.canonical(M)===before,'Aktif proje değişti');let r={...locks,id:'active:'+s.modelHash,version:'0.69j-vertical-condensation',variant:'effective',classes,counts:a.counts,assemblyError:a.assemblyError,columnAudit:continuity.audit,repair:false,mass,geometry63f:modes63fGeometry(k),n,upper:k.upper,rows:k.constraints,nodes,vertical:x.i62.vertical,horizontal:k.springs,solutions:[{name:'G+Q',contacts:contact.contacts,F:F0,displacements:contact.displacements,equilibriumError:contact.equilibriumError}]};let source={G,Q,records:v.loads.records,materials:v.stiffness.material.byElement,stations:v.loads.stations,shellNodes:v.loads.shellNodes};return {r,raw,source,modelHash:s.modelHash,inputHash:hash65a(center65a.canonical(input))}}
 // No eccentric floor-mass assumptions required for vertical excitation. Reuse original mesh, stiffness and MPC.
 function prepare(r,raw,source){let m=mesh69c.run(r,raw,source),plan=mesh69a.run(r,raw,source),frames=new Map(raw.filter(f=>f.kind==='frame').map(f=>[f.id,f])),factors=new Map(plan.records.map(f=>[f.parent,f.effective])),nodes=new Map(m.nodes.flatMap(n=>n.dofs.map(d=>[d,n]))),split=new Set(m.children.map(c=>c.parent)),els=raw.filter(f=>!split.has(f.id));for(let [i,c] of m.children.entries()){let f=frames.get(c.parent),a=nodes.get(c.dofs[0]).xyzM,b=nodes.get(c.dofs[6]).xyzM,k=frame48(a.map(x=>x*100),b.map(x=>x*100),f.section.widthM*100,f.section.depthM*100,f.axes[1],f.material.eMPa,f.material.nu,f.method,factors.get(c.parent));els.push({...f,...k,id:f.id+'#'+(i+1),parent:f.id,from:a,to:b,dofs:c.dofs})}need(new Set(els.map(f=>f.id)).size===els.length,'Tekil ağ elemanı');return {r,m,els}}
 function inventory(r,raw,dts){need(['1','1a','2','2a','3','3a','4','4a'].includes(dts),'DTS');let high=['1','1a','2','2a'].includes(dts),frames=raw.filter(f=>f.kind==='frame'),by=new Map(frames.map(f=>[f.id,f]));need(by.size===frames.length&&frames.every(f=>f.from.length===3&&f.to.length===3&&f.from.concat(f.to).every(F)&&dist(f.from,f.to)>1e-8),'Çubuk kimliği/koordinat');let g=actions68to.geometry(r,raw),chains=chains68tl.detect(r,raw).chains,groups=new Map();for(let f of raw){need(Object.hasOwn(r.classes,f.element),'Fiziksel eleman sınıfı');if(!groups.has(f.element))groups.set(f.element,[]);groups.get(f.element).push(f)}let rows=[];for(let [element,fs] of groups){let cls=r.classes[element],ids=fs.map(f=>f.id),reasons=new Set(),unresolved=[];if(high&&cls==='beam'){let members=chains.filter(c=>c.segments.some(s=>ids.includes(s.frame)));if(fs.some(f=>horizontal(f.from,f.to)>=20)||members.some(c=>g.chainLong.includes(c.id)))reasons.add('4.4.3.1a_GEOMETRY');if(members.some(c=>g.cantilever.some(v=>v.chain===c.id)))reasons.add('4.4.3.1b_GEOMETRY');unresolved.push('Gerçek açıklık, konsol ve mesnet sürekliliği onaylanmadı')}else if(high&&cls==='column'){if(ids.some(id=>g.inclined.includes(id)))reasons.add('4.4.3.1d_GEOMETRY');if(g.transfer.some(v=>ids.includes(v.column)))reasons.add('4.4.3.1c_GEOMETRY');unresolved.push('Alt bağlantı ve aktarma koşulu onaylanmadı')}rows.push({element,cls,parents:ids,reasons:[...reasons],unresolved,status:reasons.size?'LOCAL_CANDIDATE':unresolved.length?'REVIEW_REQUIRED':'APPROXIMATE_SCOPE_CANDIDATE',designAllowed:false})}return {rows,geometry:g,scope:'Geometrik aday; gerçek mesnet/aktarma ve zorunlu yerel modlar onaylanmadı.'}}
 function connect(inv,els,records){let map=new Map(inv.rows.map(r=>[r.element,r])),em=new Map(els.map(e=>[e.id,e]));need(map.size===inv.rows.length&&em.size===els.length&&records.length===els.length&&new Set(records.map(r=>r.id)).size===records.length,'Sonuç kapsamı');let rows=inv.rows.map(r=>({...r,parts:[]})),out=new Map(rows.map(r=>[r.element,r]));for(let rec of records){let e=em.get(rec.id),r=out.get(rec.element);need(e&&r&&e.element===rec.element&&e.kind===rec.kind&&r.parents.includes(rec.parent)&&rec.parent===(e.parent??e.id)&&rec.dofs.join()===e.dofs.join(),'Eleman/ana parça/DOF eşleşmedi');need(rec.stations.length===(e.kind==='frame'?2:3)&&rec.stations.every(s=>s.cqc.length===rec.order.length&&s.cqc.every(v=>F(v)&&v>=0)),'Kesit istasyonu kapsamı');r.parts.push({id:rec.id,parent:rec.parent,dofs:rec.dofs,kind:rec.kind,order:rec.order,units:rec.units,stations:rec.stations.map(s=>({at:s.at,cqc:s.cqc}))})}need(rows.every(r=>r.parts.length&&r.parents.every(id=>r.parts.some(p=>p.parent===id))),'Fiziksel eleman sonuç eksik');return rows}
 function run(r,raw,source,input){let inv=inventory(r,raw,input.dts),a=prepare(r,raw,source),v=verticalResponse69j(a,input,input.modeCount),rows=connect(inv,a.els,v.records);let byClass={};for(let e of rows){let z=byClass[e.cls]??={massT:0,elements:0,parts:0};z.elements++;z.parts+=e.parts.length}for(let [i,n] of a.m.nodes.entries()){let c=r.classes[n.element];need(byClass[c]&&F(a.m.mass.nodal[i])&&a.m.mass.nodal[i]>=0,'Ağ kütle aidiyeti');byClass[c].massT+=a.m.mass.nodal[i]}let sum=Object.values(byClass).reduce((s,x)=>s+x.massT,0);need(Math.abs(sum-r.mass.totalMassT)<1e-7*Math.max(1,sum),'Kütle defteri uyuşmazlığı');const substructure=verticalSubstructure69j.extract(a,rows);
-return {...locks,model:r.id,version:'0.69j-vertical-partition',
-substructure,partition:verticalPartition69j.run(a,source,substructure),impedance:verticalImpedance69j.run(a,substructure),dts:input.dts,rows,byClass,totalMassT:sum,referenceMassRatio:v.referenceMassRatio,modal:v.modal,assembly:v.assembly,geometry:inv.geometry,localAdequacyConfirmed:false,scope:'Gerçek analitik 3B ağda global Z modları; yerel zorunlu çözüm değildir. CQC genlikleri yalnız izlenebilir tanı. Yaklaşık E_z ve yerel E_z tasarıma aktarılmaz.'}}
+return {...locks,model:r.id,version:'0.69j-vertical-condensation',
+substructure,condensation:verticalCondensation69j.run(a,source,substructure,v.basis69j),partition:verticalPartition69j.run(a,source,substructure),impedance:verticalImpedance69j.run(a,substructure),dts:input.dts,rows,byClass,totalMassT:sum,referenceMassRatio:v.referenceMassRatio,modal:v.modal,assembly:v.assembly,geometry:inv.geometry,localAdequacyConfirmed:false,scope:'Gerçek analitik 3B ağda global Z modları; yerel zorunlu çözüm değildir. CQC genlikleri yalnız izlenebilir tanı. Yaklaşık E_z ve yerel E_z tasarıma aktarılmaz.'}}
 function active(input){let a=assemble(input),result=run(a.r,a.raw,a.source,input);need(hash65a(center65a.canonical(M))===a.modelHash,'Aktif proje değişti');return {...result,modelHash:a.modelHash,inputHash:a.inputHash}}
 return {template,assemble,prepare,inventory,connect,run,active};})();
-function panelVerticalIntegration69j(parent){let p=make('section',undefined,parent);make('h3','Aktif proje düşey modal tanı · v0.69j-partition',p);make('p','Güncel proje için açık G/Q, malzeme, temel yayları, etkin kesit sınıfları, DTS ve spektrum girin. 3B alt ağlar geometrik adaylardan oluşturulur. Global Z çözümü yerel mod yeterliliğini göstermez. Tasarım kilitli.',p);let ta=make('textarea',undefined,p);ta.rows=12;ta.style.cssText='width:100%;box-sizing:border-box;font-size:12px';let reset=make('button','Aktif proje boş girdi şablonu',p),b=make('button','Aktif proje düşey tanı hesabı',p),o=make('pre','',p),last=null;let download=make('button','Düşey tanı JSON indir',p);download.disabled=true;o.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';function invalidate(){last=null;download.disabled=true;o.textContent='Girdi değişti; sonuç iptal.'}ta.oninput=invalidate;reset.onclick=()=>{try{ta.value=JSON.stringify(verticalIntegration69j.template(),null,2);invalidate()}catch(e){o.textContent='RED: '+e.message}};b.onclick=()=>{invalidate();try{last=verticalIntegration69j.active(JSON.parse(ta.value));o.textContent=JSON.stringify({model:last.model,modelHash:last.modelHash,
-partition:last.partition,impedance:{
+function panelVerticalIntegration69j(parent){let p=make('section',undefined,parent);make('h3','Aktif proje düşey modal tanı · v0.69j-condensation',p);make('p','Güncel proje için açık G/Q, malzeme, temel yayları, etkin kesit sınıfları, DTS ve spektrum girin. 3B alt ağlar geometrik adaylardan oluşturulur. Global Z çözümü yerel mod yeterliliğini göstermez. Tasarım kilitli.',p);let ta=make('textarea',undefined,p);ta.rows=12;ta.style.cssText='width:100%;box-sizing:border-box;font-size:12px';let reset=make('button','Aktif proje boş girdi şablonu',p),b=make('button','Aktif proje düşey tanı hesabı',p),o=make('pre','',p),last=null;let download=make('button','Düşey tanı JSON indir',p);download.disabled=true;o.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';function invalidate(){last=null;download.disabled=true;o.textContent='Girdi değişti; sonuç iptal.'}ta.oninput=invalidate;reset.onclick=()=>{try{ta.value=JSON.stringify(verticalIntegration69j.template(),null,2);invalidate()}catch(e){o.textContent='RED: '+e.message}};b.onclick=()=>{invalidate();try{last=verticalIntegration69j.active(JSON.parse(ta.value));o.textContent=JSON.stringify({model:last.model,modelHash:last.modelHash,
+condensation:{
+  status:last.condensation.status, reason:last.condensation.reason,
+  designAllowed:false, skipped:last.condensation.skipped,
+  note:'G ve Q ayrı sayısal denemelerdir. Yerel kütle oranı mod yeterliliğini göstermez.',
+  systems:last.condensation.systems.map(s=>({
+    seed:s.seed, retained:s.retained.length, errors:s.errors,
+    coverage:s.coverage, cases:s.cases.map(({hz,status,residual,reason})=>({hz,status,residual,reason}))
+  }))
+},partition:last.partition,impedance:{
   scope:last.impedance.scope, skipped:last.impedance.skipped,
   systems:last.impedance.systems.map(({seed,cases})=>({
     seed,cases:cases.map(({hz,status,reason,residual,exteriorCount})=>({hz,status,reason,residual,exteriorCount}))
@@ -6737,7 +6745,7 @@ partition:last.partition,impedance:{
     seed:s.seed, members:s.elements.length, parts:s.parts.length,
     interfaces:s.interfaces.length, massT:s.massT
   }))
-},referenceMassRatio:last.referenceMassRatio,totalMassT:last.totalMassT,byClass:last.byClass,rows:last.rows.map(({parts,...r})=>({...r,parts:parts.length})),scope:last.scope,...vertical69j.locks},null,2);download.disabled=false}catch(e){o.textContent='RED: '+e.message}};download.onclick=()=>{try{if(!last||last.modelHash!==hash65a(center65a.canonical(M))||last.inputHash!==hash65a(center65a.canonical(JSON.parse(ta.value))))throw Error('Proje veya girdi değişti');let u=URL.createObjectURL(new Blob([JSON.stringify(last)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='vertical-partition-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}catch(e){invalidate();o.textContent='RED: '+e.message}};return p}
+},referenceMassRatio:last.referenceMassRatio,totalMassT:last.totalMassT,byClass:last.byClass,rows:last.rows.map(({parts,...r})=>({...r,parts:parts.length})),scope:last.scope,...vertical69j.locks},null,2);download.disabled=false}catch(e){o.textContent='RED: '+e.message}};download.onclick=()=>{try{if(!last||last.modelHash!==hash65a(center65a.canonical(M))||last.inputHash!==hash65a(center65a.canonical(JSON.parse(ta.value))))throw Error('Proje veya girdi değişti');let u=URL.createObjectURL(new Blob([JSON.stringify(last)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='vertical-condensation-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}catch(e){invalidate();o.textContent='RED: '+e.message}};return p}
 
 
 // A physical member is indivisible. Coincidence in XYZ is not a connection.
@@ -7036,5 +7044,277 @@ const verticalPartition69j=(()=>{
     }catch(e){return {...out,systems:[],status:'BLOCKED',reason:e.message}}
   }
   return {assemble,run};
+})();
+
+// Both sides must use the same global constraint basis, including crossing MPCs.
+function projectSides69j(d,sides,retained) {
+  const {fullDofs:n,reducedDofs:nr} = d;
+  const check = (ok,msg) => {if (!ok) throw Error('İzdüşüm: '+msg)};
+  const index = i => Number.isInteger(i) && i>=0 && i<nr;
+  const keep = new Set(retained);
+  check(keep.size && keep.size===retained.length && retained.every(index),'Yerel DOF listesi');
+  check(d.T.length===n && nr>0 && nr<=n,'Dönüşüm boyutu');
+  const T = d.T.map(row=>{
+    const t = new Map(row);
+    check(t.size===row.length && row.every(([i,v])=>index(i)&&Number.isFinite(v)),'MPC satırı');
+    return t;
+  });
+  function side(b) {
+    check([b.mass,b.G,b.Q].every(v=>v.length===n),'Tam vektör boyutu');
+    const upper = [];
+    for (const [key,v] of b.K) {
+      check(Number.isSafeInteger(key)&&key>=0&&key<n*n&&Number.isFinite(v),'Rijitlik girdisi');
+      if (v!==0) upper.push([Math.floor(key/n)+1,key%n+1,v]);
+    }
+    const K = sparse63eRows(rigid68ur.project(n,T,upper).upper,nr);
+    const M = Array.from({length:nr},()=>new Map());
+    const G = new Float64Array(nr), Q = new Float64Array(nr);
+    for (let i=0;i<n;i++) {
+      const m = b.mass[i];
+      check(Number.isFinite(m)&&m>=0&&Number.isFinite(b.G[i])&&Number.isFinite(b.Q[i]),'Kütle/yük');
+      for (const [j,c] of T[i]) {
+        G[j] += c*b.G[i];
+        Q[j] += c*b.Q[i];
+        if (m) for (const [k,h] of T[i]) if (j<=k) {
+          const value = (M[j].get(k)??0)+m*c*h;
+          M[j].set(k,value);
+          M[k].set(j,value);
+        }
+      }
+    }
+    return {K,M,G,Q};
+  }
+  const local = side(sides.local), external = side(sides.external), errors = {K:0,M:0};
+  for (const key of ['K','M']) {
+    const ref = sparse63eRows(d[key],nr);
+    for (let i=0;i<nr;i++) {
+      const a=local[key][i], b=external[key][i], r=ref[i];
+      for (const j of new Set([...a.keys(),...b.keys(),...r.keys()])) {
+        const x=a.get(j)??0, y=b.get(j)??0, z=r.get(j)??0;
+        check(!x || (keep.has(i)&&keep.has(j)),key+' yerel kapsam dışı');
+        const err=Math.abs(x+y-z)/Math.max(1,Math.abs(z),Math.abs(x+y));
+        check(err<1e-7,key+' toplam farkı '+err);
+        errors[key]=Math.max(errors[key],err);
+      }
+    }
+  }
+  for (const key of ['G','Q']) for (let i=0;i<nr;i++) {
+    check(Number.isFinite(local[key][i])&&Number.isFinite(external[key][i]),key+' taşması');
+    check(keep.has(i)||local[key][i]===0,key+' yerel kapsam dışı');
+  }
+  return {local,external,errors};
+}
+
+// Solve T' diag(m) T x = T' diag(m_local) rZ in the compatible range.
+// Null-space components of x do not change f'x. No artificial rotational mass.
+function verticalMassBound69j(d,local) {
+  const check=(ok,msg)=>{if(!ok) throw Error('Kısıtlı kütle: '+msg)};
+  const {reducedDofs:n,T,fullMassDiagonal:g}=d;
+  const finite=Number.isFinite, vec=()=>new Float64Array(n);
+  check(Number.isInteger(n)&&n>0&&n<=12000&&T.length===g.length&&g.length<=100000&&
+    local.mass.length===g.length,'Boyut');
+  const b=vec(),diag=vec(),rows=[];
+  let upper=0,work=0;
+  for(let i=0;i<T.length;i++){
+    const w=g[i],m=local.mass[i],row=T[i];
+    check(finite(w)&&finite(m)&&m>=0&&m<=w*(1+1e-8),'Kütle aidiyeti');
+    const z=(d.translationAxes?d.translationAxes[i]:i%6)===2;
+    if(z&&m)upper+=m*(m/w);
+    const used=new Set();
+    for(const [j,c] of row){
+      check(Number.isInteger(j)&&j>=0&&j<n&&!used.has(j)&&finite(c),'Dönüşüm');
+      used.add(j);
+      diag[j]+=w*c*c;
+      if(z)b[j]+=m*c;
+      check(++work<=2000000,'Dönüşüm sınırı');
+    }
+    if(w&&row.length)rows.push([w,row]);
+  }
+  check(finite(upper)&&upper>0,'Yerel Z kütlesi');
+  for(let j=0;j<n;j++)
+    check(finite(diag[j])&&finite(b[j])&&(diag[j]>0||b[j]===0),'Sıfır köşegen');
+  const dot=(x,y)=>x.reduce((s,v,j)=>s+v*y[j],0);
+  const apply=x=>{
+    work+=12*n;
+    check(work<=30000000,"Vektör işlem sınırı");
+    const y=vec();
+    for(const [w,row] of rows){
+      work+=2*row.length;
+      check(work<=30000000,'İşlem sınırı');
+      let t=0;
+      for(const [j,c] of row)t+=c*x[j];
+      for(const [j,c] of row)y[j]+=c*(w*t);
+    }
+    return y;
+  };
+  const scale=r=>r.map((v,j)=>diag[j]?v/diag[j]:0);
+  const x=vec(), norm=Math.sqrt(dot(b,b));
+  check(finite(norm)&&(norm>0||b.every(v=>v===0)),'Yük normu');
+  let r=b.slice(),p=scale(r),rho=dot(r,p),iterations=0;
+  const initial=rho;
+  while(norm){
+    check(iterations<Math.min(1200,4*n+10)&&finite(rho)&&rho>0,'Yakınsama');
+    const q=apply(p),den=dot(p,q);
+    check(den>0&&finite(den),'Kütle yönü');
+    const alpha=rho/den;
+    for(let i=0;i<n;i++){x[i]+=alpha*p[i];r[i]-=alpha*q[i]}
+    iterations++;
+    const z=scale(r),next=dot(r,z);
+    if(next<=initial*1e-20&&Math.sqrt(dot(r,r))<=norm*1e-9)break;
+    for(let i=0;i<n;i++)p[i]=z[i]+(next/rho)*p[i];
+    rho=next;
+  }
+  const err=apply(x).map((v,j)=>v-b[j]);
+  const residual=Math.sqrt(dot(err,err))/(norm||1),estimateT=dot(b,x);
+  check(residual<=1e-8&&finite(estimateT)&&estimateT>=0&&estimateT<=upper*(1+1e-7),'Artık veya üst sınır');
+  return {estimateT,residual,iterations,designAllowed:false};
+}
+
+// Unshifted global eigenvectors must be orthonormal under the global mass.
+// f = M_local r_z. For an unrestricted basis the squared projections sum
+// to f' M_global^+ f. Constraints can lower this value further.
+function verticalCoverage69j(local,modes,fullMassDiagonal=null){
+  const check=(ok,msg)=>{if(!ok)throw Error('Düşey katılım: '+msg)};
+  const finite=Number.isFinite, mass=local?.mass;
+  const vector=v=>Array.isArray(v)||v instanceof Float64Array;
+  check(vector(mass)&&mass.length>0&&mass.length%6===0,'Altı serbestlikli düğüm dizisi');
+  check(Array.isArray(modes)&&modes.length>0,'Mod dizisi');
+  const n=mass.length, size=modes[0]?.fullVector?.length;
+  check(size>=n,'Eksik fiziksel serbestlik');
+  const known=fullMassDiagonal!==null;
+  if(known)check(vector(fullMassDiagonal)&&fullMassDiagonal.length===size,'Global kütle boyutu');
+  let referenceMassT=0, upperBoundT=0;
+  for(let i=0;i<size;i++){
+    const m=i<n?mass[i]:0, g=known?fullMassDiagonal[i]:m;
+    check(finite(m)&&m>=0&&finite(g)&&g>=0&&m<=g*(1+1e-8),'Kütle aidiyeti');
+    if(i<n&&i%6===2&&m>0){
+      referenceMassT+=m;
+      upperBoundT+=m*(m/g);
+    }
+  }
+  check(finite(referenceMassT)&&referenceMassT>0&&finite(upperBoundT)&&upperBoundT>0,'Yerel Z kütlesi');
+  let capturedMassT=0;
+  const rows=[];
+  for(const [j,q] of modes.entries()){
+    const v=q?.fullVector;
+    check(vector(v)&&v.length===size,'Mod boyutu');
+    let gamma=0,norm=0;
+    for(let i=0;i<size;i++){
+      check(finite(v[i]),'Mod bileşeni');
+      if(i<n&&i%6===2)gamma+=mass[i]*v[i];
+      if(known)norm+=fullMassDiagonal[i]*v[i]*v[i];
+    }
+    if(known){
+      check(Math.abs(norm-1)<1e-5,'Global mod normalizasyonu');
+      for(let k=0;k<j;k++){
+        let dot=0;
+        for(let i=0;i<size;i++)dot+=fullMassDiagonal[i]*v[i]*modes[k].fullVector[i];
+        check(Math.abs(dot)<1e-5,'Global mod dikliği');
+      }
+    }
+    const effectiveMassT=gamma*gamma;
+    capturedMassT+=effectiveMassT;
+    check(finite(capturedMassT)&&capturedMassT<=upperBoundT*(1+1e-5),'Katılım üst sınırı');
+    rows.push({mode:j+1,gamma,effectiveMassT,referenceRatio:effectiveMassT/referenceMassT});
+  }
+  return {referenceMassT,capturedMassT,referenceRatio:capturedMassT/referenceMassT,
+    upperBoundT,constrainedBoundT:null,globalMassChecked:known,modes:rows,
+    scope:'Yerel Z yükünün global modlara izdüşümü. Payda fiziksel yerel kütledir. Kısıtlı erişilebilir kütle ve yerel mod yeterliliği doğrulanmadı.',
+    designAllowed:false,realDesignAllowed:false,dynamicDesignAllowed:false,rcDesignAllowed:false,
+    combinationTransferAllowed:false,fullShiftAuthorized:false,adequacyConfirmed:false,
+    impedanceConfirmed:false,localAdequacyConfirmed:false};
+}
+
+// S_RR u and condensed load vectors, without forming a dense interface matrix.
+const verticalCondensation69j=(()=>{
+  const locks={designAllowed:false,realDesignAllowed:false,rcDesignAllowed:false,
+    dynamicDesignAllowed:false,combinationTransferAllowed:false,
+    localAdequacyConfirmed:false,impedanceConfirmed:false};
+  const need=(v,m)=>{if(!v)throw Error(m)};
+  function probe({local,external},retained,u,hz){
+    const n=external.K.length,w2=(2*Math.PI*hz)**2;
+    need(n>0&&n<=12000&&hz>=0&&Number.isFinite(w2),'Boyut veya frekans');
+    const set=new Set(retained),E=[],idx=new Map();
+    need(set.size===retained.length&&u.length===set.size&&u.some(x=>x!==0)&&
+      u.every(Number.isFinite)&&retained.every(i=>Number.isInteger(i)&&i>=0&&i<n),'Deneme vektörü');
+    for(let i=0;i<n;i++)if(!set.has(i)){idx.set(i,E.length);E.push(i)}
+    need(E.length,'Dış koordinat yok');
+    const mul=(side,x)=>{
+      const k=sparse63eMV(side.K,x),m=sparse63eMV(side.M,x);
+      return k.map((v,i)=>v-w2*m[i]);
+    };
+    const scale=E.map(i=>{
+      const k=external.K[i].get(i);
+      need(k>0&&Number.isFinite(k),'Dış rijitlik');
+      return 1/Math.sqrt(k);
+    });
+    const A=E.map((i,p)=>{
+      const row=new Map();
+      for(const [B,c] of [[external.K,1],[external.M,-w2]])
+        for(const [j,v] of B[i])if(idx.has(j)){
+          const q=idx.get(j);
+          row.set(q,(row.get(q)??0)+scale[p]*v*c*scale[q]);
+        }
+      return row;
+    });
+    const factor=contact61rFactor(A,0,{work:0,limit:60000000,stored:0,factors:0,peak:0});
+    need(factor,'Dış blok pozitif tanımlı değil veya rezonansa yakın');
+    let residual=0;
+    // Return b_R - D_RE D_EE^-1 b_E. Reuse one factor for action, G and Q.
+    function eliminate(b){
+      const z=contact61rBack(factor,Float64Array.from(E,(i,j)=>scale[j]*b[i]));
+      need(z,'Dış çözüm');
+      const x=new Float64Array(n);
+      E.forEach((i,j)=>x[i]=z[j]*scale[j]);
+      const y=mul(external,x);
+      const err=Math.hypot(...E.map(i=>b[i]-y[i]))/Math.max(1e-14,Math.hypot(...E.map(i=>b[i])));
+      need(err<1e-6,'Dış denge hatası');
+      residual=Math.max(residual,err);
+      return retained.map(i=>b[i]-y[i]);
+    }
+    const x=new Float64Array(n),pick=v=>retained.map(i=>v[i]);
+    retained.forEach((i,j)=>x[i]=u[j]);
+    const result={localAction:pick(mul(local,x)),externalAction:eliminate(mul(external,x)),
+      localG:pick(local.G),localQ:pick(local.Q),externalG:eliminate(external.G),externalQ:eliminate(external.Q)};
+    need(Object.values(result).every(a=>a.every(Number.isFinite)),'Sonlu olmayan sonuç');
+    return {...locks,...result,hz,u,residual,status:'CHECKED'};
+  }
+  function run(a,source,sub,modes){
+    const systems=[],out={...locks,systems,skipped:sub.systems.slice(4).map(s=>s.seed)};
+    if(!sub.systems.length)return {...out,status:'NO_CANDIDATE'};
+    try{
+      const d=modal69e.prepare(a.r,a.m),loads=partitionLoads69j(a,source);
+      const nodes=new Map(a.m.nodes.map(n=>[n.id,n]));
+      for(const sys of sub.systems.slice(0,4)){
+        const sides=verticalPartition69j.assemble(a,loads,sys);
+        const keep=new Set(),v=new Map();
+        for(const id of sys.nodeIds)for(const i of nodes.get(id).dofs)
+          for(const [j,c] of d.T[i-1])if(c){
+            keep.add(j);
+            if(d.translationAxes[i-1]===2)v.set(j,(v.get(j)??0)+c);
+          }
+        const retained=[...keep].sort((a,b)=>a-b),u=retained.map(i=>v.get(i)??0);
+        const projected=projectSides69j(d,sides,retained);
+        const cases=[0,0.5].map(hz=>{
+          try{return probe(projected,retained,u,hz)}
+          catch(e){return {...locks,hz,status:'BLOCKED',reason:e.message}}
+        });
+        const coverage=modes?verticalCoverage69j(sides.local,modes,d.fullMassDiagonal):null;
+        if(coverage){
+          try{
+            const bound=verticalMassBound69j(d,sides.local);
+            need(coverage.capturedMassT<=bound.estimateT*(1+1e-5)+1e-10,'Kısıtlı izdüşüm aşıldı');
+            coverage.bound=bound;
+            coverage.constrainedBoundT=bound.estimateT;
+            coverage.constrainedRatio=bound.estimateT>0?coverage.capturedMassT/bound.estimateT:null;
+            coverage.scope='Yerel Z yükünün mevcut global modlara izdüşümü. Kısıtlı kütle tahminidir. Yeterlilik kararı verilmez.';
+          }catch(e){coverage.bound={...locks,status:'BLOCKED',reason:e.message}}
+        }
+        systems.push({seed:sys.seed,retained,errors:projected.errors,cases,coverage});
+      }
+      return {...out,status:systems.every(s=>s.cases.every(c=>c.status==='CHECKED'))?'CHECKED':'BLOCKED'};
+    }catch(e){return {...out,systems:[],status:'BLOCKED',reason:e.message}}
+  }
+  return {probe,run};
 })();
 </script></html>

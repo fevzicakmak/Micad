@@ -1,5 +1,8 @@
 name: Vertical physical partition
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [development, main]
+  workflow_dispatch:
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -13,7 +16,7 @@ jobs:
       - working-directory: v69j-vertical-partition
         run: |
           python build.py
-          cmp index.html ../01_Guncel_Uygulama/index.html
+          git diff --exit-code -- index.html
           python test.py
           python safety.py
           python regression.py R1 L1 R5 W2-equal W2-centered W2-offset
