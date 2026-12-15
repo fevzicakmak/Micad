@@ -1,6 +1,6 @@
-# v0.69j-vertical-condensation
-Dış dinamik tepki ve ayrı G/Q katkıları, ortak MPC dönüşümü, yerel Z uyarısının global modlara izdüşümü ve kısıtlı kütle tahmini eklendi. Doğrulanmamış sonuçlar tasarıma aktarılamaz.
+# v0.69j-vertical-ritz
+Yerel düşey uyarı için 8, 16 ve 32 vektörlü Ritz tanısı. Altı sentetik referansta seçilen birer kirişle 36 statik ve düşük frekanslı skaler kontrol geçti. Sayısal artık sınırını sağlayanların en yakın tam çözüm periyoduna en büyük bağıl farkı 1,60e-11 altında.
 
-Altı sentetik modelde seçilen kirişlerle 12 frekans ve 24 yük çözümü geçti. Tam sistemle en büyük bağıl yer değiştirme farkı 1,63e-11. 18 kütle karşılaştırmasında en büyük normalize fark 4,56e-12. Dokuz analitik kontrol, yedi olumsuz durum, altı global regresyon ve dört panel testi geçti. Long örneğinde on modla fiziksel yerel kütlenin %77,83 ve kısıtlı referansın %83,33 kadarı temsil edildi. Bu oranlar yeterlilik onayı değildir.
+Açık hata ölçütü: 8 vektörlü deneylerde 43/48, 16 vektörde 63/96 ve 32 vektörde 116/192 yaklaşık vektör artık sınırını sağlamadı. 32 vektörle sınırı sağlayanların fiziksel kütleye katkısı modele göre %13,48–71,81. Long modelinde iki doğal adayda 32 vektörün 16'sı sınırı sağladı. Kısıtlı referansa katkıları yaklaşık %91,68. Paydalar farklıdır. Yerel mod yeterliliği açık ve tasarıma aktarım kapalı.
 
-Düşey yerel mod yakınsaması, standart teyidi, gerçek proje ve fiziksel cihaz testleri açık. Ön sürüm.
+Üç analitik durum, sekiz geçersiz girdi, altı global regresyon ve dört mobil Chromium panel denetimi geçti. Gerçek kullanıcı projesi, ideCAD eş model, fiziksel iOS ve tam mevzuat doğrulaması yapılmadı. Deneysel ön sürüm.

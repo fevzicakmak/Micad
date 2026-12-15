@@ -75,3 +75,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-condensation
 - [x] Ortak MPC dönüşümü, dış dinamik tepki ve yük yoğunlaştırması, kısıtlı kütle tahmini ve tam sistem denetimleri.
 - [ ] Yerel Z uyarısına özel Ritz çözümü ve mod yakınsaması. Ardından istasyon kuvveti ve birleşim denetimleri. Tasarım kilitli.
+
+## v0.69j-vertical-ritz
+- [x] Yerel Z Ritz tanısı, kısıtlı referans, 8/16/32 vektör karşılaştırması ve tam spektrum periyot denetimi.
+- [ ] 32 vektörlü altı deneyde 116/192 vektörün artığı yüksek. Tam spektrumda eksik kütle ve mod kümelerini incele, hedefli yakınsama ve istasyon duyarlılığını doğrula. Yeterlilik ve tasarım kilitli.

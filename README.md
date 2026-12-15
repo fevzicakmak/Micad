@@ -1,7 +1,7 @@
 # MiniCad MASTER — 15.12.2026
 
-Geliştirme sürümü v0.69j-vertical-condensation. Tasarım ve App Store yayını kilitli.
-Aktif kaynak `v69j-vertical-condensation/index.html`, kopya `01_Guncel_Uygulama/index.html`. Bütünlük için VERTICAL_CONDENSATION_SHA256SUMS.txt kullanılır.
+Geliştirme sürümü v0.69j-vertical-ritz. Tasarım ve App Store yayını kilitli.
+Aktif kaynak `v69j-vertical-ritz/index.html`, kopya `01_Guncel_Uygulama/index.html`. Bütünlük için VERTICAL_RITZ_SHA256SUMS.txt kullanılır.
 
 ## Devir
 Bu paket kısmi MASTER güncellemesidir. AGENTS.md, MASTER_PLAN.md, MiniCad_MASTER_DEVIR.md, ACIK_KONULAR.md ve Son_Teknik_Surum_Kaydi.md ile başlayın. Özgün manifesto, TALIMATLAR.md, kontrol matrisi, tam Git geçmişi ve eski sohbetler bu pakette yoktur. Aşağıdaki eski sürüm kayıtları tarihî bağlam sağlar.
