@@ -84,3 +84,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-stations
 - [x] Yerel birim Z ivmesiyle statik çubuk uç kuvvetleri, tam çözüm ve 8/10/16/32/64/128 mod duyarlılığı.
 - [ ] On global modla en büyük fark %120,95. Düşey mod kümelerinin hedefli çözümü, artık ve istasyon kuvveti yakınsaması, bağımsız spektrum örneği ve normatif kapsam teyidi gerekiyor. Bu sonuçlardan yük birleşimi veya donatı talebi üretme.
+
+## v0.69j-vertical-frequency · çevrimdışı inceleme
+- [x] Altı modelde 0,5/1/2 Hz harmonik uç kuvvetleri ve statik artık duyarlılığı. 18 tam spektrum karşılaştırması geçti. Uygulama sürümü vertical-stations.
+- [ ] Yakın mod kümeleri, sönümlü tepki, rezonans çevresi, farklı yük biçimleri ve bağımsız eş model teyidi. Statik artık deneyi spektrum veya tasarıma uygulanmayacak.

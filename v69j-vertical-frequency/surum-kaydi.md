@@ -1,0 +1,2 @@
+# v0.69j-vertical-frequency
+Çevrimdışı çalışma sürümü. Aktif uygulama v0.69j-vertical-stations olarak korunur. 18 harmonik deneyde tam pozitif spektrum ile doğrudan sistemin normalize uç kuvveti farkı en çok 2,57e-11 oldu. Kesilmiş modal yanıt büyük farklar gösterdi. 2 Hz'de statik artık ekleme deneyinde bile 32 modla %1,41 fark görüldü. Üretime veya tasarıma aktarım yok. Kaynak, sınırlar ve tekrar komutu bu dizindeki README.md dosyasındadır.

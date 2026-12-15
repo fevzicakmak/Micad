@@ -1,0 +1,22 @@
+name: Vertical harmonic reference
+on:
+  push:
+    branches: [development, main]
+    paths: ['v69j-vertical-frequency/**','v69j-vertical-stations/**','v68t/**','v68tc/**','.github/workflows/vertical-frequency.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy scipy playwright
+      - name: Run reference sweep
+        run: |
+          export CHROMIUM_PATH=$(command -v google-chrome || true)
+          if [ -z "$CHROMIUM_PATH" ]; then python -m playwright install --with-deps chromium; fi
+          python -B v69j-vertical-frequency/study.py
