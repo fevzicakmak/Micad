@@ -104,3 +104,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-expand
 - [x] İsteğe bağlı 42 modlu ek çözüm, açık son küme dışlanarak çubuk uç farkları ve altı tam spektrum denetimi.
 - [ ] W2-equal %7,35, R5 %2,81 fark sürüyor. Daha geniş modal taban, mobil işlem süresi, iptal ve eksik mod etkisi incelenmeli. Tasarım aktarımı kapalı.
+
+## v0.69j-vertical-tail
+- [x] 48 modlu ek çözüm, tam referansa göre tüm kapalı grup sonları taraması ve CQC uç kuvveti denetimi. W2-equal %0,104 ve R5 %0,096.
+- [ ] Mobil arka plan çözümü, iptal ve bellek bütçesi. Yeni yapılarda eksik modları tam spektruma erişmeden sınırlama, yerel yeterlilik ve bağımsız eş model teyidi. Tasarım izni yok.

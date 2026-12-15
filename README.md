@@ -1,7 +1,7 @@
 # MiniCad MASTER — 15.12.2026
 
-Geliştirme sürümü v0.69j-vertical-expand. Tasarım ve App Store yayını kilitli.
-Aktif kaynak `v69j-vertical-expand/index.html`, kopya `01_Guncel_Uygulama/index.html`. Bütünlük için VERTICAL_EXPAND_SHA256SUMS.txt kullanılır.
+Geliştirme sürümü v0.69j-vertical-tail. Tasarım ve App Store yayını kilitli.
+Aktif kaynak `v69j-vertical-tail/index.html`, kopya `01_Guncel_Uygulama/index.html`. Bütünlük için VERTICAL_TAIL_SHA256SUMS.txt kullanılır.
 
 ## Devir
 Bu paket kısmi MASTER güncellemesidir. AGENTS.md, MASTER_PLAN.md, MiniCad_MASTER_DEVIR.md, ACIK_KONULAR.md ve Son_Teknik_Surum_Kaydi.md ile başlayın. Özgün manifesto, TALIMATLAR.md, kontrol matrisi, tam Git geçmişi ve eski sohbetler bu pakette yoktur. Aşağıdaki eski sürüm kayıtları tarihî bağlam sağlar.
