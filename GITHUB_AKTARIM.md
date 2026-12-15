@@ -1,3 +1,6 @@
+# Güncel durum
+Özel fevzicakmak/MiniCad-MASTER deposu etkin. Varsayılan dal development. Geçmiş, doğrulanmış integration ZIP anlık görüntüsüyle başlar. Aşağıdaki eski kurulum adımlarını tekrarlamayın. Özgün bundle zinciri bulunursa ayrı dalda karşılaştırın.
+
 # GitHub aktarımı
 Özel, boş `fevzicakmak/MiniCad-MASTER` deposu önerilir. https://github.com/new üzerinden oluştur; README, lisans veya gitignore ekleme. Önceki GitHub sorgusu 404 döndürdü; uzaktan aktarım yapılmadı.
 

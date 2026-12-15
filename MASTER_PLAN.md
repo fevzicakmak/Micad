@@ -66,3 +66,8 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-impedance
 - [x] MPC sonrası global dinamik yoğunlaştırma, dış denge, tam sistem geri çözümü ve panel deneyi.
 - [ ] Sonraki aşamada yerel ve dış eleman K, M ve yük katkılarının aidiyetini ayır. Toplamları global sistemle karşılaştır. Dış yükü ve bağ dönüşümlerini doğrulamadan bağımsız empedans kullanma. Ardından yerel mod yakınsaması ve yeterlilik. Tasarım aktarımı kilitli.
+
+## v0.69j-vertical-partition
+- [x] Özel GitHub deposuna development dalı ve sürüm etiketleri aktarıldı. Önceki erişim engeli giderildi. Tam eski MASTER geçmişi ve manifesto hâlâ eksik.
+- [x] Fiziksel katkılar MPC öncesinde ayrıldı ve global toplamlarla karşılaştırıldı.
+- [ ] Sırada ortak T dönüşümünde dış yük ve dinamik rijitlik yoğunlaştırması, tam sistem karşılaştırması, ardından yerel mod yeterliliği var. Tasarım kilitli.

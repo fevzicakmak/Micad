@@ -1,6 +1,6 @@
-# v0.69j-vertical-impedance
-Düşey tanı paneline 0 ve 0,5 Hz için otomatik yoğunlaştırılmış tepki deneyi eklendi. Kaynak ve yöntem v69j-vertical-impedance/README.md içinde. İlk dört aday işlenir. Dış blok pozitif tanımlı olmadığında ilgili deneme engellenir. Tasarım izinleri kapalıdır.
+# v0.69j-vertical-partition
+Aktif proje için fiziksel üye bazında yerel ve dış rijitlik, yay, yük ve kütle ayrıştırması eklendi. Sonuçlar tanı panelinde ve JSON içinde görülebilir. Tasarım izinleri kapalıdır.
 
-Altı sentetik referansın her birinde bir kiriş test için aday seçildi. 12 SciPy dış blok karşılaştırması ve 12 tam sistem geri çözümü geçti. 27 kapalı form, 18 geçersiz veya desteklenmeyen durum kontrolü geçti. Altı global modal regresyon, 11 aktarım ve 6 sınıflama kontrolü geçti. Mobil Chromium paneli R1, L1, R5 ve Long ile sınandı. Long iki doğal adayda ayrı ayrı 937 dış koordinat içerdi. Yerel dosya URL erişimi ortamda engellendiğinden analitik tarayıcı testi HTML içeriği yüklenerek yapıldı.
+Altı sentetik modelde seçilen birer test kirişi ve bir ek eşdeğer yükleme kontrolü geçti. Yedi hatalı veri reddedildi. Altı global modal regresyon ve dört mobil Chromium panel testi geçti. Long modelinde iki doğal adayın her biri 94 yerel ve 354 dış parçaya ayrıldı. Ayrıntılar v69j-vertical-partition dizininde.
 
-Dış sisteme özgü empedans ayrımı, kesilen bağlardaki yükler, yerel mod yeterliliği, tam normatif doğrulama ve fiziksel cihaz testleri açık. Bu aşama üretim tasarımına aktarılamaz. GitHub özel deposuna hâlâ erişilemiyor. Uzak CI çalıştırılmadı.
+Gerçek kullanıcı projesi, standartların tam kontrolü, ideCAD eş model, fiziksel iOS ve tüm geçmiş regresyonlar açık. Sonraki aşama ortak MPC dönüşümünde ayrık katkıların ve dış yükün yoğunlaştırılmasıdır. Bu sürüm deneysel ön sürümdür.
