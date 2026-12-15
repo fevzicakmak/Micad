@@ -26,7 +26,7 @@ jobs:
       - working-directory: v69j-vertical-budget
         run: |
           python build.py
-          cmp index.html ../01_Guncel_Uygulama/index.html
+          git diff --exit-code -- index.html
           node package_test.cjs
           python limits_test.py
           python worker_test.py

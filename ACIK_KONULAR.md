@@ -84,3 +84,6 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-budget
 - [x] Süre ve çıktı boyutu denetimi, parçalı JSON, erken iptal ve gecikmiş mesajların reddi.
 - [ ] Fiziksel iOS üzerinde tepe bellek ve süre kalibrasyonu, büyük projelerde modal kapsam, eksik mod ve istasyon yeterliliği. Tasarım kilitli.
+
+## v0.69j-vertical-review
+Eksik mod sınırı, işaretli yatay ve düşey istasyon eşlemesi, fiziksel iOS ve bağımsız eş model teyidi bekliyor.

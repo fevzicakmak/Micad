@@ -1,4 +1,7 @@
-# v0.69j-vertical-budget
-Aktif düşey analizde süre göstergesi ve 180 saniyelik süre denetimi, proje değiştiğinde veya panel kapatıldığında erken iptal, parçalı JSON üretimi ve 64 MiB çıktı sınırı eklendi. Bu sınırlar deneysel uygulama tercihidir. Fiziksel cihaz RAM ölçümü değildir.
+## MiniCad 8 · v0.69j-vertical-review
 
-İlk derlemede betik metnindeki tırnak hatası, ilk zaman aşımı testinde eksik taklit olay dinleyicisi düzeltildi. Üç erken durdurma testi, 40.000 satırlık UTF-8 eşitlik ve sınır testi, Chromium ve WebKit Worker kontrolleri, dört mobil panel ve altı global regresyon geçti. Yerel WebKit önceden tamamlanmış Linux kitaplıklarıyla ve sistem ön kontrolü atlanarak çalıştırıldı. Gerçek iOS testi ve kesin tasarım yeterliliği açık.
+Aktif düşey analizde panel ve indirilen JSON artık her çubuk için altı uç kuvveti ve moment bileşenindeki değişimi gösteriyor. 48 mod seçildiğinde son üç kapalı frekans grubu geçişindeki en büyük mutlak istasyon farkı, son kapalı kesimdeki eleman tepe genliğine bölünür. Yerel Ritz durumu ayrıca verilir.
+
+Altı modelde 144 çubuk ve 864 bileşen bağımsız sayısal denetimden geçti. En yüksek bağıl değişim R5’te %2,87 oldu. Dört aktif panel senaryosu ve altı regresyon modeli geçti. Long örneğinde 2 Hz uyarlamalı kontrolü engelli, Ritz yeterliliği çözümsüz kaldı.
+
+%1 inceleme eşiği yönetmelik ölçütü değildir. Küçük değişim eksik mod etkisini sınırlamaz. İşaretli istasyon kuvvetleri ve yatay etkilerle eşleme eksik olduğu için yeni raporda birleşim satırı üretilmez. Kesin tasarım ve donatı aktarımı kapalıdır. Fiziksel iOS cihazı, ideCAD eş modeli ve standart uygunluğu doğrulanmadı.
