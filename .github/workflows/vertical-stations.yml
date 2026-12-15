@@ -1,0 +1,28 @@
+name: Vertical frame-end diagnostics
+on:
+  push:
+    branches: [development, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy scipy playwright
+      - run: python -m playwright install --with-deps chromium
+      - working-directory: v69j-vertical-stations
+        run: |
+          python build.py
+          cmp index.html ../01_Guncel_Uygulama/index.html
+          python safety.py
+          python test.py
+          python regression.py R1 L1 R5 W2-equal W2-centered W2-offset
+          for id in Long R1 L1 R5; do python live.py "$id"; done
+          python verify_panel.py
