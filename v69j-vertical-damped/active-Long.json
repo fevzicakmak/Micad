@@ -1,0 +1,1492 @@
+{
+  "condensation": {
+    "status": "CHECKED",
+    "designAllowed": false,
+    "skipped": [],
+    "note": "G ve Q ayr\u0131 say\u0131sal denemelerdir. Yerel k\u00fctle oran\u0131 mod yeterlili\u011fini g\u00f6stermez.",
+    "systems": [
+      {
+        "seed": "0:5:R1-0-5",
+        "retained": 345,
+        "errors": {
+          "K": 1.2018082593569054e-16,
+          "M": 4.202274762171192e-16
+        },
+        "coverage": {
+          "referenceMassT": 49.8601969072007,
+          "capturedMassT": 38.806530499749336,
+          "referenceRatio": 0.7783068039617986,
+          "upperBoundT": 49.8601969072007,
+          "constrainedBoundT": 46.5707197366686,
+          "globalMassChecked": true,
+          "modes": [
+            {
+              "mode": 1,
+              "gamma": 1.3493674547952056e-11,
+              "effectiveMassT": 1.8207925280604912e-22,
+              "referenceRatio": 3.651795702791411e-24
+            },
+            {
+              "mode": 2,
+              "gamma": -8.768480353697067e-12,
+              "effectiveMassT": 7.688624771317143e-23,
+              "referenceRatio": 1.5420365839363079e-24
+            },
+            {
+              "mode": 3,
+              "gamma": 0.003917073690099944,
+              "effectiveMassT": 1.5343466293673194e-05,
+              "referenceRatio": 3.077297573098297e-07
+            },
+            {
+              "mode": 4,
+              "gamma": 5.579920481753207,
+              "effectiveMassT": 31.13551258268894,
+              "referenceRatio": 0.624456270011088
+            },
+            {
+              "mode": 5,
+              "gamma": -1.1930857255644238,
+              "effectiveMassT": 1.4234535485455877,
+              "referenceRatio": 0.02854889544850585
+            },
+            {
+              "mode": 6,
+              "gamma": -1.98843762636014e-14,
+              "effectiveMassT": 3.9538841939247477e-28,
+              "referenceRatio": 7.929940993381308e-30
+            },
+            {
+              "mode": 7,
+              "gamma": 0.09025995357768202,
+              "effectiveMassT": 0.008146859219845313,
+              "referenceRatio": 0.00016339404425153327
+            },
+            {
+              "mode": 8,
+              "gamma": -4.956008693712821e-11,
+              "effectiveMassT": 2.4562022172157064e-21,
+              "referenceRatio": 4.926178333766241e-23
+            },
+            {
+              "mode": 9,
+              "gamma": -8.41192197495455e-10,
+              "effectiveMassT": 7.076043131272326e-19,
+              "referenceRatio": 1.419176732182223e-20
+            },
+            {
+              "mode": 10,
+              "gamma": 2.4978795338904303,
+              "effectiveMassT": 6.239402165828674,
+              "referenceRatio": 0.12513793672819595
+            }
+          ],
+          "scope": "Yerel Z y\u00fck\u00fcn\u00fcn mevcut global modlara izd\u00fc\u015f\u00fcm\u00fc. K\u0131s\u0131tl\u0131 k\u00fctle tahminidir. Yeterlilik karar\u0131 verilmez.",
+          "designAllowed": false,
+          "realDesignAllowed": false,
+          "dynamicDesignAllowed": false,
+          "rcDesignAllowed": false,
+          "combinationTransferAllowed": false,
+          "fullShiftAuthorized": false,
+          "adequacyConfirmed": false,
+          "impedanceConfirmed": false,
+          "localAdequacyConfirmed": false,
+          "bound": {
+            "estimateT": 46.5707197366686,
+            "residual": 2.992423360322239e-13,
+            "iterations": 12,
+            "designAllowed": false
+          },
+          "constrainedRatio": 0.8332817426739072
+        },
+        "ritz": {
+          "designAllowed": false,
+          "realDesignAllowed": false,
+          "rcDesignAllowed": false,
+          "localAdequacyConfirmed": false,
+          "combinationTransferAllowed": false,
+          "dynamicDesignAllowed": false,
+          "steps": [
+            {
+              "count": 8,
+              "returned": 8,
+              "unresolved": 6,
+              "resolvedMassT": 31.13552792615516,
+              "resolvedRatio": 0.668564456426896,
+              "capturedMassT": 44.28536464370293,
+              "constrainedRatio": 0.9509272112200954,
+              "maxResidual": 0.6290583538050867,
+              "modes": [
+                {
+                  "periodS": 0.9287641810039745,
+                  "gamma": 0.003917073689931764,
+                  "residual": 1.1005679408952588e-09
+                },
+                {
+                  "periodS": 0.65369981334884,
+                  "gamma": 5.5799204817532,
+                  "residual": 1.4356666629371217e-10
+                },
+                {
+                  "periodS": 0.3098952410079965,
+                  "gamma": -1.1930857255674747,
+                  "residual": 5.828147232443082e-06
+                },
+                {
+                  "periodS": 0.2061819510403943,
+                  "gamma": -0.09026050423750602,
+                  "residual": 0.006167423639238414
+                },
+                {
+                  "periodS": 0.13126782129860362,
+                  "gamma": -2.4979847366206807,
+                  "residual": 0.010427799569771789
+                },
+                {
+                  "periodS": 0.08344325941561725,
+                  "gamma": -1.5601320528624714,
+                  "residual": 0.4381974571254193
+                },
+                {
+                  "periodS": 0.07294757010508592,
+                  "gamma": 1.2793231805619847,
+                  "residual": 0.6290583538050867
+                },
+                {
+                  "periodS": 0.03439819016302413,
+                  "gamma": 1.186435267213386,
+                  "residual": 0.5702245758593135
+                }
+              ]
+            },
+            {
+              "count": 16,
+              "returned": 16,
+              "unresolved": 9,
+              "resolvedMassT": 38.80653045465371,
+              "resolvedRatio": 0.8332817417055814,
+              "capturedMassT": 45.242641487948376,
+              "constrainedRatio": 0.9714825483430412,
+              "maxResidual": 0.5035775215204699,
+              "modes": [
+                {
+                  "periodS": 0.9375996076035641,
+                  "gamma": 2.6137700402488473e-12,
+                  "residual": 3.3463019636866116e-10
+                },
+                {
+                  "periodS": 0.9313320364714454,
+                  "gamma": -1.3035291596130705e-11,
+                  "residual": 1.9204349775987658e-10
+                },
+                {
+                  "periodS": 0.928764181007519,
+                  "gamma": 0.0039170736899322035,
+                  "residual": 3.816986966663388e-10
+                },
+                {
+                  "periodS": 0.6536998133488342,
+                  "gamma": 5.5799204817532075,
+                  "residual": 1.795830103992925e-12
+                },
+                {
+                  "periodS": 0.30989524100804633,
+                  "gamma": -1.1930857255647207,
+                  "residual": 9.663798488550234e-11
+                },
+                {
+                  "periodS": 0.2061820708981007,
+                  "gamma": -0.09025995358947018,
+                  "residual": 4.840179784981822e-11
+                },
+                {
+                  "periodS": 0.13126843427053286,
+                  "gamma": -2.497879524863079,
+                  "residual": 4.2610326919067945e-08
+                },
+                {
+                  "periodS": 0.09099518915527939,
+                  "gamma": -0.44200884983674094,
+                  "residual": 0.005161897101680576
+                },
+                {
+                  "periodS": 0.08580011103980635,
+                  "gamma": -0.5448650948722744,
+                  "residual": 0.023098652977502226
+                },
+                {
+                  "periodS": 0.07963106787848848,
+                  "gamma": 1.779640328193719,
+                  "residual": 0.022561043819660013
+                },
+                {
+                  "periodS": 0.07008704145741716,
+                  "gamma": 0.46894444276330755,
+                  "residual": 0.13884406359671375
+                },
+                {
+                  "periodS": 0.058832096935004886,
+                  "gamma": -0.21197907065712177,
+                  "residual": 0.4942923802431186
+                },
+                {
+                  "periodS": 0.04918313934026022,
+                  "gamma": 0.6446220215473885,
+                  "residual": 0.29956782250963976
+                },
+                {
+                  "periodS": 0.03696102594631328,
+                  "gamma": -0.7779227512461698,
+                  "residual": 0.3530757491346501
+                },
+                {
+                  "periodS": 0.026005944503829287,
+                  "gamma": 0.6499708703439168,
+                  "residual": 0.4135230933540791
+                },
+                {
+                  "periodS": 0.009213913589137228,
+                  "gamma": 1.033795934387398,
+                  "residual": 0.5035775215204699
+                }
+              ]
+            },
+            {
+              "count": 32,
+              "returned": 32,
+              "unresolved": 16,
+              "resolvedMassT": 42.69393561249985,
+              "resolvedRatio": 0.9167549020910607,
+              "capturedMassT": 46.13535230648737,
+              "constrainedRatio": 0.9906514773092838,
+              "maxResidual": 0.5486438490674098,
+              "modes": [
+                {
+                  "periodS": 0.9375996076101123,
+                  "gamma": 2.615097320548404e-12,
+                  "residual": 3.50763388521163e-10
+                },
+                {
+                  "periodS": 0.9313320364796982,
+                  "gamma": -1.303532526060816e-11,
+                  "residual": 2.3831007911294844e-10
+                },
+                {
+                  "periodS": 0.9287641810034709,
+                  "gamma": 0.003917073689932175,
+                  "residual": 4.4629304619850384e-10
+                },
+                {
+                  "periodS": 0.6536998133488462,
+                  "gamma": 5.579920481753203,
+                  "residual": 1.7712326435342016e-12
+                },
+                {
+                  "periodS": 0.30989524100804633,
+                  "gamma": -1.1930857255647203,
+                  "residual": 9.600899128005394e-11
+                },
+                {
+                  "periodS": 0.28716612390303664,
+                  "gamma": 3.9381692351625475e-14,
+                  "residual": 9.28826717385953e-12
+                },
+                {
+                  "periodS": 0.2061820708980917,
+                  "gamma": -0.09025995358946792,
+                  "residual": 1.374789939187257e-11
+                },
+                {
+                  "periodS": 0.18683458155812455,
+                  "gamma": -1.0654671589449549e-13,
+                  "residual": 5.057448401474868e-12
+                },
+                {
+                  "periodS": 0.15110863243528802,
+                  "gamma": -3.056582764671134e-14,
+                  "residual": 1.8723002773675817e-12
+                },
+                {
+                  "periodS": 0.1312684342705332,
+                  "gamma": -2.497879524863088,
+                  "residual": 1.3939305436563178e-10
+                },
+                {
+                  "periodS": 0.12172039502755269,
+                  "gamma": -1.4675066717373397e-13,
+                  "residual": 4.661548433296115e-08
+                },
+                {
+                  "periodS": 0.09099549397677113,
+                  "gamma": -0.44193931635437417,
+                  "residual": 7.215624948491494e-10
+                },
+                {
+                  "periodS": 0.0858098859182493,
+                  "gamma": -0.543528553982326,
+                  "residual": 2.834659708102562e-10
+                },
+                {
+                  "periodS": 0.07964281636193672,
+                  "gamma": 1.776243144070748,
+                  "residual": 6.192398404798735e-10
+                },
+                {
+                  "periodS": 0.07527361602881989,
+                  "gamma": -0.17404580009791235,
+                  "residual": 1.908828975907616e-09
+                },
+                {
+                  "periodS": 0.06959333395670918,
+                  "gamma": 0.45971715447891576,
+                  "residual": 4.378247824062121e-09
+                },
+                {
+                  "periodS": 0.05514718714893025,
+                  "gamma": -0.19479895181224818,
+                  "residual": 0.00010200262061278613
+                },
+                {
+                  "periodS": 0.05282492985830534,
+                  "gamma": -0.31483871553088216,
+                  "residual": 0.0005728168449802591
+                },
+                {
+                  "periodS": 0.049697154125556836,
+                  "gamma": -0.326804270597903,
+                  "residual": 0.005084512544673367
+                },
+                {
+                  "periodS": 0.046960018737522924,
+                  "gamma": -0.44384891724366304,
+                  "residual": 0.02412136228248841
+                },
+                {
+                  "periodS": 0.04481296342976973,
+                  "gamma": 0.035126887516894655,
+                  "residual": 0.5486438490674098
+                },
+                {
+                  "periodS": 0.04283821236292165,
+                  "gamma": 0.32222130443727987,
+                  "residual": 0.11322005647459422
+                },
+                {
+                  "periodS": 0.03836926250663111,
+                  "gamma": -0.33063784935786983,
+                  "residual": 0.22697464167116696
+                },
+                {
+                  "periodS": 0.03558537435875883,
+                  "gamma": 0.46495311727702077,
+                  "residual": 0.37225358548744386
+                },
+                {
+                  "periodS": 0.03351210638811814,
+                  "gamma": 0.519511531330283,
+                  "residual": 0.35443813370314126
+                },
+                {
+                  "periodS": 0.029487451304033328,
+                  "gamma": 0.29148897227003717,
+                  "residual": 0.3911438887189466
+                },
+                {
+                  "periodS": 0.025462159804083836,
+                  "gamma": -0.26094916595530193,
+                  "residual": 0.44372359839491166
+                },
+                {
+                  "periodS": 0.022055851785481282,
+                  "gamma": 0.4601454654676604,
+                  "residual": 0.24322060597335945
+                },
+                {
+                  "periodS": 0.015712591842300568,
+                  "gamma": 0.23379920975149995,
+                  "residual": 0.4698221537201783
+                },
+                {
+                  "periodS": 0.012267890552989253,
+                  "gamma": 0.3960385205390071,
+                  "residual": 0.4855627050526474
+                },
+                {
+                  "periodS": 0.007895138633798328,
+                  "gamma": -0.680939827734302,
+                  "residual": 0.4164621910118795
+                },
+                {
+                  "periodS": 0.0042022997413311315,
+                  "gamma": 1.1225446534641565,
+                  "residual": 0.3443004507343008
+                }
+              ]
+            }
+          ],
+          "status": "UNRESOLVED",
+          "scope": "Yerel Z y\u00fck\u00fcne \u00f6zel Ritz yakla\u015f\u0131m\u0131. Toplam izd\u00fc\u015f\u00fcm yak\u0131nsamayan vekt\u00f6rleri i\u00e7erir. resolvedRatio yaln\u0131z art\u0131k s\u0131n\u0131r\u0131n\u0131 ge\u00e7enleri sayar. Yakla\u015f\u0131k vekt\u00f6rler tasar\u0131m veya spektrum hesab\u0131nda kullan\u0131lmaz."
+        },
+        "damped": {
+          "designAllowed": false,
+          "realDesignAllowed": false,
+          "localAdequacyConfirmed": false,
+          "rcDesignAllowed": false,
+          "dynamicDesignAllowed": false,
+          "combinationTransferAllowed": false,
+          "status": "DIAGNOSTIC",
+          "cases": [
+            {
+              "ratio": 0.02,
+              "hz": 1.066553347381344,
+              "alpha": 0.15793848032429184,
+              "beta": 0.0024520199316977833,
+              "residual": 7.158936152665878e-12,
+              "status": "CHECKED"
+            },
+            {
+              "ratio": 0.02,
+              "hz": 1.5144566049794597,
+              "alpha": 0.15793848032429184,
+              "beta": 0.0024520199316977833,
+              "residual": 2.148525050038865e-11,
+              "status": "CHECKED"
+            },
+            {
+              "ratio": 0.02,
+              "hz": 1.5297541464438986,
+              "alpha": 0.15793848032429184,
+              "beta": 0.0024520199316977833,
+              "residual": 2.735002898983974e-11,
+              "status": "CHECKED"
+            },
+            {
+              "ratio": 0.02,
+              "hz": 1.5450516879083374,
+              "alpha": 0.15793848032429184,
+              "beta": 0.0024520199316977833,
+              "residual": 1.7369662126061998e-11,
+              "status": "CHECKED"
+            },
+            {
+              "ratio": 0.05,
+              "hz": 1.066553347381344,
+              "alpha": 0.3948462008107296,
+              "beta": 0.006130049829244458,
+              "residual": 3.517450154963037e-12,
+              "status": "CHECKED"
+            },
+            {
+              "ratio": 0.05,
+              "hz": 1.5144566049794597,
+              "alpha": 0.3948462008107296,
+              "beta": 0.006130049829244458,
+              "residual": 8.173714448364302e-12,
+              "status": "CHECKED"
+            },
+            {
+              "ratio": 0.05,
+              "hz": 1.5297541464438986,
+              "alpha": 0.3948462008107296,
+              "beta": 0.006130049829244458,
+              "residual": 1.0661996098494207e-11,
+              "status": "CHECKED"
+            },
+            {
+              "ratio": 0.05,
+              "hz": 1.5450516879083374,
+              "alpha": 0.3948462008107296,
+              "beta": 0.006130049829244458,
+              "residual": 9.056346276004681e-12,
+              "status": "CHECKED"
+            }
+          ],
+          "seed": "0:5:R1-0-5",
+          "scope": "Rayleigh s\u00f6n\u00fcm\u00fc. Frekanslar yakla\u015f\u0131k Ritz de\u011ferlerinden se\u00e7ildi. Birim ivme deneyi, tasar\u0131m kilitli."
+        },
+        "adaptive": {
+          "steps": [
+            {
+              "count": 8,
+              "returned": 8,
+              "cases": [
+                {
+                  "hz": 0.5,
+                  "residual": 1.1826495018279816e-12,
+                  "components": [
+                    {
+                      "name": "N",
+                      "peak": 83.56002897425266,
+                      "diff": 6.80699940858176e-12,
+                      "ratio": 8.146238688690737e-14
+                    },
+                    {
+                      "name": "Vy",
+                      "peak": 3.0545724267969248,
+                      "diff": 2.637889906509372e-13,
+                      "ratio": 8.635872842195157e-14
+                    },
+                    {
+                      "name": "Vz",
+                      "peak": 12.436291074194937,
+                      "diff": 7.958078640513122e-13,
+                      "ratio": 6.399077179068268e-14
+                    },
+                    {
+                      "name": "T",
+                      "peak": 1.1083029423932125,
+                      "diff": 8.164580123093401e-13,
+                      "ratio": 7.366740455875021e-13
+                    },
+                    {
+                      "name": "My",
+                      "peak": 33.5309183230648,
+                      "diff": 1.4210854715202004e-12,
+                      "ratio": 4.2381346607578084e-14
+                    },
+                    {
+                      "name": "Mz",
+                      "peak": 3.2293825366986524,
+                      "diff": 2.753353101070388e-13,
+                      "ratio": 8.525942869205883e-14
+                    }
+                  ],
+                  "error": 7.366740455875021e-13,
+                  "status": "CHECKED"
+                },
+                {
+                  "hz": 1,
+                  "residual": 2.1491078188682425e-12,
+                  "components": [
+                    {
+                      "name": "N",
+                      "peak": 132.71627942459412,
+                      "diff": 7.361222742474638e-12,
+                      "ratio": 5.546586126728402e-14
+                    },
+                    {
+                      "name": "Vy",
+                      "peak": 4.896236573336836,
+                      "diff": 3.2240876635114546e-13,
+                      "ratio": 6.584828194513089e-14
+                    },
+                    {
+                      "name": "Vz",
+                      "peak": 17.935475379669995,
+                      "diff": 1.0942358130705543e-12,
+                      "ratio": 6.100957961286487e-14
+                    },
+                    {
+                      "name": "T",
+                      "peak": 2.0277497411809824,
+                      "diff": 3.965716643961059e-13,
+                      "ratio": 1.9557229195607664e-13
+                    },
+                    {
+                      "name": "My",
+                      "peak": 50.27205869689249,
+                      "diff": 2.7888802378583932e-12,
+                      "ratio": 5.547575154368573e-14
+                    },
+                    {
+                      "name": "Mz",
+                      "peak": 5.136039765477139,
+                      "diff": 3.390621117205228e-13,
+                      "ratio": 6.601625516990596e-14
+                    }
+                  ],
+                  "error": 1.9557229195607664e-13,
+                  "status": "CHECKED"
+                },
+                {
+                  "hz": 2,
+                  "status": "BLOCKED",
+                  "reason": "Do\u011frudan dinamik \u00e7\u00f6z\u00fcm: Rezonans veya belirsiz dinamik pivot"
+                }
+              ],
+              "pass": false
+            }
+          ],
+          "limit": 0.01,
+          "selectedCount": null,
+          "designAllowed": false,
+          "realDesignAllowed": false,
+          "combinationTransferAllowed": false,
+          "dynamicDesignAllowed": false,
+          "rcDesignAllowed": false,
+          "localAdequacyConfirmed": false,
+          "seed": "0:5:R1-0-5",
+          "scope": "Yerel +Z birim ivme. Yaln\u0131z \u00fc\u00e7 s\u00f6n\u00fcms\u00fcz deneme frekans\u0131nda u\u00e7 kuvveti kontrol\u00fc. \u00d6zmod yeterlili\u011fi ve deprem tasar\u0131m\u0131 kilitli.",
+          "status": "BLOCKED"
+        },
+        "stations": {
+          "designAllowed": false,
+          "realDesignAllowed": false,
+          "rcDesignAllowed": false,
+          "dynamicDesignAllowed": false,
+          "localAdequacyConfirmed": false,
+          "combinationTransferAllowed": false,
+          "status": "DIAGNOSTIC",
+          "seed": "0:5:R1-0-5",
+          "count": 10,
+          "residual": 1.4207786983113271e-12,
+          "parts": 10,
+          "components": [
+            {
+              "name": "N",
+              "unit": "kN",
+              "reference": 74.1794038292233,
+              "maxDifference": 1.1624551367348488,
+              "normalized": 0.01567086113837025
+            },
+            {
+              "name": "Vy",
+              "unit": "kN",
+              "reference": 2.7029012337343863,
+              "maxDifference": 0.07693724492235443,
+              "normalized": 0.028464689705312053
+            },
+            {
+              "name": "Vz",
+              "unit": "kN",
+              "reference": 11.376755818568896,
+              "maxDifference": 0.5648162909517325,
+              "normalized": 0.04964651610346172
+            },
+            {
+              "name": "T",
+              "unit": "kNm",
+              "reference": 0.943145066489365,
+              "maxDifference": 0.241113875198381,
+              "normalized": 0.25564876895965805
+            },
+            {
+              "name": "My",
+              "unit": "kNm",
+              "reference": 30.313884918915797,
+              "maxDifference": 0.8897754974920531,
+              "normalized": 0.029352077434879855
+            },
+            {
+              "name": "Mz",
+              "unit": "kNm",
+              "reference": 2.8649516288109105,
+              "maxDifference": 0.10462829896653192,
+              "normalized": 0.036520092665563636
+            }
+          ],
+          "scope": "Yerel +Z 1 m/s\u00b2 statik birim ivme. Global mod toplam\u0131 ve do\u011frudan elastik I/J u\u00e7 kuvvetleri. Deprem talebi de\u011fildir."
+        },
+        "cases": [
+          {
+            "hz": 0,
+            "status": "CHECKED",
+            "residual": 3.110450767676326e-13
+          },
+          {
+            "hz": 0.5,
+            "status": "CHECKED",
+            "residual": 1.98693937213878e-13
+          }
+        ]
+      },
+      {
+        "seed": "0:7:R1-0-7",
+        "retained": 345,
+        "errors": {
+          "K": 1.4313232839113415e-16,
+          "M": 4.202274762171192e-16
+        },
+        "coverage": {
+          "referenceMassT": 49.8601969072007,
+          "capturedMassT": 38.8065304905937,
+          "referenceRatio": 0.7783068037781725,
+          "upperBoundT": 49.8601969072007,
+          "constrainedBoundT": 46.570719736668586,
+          "globalMassChecked": true,
+          "modes": [
+            {
+              "mode": 1,
+              "gamma": -1.3410493147816144e-11,
+              "effectiveMassT": 1.7984132646762374e-22,
+              "referenceRatio": 3.6069116775118764e-24
+            },
+            {
+              "mode": 2,
+              "gamma": 9.076197584299839e-12,
+              "effectiveMassT": 8.237736258925023e-23,
+              "referenceRatio": 1.652166812388851e-24
+            },
+            {
+              "mode": 3,
+              "gamma": -0.003917073690105262,
+              "effectiveMassT": 1.5343466293714854e-05,
+              "referenceRatio": 3.0772975731066525e-07
+            },
+            {
+              "mode": 4,
+              "gamma": 5.579920481753192,
+              "effectiveMassT": 31.13551258268878,
+              "referenceRatio": 0.6244562700110848
+            },
+            {
+              "mode": 5,
+              "gamma": 1.1930857255644867,
+              "effectiveMassT": 1.4234535485457376,
+              "referenceRatio": 0.02854889544850886
+            },
+            {
+              "mode": 6,
+              "gamma": 6.715255521788643e-14,
+              "effectiveMassT": 4.5094656722912865e-27,
+              "referenceRatio": 9.044219541860733e-29
+            },
+            {
+              "mode": 7,
+              "gamma": -0.0902599535988212,
+              "effectiveMassT": 0.008146859223661356,
+              "referenceRatio": 0.0001633940443280681
+            },
+            {
+              "mode": 8,
+              "gamma": -4.7277470133222366e-11,
+              "effectiveMassT": 2.235159182197733e-21,
+              "referenceRatio": 4.4828526978298715e-23
+            },
+            {
+              "mode": 9,
+              "gamma": -7.545129208919032e-10,
+              "effectiveMassT": 5.692897477928314e-19,
+              "referenceRatio": 1.1417719606129671e-20
+            },
+            {
+              "mode": 10,
+              "gamma": 2.497879532056985,
+              "effectiveMassT": 6.239402156669222,
+              "referenceRatio": 0.1251379365444933
+            }
+          ],
+          "scope": "Yerel Z y\u00fck\u00fcn\u00fcn mevcut global modlara izd\u00fc\u015f\u00fcm\u00fc. K\u0131s\u0131tl\u0131 k\u00fctle tahminidir. Yeterlilik karar\u0131 verilmez.",
+          "designAllowed": false,
+          "realDesignAllowed": false,
+          "dynamicDesignAllowed": false,
+          "rcDesignAllowed": false,
+          "combinationTransferAllowed": false,
+          "fullShiftAuthorized": false,
+          "adequacyConfirmed": false,
+          "impedanceConfirmed": false,
+          "localAdequacyConfirmed": false,
+          "bound": {
+            "estimateT": 46.570719736668586,
+            "residual": 3.775815285710506e-13,
+            "iterations": 12,
+            "designAllowed": false
+          },
+          "constrainedRatio": 0.8332817424773111
+        },
+        "ritz": {
+          "designAllowed": false,
+          "realDesignAllowed": false,
+          "rcDesignAllowed": false,
+          "localAdequacyConfirmed": false,
+          "combinationTransferAllowed": false,
+          "dynamicDesignAllowed": false,
+          "steps": [
+            {
+              "count": 8,
+              "returned": 8,
+              "unresolved": 6,
+              "resolvedMassT": 31.135527926154904,
+              "resolvedRatio": 0.6685644564268907,
+              "capturedMassT": 44.28537547473861,
+              "constrainedRatio": 0.9509274437918863,
+              "maxResidual": 0.6290518432242366,
+              "modes": [
+                {
+                  "periodS": 0.9287641810024523,
+                  "gamma": 0.003917073689667354,
+                  "residual": 1.08371367802536e-09
+                },
+                {
+                  "periodS": 0.6536998133488403,
+                  "gamma": 5.579920481753177,
+                  "residual": 1.4377926686531974e-10
+                },
+                {
+                  "periodS": 0.3098952410079954,
+                  "gamma": -1.1930857255665,
+                  "residual": 5.8277360928395166e-06
+                },
+                {
+                  "periodS": 0.20618195085118524,
+                  "gamma": -0.09026050499388857,
+                  "residual": 0.006166962224374012
+                },
+                {
+                  "periodS": 0.13126782102334864,
+                  "gamma": -2.497984775654587,
+                  "residual": 0.010426860936213086
+                },
+                {
+                  "periodS": 0.08344285418099243,
+                  "gamma": -1.5602073013510132,
+                  "residual": 0.43814947753312694
+                },
+                {
+                  "periodS": 0.07294643321763802,
+                  "gamma": 1.2792383972543908,
+                  "residual": 0.6290518432242366
+                },
+                {
+                  "periodS": 0.03439778914524995,
+                  "gamma": 1.1864322153710738,
+                  "residual": 0.5702240161251433
+                }
+              ]
+            },
+            {
+              "count": 16,
+              "returned": 16,
+              "unresolved": 9,
+              "resolvedMassT": 38.80653045465923,
+              "resolvedRatio": 0.8332817417057002,
+              "capturedMassT": 45.11665882413958,
+              "constrainedRatio": 0.968777357946132,
+              "maxResidual": 0.8714964466901566,
+              "modes": [
+                {
+                  "periodS": 0.9375996075929872,
+                  "gamma": 8.881067214104588e-12,
+                  "residual": 3.009559047727775e-10
+                },
+                {
+                  "periodS": 0.931332036475178,
+                  "gamma": -1.1792389710118395e-11,
+                  "residual": 1.989256740745809e-10
+                },
+                {
+                  "periodS": 0.9287641809968438,
+                  "gamma": 0.003917073689667939,
+                  "residual": 4.1165708962542523e-10
+                },
+                {
+                  "periodS": 0.6536998133488412,
+                  "gamma": 5.579920481753177,
+                  "residual": 1.570132172419939e-12
+                },
+                {
+                  "periodS": 0.30989524100804616,
+                  "gamma": -1.1930857255637328,
+                  "residual": 7.984921709415644e-11
+                },
+                {
+                  "periodS": 0.2061820708981628,
+                  "gamma": -0.09025995358932848,
+                  "residual": 2.4435487760294407e-09
+                },
+                {
+                  "periodS": 0.17411726231232544,
+                  "gamma": 2.9000150449445816e-09,
+                  "residual": 0.8714964466901566
+                },
+                {
+                  "periodS": 0.13126843427053117,
+                  "gamma": -2.49787952486473,
+                  "residual": 8.052562556784148e-07
+                },
+                {
+                  "periodS": 0.09099114004521038,
+                  "gamma": -0.4428057924437925,
+                  "residual": 0.020719987888146097
+                },
+                {
+                  "periodS": 0.0857401209546647,
+                  "gamma": 0.5504473774754602,
+                  "residual": 0.07348386891440267
+                },
+                {
+                  "periodS": 0.07961143995195198,
+                  "gamma": 1.7800898043863238,
+                  "residual": 0.05133623006480585
+                },
+                {
+                  "periodS": 0.06959608803620548,
+                  "gamma": 0.4719296790575828,
+                  "residual": 0.1581781541509317
+                },
+                {
+                  "periodS": 0.051040924744364176,
+                  "gamma": 0.5945634155670636,
+                  "residual": 0.23958104874268266
+                },
+                {
+                  "periodS": 0.039775656404901036,
+                  "gamma": 0.7271287752412521,
+                  "residual": 0.3991403157239295
+                },
+                {
+                  "periodS": 0.028840818068919773,
+                  "gamma": 0.7382580001548348,
+                  "residual": 0.42668895146324215
+                },
+                {
+                  "periodS": 0.010371612951663826,
+                  "gamma": 0.996180186977333,
+                  "residual": 0.5213903091988754
+                }
+              ]
+            },
+            {
+              "count": 32,
+              "returned": 32,
+              "unresolved": 16,
+              "resolvedMassT": 42.69393561249991,
+              "resolvedRatio": 0.9167549020910621,
+              "capturedMassT": 46.1344996802066,
+              "constrainedRatio": 0.9906331691043522,
+              "maxResidual": 0.5823330086796812,
+              "modes": [
+                {
+                  "periodS": 0.9375996076002135,
+                  "gamma": 8.881101474893238e-12,
+                  "residual": 2.9836305856743467e-10
+                },
+                {
+                  "periodS": 0.9313320364741375,
+                  "gamma": -1.179180630092938e-11,
+                  "residual": 2.2944399845134333e-10
+                },
+                {
+                  "periodS": 0.9287641809938394,
+                  "gamma": 0.003917073689667774,
+                  "residual": 3.9495401446471655e-10
+                },
+                {
+                  "periodS": 0.6536998133488408,
+                  "gamma": 5.579920481753179,
+                  "residual": 1.7586541193252273e-12
+                },
+                {
+                  "periodS": 0.30989524100804583,
+                  "gamma": -1.1930857255637328,
+                  "residual": 7.890593979826302e-11
+                },
+                {
+                  "periodS": 0.28716612390305446,
+                  "gamma": -1.417442552220649e-14,
+                  "residual": 8.29428246693084e-12
+                },
+                {
+                  "periodS": 0.20618207089808432,
+                  "gamma": -0.0902599535893326,
+                  "residual": 1.9051049646259236e-11
+                },
+                {
+                  "periodS": 0.1868345815581347,
+                  "gamma": -1.2178799635442772e-13,
+                  "residual": 5.97530565367425e-12
+                },
+                {
+                  "periodS": 0.1511086324352901,
+                  "gamma": 2.487246519855546e-14,
+                  "residual": 1.1946610274347508e-11
+                },
+                {
+                  "periodS": 0.1312684342705333,
+                  "gamma": -2.49787952486382,
+                  "residual": 1.1748049144603427e-10
+                },
+                {
+                  "periodS": 0.12172039502753829,
+                  "gamma": 1.3190837311327641e-14,
+                  "residual": 1.1060460128258554e-07
+                },
+                {
+                  "periodS": 0.09099549397677119,
+                  "gamma": -0.4419393163513307,
+                  "residual": 7.927845372754064e-10
+                },
+                {
+                  "periodS": 0.0858098859182493,
+                  "gamma": -0.5435285539869372,
+                  "residual": 3.2595580644264125e-10
+                },
+                {
+                  "periodS": 0.07964281636193678,
+                  "gamma": 1.7762431440691913,
+                  "residual": 6.731906490861855e-10
+                },
+                {
+                  "periodS": 0.07527361602881984,
+                  "gamma": -0.1740458000999235,
+                  "residual": 2.1625106400028717e-09
+                },
+                {
+                  "periodS": 0.06959333395670901,
+                  "gamma": 0.4597171544806195,
+                  "residual": 4.999723498946753e-09
+                },
+                {
+                  "periodS": 0.055147187164680714,
+                  "gamma": 0.1947989480046766,
+                  "residual": 0.00012233788357558545
+                },
+                {
+                  "periodS": 0.05282493034096968,
+                  "gamma": -0.314838611995585,
+                  "residual": 0.0007041419449559323
+                },
+                {
+                  "periodS": 0.049697189741378184,
+                  "gamma": 0.3267958628123979,
+                  "residual": 0.0067083088382238094
+                },
+                {
+                  "periodS": 0.046960903606673855,
+                  "gamma": 0.44354574854206186,
+                  "residual": 0.04114958218140721
+                },
+                {
+                  "periodS": 0.045540439147418406,
+                  "gamma": 0.0324630637446445,
+                  "residual": 0.5823330086796812
+                },
+                {
+                  "periodS": 0.042847306359196626,
+                  "gamma": 0.32259164922108985,
+                  "residual": 0.09494567012638201
+                },
+                {
+                  "periodS": 0.03840712967031967,
+                  "gamma": -0.32559031560218415,
+                  "residual": 0.23870429634147944
+                },
+                {
+                  "periodS": 0.03569074268673763,
+                  "gamma": 0.4519318289075512,
+                  "residual": 0.38926556769574966
+                },
+                {
+                  "periodS": 0.033591923247126204,
+                  "gamma": 0.5317256333850484,
+                  "residual": 0.3576028918907623
+                },
+                {
+                  "periodS": 0.029592069489056076,
+                  "gamma": 0.2925026080956972,
+                  "residual": 0.3995705496809884
+                },
+                {
+                  "periodS": 0.025584858077017568,
+                  "gamma": -0.26049005338033254,
+                  "residual": 0.44809952661228414
+                },
+                {
+                  "periodS": 0.0220787165050187,
+                  "gamma": -0.46215848017820826,
+                  "residual": 0.24356381902517196
+                },
+                {
+                  "periodS": 0.015820708002368556,
+                  "gamma": 0.22849030285213937,
+                  "residual": 0.47791178628338665
+                },
+                {
+                  "periodS": 0.012334435164623573,
+                  "gamma": -0.3967995453232823,
+                  "residual": 0.481155692000247
+                },
+                {
+                  "periodS": 0.007918775964592053,
+                  "gamma": -0.6803982658297009,
+                  "residual": 0.41401909891684846
+                },
+                {
+                  "periodS": 0.004208334473762251,
+                  "gamma": 1.1235034994371729,
+                  "residual": 0.3434832694278697
+                }
+              ]
+            }
+          ],
+          "status": "UNRESOLVED",
+          "scope": "Yerel Z y\u00fck\u00fcne \u00f6zel Ritz yakla\u015f\u0131m\u0131. Toplam izd\u00fc\u015f\u00fcm yak\u0131nsamayan vekt\u00f6rleri i\u00e7erir. resolvedRatio yaln\u0131z art\u0131k s\u0131n\u0131r\u0131n\u0131 ge\u00e7enleri sayar. Yakla\u015f\u0131k vekt\u00f6rler tasar\u0131m veya spektrum hesab\u0131nda kullan\u0131lmaz."
+        },
+        "damped": {
+          "designAllowed": false,
+          "realDesignAllowed": false,
+          "localAdequacyConfirmed": false,
+          "rcDesignAllowed": false,
+          "dynamicDesignAllowed": false,
+          "combinationTransferAllowed": false,
+          "status": "DIAGNOSTIC",
+          "cases": [
+            {
+              "ratio": 0.02,
+              "hz": 1.0665533473926043,
+              "alpha": 0.15793848032527485,
+              "beta": 0.002452019931687137,
+              "residual": 6.679110726085784e-12,
+              "status": "CHECKED"
+            },
+            {
+              "ratio": 0.02,
+              "hz": 1.514456604979472,
+              "alpha": 0.15793848032527485,
+              "beta": 0.002452019931687137,
+              "residual": 1.7987047854325416e-11,
+              "status": "CHECKED"
+            },
+            {
+              "ratio": 0.02,
+              "hz": 1.5297541464439113,
+              "alpha": 0.15793848032527485,
+              "beta": 0.002452019931687137,
+              "residual": 2.3367730537709116e-11,
+              "status": "CHECKED"
+            },
+            {
+              "ratio": 0.02,
+              "hz": 1.5450516879083505,
+              "alpha": 0.15793848032527485,
+              "beta": 0.002452019931687137,
+              "residual": 1.7355711686870875e-11,
+              "status": "CHECKED"
+            },
+            {
+              "ratio": 0.05,
+              "hz": 1.0665533473926043,
+              "alpha": 0.39484620081318716,
+              "beta": 0.006130049829217842,
+              "residual": 3.444548961768945e-12,
+              "status": "CHECKED"
+            },
+            {
+              "ratio": 0.05,
+              "hz": 1.514456604979472,
+              "alpha": 0.39484620081318716,
+              "beta": 0.006130049829217842,
+              "residual": 7.627078350623963e-12,
+              "status": "CHECKED"
+            },
+            {
+              "ratio": 0.05,
+              "hz": 1.5297541464439113,
+              "alpha": 0.39484620081318716,
+              "beta": 0.006130049829217842,
+              "residual": 1.0686666743745129e-11,
+              "status": "CHECKED"
+            },
+            {
+              "ratio": 0.05,
+              "hz": 1.5450516879083505,
+              "alpha": 0.39484620081318716,
+              "beta": 0.006130049829217842,
+              "residual": 8.506487289712755e-12,
+              "status": "CHECKED"
+            }
+          ],
+          "seed": "0:7:R1-0-7",
+          "scope": "Rayleigh s\u00f6n\u00fcm\u00fc. Frekanslar yakla\u015f\u0131k Ritz de\u011ferlerinden se\u00e7ildi. Birim ivme deneyi, tasar\u0131m kilitli."
+        },
+        "adaptive": {
+          "steps": [
+            {
+              "count": 8,
+              "returned": 8,
+              "cases": [
+                {
+                  "hz": 0.5,
+                  "residual": 1.3134854905317873e-12,
+                  "components": [
+                    {
+                      "name": "N",
+                      "peak": 83.56002897425267,
+                      "diff": 7.531752999057062e-12,
+                      "ratio": 9.013583517758017e-14
+                    },
+                    {
+                      "name": "Vy",
+                      "peak": 3.0545724267969323,
+                      "diff": 3.028688411177427e-13,
+                      "ratio": 9.91526141140923e-14
+                    },
+                    {
+                      "name": "Vz",
+                      "peak": 12.43629107419487,
+                      "diff": 1.900701818158268e-12,
+                      "ratio": 1.5283510226792599e-13
+                    },
+                    {
+                      "name": "T",
+                      "peak": 1.1083029423931738,
+                      "diff": 1.4723777752578826e-12,
+                      "ratio": 1.328497578539814e-12
+                    },
+                    {
+                      "name": "My",
+                      "peak": 33.530918323064796,
+                      "diff": 4.703792910731863e-12,
+                      "ratio": 1.402822572710835e-13
+                    },
+                    {
+                      "name": "Mz",
+                      "peak": 3.2293825366986537,
+                      "diff": 3.1796787425264483e-13,
+                      "ratio": 9.846088861857113e-14
+                    }
+                  ],
+                  "error": 1.328497578539814e-12,
+                  "status": "CHECKED"
+                },
+                {
+                  "hz": 1,
+                  "residual": 2.2804091046318833e-12,
+                  "components": [
+                    {
+                      "name": "N",
+                      "peak": 132.71627942459102,
+                      "diff": 8.100187187665142e-12,
+                      "ratio": 6.103386278446453e-14
+                    },
+                    {
+                      "name": "Vy",
+                      "peak": 4.8962365733369,
+                      "diff": 3.3795188869589765e-13,
+                      "ratio": 6.902278589565282e-14
+                    },
+                    {
+                      "name": "Vz",
+                      "peak": 17.935475379669377,
+                      "diff": 1.1937117960769683e-12,
+                      "ratio": 6.655590503221851e-14
+                    },
+                    {
+                      "name": "T",
+                      "peak": 2.027749741182009,
+                      "diff": 1.1621814621776139e-12,
+                      "ratio": 5.731385084532961e-13
+                    },
+                    {
+                      "name": "My",
+                      "peak": 50.27205869689224,
+                      "diff": 2.6503244043851737e-12,
+                      "ratio": 5.271963140329906e-14
+                    },
+                    {
+                      "name": "Mz",
+                      "peak": 5.136039765477186,
+                      "diff": 3.9879211044535623e-13,
+                      "ratio": 7.764583777678457e-14
+                    }
+                  ],
+                  "error": 5.731385084532961e-13,
+                  "status": "CHECKED"
+                },
+                {
+                  "hz": 2,
+                  "status": "BLOCKED",
+                  "reason": "Do\u011frudan dinamik \u00e7\u00f6z\u00fcm: Rezonans veya belirsiz dinamik pivot"
+                }
+              ],
+              "pass": false
+            }
+          ],
+          "limit": 0.01,
+          "selectedCount": null,
+          "designAllowed": false,
+          "realDesignAllowed": false,
+          "combinationTransferAllowed": false,
+          "dynamicDesignAllowed": false,
+          "rcDesignAllowed": false,
+          "localAdequacyConfirmed": false,
+          "seed": "0:7:R1-0-7",
+          "scope": "Yerel +Z birim ivme. Yaln\u0131z \u00fc\u00e7 s\u00f6n\u00fcms\u00fcz deneme frekans\u0131nda u\u00e7 kuvveti kontrol\u00fc. \u00d6zmod yeterlili\u011fi ve deprem tasar\u0131m\u0131 kilitli.",
+          "status": "BLOCKED"
+        },
+        "stations": {
+          "designAllowed": false,
+          "realDesignAllowed": false,
+          "rcDesignAllowed": false,
+          "dynamicDesignAllowed": false,
+          "localAdequacyConfirmed": false,
+          "combinationTransferAllowed": false,
+          "status": "DIAGNOSTIC",
+          "seed": "0:7:R1-0-7",
+          "count": 10,
+          "residual": 1.072102895886795e-12,
+          "parts": 10,
+          "components": [
+            {
+              "name": "N",
+              "unit": "kN",
+              "reference": 74.17940382922278,
+              "maxDifference": 1.1624552160085386,
+              "normalized": 0.01567086220704557
+            },
+            {
+              "name": "Vy",
+              "unit": "kN",
+              "reference": 2.702901233734364,
+              "maxDifference": 0.07693723057584889,
+              "normalized": 0.02846468439749513
+            },
+            {
+              "name": "Vz",
+              "unit": "kN",
+              "reference": 11.37675581856881,
+              "maxDifference": 0.5648164240785576,
+              "normalized": 0.04964652780511301
+            },
+            {
+              "name": "T",
+              "unit": "kNm",
+              "reference": 0.9431450664896331,
+              "maxDifference": 0.2411138852398792,
+              "normalized": 0.25564877960640797
+            },
+            {
+              "name": "My",
+              "unit": "kNm",
+              "reference": 30.313884918915186,
+              "maxDifference": 0.8897757070957519,
+              "normalized": 0.02935208434932574
+            },
+            {
+              "name": "Mz",
+              "unit": "kNm",
+              "reference": 2.8649516288108927,
+              "maxDifference": 0.10462831340170808,
+              "normalized": 0.03652009770410483
+            }
+          ],
+          "scope": "Yerel +Z 1 m/s\u00b2 statik birim ivme. Global mod toplam\u0131 ve do\u011frudan elastik I/J u\u00e7 kuvvetleri. Deprem talebi de\u011fildir."
+        },
+        "cases": [
+          {
+            "hz": 0,
+            "status": "CHECKED",
+            "residual": 2.2438739759665768e-13
+          },
+          {
+            "hz": 0.5,
+            "status": "CHECKED",
+            "residual": 2.9764017791101814e-13
+          }
+        ]
+      }
+    ]
+  },
+  "partition": {
+    "designAllowed": false,
+    "realDesignAllowed": false,
+    "rcDesignAllowed": false,
+    "combinationTransferAllowed": false,
+    "impedanceConfirmed": false,
+    "localAdequacyConfirmed": false,
+    "systems": [
+      {
+        "seed": "0:5:R1-0-5",
+        "local": {
+          "massT": 49.8601969072007,
+          "GkN": 445.2274999999999,
+          "QkN": 145.77999999999992,
+          "parts": 94,
+          "springs": 0,
+          "upperEntries": 6726
+        },
+        "external": {
+          "massT": 164.12332447879743,
+          "GkN": 1546.5000000000005,
+          "QkN": 209.99999999999991,
+          "parts": 354,
+          "springs": 567,
+          "upperEntries": 23964
+        },
+        "errors": {
+          "K": 0,
+          "G": 0,
+          "Q": 0,
+          "mass": 4.202274762171192e-16
+        }
+      },
+      {
+        "seed": "0:7:R1-0-7",
+        "local": {
+          "massT": 49.8601969072007,
+          "GkN": 445.2274999999999,
+          "QkN": 145.77999999999992,
+          "parts": 94,
+          "springs": 0,
+          "upperEntries": 6726
+        },
+        "external": {
+          "massT": 164.12332447879743,
+          "GkN": 1546.5000000000005,
+          "QkN": 209.99999999999991,
+          "parts": 354,
+          "springs": 567,
+          "upperEntries": 23964
+        },
+        "errors": {
+          "K": 0,
+          "G": 0,
+          "Q": 0,
+          "mass": 4.202274762171192e-16
+        }
+      }
+    ],
+    "skipped": [],
+    "status": "CHECKED"
+  },
+  "impedance": {
+    "scope": "\u0130lk d\u00f6rt aday i\u00e7in global yo\u011funla\u015ft\u0131r\u0131lm\u0131\u015f operat\u00f6r denemesi. D\u0131\u015f y\u00fck s\u0131f\u0131r. Yerel eleman rijitli\u011fine eklenmez.",
+    "skipped": [],
+    "systems": [
+      {
+        "seed": "0:5:R1-0-5",
+        "cases": [
+          {
+            "hz": 0,
+            "status": "CONDENSED",
+            "residual": 1.5628395184218016e-15,
+            "exteriorCount": 937
+          },
+          {
+            "hz": 0.5,
+            "status": "CONDENSED",
+            "residual": 1.3074675153358544e-15,
+            "exteriorCount": 937
+          }
+        ]
+      },
+      {
+        "seed": "0:7:R1-0-7",
+        "cases": [
+          {
+            "hz": 0,
+            "status": "CONDENSED",
+            "residual": 2.0664919159559592e-15,
+            "exteriorCount": 937
+          },
+          {
+            "hz": 0.5,
+            "status": "CONDENSED",
+            "residual": 1.3535336134188228e-15,
+            "exteriorCount": 937
+          }
+        ]
+      }
+    ]
+  },
+  "systems": 2,
+  "model": "active:a3709f99a8f872acbff22d9bd44edfbadb69cd60b66c4983c77f019226302faf",
+  "physical": 10,
+  "parts": 448,
+  "massT": 213.9835213859982,
+  "ratio": 0.2541427054066502,
+  "locked": true,
+  "unchanged": true,
+  "downloadEnabled": true,
+  "panelInvalidation": true
+}

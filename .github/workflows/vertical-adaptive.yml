@@ -26,7 +26,7 @@ jobs:
       - working-directory: v69j-vertical-adaptive
         run: |
           python build.py
-          cmp index.html ../01_Guncel_Uygulama/index.html
+          git diff --exit-code -- index.html
           node selection.cjs
           python direct_test.py
           python test.py

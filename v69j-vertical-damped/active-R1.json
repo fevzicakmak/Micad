@@ -1,0 +1,34 @@
+{
+  "condensation": {
+    "status": "NO_CANDIDATE",
+    "designAllowed": false,
+    "skipped": [],
+    "note": "G ve Q ayr\u0131 say\u0131sal denemelerdir. Yerel k\u00fctle oran\u0131 mod yeterlili\u011fini g\u00f6stermez.",
+    "systems": []
+  },
+  "partition": {
+    "designAllowed": false,
+    "realDesignAllowed": false,
+    "rcDesignAllowed": false,
+    "combinationTransferAllowed": false,
+    "impedanceConfirmed": false,
+    "localAdequacyConfirmed": false,
+    "systems": [],
+    "skipped": []
+  },
+  "impedance": {
+    "scope": "\u0130lk d\u00f6rt aday i\u00e7in global yo\u011funla\u015ft\u0131r\u0131lm\u0131\u015f operat\u00f6r denemesi. D\u0131\u015f y\u00fck s\u0131f\u0131r. Yerel eleman rijitli\u011fine eklenmez.",
+    "skipped": [],
+    "systems": []
+  },
+  "systems": 0,
+  "model": "active:ff78955570a6dcc6d5ab20dfe3b47614dd0815af2b81b0287b207f0812c29c40",
+  "physical": 10,
+  "parts": 176,
+  "massT": 54.426486108915896,
+  "ratio": 0.7127042585231541,
+  "locked": true,
+  "unchanged": true,
+  "downloadEnabled": true,
+  "panelInvalidation": true
+}
