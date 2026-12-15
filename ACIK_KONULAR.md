@@ -60,3 +60,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-adaptive
 - [x] Üç harmonik denemede uyarlamalı uç kuvveti karşılaştırması ve çevrimdışı 48 sönümlü kontrol.
 - [ ] Altı durumda sönümsüz pozitif tanımlı çözüm kapsamı aşıldı. Sönümlü çözümün bağımsız mobil doğrulaması, mod kümeleri ve spektrum yeterliliği açık. Yük birleşimi ve betonarme aktarımı kapalı.
+
+## v0.69j-vertical-damped
+- [x] Mobil tarayıcıda Rayleigh sönümlü tam sistem ve karmaşık I/J kuvvetleri. 48 SciPy karşılaştırması.
+- [ ] Ritz frekans seçiminin tam mod kümelerine göre kontrolü, bağımsız spektrum ve istasyon yakınsaması. Sönümsüz kapsam engelleri, gerçek proje, fiziksel cihaz ve mevzuat kontrolleri açık. Tasarım aktarımı kapalı.
