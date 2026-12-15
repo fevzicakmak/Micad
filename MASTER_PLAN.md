@@ -100,3 +100,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-clusters
 - [x] Global Z frekans kümeleri, çubuk uçlarında CQC gelişimi ve altı modelin tam pozitif spektrum karşılaştırması.
 - [ ] W2-equal My için %99,21 ve W2-centered N için %97,53 normalize fark. Otomatik mod genişletme, son kümenin kapanış denetimi ve yerel istasyon yeterliliği gerekiyor. Tasarım kapalı.
+
+## v0.69j-vertical-expand
+- [x] İsteğe bağlı 42 modlu ek çözüm, açık son küme dışlanarak çubuk uç farkları ve altı tam spektrum denetimi.
+- [ ] W2-equal %7,35, R5 %2,81 fark sürüyor. Daha geniş modal taban, mobil işlem süresi, iptal ve eksik mod etkisi incelenmeli. Tasarım aktarımı kapalı.
