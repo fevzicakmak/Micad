@@ -1,0 +1,35 @@
+# Devir ve kaldığımız nokta — 15.12.2026
+**Aktif kaynak:** `v69j-vertical-coupled/index.html`; modül ve build aynı klasörde. `01_Guncel_Uygulama/index.html` aynı baytlar. Son sürüm kaydı `Son_Teknik_Surum_Kaydi.md`. `v69j` önceki zarf aşaması; `v69j-story` sonraki tam ağırlık aşaması. Geriye giderek önceki adımları tekrarlama. Otomasyonun yeni sürümü varsa doğrulanmış dosya, test ve kaynak karşılaştırması yap; sadece sürüm adına güvenme.
+
+Önceki statik kayıt: altı referans model / 24 statik durum, 52 kat-durum ve 416 uç çifti. 9 olumsuz girdi testi; mobil Chromium panel kaydı. Statik ikinci mertebe göstergeleri deneysel; hiçbiri gerçek projede uygulanmış βII değildir. Önceki 24 arayüz kesme ve 12 yön zarf denetimleri mevcuttur. Test kayıtları `v69j-story/tests.json`, `safety.json`, `live-panel.json` ve `v69j` kayıtlarıdır.
+
+Yeni kayıt: `v69j-modal-story/tests.json` 24 modal durum/52 kat-durum; 9/9 negatif ve panel testi. Dört öteleme ortalaması ayrı, βII uygulanmadı.
+
+Yeni kayıt: `v69j-irregularity/tests.json` 6 model/48 statik çözüm; 22 birim/sınır testi; B3 yalnız geometrik tarama, modal ölçek uygulanmadı.
+
+**Bir sonraki iş:** normatif ortalama ve gerçek kat aidiyeti, mod yeterliliği, B3 topoloji, A2/A3/B1, gerçek periyot ve taban kesmesi. Özel düşey deprem, dayanım fazlalığı/kapasite, işaretli eşzamanlı birleşimler, betonarme tasarımına güvenli aktarım sırasını takip et. Doğrulanmamış sonuçları kilitli tut. Yeni modüle ancak bu aşamanın açık teknik işleri kapanınca geç.
+
+## Yeni sohbette veya geliştiricide kullanılacak devir talimatı
+MiniCad MASTER deposunun README, MASTER_PLAN, TALIMATLAR, ACIK_KONULAR ve bu devir dosyasını oku. Aktif kodun SHA-256 değerini ve son commit/testleri doğrula. Geçmiş sürümleri ve kaynakları koru. Yeni bir alt aşama geliştirmek için önce kaynak araştırması, gerçek kod değişikliği, bağımsız hesap/negatif test, mevcut regresyon ve sürüm kaydı yap. Ara onay isteme; eksik kaynak varsa yanlış varsayım oluşturma. Gerçek mühendis onayı ve Apple hukukî onayları kullanıcıya aittir. Başarısız ve yapılmayan testler raporlanmalı. Yeni sürüm tamamlanınca README/plan/devir/manifesto izlenebilirliğini güncelle, sürüm paketi ve Git commit oluştur. Kullanıcıya gerçek test ve depo durumu bildir.
+
+Yeni kayıt: `v69j-period/tests.json`, 12 Rayleigh çözümü; 27 birim testi. A2/A3/B1 beyanlı ön denetim, kütle bandı fiziksel doğrulanmadı; T ve R aktarılmadı. Sonraki adım modal hakim periyot ve model aidiyeti/bağlantı doğrulaması.
+
+## v0.69j-topology
+6 model/60 mod, 19 birim testi; fiziksel bant kütle merkezi ve MPC bağlantı tanısı. Gerçek bina tabanı, B3 ve modal ölçek aktarımı açık. Canlı panel süre sınırında kaldı. `python v69j-topology/build.py`, `python v69j-topology/test.py`, `python v69j-topology/live.py`.
+
+Güncel kaynak: v69j-upper-scale/index.html; modül ve testler aynı klasörde. Önce 4/6 X+ testini tamamla, diğer yön/işaretleri ve mod kapsamını kontrol et; gerçek bina tabanı ve tasarım kilitlerini koru. Son_Teknik_Surum_Kaydi.md ve MASTER_PLAN.md yol haritası. Yerel Git nesneleri bu oturumda erişilebilir değildi; bu ZIP'i MASTER üzerine aktar.
+
+## v0.69j-convergence
+Aktif kaynak `v69j-convergence/index.html`. 10/16 mod önek tanısı, her bileşen sınıfının tepe değeri ile normalize fark; yakın mod ve sıfır referans uyarıları. Kalan durumlar için `run-matrix.py`. Kesin tasarım kilidini kaldırma. Son_Teknik_Surum_Kaydi.md güncel durum kaydıdır.
+
+## v0.69j-vertical — güncel devir
+Aktif uygulama `v69j-vertical/index.html` (aynı dosya `01_Guncel_Uygulama/index.html`). `v69j-vertical/build.py` ve `module.js` ile yeniden üret. 25 birim testi, 7 global düşey çözüm ve 6452 istasyon kontrolü; sonuçlar `v69j-vertical/summary.json`. Önce yerel mod seçimi, 4.4.3.1 otomatik mesnet/eleman kapsamı, yeterlilik ve güvenli birleşimleri tamamla; ardından kapasite tasarımı. Gerçek proje tasarım kilitleri korunacak.
+
+## v0.69j-vertical-local — güncel devir
+Aktif kaynak `v69j-vertical-local/index.html` (aynısı `01_Guncel_Uygulama/index.html`). `python v69j-vertical-local/build.py` ve `python v69j-vertical-local/test.py` (NumPy, SciPy, Playwright). 24 birim testi, 12 yerel kiriş senaryosu, 720 istasyon, 2160 bileşen. Yalıtılmış ideal mesnetli tanı; gerçek model eleman/mesnet, kütle, aktarma/eğik kolon, yeterlilik ve yük birleşimi açık. Tasarım kilitlerini koru. Sonraki aşamada bağlı model ve güvenli birleşim aktarımı; ardından kapasite tasarımı. ZIP güncellemesi, Git commit veya uzaktan aktarım değildir.
+
+## v0.69j-vertical-coupled — güncel devir
+Aktif kaynak `v69j-vertical-coupled/index.html` (aynısı `01_Guncel_Uygulama/index.html`). `build.py`, `test.py`, `regression.py`, `summary.json`, `previous-local-regression.json`. Önce gerçek 3B analitik ağ ve kütle/mesnet doğrulaması, yerel yeterlilik ve güvenli birleşim kayıtları; ardından kapasite. Tasarım kilitleri korunacak. ZIP güncellemesi, Git commit veya uzaktan aktarım değildir.
+
+## v0.69j-vertical-integration
+Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi eklendi. 6 referans, 3 sentetik aktif model ve 17 birim/sınıflama testi. Gerçek yerel 3B alt ağ, mesnet empedansı, yerel yeterlilik, tasarım birleşimleri ve RC aktarımı açık; tasarım kilitli. GitHub aktarımı yok. Ayrıntı: v69j-vertical-integration/surum-kaydi.md ve summary.json.

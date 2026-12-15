@@ -1,0 +1,110 @@
+[
+  {
+    "model": "R1",
+    "axis": "X",
+    "sign": 1,
+    "modeCount": 10,
+    "upperT": 18.481489601443915,
+    "raftT": 35.94499650747198,
+    "upperProjectionRatio": 0.8176328685041522,
+    "signedInterfaceRatio": 1.0012173027442295,
+    "totalRatio": 0.9999927204750164,
+    "baseKN": 20.005404507575868,
+    "equivalentKN": 26.63380097524595,
+    "periodS": 0.3043954474795388,
+    "options": [
+      {
+        "gammaE": 0.8,
+        "beta": 1.065064231624408
+      },
+      {
+        "gammaE": 0.9,
+        "beta": 1.1981972605774591
+      }
+    ],
+    "stationChecks": 160,
+    "maxCovarianceError": 5.684341886080802e-14,
+    "designLocked": true
+  },
+  {
+    "model": "L1",
+    "axis": "X",
+    "sign": 1,
+    "modeCount": 10,
+    "upperT": 39.932290843458254,
+    "raftT": 92.01919105912815,
+    "upperProjectionRatio": 0.8758661136907366,
+    "signedInterfaceRatio": 1.000108662174395,
+    "totalRatio": 0.9999997941305199,
+    "baseKN": 27.116114733304638,
+    "equivalentKN": 56.030090754825636,
+    "periodS": 0.31913098797366884,
+    "options": [
+      {
+        "gammaE": 0.8,
+        "beta": 1.6530418551742796
+      },
+      {
+        "gammaE": 0.9,
+        "beta": 1.8596720870710644
+      }
+    ],
+    "stationChecks": 432,
+    "maxCovarianceError": 1.1368683772161603e-13,
+    "designLocked": true
+  },
+  {
+    "model": "R5",
+    "axis": "X",
+    "sign": 1,
+    "modeCount": 10,
+    "upperT": 85.93862328114086,
+    "raftT": 32.35049685672479,
+    "upperProjectionRatio": 0.9232323942828409,
+    "signedInterfaceRatio": 1.0027598760011946,
+    "totalRatio": 0.9998591119674939,
+    "baseKN": 39.3557436083459,
+    "equivalentKN": 40.868451779750934,
+    "periodS": 1.0310764945805542,
+    "options": [
+      {
+        "gammaE": 0.8,
+        "beta": 1
+      },
+      {
+        "gammaE": 0.9,
+        "beta": 1
+      }
+    ],
+    "stationChecks": 800,
+    "maxCovarianceError": 2.2737367544323206e-12,
+    "designLocked": true
+  },
+  {
+    "model": "W2-equal",
+    "axis": "X",
+    "sign": 1,
+    "modeCount": 10,
+    "upperT": 106.16530619528588,
+    "raftT": 64.70099371344956,
+    "upperProjectionRatio": 0.7983511418512452,
+    "signedInterfaceRatio": 1.001796066826423,
+    "totalRatio": 0.9999761815128164,
+    "baseKN": 60.6401814634292,
+    "equivalentKN": 133.25295453003412,
+    "periodS": 0.38505240723369577,
+    "options": [
+      {
+        "gammaE": 0.8,
+        "beta": 1.757949284639211
+      },
+      {
+        "gammaE": 0.9,
+        "beta": 1.9776929452191123
+      }
+    ],
+    "stationChecks": 976,
+    "maxCovarianceError": 5.684341886080801e-13,
+    "designLocked": true
+  }
+]

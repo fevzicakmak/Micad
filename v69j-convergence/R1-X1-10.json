@@ -1,0 +1,656 @@
+{
+  "realDesignAllowed": false,
+  "dynamicDesignAllowed": false,
+  "rcDesignAllowed": false,
+  "combinationTransferAllowed": false,
+  "fullShiftAuthorized": false,
+  "adequacyConfirmed": false,
+  "model": "R1",
+  "axis": "X",
+  "sign": 1,
+  "referenceCount": 10,
+  "tolerance": 0.02,
+  "seriesCount": 581,
+  "rows": [
+    {
+      "count": 3,
+      "upperProjectionRatio": 0.3733999551354216,
+      "totalRatio": 0.9983672497082215,
+      "baseKN": 19.92892144271684,
+      "boundaryNearRepeated": false,
+      "maxNormalized": 0.07819102629617783,
+      "withinDiagnosticTolerance": false,
+      "groups": [
+        {
+          "group": "base",
+          "count": 1,
+          "maxAbs": 0.07648306485902623,
+          "maxNormalized": 0.0038231201388636143,
+          "referencePeak": 20.005404507575868,
+          "worstId": "upper-base",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "drift",
+          "count": 4,
+          "maxAbs": 3.672456347382437e-06,
+          "maxNormalized": 0.007327388574367535,
+          "referencePeak": 0.0005011957957613059,
+          "worstId": "0:3:R1-0-3:43,37",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Nxx:kN/m",
+          "count": 48,
+          "maxAbs": 1.3462713044688665e-16,
+          "maxNormalized": 0.00012280183520315134,
+          "referencePeak": 1.0962957534321267e-12,
+          "worstId": "0:9:R1-0-9|1,5,2:1",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Nyy:kN/m",
+          "count": 48,
+          "maxAbs": 1.7195588606416517e-16,
+          "maxNormalized": 0.00013113730193412747,
+          "referencePeak": 1.3112660053852683e-12,
+          "worstId": "0:9:R1-0-9|1,3,4:1",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Nxy:kN/m",
+          "count": 48,
+          "maxAbs": 1.5881867761015597e-15,
+          "maxNormalized": 0,
+          "referencePeak": 3.8868213849685956e-13,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Mxx:kNm/m",
+          "count": 48,
+          "maxAbs": 0.012680262286052584,
+          "maxNormalized": 0.07819102372078722,
+          "referencePeak": 0.16217030654736797,
+          "worstId": "0:9:R1-0-9|9,10,11:3",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Myy:kNm/m",
+          "count": 48,
+          "maxAbs": 0.012680262703089987,
+          "maxNormalized": 0.07819102629617783,
+          "referencePeak": 0.16217030653950926,
+          "worstId": "0:9:R1-0-9|1,5,2:2",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Mxy:kNm/m",
+          "count": 48,
+          "maxAbs": 0.0014371437183947674,
+          "maxNormalized": 0.018184900715250873,
+          "referencePeak": 0.07902950590153612,
+          "worstId": "0:9:R1-0-9|1,3,4:2",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Qx:kN/m",
+          "count": 48,
+          "maxAbs": 0.00519172494618389,
+          "maxNormalized": 0.0220559899353762,
+          "referencePeak": 0.2353884346789958,
+          "worstId": "0:9:R1-0-9|6,7,8:1",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Qy:kN/m",
+          "count": 48,
+          "maxAbs": 0.005191725094987817,
+          "maxNormalized": 0.02205599059010872,
+          "referencePeak": 0.23538843443812996,
+          "worstId": "0:9:R1-0-9|12,13,7:1",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "beam:N:kN",
+          "count": 16,
+          "maxAbs": 0.022358498609170052,
+          "maxNormalized": 0.005706906951473994,
+          "referencePeak": 3.9177962422175545,
+          "worstId": "M7#5:I",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "beam:Vy:kN",
+          "count": 16,
+          "maxAbs": 0.0019199553559138272,
+          "maxNormalized": 0.005859791591178218,
+          "referencePeak": 0.3276490854733257,
+          "worstId": "M7#6:I",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "beam:Vz:kN",
+          "count": 16,
+          "maxAbs": 0.01599644262534783,
+          "maxNormalized": 0.005929906793604863,
+          "referencePeak": 2.6975875308190798,
+          "worstId": "M7#5:I",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "beam:T:kNm",
+          "count": 16,
+          "maxAbs": 0.002129942659112982,
+          "maxNormalized": 0.0070822208010914815,
+          "referencePeak": 0.30074502319734575,
+          "worstId": "M8#7:I",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "beam:My:kNm",
+          "count": 16,
+          "maxAbs": 0.026292776647642846,
+          "maxNormalized": 0.005618674011466919,
+          "referencePeak": 4.679534102527216,
+          "worstId": "M7#5:I",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "beam:Mz:kNm",
+          "count": 16,
+          "maxAbs": 0.0033537747881909885,
+          "maxNormalized": 0.005706906946097573,
+          "referencePeak": 0.5876694363282593,
+          "worstId": "M7#6:I",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "column:N:kN",
+          "count": 16,
+          "maxAbs": 0.031220829100000014,
+          "maxNormalized": 0.011130726959957975,
+          "referencePeak": 2.8049227343654013,
+          "worstId": "M3#13:I",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "column:Vy:kN",
+          "count": 16,
+          "maxAbs": 0.025913343173243675,
+          "maxNormalized": 0.005681861467399967,
+          "referencePeak": 4.560713653777568,
+          "worstId": "M3#13:I",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "column:Vz:kN",
+          "count": 16,
+          "maxAbs": 0.0012553629338761807,
+          "maxNormalized": 0.003177216863706387,
+          "referencePeak": 0.3951140220286176,
+          "worstId": "M2#11:I",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "column:T:kNm",
+          "count": 16,
+          "maxAbs": 1.1102230205034712e-16,
+          "maxNormalized": 0,
+          "referencePeak": 2.842197897736491e-14,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "column:My:kNm",
+          "count": 16,
+          "maxAbs": 0.0037435330910202125,
+          "maxNormalized": 0.005655603972939236,
+          "referencePeak": 0.6619157050126135,
+          "worstId": "M2#11:J",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "column:Mz:kNm",
+          "count": 16,
+          "maxAbs": 0.04280396114756169,
+          "maxNormalized": 0.005651455850082693,
+          "referencePeak": 7.573970722417547,
+          "worstId": "M3#13:I",
+          "zeroReferenceConflict": false
+        }
+      ]
+    },
+    {
+      "count": 6,
+      "upperProjectionRatio": 0.7946297958099618,
+      "totalRatio": 0.9999801956062286,
+      "baseKN": 20.005263727661063,
+      "boundaryNearRepeated": false,
+      "maxNormalized": 0.02308171902310001,
+      "withinDiagnosticTolerance": false,
+      "groups": [
+        {
+          "group": "base",
+          "count": 1,
+          "maxAbs": 0.00014077991480476726,
+          "maxNormalized": 7.037094138809098e-06,
+          "referencePeak": 20.005404507575868,
+          "worstId": "upper-base",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "drift",
+          "count": 4,
+          "maxAbs": 3.5969156389264664e-09,
+          "maxNormalized": 7.176667620411355e-06,
+          "referencePeak": 0.0005011957957613059,
+          "worstId": "0:3:R1-0-3:43,37",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Nxx:kN/m",
+          "count": 48,
+          "maxAbs": 1.6227769611197554e-19,
+          "maxNormalized": 1.4802364745456655e-07,
+          "referencePeak": 1.0962957534321267e-12,
+          "worstId": "0:9:R1-0-9|12,4,11:1",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Nyy:kN/m",
+          "count": 48,
+          "maxAbs": 1.4081754111098224e-19,
+          "maxNormalized": 1.073905222377881e-07,
+          "referencePeak": 1.3112660053852683e-12,
+          "worstId": "0:9:R1-0-9|1,3,4:1",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Nxy:kN/m",
+          "count": 48,
+          "maxAbs": 1.8265112960804313e-20,
+          "maxNormalized": 0,
+          "referencePeak": 3.8868213849685956e-13,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Mxx:kNm/m",
+          "count": 48,
+          "maxAbs": 0.0037431689071625827,
+          "maxNormalized": 0.023081715678136484,
+          "referencePeak": 0.16217030654736797,
+          "worstId": "0:9:R1-0-9|9,10,11:3",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Myy:kNm/m",
+          "count": 48,
+          "maxAbs": 0.0037431694494349504,
+          "maxNormalized": 0.02308171902310001,
+          "referencePeak": 0.16217030653950926,
+          "worstId": "0:9:R1-0-9|1,5,2:2",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Mxy:kNm/m",
+          "count": 48,
+          "maxAbs": 0.00026139236096166425,
+          "maxNormalized": 0.0033075287258829173,
+          "referencePeak": 0.07902950590153612,
+          "worstId": "0:9:R1-0-9|1,3,4:2",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Qx:kN/m",
+          "count": 48,
+          "maxAbs": 0.001594317250977896,
+          "maxNormalized": 0.00677313332386997,
+          "referencePeak": 0.2353884346789958,
+          "worstId": "0:9:R1-0-9|6,4,7:1",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Qy:kN/m",
+          "count": 48,
+          "maxAbs": 0.001594317126524681,
+          "maxNormalized": 0.006773132802086481,
+          "referencePeak": 0.23538843443812996,
+          "worstId": "0:9:R1-0-9|12,7,4:1",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "beam:N:kN",
+          "count": 16,
+          "maxAbs": 6.551251415265469e-05,
+          "maxNormalized": 1.672177675977688e-05,
+          "referencePeak": 3.9177962422175545,
+          "worstId": "M6#4:I",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "beam:Vy:kN",
+          "count": 16,
+          "maxAbs": 1.8511224427177064e-05,
+          "maxNormalized": 5.6497103907479346e-05,
+          "referencePeak": 0.3276490854733257,
+          "worstId": "M6#4:I",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "beam:Vz:kN",
+          "count": 16,
+          "maxAbs": 0.0005831895422131472,
+          "maxNormalized": 0.00021618929341509483,
+          "referencePeak": 2.6975875308190798,
+          "worstId": "M6#4:I",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "beam:T:kNm",
+          "count": 16,
+          "maxAbs": 5.231586863732596e-05,
+          "maxNormalized": 0.00017395422900480327,
+          "referencePeak": 0.30074502319734575,
+          "worstId": "M5#2:I",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "beam:My:kNm",
+          "count": 16,
+          "maxAbs": 0.0008743979026146487,
+          "maxNormalized": 0.00018685576030793828,
+          "referencePeak": 4.679534102527216,
+          "worstId": "M6#4:I",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "beam:Mz:kNm",
+          "count": 16,
+          "maxAbs": 1.4432150192353332e-05,
+          "maxNormalized": 2.455827936624536e-05,
+          "referencePeak": 0.5876694363282593,
+          "worstId": "M8#7:J",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "column:N:kN",
+          "count": 16,
+          "maxAbs": 3.450323555398427e-05,
+          "maxNormalized": 1.230095757407394e-05,
+          "referencePeak": 2.8049227343654013,
+          "worstId": "M1#9:I",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "column:Vy:kN",
+          "count": 16,
+          "maxAbs": 5.845060990594675e-05,
+          "maxNormalized": 1.2816110447436887e-05,
+          "referencePeak": 4.560713653777568,
+          "worstId": "M3#13:I",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "column:Vz:kN",
+          "count": 16,
+          "maxAbs": 6.63728822947185e-05,
+          "maxNormalized": 0.00016798412254250797,
+          "referencePeak": 0.3951140220286176,
+          "worstId": "M3#13:I",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "column:T:kNm",
+          "count": 16,
+          "maxAbs": 6.505212911331153e-19,
+          "maxNormalized": 0,
+          "referencePeak": 2.842197897736491e-14,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "column:My:kNm",
+          "count": 16,
+          "maxAbs": 0.0001666151463715626,
+          "maxNormalized": 0.0002517165631662835,
+          "referencePeak": 0.6619157050126135,
+          "worstId": "M3#13:J",
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "column:Mz:kNm",
+          "count": 16,
+          "maxAbs": 0.0001078603835473757,
+          "maxNormalized": 1.4240929559990111e-05,
+          "referencePeak": 7.573970722417547,
+          "worstId": "M3#13:I",
+          "zeroReferenceConflict": false
+        }
+      ]
+    },
+    {
+      "count": 10,
+      "upperProjectionRatio": 0.8176328685041522,
+      "totalRatio": 0.9999927204750164,
+      "baseKN": 20.005404507575868,
+      "boundaryNearRepeated": false,
+      "maxNormalized": 0,
+      "withinDiagnosticTolerance": false,
+      "groups": [
+        {
+          "group": "base",
+          "count": 1,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 20.005404507575868,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "drift",
+          "count": 4,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 0.0005011957957613059,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Nxx:kN/m",
+          "count": 48,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 1.0962957534321267e-12,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Nyy:kN/m",
+          "count": 48,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 1.3112660053852683e-12,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Nxy:kN/m",
+          "count": 48,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 3.8868213849685956e-13,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Mxx:kNm/m",
+          "count": 48,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 0.16217030654736797,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Myy:kNm/m",
+          "count": 48,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 0.16217030653950926,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Mxy:kNm/m",
+          "count": 48,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 0.07902950590153612,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Qx:kN/m",
+          "count": 48,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 0.2353884346789958,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "slab:Qy:kN/m",
+          "count": 48,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 0.23538843443812996,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "beam:N:kN",
+          "count": 16,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 3.9177962422175545,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "beam:Vy:kN",
+          "count": 16,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 0.3276490854733257,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "beam:Vz:kN",
+          "count": 16,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 2.6975875308190798,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "beam:T:kNm",
+          "count": 16,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 0.30074502319734575,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "beam:My:kNm",
+          "count": 16,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 4.679534102527216,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "beam:Mz:kNm",
+          "count": 16,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 0.5876694363282593,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "column:N:kN",
+          "count": 16,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 2.8049227343654013,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "column:Vy:kN",
+          "count": 16,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 4.560713653777568,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "column:Vz:kN",
+          "count": 16,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 0.3951140220286176,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "column:T:kNm",
+          "count": 16,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 2.842197897736491e-14,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "column:My:kNm",
+          "count": 16,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 0.6619157050126135,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        },
+        {
+          "group": "column:Mz:kNm",
+          "count": 16,
+          "maxAbs": 0,
+          "maxNormalized": 0,
+          "referencePeak": 7.573970722417547,
+          "worstId": null,
+          "zeroReferenceConflict": false
+        }
+      ]
+    }
+  ],
+  "scope": "Ayn\u0131 \u00f6z\u00e7\u00f6z\u00fcm\u00fcn ilk k modu; farkl\u0131 \u00f6z\u00e7\u00f6z\u00fcm yak\u0131nsamas\u0131 de\u011fildir. %2 kullan\u0131c\u0131 d\u0131\u015f\u0131 tan\u0131sal e\u015fik (y\u00f6netmelik de\u011fil); s\u0131n\u0131f/bile\u015fen biriminde referans tepe ile normalize. Son sat\u0131r yaln\u0131z referans. Yak\u0131n tekrarl\u0131 mod s\u0131n\u0131r\u0131 %0,5 uyar\u0131s\u0131. %95/%3 kesin yeterlilik ve ger\u00e7ek taban kapsam\u0131 a\u00e7\u0131k.",
+  "numpyChecks": 1743,
+  "stationChecks": 160,
+  "options": [
+    {
+      "gammaE": 0.8,
+      "beta": 1.065064231624408
+    },
+    {
+      "gammaE": 0.9,
+      "beta": 1.1981972605774591
+    }
+  ]
+}

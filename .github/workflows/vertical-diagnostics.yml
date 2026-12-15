@@ -1,0 +1,33 @@
+name: MiniCad vertical diagnostics
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['v69j-vertical/**','v69j-convergence/index.html','.github/workflows/vertical-diagnostics.yml']
+  push:
+    branches: [main]
+    paths: ['v69j-vertical/**','v69j-convergence/index.html','.github/workflows/vertical-diagnostics.yml']
+permissions:
+  contents: read
+jobs:
+  vertical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install numpy playwright
+          python -m playwright install --with-deps chromium
+      - run: |
+          python v69j-vertical/build.py
+          python v69j-vertical/test.py unit
+          for m in R1 L1 R5 W2-equal W2-centered W2-offset; do python v69j-vertical/test.py "$m" 10; done
+          python v69j-vertical/test.py R1 16
+          python v69j-vertical/live.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vertical-diagnostics
+          path: v69j-vertical/*.json

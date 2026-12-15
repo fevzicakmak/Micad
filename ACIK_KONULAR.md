@@ -1,0 +1,27 @@
+# Açık konular — v0.69j-topology
+- Deneysel modal kat kesmesi ve dört ortalama hesaplandı. Normatif ortalama, fiziksel kat aidiyeti, mod yeterliliği, ağırlık eşleştirmesi ve TBDY 4.9.2 kesin kaynak teyidi açık.
+- A1/B2 referans statik tanısı ve dışmerkezlik tekrar çözümü mevcut; B3 topoloji ve mesnet türü, A2/A3/B1 beyanlı ön kontrol var; model alanı/bağlantısı, kaydırılmamış modal periyot/özel Ct/kütle/yöntem doğrulaması ve modal ölçek aktarımı açık.
+- Düşey deprem, kapasite tasarımı, eşzamanlı işaretli birleşimler.
+- Betonarme hesaplarına güvenli aktarım; çizimler, metraj, rapor, genel regresyon.
+- Bağımsız mühendis, ideCAD eş model, resmi standart ve lisans, fiziksel iPhone testleri.
+- Native iOS/Xcode, imzalama ve TestFlight henüz yok.
+- Erken v0.1–v0.31 ve bazı ara kayıtlar doğrulanmadı; paket tam sohbet dökümü değildir.
+- GitHub yeni depo oluşturma aracı yok; uzaktan yükleme yapılmadı.
+Ayrıntılar MASTER_PLAN.md. Üretim tasarım kilitlerini koru.
+
+- Kaydırılmamış referans modları ve kütle merkezi tanısı yapıldı; temel hariç üstyapı katılımı, gerçek mesnet/rütbe, B3, otomatik düzensizlik ve modal ölçek aktarımı açık. Yeni panel canlı test süresi aşıldı.
+
+- Üstyapı projeksiyon/işaretli arayüz kütlesi ayrımı ve beta aday aktarımı var; gerçek TBDY yeterlilik ve düzensizlik kararı açık. İki X+ model, Y ve negatif dışmerkezlik, canlı panel, regresyon ve mod sayısı duyarlılığı tamamlanmadı. Git nesne veritabanı yok; güncelleme ZIP olarak teslim edildi.
+
+- Önceki upper-scale X+ ve yeni 24 durum tamamlandı; 16 mod sadece R1 X+ doğrulandı. Gerçek bina tabanı, %95/%3 normatif modal yeterlilik, mod sayısının artırılması, tüm eski regresyon ve fiziksel cihaz açık. Düşey deprem ve kapasite tasarımı geliştirilmedi.
+
+- v0.69j-vertical: spektrum ve global Z tanısı mevcut. W2-equal ve W2-centered 10 mod düşey katılımı %1 altında; W2-offset %92,22. Zorunlu yerel düşey mod çözümü, mesnet/kolon aktarımının otomatik sınıflandırması, gerçek kütle yeterliliği ve eşzamanlı tasarım birleşimleri açık. Önceki regresyonlar yeniden çalıştırılmadı. GitHub aktarımı yok.
+
+- v0.69j-vertical-local: ideal kiriş/konsol tanısı tamamlandı, gerçek bina bağlantılı çözüm değil. Aktarma/eğik kolon ve esnek mesnet, otomatik eleman seçimi, gerçek EI/kütle, kesme deformasyonu, kesin modal yeterlilik ve birleşim aktarımı açık; düğümsel kütle UI'da yok. Tam regresyon ve fiziksel cihaz yapılmadı. GitHub aktarımı/commit yok.
+
+## v0.69j-vertical-coupled
+- Bağlı X-Z düzlem tanı modeli; gerçek 3B proje otomatik aktarımı, kabuk/bağ kısıtları, fiziksel üye gruplama, esnek mesnet gerçek değerleri ve kütle muhasebesi açık.
+- Tek bileşen birleşimi beyanlı statik/yatay veri kullanır; eşzamanlı N/V/M ve betonarme aktarımı kilitli. Modal yeterlilik kesin onaylanmadı. Tüm eski regresyon, fiziksel iPhone, ideCAD eş model doğrulaması açık.
+
+## v0.69j-vertical-integration
+Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi eklendi. 6 referans, 3 sentetik aktif model ve 17 birim/sınıflama testi. Gerçek yerel 3B alt ağ, mesnet empedansı, yerel yeterlilik, tasarım birleşimleri ve RC aktarımı açık; tasarım kilitli. GitHub aktarımı yok. Ayrıntı: v69j-vertical-integration/surum-kaydi.md ve summary.json.

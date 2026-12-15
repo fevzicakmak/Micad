@@ -1,0 +1,80 @@
+{
+  "version": "v0.69j-vertical",
+  "cases": [
+    {
+      "model": "L1",
+      "ratio": 0.8622971575597843,
+      "stationChecks": 1188,
+      "maxAssemblyError": 6.566485150880196e-11,
+      "locks": true,
+      "localAdequacy": false,
+      "modes": 10
+    },
+    {
+      "model": "R1",
+      "ratio": 0.7127042585231541,
+      "stationChecks": 512,
+      "maxAssemblyError": 8.567888138762944e-10,
+      "locks": true,
+      "localAdequacy": false,
+      "modes": 10
+    },
+    {
+      "model": "R1",
+      "ratio": 0.9963253468507326,
+      "stationChecks": 512,
+      "maxAssemblyError": 7.502306264013384e-10,
+      "locks": true,
+      "localAdequacy": false,
+      "modes": 16
+    },
+    {
+      "model": "R5",
+      "ratio": 0.9692603730587344,
+      "stationChecks": 832,
+      "maxAssemblyError": 2.418980301352238e-10,
+      "locks": true,
+      "localAdequacy": false,
+      "modes": 10
+    },
+    {
+      "model": "W2-centered",
+      "ratio": 0.0028976103532211014,
+      "stationChecks": 1136,
+      "maxAssemblyError": 1.49803557017736e-11,
+      "locks": true,
+      "localAdequacy": false,
+      "modes": 10
+    },
+    {
+      "model": "W2-equal",
+      "ratio": 0.002075397941304683,
+      "stationChecks": 1136,
+      "maxAssemblyError": 1.8911960122874985e-11,
+      "locks": true,
+      "localAdequacy": false,
+      "modes": 10
+    },
+    {
+      "model": "W2-offset",
+      "ratio": 0.9221777287266888,
+      "stationChecks": 1136,
+      "maxAssemblyError": 1.6402135135805764e-11,
+      "locks": true,
+      "localAdequacy": false,
+      "modes": 10
+    }
+  ],
+  "unitTests": 25,
+  "stationChecks": 6452,
+  "localAdequacy": false,
+  "realDesignAllowed": false,
+  "livePanel": {
+    "model": "R1",
+    "modes": 10,
+    "ratio": 0.7127042585231541,
+    "actualCalculation": true,
+    "inputInvalidation": true,
+    "designLocked": true
+  }
+}

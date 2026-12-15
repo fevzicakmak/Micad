@@ -1,0 +1,41 @@
+name: MiniCad modal convergence diagnostics
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['v69j-convergence/**','v69j-upper-scale/**','.github/workflows/modal-convergence.yml']
+  push:
+    branches: [main]
+    paths: ['v69j-convergence/**','v69j-upper-scale/**','.github/workflows/modal-convergence.yml']
+permissions:
+  contents: read
+jobs:
+  convergence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install numpy playwright
+          python -m playwright install --with-deps chromium
+      - name: Rebuild and run fresh diagnostics
+        run: |
+          python v69j-convergence/build.py
+          python v69j-convergence/units.py
+          rm -f v69j-convergence/*-10.json v69j-convergence/*-16.json
+          python v69j-convergence/run-matrix.py
+          python v69j-convergence/test.py R1 X 1 16
+          python v69j-convergence/compare-solves.py
+          python v69j-convergence/live.py
+          python v69j-convergence/summarize.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: modal-convergence-diagnostics
+          path: |
+            v69j-convergence/*.json
+            v69j-convergence/*.log

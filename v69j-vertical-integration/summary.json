@@ -1,0 +1,303 @@
+{
+  "units": [
+    "mapped physical parent",
+    "wrong parent",
+    "wrong physical key",
+    "wrong DOF",
+    "negative CQC",
+    "missing station",
+    "missing parent part",
+    "duplicate mesh id",
+    "unconfirmed active input",
+    "invalid DTS",
+    "panel invalidation"
+  ],
+  "references": [
+    {
+      "model": "R1",
+      "physical": 10,
+      "parts": 176,
+      "stations": 512,
+      "massT": 54.426486108915896,
+      "ratio": 0.7127042585231541,
+      "byClass": {
+        "column": {
+          "massT": 4.894637822294057,
+          "elements": 4,
+          "parts": 8
+        },
+        "beam": {
+          "massT": 6.11829727786757,
+          "elements": 4,
+          "parts": 8
+        },
+        "slab": {
+          "massT": 7.468554501282292,
+          "elements": 1,
+          "parts": 16
+        },
+        "raft": {
+          "massT": 35.94499650747198,
+          "elements": 1,
+          "parts": 144
+        }
+      },
+      "statusCounts": {
+        "REVIEW_REQUIRED": 8,
+        "APPROXIMATE_SCOPE_CANDIDATE": 2
+      },
+      "maxAssemblyError": 8.567888138762944e-10,
+      "passed": true
+    },
+    {
+      "model": "L1",
+      "physical": 22,
+      "parts": 408,
+      "stations": 1188,
+      "massT": 131.9514819025864,
+      "ratio": 0.8622971575597843,
+      "byClass": {
+        "column": {
+          "massT": 9.789275644588114,
+          "elements": 8,
+          "parts": 16
+        },
+        "beam": {
+          "massT": 13.38377529533531,
+          "elements": 10,
+          "parts": 20
+        },
+        "slab": {
+          "massT": 16.759239903534848,
+          "elements": 3,
+          "parts": 48
+        },
+        "raft": {
+          "massT": 92.01919105912815,
+          "elements": 1,
+          "parts": 324
+        }
+      },
+      "statusCounts": {
+        "REVIEW_REQUIRED": 18,
+        "APPROXIMATE_SCOPE_CANDIDATE": 4
+      },
+      "maxAssemblyError": 6.566485150880196e-11,
+      "passed": true
+    },
+    {
+      "model": "R5",
+      "physical": 46,
+      "parts": 304,
+      "stations": 832,
+      "massT": 118.28912013786567,
+      "ratio": 0.9692603730587344,
+      "byClass": {
+        "column": {
+          "massT": 24.96265289369967,
+          "elements": 20,
+          "parts": 40
+        },
+        "beam": {
+          "massT": 28.67951849000426,
+          "elements": 20,
+          "parts": 40
+        },
+        "slab": {
+          "massT": 32.29645189743696,
+          "elements": 5,
+          "parts": 80
+        },
+        "raft": {
+          "massT": 32.35049685672479,
+          "elements": 1,
+          "parts": 144
+        }
+      },
+      "statusCounts": {
+        "REVIEW_REQUIRED": 40,
+        "APPROXIMATE_SCOPE_CANDIDATE": 6
+      },
+      "maxAssemblyError": 2.418980301352238e-10,
+      "passed": true
+    },
+    {
+      "model": "W2-equal",
+      "physical": 35,
+      "parts": 396,
+      "stations": 1136,
+      "massT": 170.86629990873547,
+      "ratio": 0.002075397941304683,
+      "byClass": {
+        "column": {
+          "massT": 15.173377249111576,
+          "elements": 12,
+          "parts": 24
+        },
+        "beam": {
+          "massT": 21.414040472536513,
+          "elements": 14,
+          "parts": 28
+        },
+        "wall": {
+          "massT": 39.7036704685086,
+          "elements": 4,
+          "parts": 64
+        },
+        "slab": {
+          "massT": 29.874218005129205,
+          "elements": 4,
+          "parts": 64
+        },
+        "raft": {
+          "massT": 64.70099371344956,
+          "elements": 1,
+          "parts": 216
+        }
+      },
+      "statusCounts": {
+        "REVIEW_REQUIRED": 26,
+        "APPROXIMATE_SCOPE_CANDIDATE": 9
+      },
+      "maxAssemblyError": 1.8911960122874985e-11,
+      "passed": true
+    },
+    {
+      "model": "W2-centered",
+      "physical": 35,
+      "parts": 396,
+      "stations": 1136,
+      "massT": 171.07024315133106,
+      "ratio": 0.0028976103532211014,
+      "byClass": {
+        "column": {
+          "massT": 15.173377249111576,
+          "elements": 12,
+          "parts": 24
+        },
+        "beam": {
+          "massT": 21.414040472536513,
+          "elements": 14,
+          "parts": 28
+        },
+        "wall": {
+          "massT": 39.907613711104204,
+          "elements": 4,
+          "parts": 64
+        },
+        "slab": {
+          "massT": 29.874218005129205,
+          "elements": 4,
+          "parts": 64
+        },
+        "raft": {
+          "massT": 64.70099371344956,
+          "elements": 1,
+          "parts": 216
+        }
+      },
+      "statusCounts": {
+        "REVIEW_REQUIRED": 26,
+        "APPROXIMATE_SCOPE_CANDIDATE": 9
+      },
+      "maxAssemblyError": 1.49803557017736e-11,
+      "passed": true
+    },
+    {
+      "model": "W2-offset",
+      "physical": 35,
+      "parts": 396,
+      "stations": 1136,
+      "massT": 171.07024315133106,
+      "ratio": 0.9221777287266888,
+      "byClass": {
+        "column": {
+          "massT": 15.173377249111576,
+          "elements": 12,
+          "parts": 24
+        },
+        "beam": {
+          "massT": 21.414040472536513,
+          "elements": 14,
+          "parts": 28
+        },
+        "wall": {
+          "massT": 39.907613711104204,
+          "elements": 4,
+          "parts": 64
+        },
+        "slab": {
+          "massT": 29.874218005129205,
+          "elements": 4,
+          "parts": 64
+        },
+        "raft": {
+          "massT": 64.70099371344956,
+          "elements": 1,
+          "parts": 216
+        }
+      },
+      "statusCounts": {
+        "REVIEW_REQUIRED": 26,
+        "APPROXIMATE_SCOPE_CANDIDATE": 9
+      },
+      "maxAssemblyError": 1.6402135135805764e-11,
+      "passed": true
+    }
+  ],
+  "classificationTests": [
+    "20m long span geometry",
+    "cantilever geometry candidate",
+    "transfer column geometry candidate",
+    "inclined column geometry candidate",
+    "candidate cannot grant design",
+    "DTS3 only approximate scope candidate"
+  ],
+  "activeSynthetic": [
+    {
+      "model": "active:f365e5237cf2e7e894d8e60fcc660e1ce5e206a149a6dca649e96d02e3c4e987",
+      "physical": 22,
+      "parts": 408,
+      "massT": 131.9514819025864,
+      "ratio": 0.8622971575597843,
+      "locked": true,
+      "unchanged": true,
+      "downloadEnabled": true,
+      "panelInvalidation": true
+    },
+    {
+      "model": "active:ff78955570a6dcc6d5ab20dfe3b47614dd0815af2b81b0287b207f0812c29c40",
+      "physical": 10,
+      "parts": 176,
+      "massT": 54.426486108915896,
+      "ratio": 0.7127042585231541,
+      "locked": true,
+      "unchanged": true,
+      "downloadEnabled": true,
+      "panelInvalidation": true
+    },
+    {
+      "model": "active:452bfa8647d5b5e7572bae3454b96ec54fe44d489d47f656eac68614d1b7cea4",
+      "physical": 46,
+      "parts": 304,
+      "massT": 118.28912013786567,
+      "ratio": 0.9692603730587344,
+      "locked": true,
+      "unchanged": true,
+      "downloadEnabled": true,
+      "panelInvalidation": true
+    }
+  ],
+  "totals": {
+    "physical": 183,
+    "parts": 2076,
+    "stations": 5940
+  },
+  "limits": [
+    "No verified local modal substructure",
+    "Global vertical CQC only; design transfer locked",
+    "Active test projects are synthetic",
+    "Full regression and physical device not run",
+    "GitHub transfer not performed"
+  ]
+}

@@ -1,0 +1,6 @@
+from pathlib import Path
+import json,os,shutil
+from playwright.sync_api import sync_playwright
+p=Path(__file__).parent
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox']);page=b.new_page(viewport={'width':390,'height':844});page.goto('about:blank');page.evaluate("()=>{let store=new Map();Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)}})}");page.set_content((p/'index.html').read_text());x=page.evaluate('''()=>{let p=document.createElement('div');document.body.append(p);panelVertical69j(p);let s=p.querySelector('select'),o=p.querySelector('pre');s.value='R1';p.querySelector('button').click();let r=JSON.parse(o.textContent);if(r.model!=='R1'||r.modal.length!==10||r.realDesignAllowed!==false)throw Error('Panel sonucu');let sd=p.querySelector('input');sd.value='.9';sd.dispatchEvent(new Event('input'));if(!o.textContent.includes('iptal'))throw Error('Girdi iptali');return {model:r.model,modes:r.modal.length,ratio:r.ratio,actualCalculation:true,inputInvalidation:true,designLocked:true}}''');(p/'live-panel.json').write_text(json.dumps(x,indent=2));print(x);b.close()

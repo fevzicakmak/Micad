@@ -1,0 +1,47 @@
+# MiniCad MASTER — 15.12.2026
+
+Geliştirme sürümü v0.69j-convergence. Üretim veya App Store yayını değildir.
+Aktif kaynak: `v69j-convergence/index.html`; kopya: `01_Guncel_Uygulama/index.html`. SHA-256: `f012ccb76990eef95d8ae6748cd4a9f808c16a91fc406c8c699a10add04d38a1`.
+
+## Devir
+Önce MASTER_PLAN.md, TALIMATLAR.md, MiniCad_MASTER_DEVIR.md, ACIK_KONULAR.md ve Son_Teknik_Surum_Kaydi.md oku. Orijinal manifesto ve kontrol matrisi kökte; eski sürümler vXX dizinlerinde, history/snapshots ve history/alternate altında. App Store planı 10_Kurulum_ve_Calistirma/APP_STORE.md. RECOVERY.json ve SHA256SUMS.txt bütünlük ve kaynak arşivleri.
+
+## Çalıştırma
+`python -m http.server 8000` ve tarayıcıda http://localhost:8000/01_Guncel_Uygulama/ .
+`python v69j-story/build.py` kaynak derlemesi; `python tools/prepare_fixture.py` test verisi; `python -m pip install numpy scipy playwright` test ortamı; `/usr/bin/chromium` gerekir. `python v69j-story/live.py` arayüz testi. `test.py` eski kayıtları atlar; bağımsız tekrar için önce tests.json yedekle ve kaldır. Bu komutlar önceki statik referans aşamasına aittir. Derleme bayt eşliği: True.
+
+## GitHub
+Önerilen boş Private depo fevzicakmak/MiniCad-MASTER. GITHUB_AKTARIM.md adımlarını izle. Apple sırlarını veya sertifikaları depoya koyma.
+
+## 15.12.2026 doğrulama altyapısı
+`python tools/verify_master.py` yeniden derlemeyi ve mevcut kayıtların bütünlüğünü denetler. Yeni 24 durum ve panel test sonuçları `v69j-story/verification/` altında. `.github/workflows/verify.yml` GitHub'a aktarım sonrasında temiz referans testlerini çalıştıracak şekilde hazırlanmıştır; uzakta henüz çalıştırılmadı. `requirements-test.txt` test bağımlılık sürümlerini sabitler. Uzak depo aktarımı için `GITHUB_AKTARIM.md` dosyasındaki bundle yöntemi kullanılmalıdır.
+
+## Modal kat kesmesi devam sürümü
+`python v69j-modal-story/build.py` yeni modülü derler. `MODAL_STORY_OUTPUT=/tmp/modal-fresh.json python v69j-modal-story/test.py` (çıktı yoksa 24 durumu sıfırdan yürütür); `python v69j-modal-story/safety.py`, `python v69j-modal-story/live.py`. 24/24 modal durum, 52 kat-durum, 9/9 negatif kontrol ve Chromium panel geçti. Tasarım kilitli; normatif ortalama ve kat aidiyeti onaylanmadı.
+
+## Düzensizlik ön denetimi
+`python v69j-irregularity/build.py`, `python v69j-irregularity/test.py`, `python v69j-irregularity/live.py`. 22 birim testi, 48 statik çözüm ve 24 kayıtlı modal kesme ölçek karşılaştırması; B3 kesin kararı ve üretim aktarımı kapalı.
+
+## Periyot ve kütle ön denetimi
+`python v69j-period/build.py`, `python v69j-period/test.py`, `python v69j-period/live.py`. 12 fiktif yük çözümü, 27 birim testi; A2/A3/B1 beyanlı, modal hakim periyot ve üretim aktarımı açık.
+
+## v0.69j-topology
+6 model/60 mod, 19 birim testi; fiziksel bant kütle merkezi ve MPC bağlantı tanısı. Gerçek bina tabanı, B3 ve modal ölçek aktarımı açık. Canlı panel süre sınırında kaldı. `python v69j-topology/build.py`, `python v69j-topology/test.py`, `python v69j-topology/live.py`.
+
+## v0.69j-upper-scale
+`python v69j-upper-scale/build.py`; `python v69j-upper-scale/test.py`. Kalan iki X+ testini `UPPER_SCALE_RESUME=1 python v69j-upper-scale/test.py W2-centered W2-offset` ile devam ettir. Üst kütle projeksiyonu/işaretli arayüz ayrımı ve iki beta adayının üst sonuçlara aktarımı; gerçek tasarım kilitli. Bu paket mevcut MASTER üzerine dosya güncellemesidir; Git commit değildir.
+
+## Modal yakınsama
+`python v69j-convergence/build.py`; `python v69j-convergence/units.py`; `python v69j-convergence/test.py R1 X 1 16`; `python v69j-convergence/live.py`. Kalan yönler için `python v69j-convergence/run-matrix.py` (tam 24 kayıt yoksa başarısız çıkış). Tanısal eşik %2; kesin normatif yeterlilik değildir.
+
+## v0.69j-vertical — güncel devir
+Aktif uygulama `v69j-vertical/index.html` (aynı dosya `01_Guncel_Uygulama/index.html`). `v69j-vertical/build.py` ve `module.js` ile yeniden üret. 25 birim testi, 7 global düşey çözüm ve 6452 istasyon kontrolü; sonuçlar `v69j-vertical/summary.json`. Önce yerel mod seçimi, 4.4.3.1 otomatik mesnet/eleman kapsamı, yeterlilik ve güvenli birleşimleri tamamla; ardından kapasite tasarımı. Gerçek proje tasarım kilitleri korunacak.
+
+## v0.69j-vertical-local — güncel devir
+Aktif kaynak `v69j-vertical-local/index.html` (aynısı `01_Guncel_Uygulama/index.html`). `python v69j-vertical-local/build.py` ve `python v69j-vertical-local/test.py` (NumPy, SciPy, Playwright). 24 birim testi, 12 yerel kiriş senaryosu, 720 istasyon, 2160 bileşen. Yalıtılmış ideal mesnetli tanı; gerçek model eleman/mesnet, kütle, aktarma/eğik kolon, yeterlilik ve yük birleşimi açık. Tasarım kilitlerini koru. Sonraki aşamada bağlı model ve güvenli birleşim aktarımı; ardından kapasite tasarımı. ZIP güncellemesi, Git commit veya uzaktan aktarım değildir.
+
+## Güncel prototip v0.69j-vertical-coupled
+`v69j-vertical-coupled/index.html` ve `01_Guncel_Uygulama/index.html` aynı kaynak derlemesidir. Önceki yerel kiriş ve bağlı düzlem düşey modal ön denetim panelleri birlikte çalışır. Ayrıntı ve tekrar üretim için `v69j-vertical-coupled/README.md`; test sonuçları `summary.json` ve `previous-local-regression.json`. Gerçek proje tasarım aktarımı kapalı.
+
+## v0.69j-vertical-integration
+Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi eklendi. 6 referans, 3 sentetik aktif model ve 17 birim/sınıflama testi. Gerçek yerel 3B alt ağ, mesnet empedansı, yerel yeterlilik, tasarım birleşimleri ve RC aktarımı açık; tasarım kilitli. GitHub aktarımı yok. Ayrıntı: v69j-vertical-integration/surum-kaydi.md ve summary.json.

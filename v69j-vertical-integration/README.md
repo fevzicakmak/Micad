@@ -1,0 +1,4 @@
+# Aktif proje düşey modal tanı
+`python build.py`; `python test.py R1 L1 R5 W2-equal W2-centered W2-offset`; `python classification-test.py`; `python live.py R1` (ayrıca L1, R5). Python, NumPy, Playwright ve Chromium gerekir. `test.py` referansları önceki global düşey çözüm kayıtlarına karşı karşılaştırır. `live.py` sentetik projeyi aktif model olarak yükler; gerçek kullanıcı projesi değildir. JSON çıktısında tasarım kilitleri kaldırılmaz.
+UI: Kontrol panelinde Aktif proje düşey modal tanı. Boş girdi şablonunu açık kaynak, malzeme, yük, yay, sınıf, DTS ve spektrumla doldur; otomatik varsayım yok. Model değişince indirme engellenir. Yerel zorunlu modlar doğrulanmadığından global CQC kuvvetlerinin tasarıma aktarılması yasaktır.
+Kaynak: https://help.idecad.com.tr/ideCAD/duesey-deprem-etkisi ve https://help.idecad.com.tr/ideCAD/yerel-duesey-titresim-modlari-ile-gercekci-duesey-.

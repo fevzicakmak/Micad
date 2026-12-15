@@ -1,0 +1,59 @@
+# Ana geliştirme planı — yaşayan belge
+Bu plan 15.12.2026'da kurtarılan v0.33 yol haritası, kontrol matrisi, tarihî sürüm dosyaları ve v0.69j-story son kaydına göre derlenmiştir. Eski özgün dosyalar aynen saklanır. Aşağıdaki sıra güncellenmiş yürütme planıdır; tamamlanmamış işler tamamlanmış sayılmaz.
+
+## A. Güvenlik ve gereksinimler (sürekli)
+- Yeni yerinde dökme betonarme bina; kapsam dışı yapı türleri ve yöntemler açıkça kilitli. ideCAD eşdeğer çalışma akışı hedef, matematiksel ve normatif eşdeğerlik kanıta bağlı.
+- Proje kimlikleri, birimler, kaynak/kural sürümü, model revizyonu, sonuç kimliği, giriş doğrulama, değişiklikte geçersizleştirme, eski proje JSON göçü ve yedekleme. Kullanıcı verisi ve mevcut arayüz korunur.
+- 33 kontrolün kaynak, kapsam, birim, limit, sonuç, kanıt ve eksik statüsü tutulur. Uygunluk raporu yalnız zorunlu koşullar tamam ise açılır. Orijinal başlangıç matrisi: `Orijinal_Kontrol_Matrisi_v0.33.csv`.
+
+## B. Modelleme ve analiz çekirdeği
+1. Proje, katlar/akslar, kolon-kiriş-perde-döşeme ve temel, boşluklar, konsol, 3D, model kaydı ve göç: geçmiş prototipler mevcut, bütün iş akışının genel projeye regresyonu gerekli.
+2. Analitik geometri, stabil kimlik, topoloji, çubuk/kabuk ağları, ofset, MPC, diyafram, mesnet, temel ve tek yönlü zemin teması: çok sayıda deneysel sürüm ve test mevcut; genel fiziksel doğrulama açık.
+3. Malzeme/kesit, yük defteri (G/Q/S/W/E/H), öz ağırlık, kütle ve etkin rijitlik, deprem parametreleri, yük kombinasyonları; yürürlükte standart ve gerçek veri kaynağı teyidi; rüzgar/kar/su/zemin ve özel yükleri tamamla.
+4. Statik, modal, CQC, eşdeğer deprem, ek dışmerkezlik, düzensizlikler, kat ötelemesi, P–Delta, taban kesmesi: v0.68–v0.69j deneysel referans modeller. Uygulamaya güvenli üretim aktarımı açık.
+
+## C. ŞİMDİ: v0.69j kapatılmadan yeni modüle geçme
+- [x] Referans modellerde 24 taban arayüz kesmesi ve ölçekleme kaydı; 12 yön zarfı (bileşen bazında, eşzamanlı kuvvet vektörü değil).
+- [x] Tam G+nQ muhasebe ağırlıkları ve 24 eşdeğer statik ikinci mertebe tanısı; 52 kat-durum / 416 uç çifti kayıtlı. Statik tanı katsayısı modal kuvvetlere uygulanmadı.
+- [ ] Gerçek bina tabanı, yapı ağırlığı/kütle kapsamı, saha spektrumu, R/D/I, n, BKS/DTS/BYS, taşıyıcı sistem ve gerçek plan sınırları. Model parametreleri ve yöntem uygunluğu kaynağa bağlanmalı.
+- [x] Deneysel modal kat atalet kesmeleri ve aynı modal çözümden dört azaltılmış öteleme ortalaması; 24 durum, 52 kat-durum ve 9 negatif test.
+- [ ] Normatif ortalama, fiziksel kat kesiti ve kat aidiyeti, üst yapı modal yeterliliği, TBDY 4.9.2 uygunluk ve büyütme koşulları; βII yalnız ilgili iç kuvvetlere, öteleme kontrolüyle karıştırmadan.
+- [x] Referans A1/B2 ön denetimi, A1 büyütülmüş statik tekrar çözümü, B3 geometrik tarama ve aday taban ölçekleri; 6 model/48 çözüm.
+- [x] Rayleigh referans X/Y fiktif yükü ve ampirik üst sınır adayı, kütle muhasebe/bant karşılaştırması; A2/A3/B1 beyanlı ön kontrol; 12 çözüm, 27 birim testi.
+- [x] Kaydırılmamış referans modal periyot (60 mod), bant/atanmış kütle merkezleri ve doğrudan MPC bağlantı taraması (80 eleman); 19 birim testi.
+- [ ] Gerçek bina tabanına göre modal hakim periyot ve yeterlilik, özel Ct, bodrum ve yöntem uygunluğu; B3 gerçek mesnet/topoloji, A2/A3/B1 otomatik model verisi, gerçek A1/B2 doğrulaması; rijit/yarı rijit uygun çözüm zarfları; gerçek taban kesmesi büyütmesi.
+- [ ] Özel düşey modal çözüm (zorunluluk şartları, yeterli mod, düşey spektrum, yön ve eleman sonuçları); yaklaşık yöntem yalnız izinli durumda.
+- [ ] Dayanım fazlalığı / kapasite tasarımı (davranış türü, sınır ve istisnalar); eşzamanlı işaretli N,V,M,T kombinasyonları; bileşen maksimumlarını tek sahte vektör haline getirme. Gravite, yatay, düşey, kar, zemin ve gerekli diğer birleşimler.
+- [ ] Referans altı modelde her adımı bağımsız doğrula, yeni modül sınır testleri ve tam regresyon; kilitler açıkça kontrol edilsin. Kaynak/kanıt yetersizliği varsa konu açık kalır.
+
+## D. Betonarme, özel durumlar, çıktı ve mobil
+- Kiriş, kolon iki eksenli N-M, perde/bağ kirişi, birleşim, döşeme/zımbalama, radye ve diğer temeller: talep/kapasite, kesme/burulma, donatı, min/max, sargı, kenetlenme, bindirme ve detay; TS500/TBDY kaynak matrisi. Önceki aday modülleri denetle; üretim uygunluğu yok.
+- SLS, sehim, çatlak, geoteknik taşıma/oturma, kayma/devrilme, istinat, özel model ve temel çeşitleri; açık olmayan modüller kilitli.
+- Kalıp/donatı çizimleri, metraj ve donatı listesi, PDF/Excel hesap raporu, 3D eleman gösterimi, hata kütüğü, teşhis raporu, kullanıcı kılavuzu; gerçek proje revizyonu ve rapor parmak izi.
+- iPhone/iPad kullanıcı arayüzü, çevrimdışı dosya koruma, worker/iptal, bellek/süre performansı, erişilebilirlik, depolama ve JSON içe/dışa aktarma, WebKit ve fiziksel cihaz testleri.
+
+## E. Yayın kabul kapısı
+1. Resmî yürürlükte standart baskıları ve maddeler, lisanslı standart erişimi, kontrol matrisi tamlığı, kaynak izlenebilirliği.
+2. Analitik ve sayısal bağımsız doğrulama; aynı ayarlarla 6 ideCAD eş model (tek kat, 5 kat, 8 kat perde-çerçeve, bodrum, asmolen, radye). %2 ürün kabul hedefi, sıfıra yakın değerlerde gerekçeli mutlak tolerans; bilimsel farkları saklama.
+3. Genel proje iş akışı, eski kayıt göçü, gerçek mühendis tarafından tasarım ve rapor kontrolü, fiziksel iPhone testi. Gerçek tasarım kilidini mühendis doğrulaması olmadan kaldırma.
+4. Native iOS kabuğu, Xcode derleme, CI, TestFlight, gizlilik, lisans/marka, mağaza içeriği, Apple kullanıcı sözleşmeleri ve onaylar. [App Store yol haritası](10_Kurulum_ve_Calistirma/APP_STORE.md).
+
+Her sürümde: kaynak diff + test kodu + sonuç JSON + hata/limit + kaynak bağlantıları + manifestoya karşı izlenebilirlik + Git commit ve doğrulanmış devir belgesi. Rutinde kullanıcıdan tekrar ara onay isteme; hukukî/hesap doğrulaması ve yayına gönderme onayı ayrı.
+
+### v0.69j-upper-scale devamı
+Üstyapı projeksiyon ve işaretli arayüz etkin kütlesi ayrıldı. 0.80/0.90 ölçek adayları aynı modal durumun üstyapı sonuçlarına uygulanır, tasarım kilidi korunur. 4/6 X+ referans testi tamamlandı. Öncelik: W2-centered ve W2-offset, diğer yön/işaretler, mod sayısı ve gerçek bina tabanı doğrulaması; sonra düşey deprem ve kapasite tasarımı.
+
+### v0.69j-convergence devamı
+Altı modelin 24/24 10 modlu durumu ve R1 X+ ayrı 16 mod çözümü doğrulandı. Üstyapı projeksiyon oranı %95 altında; gerçek bina tabanı/mod kapsamı ve normatif yeterlilik açık. Düşey deprem hesapları için koşul ve veri matrisi hazırlama, ardından özel düşey modal çözüm ve kapasite.
+
+### v0.69j-vertical devamı
+[x] Düşey spektrum, beyanlı DTS/eleman koşulları, yaklaşık yöntem ve bileşen birleşim ön denetimi; 25 birim testi, 6 model/7 global çözüm, 6452 istasyon. [ ] Yerel zorunlu düşey titreşim modları, yerel eleman seçimi ve kütle yeterliliği, güvenli gerçek birleşim aktarımı. Global modlar yerel çözüm yerine geçmez. Ardından kapasite tasarımı.
+
+### v0.69j-vertical-local devamı
+[x] İdeal mesnetli yatay kiriş/konsol yerel Euler–Bernoulli modal tanısı; 24 birim testi, 12 bağımsız sayısal senaryo, 720 istasyon / 2160 bileşen; fiziksel ve serbest modal kütle ayrımı. [ ] Gerçek proje eleman/mesnet ve kütle defteri, aktarma/eğik kolon bağlı model, kesme deformasyonu, yeterlilik ve güvenli birleşim aktarımı. Ardından kapasite tasarımı. Tasarım kilitleri açık bırakılmayacak (üretim izni false).
+
+### v0.69j-vertical-coupled devamı
+[x] Beyanlı bağlı düzlem X-Z aktarma/eğik kolon ve esnek mesnet modal tanısı; 28 birim testi, 13 bağımsız sayısal senaryo, 141 istasyon/564 bileşen; önceki yerel kiriş regresyonu 24/12. Fiziksel açıklık ve ağ parçası ayrıldı. Tek bileşen birleşim ön denetimi, aktarım kilitli. [ ] Gerçek 3B analitik ağ ve fiziksel üye aidiyeti, yayların/bağlantıların doğrulanması, gerçek kütle defteri, normatif yeterlilik, aynı model/istasyon/işaret kaynağıyla kombinasyon aktarımı; ardından kapasite tasarımı.
+
+## v0.69j-vertical-integration
+Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi eklendi. 6 referans, 3 sentetik aktif model ve 17 birim/sınıflama testi. Gerçek yerel 3B alt ağ, mesnet empedansı, yerel yeterlilik, tasarım birleşimleri ve RC aktarımı açık; tasarım kilitli. GitHub aktarımı yok. Ayrıntı: v69j-vertical-integration/surum-kaydi.md ve summary.json.

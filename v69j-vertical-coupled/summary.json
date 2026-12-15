@@ -1,0 +1,287 @@
+{
+  "units": [
+    "empty nodes",
+    "duplicate node",
+    "missing node",
+    "duplicate member",
+    "negative EA",
+    "zero EI",
+    "negative mass",
+    "zero member mass",
+    "unknown support",
+    "negative spring",
+    "fixed and spring",
+    "missing transfer flag",
+    "disconnected node",
+    "zero length",
+    "short physical span",
+    "invalid modes",
+    "invalid spectrum",
+    "mechanism",
+    "split physical beam mandatory",
+    "missing physical span unresolved",
+    "transfer topology candidate",
+    "transfer mandatory",
+    "inclined mandatory",
+    "design locked",
+    "component envelope locked",
+    "station mismatch rejected",
+    "unsupported vector rejected",
+    "negative modal amplitude rejected"
+  ],
+  "cases": [
+    {
+      "case": "transfer",
+      "T1": 0.23768019681871028,
+      "modes": 6,
+      "ratio": 0.8818406727567789,
+      "availableRatio": 0.9976301428895512,
+      "stations": 9,
+      "components": 36,
+      "reactionChecks": 4,
+      "maxCQC": [
+        77.44724518729903,
+        106.01862310684106,
+        595.8310936176442,
+        0.006162405764380616
+      ],
+      "maxEigenResidual": 4.922724278091026e-14,
+      "maxFreeResidual": 1.1699541184334544e-14,
+      "designLocked": true
+    },
+    {
+      "case": "transfer-all",
+      "T1": 0.23768019681871028,
+      "modes": 8,
+      "ratio": 0.8839354735238873,
+      "availableRatio": 1,
+      "stations": 9,
+      "components": 36,
+      "reactionChecks": 4,
+      "maxCQC": [
+        77.44950630336082,
+        106.0186278256363,
+        595.8311037003522,
+        0.006162405770623005
+      ],
+      "maxEigenResidual": 4.922724278091026e-14,
+      "maxFreeResidual": 1.1699541184334544e-14,
+      "designLocked": true
+    },
+    {
+      "case": "inclined",
+      "T1": 0.3288413484094018,
+      "modes": 6,
+      "ratio": 0.8793077236790615,
+      "availableRatio": 0.9927841508781091,
+      "stations": 9,
+      "components": 36,
+      "reactionChecks": 4,
+      "maxCQC": [
+        89.34636649746888,
+        95.56424825065552,
+        511.8127108814018,
+        0.00790208319851572
+      ],
+      "maxEigenResidual": 3.535016425748664e-13,
+      "maxFreeResidual": 8.994405320782432e-14,
+      "designLocked": true
+    },
+    {
+      "case": "inclined-all",
+      "T1": 0.3288413484094018,
+      "modes": 8,
+      "ratio": 0.8856987925334235,
+      "availableRatio": 1,
+      "stations": 9,
+      "components": 36,
+      "reactionChecks": 4,
+      "maxCQC": [
+        89.3464012877845,
+        95.56431641068811,
+        511.81282810163333,
+        0.007902083247483618
+      ],
+      "maxEigenResidual": 3.535016425748664e-13,
+      "maxFreeResidual": 8.994405320782432e-14,
+      "designLocked": true
+    },
+    {
+      "case": "spring",
+      "T1": 0.24370483919057603,
+      "modes": 6,
+      "ratio": 0.9001436932936133,
+      "availableRatio": 0.9987525251406046,
+      "stations": 9,
+      "components": 36,
+      "reactionChecks": 4,
+      "maxCQC": [
+        74.03456547478235,
+        103.88747010265404,
+        592.9669055353695,
+        0.006279274217236804
+      ],
+      "maxEigenResidual": 6.832383549385512e-13,
+      "maxFreeResidual": 2.1636281433585975e-13,
+      "designLocked": true
+    },
+    {
+      "case": "spring-all",
+      "T1": 0.24370483919057603,
+      "modes": 9,
+      "ratio": 0.90126800246827,
+      "availableRatio": 1,
+      "stations": 9,
+      "components": 36,
+      "reactionChecks": 4,
+      "maxCQC": [
+        74.04633206975943,
+        103.88747161772476,
+        592.9669112414933,
+        0.006279274203647811
+      ],
+      "maxEigenResidual": 6.832383549385512e-13,
+      "maxFreeResidual": 2.1636281433585975e-13,
+      "designLocked": true
+    },
+    {
+      "case": "cantilever",
+      "T1": 0.19884937889732351,
+      "modes": 3,
+      "ratio": 0.7500000000000001,
+      "availableRatio": 1,
+      "stations": 3,
+      "components": 12,
+      "reactionChecks": 3,
+      "maxCQC": [
+        0.0,
+        24.82403858546745,
+        107.51714037304761,
+        0.008280733424003428
+      ],
+      "maxEigenResidual": 6.548526948947322e-16,
+      "maxFreeResidual": 4.1567823722468065e-16,
+      "designLocked": true
+    },
+    {
+      "case": "cantilever-all",
+      "T1": 0.19884937889732351,
+      "modes": 3,
+      "ratio": 0.7500000000000001,
+      "availableRatio": 1,
+      "stations": 3,
+      "components": 12,
+      "reactionChecks": 3,
+      "maxCQC": [
+        0.0,
+        24.82403858546745,
+        107.51714037304761,
+        0.008280733424003428
+      ],
+      "maxEigenResidual": 6.548526948947322e-16,
+      "maxFreeResidual": 4.1567823722468065e-16,
+      "designLocked": true
+    },
+    {
+      "case": "inclined-spring",
+      "T1": 0.32934490736679045,
+      "modes": 6,
+      "ratio": 0.9008382851760114,
+      "availableRatio": 0.9975906088530729,
+      "stations": 9,
+      "components": 36,
+      "reactionChecks": 6,
+      "maxCQC": [
+        82.2501997007328,
+        94.16946377158206,
+        506.23723280752,
+        0.00793738058219013
+      ],
+      "maxEigenResidual": 1.1948861636978876e-13,
+      "maxFreeResidual": 5.6223173576179565e-14,
+      "designLocked": true
+    },
+    {
+      "case": "fixed-node-mass",
+      "T1": 0.23768019681871028,
+      "modes": 6,
+      "ratio": 0.7540376767050718,
+      "availableRatio": 0.9976301428895512,
+      "stations": 9,
+      "components": 36,
+      "reactionChecks": 4,
+      "maxCQC": [
+        77.44724518729903,
+        106.01862310684106,
+        595.8310936176442,
+        0.006162405764380616
+      ],
+      "maxEigenResidual": 4.922724278091026e-14,
+      "maxFreeResidual": 1.1699541184334544e-14,
+      "designLocked": true
+    },
+    {
+      "case": "heavy-transfer",
+      "T1": 0.33868405120388473,
+      "modes": 6,
+      "ratio": 0.9169702203280907,
+      "availableRatio": 0.9983587310657278,
+      "stations": 9,
+      "components": 36,
+      "reactionChecks": 4,
+      "maxCQC": [
+        143.7430766954389,
+        152.16147886028756,
+        794.9071000270206,
+        0.007321060945831763
+      ],
+      "maxEigenResidual": 9.13423480995876e-13,
+      "maxFreeResidual": 4.1590956876712996e-13,
+      "designLocked": true
+    },
+    {
+      "case": "transfer-refine-2",
+      "T1": 0.2380656864977164,
+      "modes": 16,
+      "ratio": 0.9382205206422836,
+      "availableRatio": 0.9999910752243462,
+      "stations": 18,
+      "components": 72,
+      "reactionChecks": 4,
+      "maxCQC": [
+        85.23539228934911,
+        116.41355758965854,
+        620.9761714531858,
+        0.006292954347445287
+      ],
+      "maxEigenResidual": 1.5085403703345426e-12,
+      "maxFreeResidual": 8.566620165617512e-13,
+      "designLocked": true
+    },
+    {
+      "case": "transfer-refine-4",
+      "T1": 0.2380928226354094,
+      "modes": 24,
+      "ratio": 0.9630268255911724,
+      "availableRatio": 0.9938717949400542,
+      "stations": 36,
+      "components": 144,
+      "reactionChecks": 4,
+      "maxCQC": [
+        87.79297229050384,
+        119.07086510596632,
+        623.5721617059771,
+        0.0064079460544247124
+      ],
+      "maxEigenResidual": 3.1493457456694363e-10,
+      "maxFreeResidual": 4.9108586809241544e-11,
+      "designLocked": true
+    }
+  ],
+  "live": {
+    "calculation": true,
+    "inputInvalidation": true,
+    "badJsonRejected": true,
+    "designLocked": true
+  }
+}

@@ -1,0 +1,16 @@
+name: Vertical active-project diagnostic
+on: [push, workflow_dispatch]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy scipy playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python v69j-vertical-integration/build.py
+      - run: OPENBLAS_NUM_THREADS=1 python v69j-vertical-integration/test.py R1 L1 R5 W2-equal W2-centered W2-offset
+      - run: python v69j-vertical-integration/classification-test.py
+      - run: OPENBLAS_NUM_THREADS=1 python v69j-vertical-integration/live.py R1

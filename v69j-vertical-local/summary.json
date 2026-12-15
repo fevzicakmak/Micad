@@ -1,0 +1,252 @@
+{
+  "units": [
+    "reject lengthM 0",
+    "reject EI -1",
+    "reject massPerM 0",
+    "reject elements 1",
+    "reject elements 33",
+    "reject elements 2.5",
+    "reject modeCount 0",
+    "reject modeCount 99",
+    "reject support UNKNOWN",
+    "reject dts ?",
+    "reject SDS 0",
+    "reject SD1 -1",
+    "bad mass node",
+    "bad mass sign",
+    "CQC diagonal",
+    "CQC symmetry",
+    "required span",
+    "below span",
+    "required cantilever",
+    "below cantilever",
+    "DTS3 approximate",
+    "locked",
+    "fixed displacements",
+    "unsupported column must stay classified local"
+  ],
+  "cases": [
+    {
+      "case": "span20",
+      "classification": "LOCAL_REQUIRED",
+      "T1": 0.2546476463981033,
+      "analyticalT1": 0.25464790894703254,
+      "massRatio": 0.9661190300323131,
+      "availableRatio": 0.9749188999078647,
+      "modes": 12,
+      "stations": 48,
+      "components": 144,
+      "maxCQC": [
+        0.008594077391212674,
+        426.56099993951045,
+        67.65792200935327
+      ],
+      "maxEigenResidual": 4.088656942134957e-10,
+      "designLocked": true
+    },
+    {
+      "case": "span25",
+      "classification": "LOCAL_REQUIRED",
+      "T1": 0.32487333221880416,
+      "analyticalT1": 0.32487366718069843,
+      "massRatio": 0.9661190300323139,
+      "availableRatio": 0.9749188999078647,
+      "modes": 12,
+      "stations": 48,
+      "components": 144,
+      "maxCQC": [
+        0.01096431025709676,
+        523.3028440916253,
+        67.17076515875
+      ],
+      "maxEigenResidual": 4.0906230801202415e-10,
+      "designLocked": true
+    },
+    {
+      "case": "fixed20",
+      "classification": "LOCAL_REQUIRED",
+      "T1": 0.11233311335422239,
+      "analyticalT1": 0.11233370837315328,
+      "massRatio": 0.9351152136215458,
+      "availableRatio": 0.9707938503702548,
+      "modes": 12,
+      "stations": 48,
+      "components": 144,
+      "maxCQC": [
+        0.0033102253420736628,
+        467.5456696261217,
+        109.90894023388792
+      ],
+      "maxEigenResidual": 7.84620357561778e-11,
+      "designLocked": true
+    },
+    {
+      "case": "cantilever5",
+      "classification": "LOCAL_REQUIRED",
+      "T1": 0.1997947470400664,
+      "analyticalT1": 0.19979477319042896,
+      "massRatio": 0.9661589243970645,
+      "availableRatio": 0.9842454290924387,
+      "modes": 12,
+      "stations": 48,
+      "components": 144,
+      "maxCQC": [
+        0.00829454301874976,
+        117.7002912450949,
+        35.57502935756575
+      ],
+      "maxEigenResidual": 3.2882229623892707e-09,
+      "designLocked": true
+    },
+    {
+      "case": "cantilever8",
+      "classification": "LOCAL_REQUIRED",
+      "T1": 0.36166712445138005,
+      "analyticalT1": 0.36166717175956614,
+      "massRatio": 0.9661589243970635,
+      "availableRatio": 0.9842454290924393,
+      "modes": 12,
+      "stations": 48,
+      "components": 144,
+      "maxCQC": [
+        0.015022001426380887,
+        169.8638038526805,
+        37.80189775916157
+      ],
+      "maxEigenResidual": 3.181271898891354e-09,
+      "designLocked": true
+    },
+    {
+      "case": "mass-center",
+      "classification": "LOCAL_REQUIRED",
+      "T1": 0.3121354395552748,
+      "analyticalT1": null,
+      "massRatio": 0.9720151801754723,
+      "availableRatio": 0.9790851606837901,
+      "modes": 12,
+      "stations": 48,
+      "components": 144,
+      "maxCQC": [
+        0.009800950034888801,
+        522.1046118522947,
+        71.45865726316482
+      ],
+      "maxEigenResidual": 4.759279245894585e-10,
+      "designLocked": true
+    },
+    {
+      "case": "mass-tip",
+      "classification": "LOCAL_REQUIRED",
+      "T1": 0.3484014372841221,
+      "analyticalT1": null,
+      "massRatio": 0.9769925025724365,
+      "availableRatio": 0.9891097637469816,
+      "modes": 12,
+      "stations": 48,
+      "components": 144,
+      "maxCQC": [
+        0.0109823133509781,
+        140.73086306577352,
+        36.68880364432433
+      ],
+      "maxEigenResidual": 2.0707446525080936e-09,
+      "designLocked": true
+    },
+    {
+      "case": "below-threshold",
+      "classification": "APPROXIMATE",
+      "T1": 0.2521075361181857,
+      "analyticalT1": 0.2521077960552858,
+      "massRatio": 0.9661190300323137,
+      "availableRatio": 0.9749188999078646,
+      "modes": 12,
+      "stations": 48,
+      "components": 144,
+      "maxCQC": [
+        0.008508346795040648,
+        426.53851488542466,
+        67.96939786197025
+      ],
+      "maxEigenResidual": 4.0881719462054744e-10,
+      "designLocked": true
+    },
+    {
+      "case": "span20-refined",
+      "classification": "LOCAL_REQUIRED",
+      "T1": 0.2546478923791866,
+      "analyticalT1": 0.25464790894703254,
+      "massRatio": 0.9830282285557714,
+      "availableRatio": 0.9874848753572399,
+      "modes": 24,
+      "stations": 96,
+      "components": 288,
+      "maxCQC": [
+        0.008594069118490796,
+        425.49981089043786,
+        68.0740735727464
+      ],
+      "maxEigenResidual": 2.22081622470105e-08,
+      "designLocked": true
+    },
+    {
+      "case": "cantilever5-refined",
+      "classification": "LOCAL_REQUIRED",
+      "T1": 0.19979477148482996,
+      "analyticalT1": 0.19979477319042896,
+      "massRatio": 0.9830767865394137,
+      "availableRatio": 0.9921930617793785,
+      "modes": 24,
+      "stations": 96,
+      "components": 288,
+      "maxCQC": [
+        0.008294541992320378,
+        117.70059409656021,
+        35.584705727322934
+      ],
+      "maxEigenResidual": 1.987001700478308e-07,
+      "designLocked": true
+    },
+    {
+      "case": "fixed20-refined",
+      "classification": "LOCAL_REQUIRED",
+      "T1": 0.11233367116075156,
+      "analyticalT1": 0.11233370837315328,
+      "massRatio": 0.9668561171951552,
+      "availableRatio": 0.9849556733466549,
+      "modes": 24,
+      "stations": 96,
+      "components": 288,
+      "maxCQC": [
+        0.003310225401981787,
+        467.577026667702,
+        110.02964903872137
+      ],
+      "maxEigenResidual": 4.743090906550525e-10,
+      "designLocked": true
+    },
+    {
+      "case": "support-mass",
+      "classification": "LOCAL_REQUIRED",
+      "T1": 0.2546476463981033,
+      "analyticalT1": null,
+      "massRatio": 0.7728952240258506,
+      "availableRatio": 0.9749188999078647,
+      "modes": 12,
+      "stations": 48,
+      "components": 144,
+      "maxCQC": [
+        0.008594077391212674,
+        426.56099993951045,
+        67.65792200935327
+      ],
+      "maxEigenResidual": 4.088656942134957e-10,
+      "designLocked": true
+    }
+  ],
+  "live": {
+    "calculation": true,
+    "inputInvalidation": true,
+    "blankRejected": true,
+    "designLocked": true
+  }
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "model": "W2-offset",
+    "axis": "X",
+    "sign": 1,
+    "modeCount": 10,
+    "upperT": 106.36924943788154,
+    "raftT": 64.70099371344956,
+    "upperProjectionRatio": 0.8043764387102563,
+    "signedInterfaceRatio": 1.0006062636428448,
+    "totalRatio": 0.9999953109779856,
+    "baseKN": 61.76549842384294,
+    "equivalentKN": 133.5089330658311,
+    "periodS": 0.38505240723369577,
+    "options": [
+      {
+        "gammaE": 0.8,
+        "beta": 1.7292363727034186
+      },
+      {
+        "gammaE": 0.9,
+        "beta": 1.9453909192913457
+      }
+    ],
+    "stationChecks": 976,
+    "maxCovarianceError": 2.2737367544323206e-12,
+    "designLocked": true
+  }
+]

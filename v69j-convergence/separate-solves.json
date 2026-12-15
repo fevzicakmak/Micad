@@ -1,0 +1,14 @@
+{
+  "model": "R1",
+  "axis": "X",
+  "sign": 1,
+  "separateSolves": [
+    10,
+    16
+  ],
+  "tenModeBaseRelativeDifference": 2.915989955804846e-12,
+  "tenModeProjectionAbsoluteDifference": 5.5629389983380406e-11,
+  "tenModeTotalAbsoluteDifference": 4.551914400963142e-15,
+  "tenVsSixteenGroupNormalizedDifference": 0.0006454060058739549,
+  "scope": "Comparison of 10-mode standalone solve with 10-mode prefix of separate 16-mode solve; not full-mode compliance or stationwise equality."
+}

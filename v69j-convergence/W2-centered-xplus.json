@@ -1,0 +1,29 @@
+[
+  {
+    "model": "W2-centered",
+    "axis": "X",
+    "sign": 1,
+    "modeCount": 10,
+    "upperT": 106.36924943788154,
+    "raftT": 64.70099371344956,
+    "upperProjectionRatio": 0.7722188927096667,
+    "signedInterfaceRatio": 1.0014780667079242,
+    "totalRatio": 0.999984111638661,
+    "baseKN": 61.66828973890008,
+    "equivalentKN": 133.5089330658311,
+    "periodS": 0.38505240723369577,
+    "options": [
+      {
+        "gammaE": 0.8,
+        "beta": 1.7319621949121675
+      },
+      {
+        "gammaE": 0.9,
+        "beta": 1.9484574692761885
+      }
+    ],
+    "stationChecks": 976,
+    "maxCovarianceError": 1.8189894035458565e-12,
+    "designLocked": true
+  }
+]

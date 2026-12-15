@@ -1,0 +1,1013 @@
+{
+  "version": "v0.69j-convergence",
+  "htmlSHA256": "f012ccb76990eef95d8ae6748cd4a9f808c16a91fc406c8c699a10add04d38a1",
+  "cases10": 24,
+  "expectedCases10": 24,
+  "missing": [],
+  "models": 6,
+  "unitTests": 15,
+  "livePanel": {
+    "model": "R1",
+    "axis": "X",
+    "sign": 1,
+    "referenceCount": 10,
+    "actualCalculation": true,
+    "inputInvalidation": true,
+    "designLocked": true
+  },
+  "extra16ModeCase": true,
+  "numpyComponentChecks": 197180,
+  "scaleStationChecks": 17440,
+  "upperProjectionRatioRange10": [
+    0.7722188927096667,
+    0.9232323942828409
+  ],
+  "max6ModeDifference": 0.06198905456260516,
+  "allDesignLocked": true,
+  "records": [
+    {
+      "model": "R1",
+      "axis": "X",
+      "sign": 1,
+      "count": 10,
+      "projectionRatio": 0.8176328685041522,
+      "totalRatio": 0.9999927204750164,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.07819102629617783,
+          "upperProjectionRatio": 0.3733999551354216,
+          "totalRatio": 0.9983672497082215,
+          "baseKN": 19.92892144271684,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.02308171902310001,
+          "upperProjectionRatio": 0.7946297958099618,
+          "totalRatio": 0.9999801956062286,
+          "baseKN": 20.005263727661063,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.8176328685041522,
+          "totalRatio": 0.9999927204750164,
+          "baseKN": 20.005404507575868,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 1743,
+      "stationChecks": 160
+    },
+    {
+      "model": "R1",
+      "axis": "X",
+      "sign": -1,
+      "count": 10,
+      "projectionRatio": 0.8176328684653373,
+      "totalRatio": 0.9999927204750161,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.07819102462608786,
+          "upperProjectionRatio": 0.3733999551355977,
+          "totalRatio": 0.9983672497082108,
+          "baseKN": 19.9289214434875,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.023081717510996795,
+          "upperProjectionRatio": 0.794629795809661,
+          "totalRatio": 0.9999801956062291,
+          "baseKN": 20.005263728429107,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.8176328684653373,
+          "totalRatio": 0.9999927204750161,
+          "baseKN": 20.005404508343748,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 1743,
+      "stationChecks": 160
+    },
+    {
+      "model": "R1",
+      "axis": "Y",
+      "sign": 1,
+      "count": 10,
+      "projectionRatio": 0.8176328684864533,
+      "totalRatio": 0.9999927204750194,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.08088163877337122,
+          "upperProjectionRatio": 0.3733999551351966,
+          "totalRatio": 0.9983672497082476,
+          "baseKN": 22.77591022078825,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.02400249262972459,
+          "upperProjectionRatio": 0.7946297958147632,
+          "totalRatio": 0.9999801956062293,
+          "baseKN": 22.867423015333728,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.8176328684864533,
+          "totalRatio": 0.9999927204750194,
+          "baseKN": 22.867594703093104,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 1743,
+      "stationChecks": 160
+    },
+    {
+      "model": "R1",
+      "axis": "Y",
+      "sign": -1,
+      "count": 10,
+      "projectionRatio": 0.8176328685298516,
+      "totalRatio": 0.9999927204750217,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.08088164014771518,
+          "upperProjectionRatio": 0.37339995513511526,
+          "totalRatio": 0.9983672497082539,
+          "baseKN": 22.775910220417916,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.02400249335096792,
+          "upperProjectionRatio": 0.7946297958151597,
+          "totalRatio": 0.9999801956062303,
+          "baseKN": 22.8674230149649,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.8176328685298516,
+          "totalRatio": 0.9999927204750217,
+          "baseKN": 22.867594702724496,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 1743,
+      "stationChecks": 160
+    },
+    {
+      "model": "L1",
+      "axis": "X",
+      "sign": 1,
+      "count": 10,
+      "projectionRatio": 0.8758661136907366,
+      "totalRatio": 0.9999997941305199,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.012013418714080685,
+          "upperProjectionRatio": 0.3136744574619551,
+          "totalRatio": 0.9998502442334173,
+          "baseKN": 27.08076361874489,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.005793632111078156,
+          "upperProjectionRatio": 0.8199118800484181,
+          "totalRatio": 0.9999975932344711,
+          "baseKN": 27.115980457408185,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.8758661136907366,
+          "totalRatio": 0.9999997941305199,
+          "baseKN": 27.116114733304638,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 4779,
+      "stationChecks": 432
+    },
+    {
+      "model": "L1",
+      "axis": "X",
+      "sign": -1,
+      "count": 10,
+      "projectionRatio": 0.8759122390772072,
+      "totalRatio": 0.9999997949241487,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.012831474098658912,
+          "upperProjectionRatio": 0.32075885201923554,
+          "totalRatio": 0.9998575426736099,
+          "baseKN": 24.854376060730534,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.005520706417601831,
+          "upperProjectionRatio": 0.8203524698581002,
+          "totalRatio": 0.999997612180336,
+          "baseKN": 24.891066821273565,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.8759122390772072,
+          "totalRatio": 0.9999997949241487,
+          "baseKN": 24.891211415708586,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 4779,
+      "stationChecks": 432
+    },
+    {
+      "model": "L1",
+      "axis": "Y",
+      "sign": 1,
+      "count": 10,
+      "projectionRatio": 0.8758661123746401,
+      "totalRatio": 0.9999997941304944,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.012623558578552357,
+          "upperProjectionRatio": 0.31367445746241235,
+          "totalRatio": 0.9998502442334031,
+          "baseKN": 30.94944413616414,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.006151175916108184,
+          "upperProjectionRatio": 0.8199118800484556,
+          "totalRatio": 0.9999975932344701,
+          "baseKN": 30.99179202122222,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.8758661123746401,
+          "totalRatio": 0.9999997941304944,
+          "baseKN": 30.991955876006624,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 4779,
+      "stationChecks": 432
+    },
+    {
+      "model": "L1",
+      "axis": "Y",
+      "sign": -1,
+      "count": 10,
+      "projectionRatio": 0.8759122408797586,
+      "totalRatio": 0.9999997949241823,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.013503136734089299,
+          "upperProjectionRatio": 0.32075885201968496,
+          "totalRatio": 0.9998575426735983,
+          "baseKN": 28.405001212633703,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.0058428582232809174,
+          "upperProjectionRatio": 0.8203524698581225,
+          "totalRatio": 0.9999976121803374,
+          "baseKN": 28.449135349875856,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.8759122408797586,
+          "totalRatio": 0.9999997949241823,
+          "baseKN": 28.449311793620467,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 4779,
+      "stationChecks": 432
+    },
+    {
+      "model": "R5",
+      "axis": "X",
+      "sign": 1,
+      "count": 10,
+      "projectionRatio": 0.9232323942828409,
+      "totalRatio": 0.9998591119674939,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.321028416510719,
+          "upperProjectionRatio": 0.868204735278864,
+          "totalRatio": 0.8069831279437998,
+          "baseKN": 39.10112436535584,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.01759508204490191,
+          "upperProjectionRatio": 0.8727659604949383,
+          "totalRatio": 0.9974439654675428,
+          "baseKN": 39.301474565708396,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.9232323942828409,
+          "totalRatio": 0.9998591119674939,
+          "baseKN": 39.3557436083459,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 8703,
+      "stationChecks": 800
+    },
+    {
+      "model": "R5",
+      "axis": "X",
+      "sign": -1,
+      "count": 10,
+      "projectionRatio": 0.9232323926318615,
+      "totalRatio": 0.9998591119625924,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.3210284165341012,
+          "upperProjectionRatio": 0.8682047352788426,
+          "totalRatio": 0.8069831279439451,
+          "baseKN": 39.101124365738215,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.017595082104172453,
+          "upperProjectionRatio": 0.8727659604950224,
+          "totalRatio": 0.9974439654675205,
+          "baseKN": 39.30147456608935,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.9232323926318615,
+          "totalRatio": 0.9998591119625924,
+          "baseKN": 39.35574360865463,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 8703,
+      "stationChecks": 800
+    },
+    {
+      "model": "R5",
+      "axis": "Y",
+      "sign": 1,
+      "count": 10,
+      "projectionRatio": 0.9215742356432486,
+      "totalRatio": 0.9998442960037349,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.2429143551245151,
+          "upperProjectionRatio": 0.8690590463276502,
+          "totalRatio": 0.8180519127357673,
+          "baseKN": 46.121096851696095,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.014881654528745378,
+          "upperProjectionRatio": 0.8722586751182635,
+          "totalRatio": 0.9971408038784307,
+          "baseKN": 46.27530894643333,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.9215742356432486,
+          "totalRatio": 0.9998442960037349,
+          "baseKN": 46.34223094710266,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 8703,
+      "stationChecks": 800
+    },
+    {
+      "model": "R5",
+      "axis": "Y",
+      "sign": -1,
+      "count": 10,
+      "projectionRatio": 0.921574234827749,
+      "totalRatio": 0.9998442960012812,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.2429143551185254,
+          "upperProjectionRatio": 0.8690590463276432,
+          "totalRatio": 0.818051912735775,
+          "baseKN": 46.121096851494094,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.014881654548360589,
+          "upperProjectionRatio": 0.8722586751182702,
+          "totalRatio": 0.9971408038784296,
+          "baseKN": 46.27530894623157,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.921574234827749,
+          "totalRatio": 0.9998442960012812,
+          "baseKN": 46.34223094686604,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 8703,
+      "stationChecks": 800
+    },
+    {
+      "model": "W2-equal",
+      "axis": "X",
+      "sign": 1,
+      "count": 10,
+      "projectionRatio": 0.7983511418512452,
+      "totalRatio": 0.9999761815128164,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.10813128859123348,
+          "upperProjectionRatio": 0.669767921340249,
+          "totalRatio": 0.9864320276263789,
+          "baseKN": 60.455944718130446,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.050480701085334284,
+          "upperProjectionRatio": 0.6699315791239956,
+          "totalRatio": 0.9963070729341105,
+          "baseKN": 60.45118085713115,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.7983511418512452,
+          "totalRatio": 0.9999761815128164,
+          "baseKN": 60.6401814634292,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 11163,
+      "stationChecks": 976
+    },
+    {
+      "model": "W2-equal",
+      "axis": "X",
+      "sign": -1,
+      "count": 10,
+      "projectionRatio": 0.7992438154802258,
+      "totalRatio": 0.9999765878755835,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.12247273770587623,
+          "upperProjectionRatio": 0.6710267483627367,
+          "totalRatio": 0.9860923908661076,
+          "baseKN": 55.34624558848695,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.06198905456260516,
+          "upperProjectionRatio": 0.6712424914539713,
+          "totalRatio": 0.9963198291881946,
+          "baseKN": 55.34071710482067,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.7992438154802258,
+          "totalRatio": 0.9999765878755835,
+          "baseKN": 55.53407495942486,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 11163,
+      "stationChecks": 976
+    },
+    {
+      "model": "W2-equal",
+      "axis": "Y",
+      "sign": 1,
+      "count": 10,
+      "projectionRatio": 0.8139201184827282,
+      "totalRatio": 0.9999740085289005,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.19040754463427548,
+          "upperProjectionRatio": 0.6892231359336993,
+          "totalRatio": 0.9819879851486657,
+          "baseKN": 61.24296605637905,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.0019754883824649153,
+          "upperProjectionRatio": 0.8078307058372979,
+          "totalRatio": 0.9999164503055248,
+          "baseKN": 61.630876322052416,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.8139201184827282,
+          "totalRatio": 0.9999740085289005,
+          "baseKN": 61.632099045989214,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 11163,
+      "stationChecks": 976
+    },
+    {
+      "model": "W2-equal",
+      "axis": "Y",
+      "sign": -1,
+      "count": 10,
+      "projectionRatio": 0.8118842423279415,
+      "totalRatio": 0.9999727688083151,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.16862599053966215,
+          "upperProjectionRatio": 0.6857361578156225,
+          "totalRatio": 0.9842293553770972,
+          "baseKN": 71.67891701875551,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.007664657910533614,
+          "upperProjectionRatio": 0.8111265161947825,
+          "totalRatio": 0.999967075012567,
+          "baseKN": 72.04371293602408,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.8118842423279415,
+          "totalRatio": 0.9999727688083151,
+          "baseKN": 72.04378668094436,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 11163,
+      "stationChecks": 976
+    },
+    {
+      "model": "W2-centered",
+      "axis": "X",
+      "sign": 1,
+      "count": 10,
+      "projectionRatio": 0.7722188927096667,
+      "totalRatio": 0.999984111638661,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.05170500570065332,
+          "upperProjectionRatio": 0.6481975118983782,
+          "totalRatio": 0.9982433121563009,
+          "baseKN": 61.58420400926907,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.0013599513928021548,
+          "upperProjectionRatio": 0.7695876467628224,
+          "totalRatio": 0.9999798573125702,
+          "baseKN": 61.668207057135646,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.7722188927096667,
+          "totalRatio": 0.999984111638661,
+          "baseKN": 61.66828973890008,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 11163,
+      "stationChecks": 976
+    },
+    {
+      "model": "W2-centered",
+      "axis": "X",
+      "sign": -1,
+      "count": 10,
+      "projectionRatio": 0.7728899183977329,
+      "totalRatio": 0.9999853886385587,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.03066309421307359,
+          "upperProjectionRatio": 0.6488260264836967,
+          "totalRatio": 0.9983211227264077,
+          "baseKN": 56.667546384577335,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.0011355295891305362,
+          "upperProjectionRatio": 0.7706478902404205,
+          "totalRatio": 0.999981736979335,
+          "baseKN": 56.75793365676514,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.7728899183977329,
+          "totalRatio": 0.9999853886385587,
+          "baseKN": 56.75802364246842,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 11163,
+      "stationChecks": 976
+    },
+    {
+      "model": "W2-centered",
+      "axis": "Y",
+      "sign": 1,
+      "count": 10,
+      "projectionRatio": 0.8020654039349445,
+      "totalRatio": 0.9999818935401474,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.04741367347073285,
+          "upperProjectionRatio": 0.6694845878766477,
+          "totalRatio": 0.9950987085365234,
+          "baseKN": 61.680663842583556,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.00078907857394837,
+          "upperProjectionRatio": 0.7984244588435541,
+          "totalRatio": 0.9999768740958818,
+          "baseKN": 61.991315155552584,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.8020654039349445,
+          "totalRatio": 0.9999818935401474,
+          "baseKN": 61.991356184699235,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 11163,
+      "stationChecks": 976
+    },
+    {
+      "model": "W2-centered",
+      "axis": "Y",
+      "sign": -1,
+      "count": 10,
+      "projectionRatio": 0.8003503942622671,
+      "totalRatio": 0.9999788836820817,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.08003401855519274,
+          "upperProjectionRatio": 0.6687556728765891,
+          "totalRatio": 0.9947918298339524,
+          "baseKN": 72.26573217815098,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.0006304819927717339,
+          "upperProjectionRatio": 0.7980180339901398,
+          "totalRatio": 0.999976227527364,
+          "baseKN": 72.54148192693958,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.8003503942622671,
+          "totalRatio": 0.9999788836820817,
+          "baseKN": 72.54149687615211,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 11163,
+      "stationChecks": 976
+    },
+    {
+      "model": "W2-offset",
+      "axis": "X",
+      "sign": 1,
+      "count": 10,
+      "projectionRatio": 0.8043764387102563,
+      "totalRatio": 0.9999953109779856,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.03171437367287486,
+          "upperProjectionRatio": 0.6458087525124999,
+          "totalRatio": 0.9986526099652853,
+          "baseKN": 61.690568465095005,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.008489200902396842,
+          "upperProjectionRatio": 0.7923020051135554,
+          "totalRatio": 0.999990045046264,
+          "baseKN": 61.765414782599144,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.8043764387102563,
+          "totalRatio": 0.9999953109779856,
+          "baseKN": 61.76549842384294,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 11163,
+      "stationChecks": 976
+    },
+    {
+      "model": "W2-offset",
+      "axis": "X",
+      "sign": -1,
+      "count": 10,
+      "projectionRatio": 0.8056292831864874,
+      "totalRatio": 0.9999959101636067,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.021344174116140903,
+          "upperProjectionRatio": 0.6463328432891957,
+          "totalRatio": 0.9987398542845619,
+          "baseKN": 56.81880727293076,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.008330805916100933,
+          "upperProjectionRatio": 0.7933657367019539,
+          "totalRatio": 0.9999905385282492,
+          "baseKN": 56.90071276171001,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.8056292831864874,
+          "totalRatio": 0.9999959101636067,
+          "baseKN": 56.900806762967065,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 11163,
+      "stationChecks": 976
+    },
+    {
+      "model": "W2-offset",
+      "axis": "Y",
+      "sign": 1,
+      "count": 10,
+      "projectionRatio": 0.8147416180624057,
+      "totalRatio": 0.9999923966319687,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.05504991671456056,
+          "upperProjectionRatio": 0.6664339402334737,
+          "totalRatio": 0.9959769082142755,
+          "baseKN": 61.88124820000303,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.00027409087733843606,
+          "upperProjectionRatio": 0.8142062365183037,
+          "totalRatio": 0.9999920142769004,
+          "baseKN": 62.17080875675591,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.8147416180624057,
+          "totalRatio": 0.9999923966319687,
+          "baseKN": 62.17081157059758,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 11163,
+      "stationChecks": 976
+    },
+    {
+      "model": "W2-offset",
+      "axis": "Y",
+      "sign": -1,
+      "count": 10,
+      "projectionRatio": 0.8151902073746646,
+      "totalRatio": 0.9999900403336824,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.10943352156822224,
+          "upperProjectionRatio": 0.6660780171750618,
+          "totalRatio": 0.9955656721672066,
+          "baseKN": 72.33772737017266,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.002077163767854924,
+          "upperProjectionRatio": 0.8125441905104834,
+          "totalRatio": 0.9999889685904525,
+          "baseKN": 72.59165693301924,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.8151902073746646,
+          "totalRatio": 0.9999900403336824,
+          "baseKN": 72.59166350169757,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 11163,
+      "stationChecks": 976
+    },
+    {
+      "model": "R1",
+      "axis": "X",
+      "sign": 1,
+      "count": 16,
+      "projectionRatio": 0.8875555443508331,
+      "totalRatio": 0.9999999996699439,
+      "prefixRows": [
+        {
+          "count": 3,
+          "maxNormalized": 0.07883395252198513,
+          "upperProjectionRatio": 0.37339995513542223,
+          "totalRatio": 0.9983672497082227,
+          "baseKN": 19.928921442657384,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 6,
+          "maxNormalized": 0.02372639257968392,
+          "upperProjectionRatio": 0.7946297958153192,
+          "totalRatio": 0.9999801956062305,
+          "baseKN": 20.005263727602944,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        },
+        {
+          "count": 10,
+          "maxNormalized": 0.0006454060058739549,
+          "upperProjectionRatio": 0.8176328684485228,
+          "totalRatio": 0.999992720475021,
+          "baseKN": 20.005404507517532,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": true
+        },
+        {
+          "count": 16,
+          "maxNormalized": 0,
+          "upperProjectionRatio": 0.8875555443508331,
+          "totalRatio": 0.9999999996699439,
+          "baseKN": 20.00547642718026,
+          "boundaryNearRepeated": false,
+          "withinDiagnosticTolerance": false
+        }
+      ],
+      "numpyChecks": 2324,
+      "stationChecks": 160
+    }
+  ]
+}

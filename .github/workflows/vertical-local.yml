@@ -1,0 +1,28 @@
+name: MiniCad local vertical diagnostics
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['v69j-vertical-local/**','v69j-vertical/index.html','.github/workflows/vertical-local.yml']
+  push:
+    branches: [main]
+    paths: ['v69j-vertical-local/**','v69j-vertical/index.html','.github/workflows/vertical-local.yml']
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install numpy scipy playwright
+          python -m playwright install --with-deps chromium
+          python v69j-vertical-local/build.py
+          python v69j-vertical-local/test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vertical-local-diagnostics
+          path: v69j-vertical-local/summary.json
