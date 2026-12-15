@@ -80,3 +80,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-worker
 - [x] Aktif düşey analiz için arka plan işlemi, iptal, aşama gösterimi, özet ve indirme ayrımı, Chromium ve WebKit testleri.
 - [ ] Fiziksel iOS bellek ve süre ölçümü, büyük model sınırları, proje değişiminde erken durdurma, eksik mod ve tasarım yeterliliği. Üretim kilitli.
+
+## v0.69j-vertical-budget
+- [x] Süre ve çıktı boyutu denetimi, parçalı JSON, erken iptal ve gecikmiş mesajların reddi.
+- [ ] Fiziksel iOS üzerinde tepe bellek ve süre kalibrasyonu, büyük projelerde modal kapsam, eksik mod ve istasyon yeterliliği. Tasarım kilitli.
