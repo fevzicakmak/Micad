@@ -22,7 +22,7 @@ RUN = """([r,raw,src])=>{
     const sys=sub.systems.find(s=>s.seed===target.element);
     const d=modal69e.prepare(r,a.m);
     const {local}=verticalPartition69j.assemble(a,partitionLoads69j(a,src),sys);
-    const results=[8,16].map(count=>verticalRitz69j(d,local,count));
+    const results=[8,16,32].map(count=>verticalRitz69j(d,local,count));
     return JSON.stringify({d,mass:Array.from(local.mass),results},
         (_,x)=>ArrayBuffer.isView(x)?Array.from(x):x);
 }"""
@@ -51,8 +51,12 @@ def check(d, mass, results):
     exact = np.array([force @ splu((K - shift*M).tocsc()).solve(force)
                       for shift in shifts])
     assert np.isfinite(exact).all() and np.all(exact != 0)
+    # Reverse the eigenproblem to avoid artificial masses at rotational DOFs.
+    from scipy.linalg import eigvalsh
+    inv = eigvalsh(M.toarray(), K.toarray())
+    periods_all = 2*np.pi*np.sqrt(inv[inv>0])
     previous = 0.
-    for count, result in zip((8, 16), results, strict=True):
+    for count, result in zip((8, 16, 32), results, strict=True):
         assert result['designAllowed'] is False
         modes = result['modes']
         assert 0 < len(modes) <= count
@@ -69,10 +73,14 @@ def check(d, mass, results):
         compliance = np.array([np.sum(gamma**2 / (eigenvalues - shift))
                                for shift in shifts])
         errors = np.abs(compliance/exact - 1)
+        valid = periods[residuals<1e-6]
+        nearest = max((min(abs(periods_all/t-1)) for t in valid),default=0.)
+        assert nearest < 1e-5
+        resolved = sum(gamma[residuals<1e-6]**2)/weight
         print(d['name'], 'requested', count, 'returned', len(modes),
               'mass fraction', captured/weight, 'max residual', residuals.max(),
               'residuals > 1e-6', np.count_nonzero(residuals > 1e-6),
-              'static / 0.5 Hz relative errors', *errors, flush=True)
+              'static / 0.5 Hz relative errors', *errors, "resolved fraction", resolved, "nearest period error", nearest, flush=True)
         # Only the two scalar compliance checks are acceptance tests. Vector
         # residuals are separately reported, never evidence of code adequacy.
         assert errors[0] < 1e-7 and errors[1] < 1e-5

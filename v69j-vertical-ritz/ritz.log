@@ -1,0 +1,12 @@
+R1 requested 8 returned 8 mass fraction 0.7503368480394352 max residual 0.8305585997421747 residuals > 1e-6 7 static / 0.5 Hz relative errors 1.156852391659413e-13 9.14823772291129e-14
+R1 requested 16 returned 16 mass fraction 0.8154680366458932 max residual 0.49696378596959573 residuals > 1e-6 9 static / 0.5 Hz relative errors 9.792167077193881e-14 7.482903185973555e-14
+L1 requested 8 returned 8 mass fraction 0.6804639309342045 max residual 0.5690620944792323 residuals > 1e-6 5 static / 0.5 Hz relative errors 4.0389913635863195e-13 3.5427216715788745e-13
+L1 requested 16 returned 16 mass fraction 0.7525799435133043 max residual 0.48797466124396494 residuals > 1e-6 12 static / 0.5 Hz relative errors 2.9665159217984183e-13 2.466915560717098e-13
+R5 requested 8 returned 8 mass fraction 0.7054168833629467 max residual 0.9543041172994416 residuals > 1e-6 7 static / 0.5 Hz relative errors 4.701794509287538e-13 6.077360836798107e-13
+R5 requested 16 returned 16 mass fraction 0.7843583753241754 max residual 0.9089870731698639 residuals > 1e-6 11 static / 0.5 Hz relative errors 3.027578188152802e-13 2.6278978992877455e-13
+W2-equal requested 8 returned 8 mass fraction 0.62279506756636 max residual 0.7885080451118713 residuals > 1e-6 8 static / 0.5 Hz relative errors 7.525091660909311e-13 7.611689056830073e-13
+W2-equal requested 16 returned 16 mass fraction 0.7346230226195019 max residual 0.6114146101902179 residuals > 1e-6 10 static / 0.5 Hz relative errors 3.779199175824033e-13 3.9457326295178063e-13
+W2-centered requested 8 returned 8 mass fraction 0.6510487388532481 max residual 0.7713667875793283 residuals > 1e-6 8 static / 0.5 Hz relative errors 3.54605234065275e-13 3.3928415632544784e-13
+W2-centered requested 16 returned 16 mass fraction 0.760824558380794 max residual 0.5209188630447921 residuals > 1e-6 10 static / 0.5 Hz relative errors 2.2648549702353193e-13 2.0872192862952943e-13
+W2-offset requested 8 returned 8 mass fraction 0.5907163983111494 max residual 0.6462697166210226 residuals > 1e-6 8 static / 0.5 Hz relative errors 2.9609648066752925e-13 3.4861002973229915e-13
+W2-offset requested 16 returned 16 mass fraction 0.7361164634231099 max residual 0.6353525720451314 residuals > 1e-6 11 static / 0.5 Hz relative errors 1.9340085088970227e-13 2.3447910280083306e-13
