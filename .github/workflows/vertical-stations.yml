@@ -16,11 +16,17 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install numpy scipy playwright
-      - run: python -m playwright install --with-deps chromium
+      - name: Select browser
+        run: |
+          if command -v google-chrome >/dev/null; then
+            echo "CHROMIUM_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            python -m playwright install --with-deps chromium
+          fi
       - working-directory: v69j-vertical-stations
         run: |
           python build.py
-          cmp index.html ../01_Guncel_Uygulama/index.html
+          git diff --exit-code -- index.html
           python safety.py
           python test.py
           python regression.py R1 L1 R5 W2-equal W2-centered W2-offset

@@ -12,7 +12,13 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install numpy scipy playwright
-      - run: python -m playwright install --with-deps chromium
+      - name: Select browser
+        run: |
+          if command -v google-chrome >/dev/null; then
+            echo "CHROMIUM_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            python -m playwright install --with-deps chromium
+          fi
       - working-directory: v69j-vertical-partition
         run: |
           python build.py
