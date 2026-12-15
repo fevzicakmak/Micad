@@ -1,7 +1,7 @@
 # MiniCad MASTER — 15.12.2026
 
-Geliştirme sürümü v0.69j-vertical-stations. Tasarım ve App Store yayını kilitli.
-Aktif kaynak `v69j-vertical-stations/index.html`, kopya `01_Guncel_Uygulama/index.html`. Bütünlük için VERTICAL_FREQUENCY_SHA256SUMS.txt kullanılır.
+Geliştirme sürümü v0.69j-vertical-adaptive. Tasarım ve App Store yayını kilitli.
+Aktif kaynak `v69j-vertical-adaptive/index.html`, kopya `01_Guncel_Uygulama/index.html`. Bütünlük için VERTICAL_ADAPTIVE_SHA256SUMS.txt kullanılır.
 
 ## Devir
 Bu paket kısmi MASTER güncellemesidir. AGENTS.md, MASTER_PLAN.md, MiniCad_MASTER_DEVIR.md, ACIK_KONULAR.md ve Son_Teknik_Surum_Kaydi.md ile başlayın. Özgün manifesto, TALIMATLAR.md, kontrol matrisi, tam Git geçmişi ve eski sohbetler bu pakette yoktur. Aşağıdaki eski sürüm kayıtları tarihî bağlam sağlar.
@@ -46,4 +46,4 @@ Aktif kaynak `v69j-vertical-local/index.html` (aynısı `01_Guncel_Uygulama/inde
 ## v0.69j-vertical-integration
 Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi eklendi. 6 referans, 3 sentetik aktif model ve 17 birim/sınıflama testi. Gerçek yerel 3B alt ağ, mesnet empedansı, yerel yeterlilik, tasarım birleşimleri ve RC aktarımı açık; tasarım kilitli. GitHub aktarımı yok. Ayrıntı: v69j-vertical-integration/surum-kaydi.md ve summary.json.
 
-Son çevrimdışı deney v0.69j-vertical-frequency. Sonuçlar ve sınırlamalar v69j-vertical-frequency/README.md içinde. Güncel paket denetimi için VERTICAL_FREQUENCY_SHA256SUMS.txt kullanılır.
+Önceki çevrimdışı deney v0.69j-vertical-frequency. Sonuçlar ve sınırlamalar v69j-vertical-frequency/README.md içinde. 

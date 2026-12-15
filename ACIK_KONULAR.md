@@ -56,3 +56,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-frequency · çevrimdışı inceleme
 - [x] Altı modelde 0,5/1/2 Hz harmonik uç kuvvetleri ve statik artık duyarlılığı. 18 tam spektrum karşılaştırması geçti. Uygulama sürümü vertical-stations.
 - [ ] Yakın mod kümeleri, sönümlü tepki, rezonans çevresi, farklı yük biçimleri ve bağımsız eş model teyidi. Statik artık deneyi spektrum veya tasarıma uygulanmayacak.
+
+## v0.69j-vertical-adaptive
+- [x] Üç harmonik denemede uyarlamalı uç kuvveti karşılaştırması ve çevrimdışı 48 sönümlü kontrol.
+- [ ] Altı durumda sönümsüz pozitif tanımlı çözüm kapsamı aşıldı. Sönümlü çözümün bağımsız mobil doğrulaması, mod kümeleri ve spektrum yeterliliği açık. Yük birleşimi ve betonarme aktarımı kapalı.

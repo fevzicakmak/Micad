@@ -1,8 +1,6 @@
-# v0.69j-vertical-stations
-Aday çubuk parçalarının doğrudan ve modal statik I/J uç kuvvetleri panelde ve tanı JSON dosyasında karşılaştırılıyor. İlk dört yerel aday sınırı korunuyor.
+# v0.69j-vertical-adaptive
+Aday çubuk uçlarında doğrudan harmonik tepkiye göre otomatik Ritz boyutu seçimi ve ayrı çevrimdışı Rayleigh sönüm deneyi eklendi. Tasarım kilitli.
 
-Altı sentetik modelde birer test kirişi için JavaScript ve SciPy doğrudan ve modal uç kuvvetleri eşleşti. Bununla birlikte on global modun statik referansa göre en büyük bileşen farkı W2-centered eksenel kuvvetinde %120,95. Altı modelde 128 modla en büyük fark %3,68. Tam pozitif spektrumda 8,36e-13 altında. Kesilmiş mod toplamı bu örneklerde kesin tasarıma uygun kabul edilmedi.
+Altı sentetik modelin her birinde test amaçlı bir kiriş seçildi. 18 ayrı model-frekans durumunun 12'si desteklendi. L1 ve üç W2 modelinde 2 Hz, R5'te 1 ve 2 Hz pozitif tanımlılık denetiminde durdu. SciPy bu altı durumu doğruladı. İlk test engelleme sonrasında da üç adım beklediğinden başarısız oldu. Engellenen ilk adım ve boş seçim zorunlu kılınarak test tekrarlandı. Yalnız R1 için 16 vektör seçildi. Long panelindeki iki doğal adayda 2 Hz engellendi.
 
-Döndürülmüş eksen, uç işareti, eksik mod, dört olumsuz girdi, altı global regresyon ve dört mobil Chromium panel kontrolü geçti. Gerçek kullanıcı projesi, ideCAD eş model ve fiziksel iOS kontrolü yapılmadı. Yeterlilik, işaretli birleşimler ve betonarme aktarımı kilitli. Deneysel ön sürüm.
-# v0.69j-vertical-frequency
-Çevrimdışı çalışma sürümü. Aktif uygulama v0.69j-vertical-stations olarak korunur. 18 harmonik deneyde tam pozitif spektrum ile doğrudan sistemin normalize uç kuvveti farkı en çok 2,57e-11 oldu. Kesilmiş modal yanıt büyük farklar gösterdi. 2 Hz'de statik artık ekleme deneyinde bile 32 modla %1,41 fark görüldü. Üretime veya tasarıma aktarım yok. Kaynak, sınırlar ve tekrar komutu bu dizindeki README.md dosyasındadır.
+Dört harmonik/statik, bir kısıtlı analitik örnek, sekiz ret kontrolü, durdurma senaryoları, altı global regresyon ve dört mobil Chromium panel testi geçti. 48 çevrimdışı sönümlü karşılaştırmada en büyük normalize uç farkı 4,31e-11. Uygulamaya sönümlü çözüm aktarılmadı. Saha spektrumu, ideCAD eş model, fiziksel cihaz, gerçek proje ve normatif yeterlilik açık.

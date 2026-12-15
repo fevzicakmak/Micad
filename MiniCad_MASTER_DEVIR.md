@@ -1,5 +1,5 @@
 # Devir ve kaldığımız nokta — 15.12.2026
-**Aktif kaynak:** `v69j-vertical-stations/index.html`; modül ve build aynı klasörde. `01_Guncel_Uygulama/index.html` aynı baytlar. Son sürüm kaydı `Son_Teknik_Surum_Kaydi.md`. `v69j` önceki zarf aşaması; `v69j-story` sonraki tam ağırlık aşaması. Geriye giderek önceki adımları tekrarlama. Otomasyonun yeni sürümü varsa doğrulanmış dosya, test ve kaynak karşılaştırması yap; sadece sürüm adına güvenme.
+**Aktif kaynak:** `v69j-vertical-adaptive/index.html`; modül ve build aynı klasörde. `01_Guncel_Uygulama/index.html` aynı baytlar. Son sürüm kaydı `Son_Teknik_Surum_Kaydi.md`. `v69j` önceki zarf aşaması; `v69j-story` sonraki tam ağırlık aşaması. Geriye giderek önceki adımları tekrarlama. Otomasyonun yeni sürümü varsa doğrulanmış dosya, test ve kaynak karşılaştırması yap; sadece sürüm adına güvenme.
 
 Önceki statik kayıt: altı referans model / 24 statik durum, 52 kat-durum ve 416 uç çifti. 9 olumsuz girdi testi; mobil Chromium panel kaydı. Statik ikinci mertebe göstergeleri deneysel; hiçbiri gerçek projede uygulanmış βII değildir. Önceki 24 arayüz kesme ve 12 yön zarf denetimleri mevcuttur. Test kayıtları `v69j-story/tests.json`, `safety.json`, `live-panel.json` ve `v69j` kayıtlarıdır.
 
@@ -64,3 +64,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-frequency · çevrimdışı inceleme
 - [x] Altı modelde 0,5/1/2 Hz harmonik uç kuvvetleri ve statik artık duyarlılığı. 18 tam spektrum karşılaştırması geçti. Uygulama sürümü vertical-stations.
 - [ ] Yakın mod kümeleri, sönümlü tepki, rezonans çevresi, farklı yük biçimleri ve bağımsız eş model teyidi. Statik artık deneyi spektrum veya tasarıma uygulanmayacak.
+
+## v0.69j-vertical-adaptive
+- [x] Üç harmonik denemede uyarlamalı uç kuvveti karşılaştırması ve çevrimdışı 48 sönümlü kontrol.
+- [ ] Altı durumda sönümsüz pozitif tanımlı çözüm kapsamı aşıldı. Sönümlü çözümün bağımsız mobil doğrulaması, mod kümeleri ve spektrum yeterliliği açık. Yük birleşimi ve betonarme aktarımı kapalı.
