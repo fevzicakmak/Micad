@@ -1,0 +1,12 @@
+{
+  "systems": 2,
+  "model": "active:a3709f99a8f872acbff22d9bd44edfbadb69cd60b66c4983c77f019226302faf",
+  "physical": 10,
+  "parts": 448,
+  "massT": 213.9835213859982,
+  "ratio": 0.2541427054066502,
+  "locked": true,
+  "unchanged": true,
+  "downloadEnabled": true,
+  "panelInvalidation": true
+}
