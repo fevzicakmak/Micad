@@ -30,3 +30,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 - [x] Aktif ağdan tam fiziksel üyeli alt sistemler, MPC sınırları, örtüşme ve kütle kontrolleri. Sınır yoğunlaştırması yalnız bağımsız küçük deneyde sınandı.
 - [ ] Sırada gerçek dış sistemin kütle ve rijitlik paylarını ayırma, MPC dönüşümü, frekansa bağlı empedans ve tam 3B karşılaştırma var. Ardından yerel mod yeterliliği, izlenebilir eşzamanlı birleşimler ve kapasite tasarımı. Üretim aktarımı kapalı.
 - [ ] Özgün MASTER bundle zinciri, manifesto, kullanıcı projesi ve özel GitHub erişimi eksik. Ayrıntılar Son_Teknik_Surum_Kaydi.md ve GITHUB_AKTARIM.md içinde.
+
+## v0.69j-vertical-impedance
+- [x] MPC sonrası global dinamik yoğunlaştırma, dış denge, tam sistem geri çözümü ve panel deneyi.
+- [ ] Sonraki aşamada yerel ve dış eleman K, M ve yük katkılarının aidiyetini ayır. Toplamları global sistemle karşılaştır. Dış yükü ve bağ dönüşümlerini doğrulamadan bağımsız empedans kullanma. Ardından yerel mod yakınsaması ve yeterlilik. Tasarım aktarımı kilitli.

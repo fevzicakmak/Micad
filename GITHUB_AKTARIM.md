@@ -30,3 +30,5 @@ GitHub kimlik doğrulaması gerekir. Yalnız boş özel hedefe aktar; başka dep
 
 ## v0.69j-vertical-substructure
 Hesap doğrulandı. Depo sorgusu 404, createRepository yetki reddi verdi. Mevcutsa GitHub uygulamasına bu özel depo için erişim verin. Yoksa yukarıdaki boş özel depoyu oluşturun. Contents ve Workflows yazma yetkisini sağlayın. Yerel snapshot yalnız gelen integration ZIP içeriğidir. Gerçek MASTER üzerinde önce yukarıdaki geçmişi ve integration dahil eksik güncellemeleri doğrulayın. Yeni ZIP içindeki MiniCad.patch dosyasını git apply --check ile kontrol edin. Uyumluysa git apply --index ile uygulayın, testleri tekrarlayın ve commit oluşturun. Yerel snapshot dalını uzak main üzerine zorla göndermeyin.
+
+Yeni MiniCad.patch, gelen vertical-integration ZIP tabanından vertical-impedance aşamasına kadar birikimlidir. Önceki yamayı ayrıca uygulamayın.

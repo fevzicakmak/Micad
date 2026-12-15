@@ -1,11 +1,6 @@
-# v0.69j-vertical-substructure
-Aktif projenin düşey tanı panelinde her LOCAL_CANDIDATE için tam fiziksel üyelerden bir komşuluk halkası çıkarılır. Ortak düğüm ve doğrudan çok noktalı kısıt (MPC) ilişkileri kullanılır. Koordinat çakışması bağlantı oluşturmaz. JSON içindeki substructure alanında parçalar, düğümler, iç bağlar, kesilen bağlar, yatay yaylar ve G+Q temas kayıtları bulunur. unionMassT ortak düğümleri bir kez sayar. Alt ağ kütlesi, seçilen düğümlere atanmış global kütledir. Dış eleman katkılarını ayıran bağımsız yerel modal kütle değildir.
+# v0.69j-vertical-impedance
+Düşey tanı paneline 0 ve 0,5 Hz için otomatik yoğunlaştırılmış tepki deneyi eklendi. Kaynak ve yöntem v69j-vertical-impedance/README.md içinde. İlk dört aday işlenir. Dış blok pozitif tanımlı olmadığında ilgili deneme engellenir. Tasarım izinleri kapalıdır.
 
-## Yerel testler
-- Altı sentetik referansta doğal aday yok. 183 üyenin her birini test amacıyla aday seçerek Python ile üyelik, G+nQ kütlesi, yay ve 10.694 MPC kesişimi karşılaştırıldı. Bunlar 183 yönetmelik adayı anlamına gelmez.
-- Mobil Chromium R1, L1, R5 ve 20 m açıklıklı Long. Long iki adayı kendiliğinden seçti. On global modda referans oranı 0,25414. Proje değişmedi, girdi değişince indirme devre dışı kaldı.
-- Altı global çözümün periyot ve kütle regresyonu, 11 aktarım testi, 6 sınıflama kontrolü, 11 geçersiz alt ağ girdisi ve örtüşme/kilit testleri geçti.
-- boundary.py bağımsız deneyinde sönümsüz lineer dış sistem için dinamik rijitlik ve yük yoğunlaştırması, 27 iki serbestlik dereceli tam çözüm ve üç rezonans reddi geçti. Uygulamaya bağlanmadı.
+Altı sentetik referansın her birinde bir kiriş test için aday seçildi. 12 SciPy dış blok karşılaştırması ve 12 tam sistem geri çözümü geçti. 27 kapalı form, 18 geçersiz veya desteklenmeyen durum kontrolü geçti. Altı global modal regresyon, 11 aktarım ve 6 sınıflama kontrolü geçti. Mobil Chromium paneli R1, L1, R5 ve Long ile sınandı. Long iki doğal adayda ayrı ayrı 937 dış koordinat içerdi. Yerel dosya URL erişimi ortamda engellendiğinden analitik tarayıcı testi HTML içeriği yüklenerek yapıldı.
 
-## Açık
-Tek halka yeterliliği, gerçek mesnet ve aktarma sınıflaması, kesilen MPC dönüşümü, dış sistem empedansı, yerel modal yakınsama ve uygunluk açık. Tasarım ve kombinasyon aktarımı kilitli. Gerçek kullanıcı projesi, fiziksel iOS, bütün tarihî regresyonlar, ideCAD eş model, standartların tam yürürlük kontrolü ve uzak CI yapılmadı.
+Dış sisteme özgü empedans ayrımı, kesilen bağlardaki yükler, yerel mod yeterliliği, tam normatif doğrulama ve fiziksel cihaz testleri açık. Bu aşama üretim tasarımına aktarılamaz. GitHub özel deposuna hâlâ erişilemiyor. Uzak CI çalıştırılmadı.
