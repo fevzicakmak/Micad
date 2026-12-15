@@ -1,0 +1,5 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+responsive and cancelled
+input invalidation
+stale model rejected RED: Proje veya girdi değişti
+{'stages': True, 'same': True, 'summary': True, 'unchanged': True, 'locked': True, 'ticks': 75}
