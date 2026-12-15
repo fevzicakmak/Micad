@@ -1,0 +1,225 @@
+{
+  "clusters": {
+    "designAllowed": false,
+    "realDesignAllowed": false,
+    "dynamicDesignAllowed": false,
+    "rcDesignAllowed": false,
+    "combinationTransferAllowed": false,
+    "localAdequacyConfirmed": false,
+    "status": "TRUNCATED",
+    "gap": 0.01,
+    "groups": [
+      {
+        "start": 1,
+        "end": 1,
+        "lowHz": 2.0940960706276406,
+        "highHz": 2.0940960706276406,
+        "boundaryKnown": true,
+        "peak": [
+          4.7110685314707346e-17,
+          1.058433217944346e-16,
+          1.0584332172076966e-16,
+          3.126435088143603e-17,
+          1.7045800037090352e-16,
+          1.7045800049241075e-16
+        ],
+        "change": [
+          4.7110685314707346e-17,
+          1.058433217944346e-16,
+          1.0584332172076966e-16,
+          3.126435088143603e-17,
+          1.7045800037090352e-16,
+          1.7045800049241075e-16
+        ]
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "lowHz": 2.1305198765649687,
+        "highHz": 2.1305198765930258,
+        "boundaryKnown": true,
+        "peak": [
+          4.961976676748166e-15,
+          7.619830622176756e-15,
+          4.275207828160115e-15,
+          5.654334901378252e-16,
+          7.734687140238666e-15,
+          1.2691135170393774e-14
+        ],
+        "change": [
+          4.914865991589363e-15,
+          7.513987300615054e-15,
+          4.226249800726662e-15,
+          5.341691392735748e-16,
+          7.64479441373171e-15,
+          1.252067717029034e-14
+        ]
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "lowHz": 8.625140720640776,
+        "highHz": 8.625140720642866,
+        "boundaryKnown": true,
+        "peak": [
+          2.380424795523642e-10,
+          1.5909971101032248e-10,
+          1.2694490375828926e-10,
+          1.5960252034415155e-11,
+          2.0584324796842362e-10,
+          2.603473269987455e-10
+        ],
+        "change": [
+          2.3803781570634356e-10,
+          1.5909230079003074e-10,
+          1.2694471015500346e-10,
+          1.5959747315760394e-11,
+          2.0584265136768522e-10,
+          2.603349669206655e-10
+        ]
+      },
+      {
+        "start": 6,
+        "end": 6,
+        "lowHz": 12.430476482508297,
+        "highHz": 12.430476482508297,
+        "boundaryKnown": true,
+        "peak": [
+          29.62159785184471,
+          5.324388075652387,
+          12.59410009626182,
+          2.298005751231242,
+          16.03583069858356,
+          11.454602352954467
+        ],
+        "change": [
+          29.621597851816613,
+          5.324388075493288,
+          12.594100096170136,
+          2.298005751222662,
+          16.035830698575495,
+          11.454602352775321
+        ]
+      },
+      {
+        "start": 7,
+        "end": 8,
+        "lowHz": 13.511676724441035,
+        "highHz": 13.511676724441248,
+        "boundaryKnown": true,
+        "peak": [
+          29.621597861625798,
+          5.324388074619194,
+          12.594100091582822,
+          2.2980057509950327,
+          16.035830699953685,
+          11.454602346941165
+        ],
+        "change": [
+          2.2309681213528165e-08,
+          8.339605450657928e-09,
+          1.5234425276844377e-08,
+          3.5283420629639295e-09,
+          2.0631325980957627e-08,
+          1.2684695960274439e-08
+        ]
+      },
+      {
+        "start": 9,
+        "end": 9,
+        "lowHz": 13.997017577943717,
+        "highHz": 13.997017577943717,
+        "boundaryKnown": true,
+        "peak": [
+          33.8841327017031,
+          6.407610860830929,
+          14.176344488914802,
+          3.8651167281255225,
+          18.278387107681194,
+          13.729001054399268
+        ],
+        "change": [
+          4.262534877592856,
+          1.083222786211735,
+          1.5822444338472916,
+          1.5671109790173574,
+          2.2743985307900374,
+          2.2743987074581025
+        ]
+      },
+      {
+        "start": 10,
+        "end": 10,
+        "lowHz": 14.3248023208799,
+        "highHz": 14.3248023208799,
+        "boundaryKnown": false,
+        "peak": [
+          33.884132702136284,
+          6.407610860844522,
+          14.176344488717756,
+          3.865116728164045,
+          18.278387108039944,
+          13.729001054377354
+        ],
+        "change": [
+          4.331823788561451e-10,
+          1.3593570713510417e-11,
+          1.9704593512415158e-10,
+          3.852251850844368e-11,
+          3.587530272852746e-10,
+          6.075273617511812e-11
+        ]
+      }
+    ],
+    "stations": 32,
+    "components": [
+      "N",
+      "Vy",
+      "Vz",
+      "T",
+      "My",
+      "Mz"
+    ],
+    "units": [
+      "kN",
+      "kN",
+      "kN",
+      "kNm",
+      "kNm",
+      "kNm"
+    ],
+    "scope": "Global Z spektrumu. Son k\u00fcmenin devam\u0131 bilinmiyor. K\u00fcme fark\u0131 eksik mod hatas\u0131n\u0131n \u00fcst s\u0131n\u0131r\u0131 de\u011fildir."
+  },
+  "condensation": {
+    "status": "NO_CANDIDATE",
+    "designAllowed": false,
+    "skipped": [],
+    "note": "G ve Q ayr\u0131 say\u0131sal denemelerdir. Yerel k\u00fctle oran\u0131 mod yeterlili\u011fini g\u00f6stermez.",
+    "systems": []
+  },
+  "partition": {
+    "designAllowed": false,
+    "realDesignAllowed": false,
+    "rcDesignAllowed": false,
+    "combinationTransferAllowed": false,
+    "impedanceConfirmed": false,
+    "localAdequacyConfirmed": false,
+    "systems": [],
+    "skipped": []
+  },
+  "impedance": {
+    "scope": "\u0130lk d\u00f6rt aday i\u00e7in global yo\u011funla\u015ft\u0131r\u0131lm\u0131\u015f operat\u00f6r denemesi. D\u0131\u015f y\u00fck s\u0131f\u0131r. Yerel eleman rijitli\u011fine eklenmez.",
+    "skipped": [],
+    "systems": []
+  },
+  "systems": 0,
+  "model": "active:ff78955570a6dcc6d5ab20dfe3b47614dd0815af2b81b0287b207f0812c29c40",
+  "physical": 10,
+  "parts": 176,
+  "massT": 54.426486108915896,
+  "ratio": 0.7127042585231541,
+  "locked": true,
+  "unchanged": true,
+  "downloadEnabled": true,
+  "panelInvalidation": true
+}
