@@ -27,3 +27,6 @@ GitHub kimlik doğrulaması gerekir. Yalnız boş özel hedefe aktar; başka dep
 
 ## Upper-scale ve convergence ZIP güncellemeleri
 Önceki bundle zincirini birleştirdikten sonra upper-scale ZIP ve bu convergence ZIP içeriğini depo köküne kopyala; CONVERGENCE_SHA256SUMS.txt doğrula (`sha256sum -c CONVERGENCE_SHA256SUMS.txt`), sonra değişiklikleri incele ve ayrı commit oluştur. Bu ZIP yeni Git geçmişi değildir. Yeni modal-convergence.yml iş akışı uzakta henüz çalışmadı.
+
+## v0.69j-vertical-substructure
+Hesap doğrulandı. Depo sorgusu 404, createRepository yetki reddi verdi. Mevcutsa GitHub uygulamasına bu özel depo için erişim verin. Yoksa yukarıdaki boş özel depoyu oluşturun. Contents ve Workflows yazma yetkisini sağlayın. Yerel snapshot yalnız gelen integration ZIP içeriğidir. Gerçek MASTER üzerinde önce yukarıdaki geçmişi ve integration dahil eksik güncellemeleri doğrulayın. Yeni ZIP içindeki MiniCad.patch dosyasını git apply --check ile kontrol edin. Uyumluysa git apply --index ile uygulayın, testleri tekrarlayın ve commit oluşturun. Yerel snapshot dalını uzak main üzerine zorla göndermeyin.

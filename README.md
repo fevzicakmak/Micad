@@ -1,10 +1,10 @@
 # MiniCad MASTER — 15.12.2026
 
-Geliştirme sürümü v0.69j-convergence. Üretim veya App Store yayını değildir.
-Aktif kaynak: `v69j-convergence/index.html`; kopya: `01_Guncel_Uygulama/index.html`. SHA-256: `f012ccb76990eef95d8ae6748cd4a9f808c16a91fc406c8c699a10add04d38a1`.
+Geliştirme sürümü v0.69j-vertical-substructure. Tasarım ve App Store yayını kilitli.
+Aktif kaynak `v69j-vertical-substructure/index.html`, kopya `01_Guncel_Uygulama/index.html`. Bütünlük için VERTICAL_SUBSTRUCTURE_SHA256SUMS.txt kullanılır.
 
 ## Devir
-Önce MASTER_PLAN.md, TALIMATLAR.md, MiniCad_MASTER_DEVIR.md, ACIK_KONULAR.md ve Son_Teknik_Surum_Kaydi.md oku. Orijinal manifesto ve kontrol matrisi kökte; eski sürümler vXX dizinlerinde, history/snapshots ve history/alternate altında. App Store planı 10_Kurulum_ve_Calistirma/APP_STORE.md. RECOVERY.json ve SHA256SUMS.txt bütünlük ve kaynak arşivleri.
+Bu paket kısmi MASTER güncellemesidir. AGENTS.md, MASTER_PLAN.md, MiniCad_MASTER_DEVIR.md, ACIK_KONULAR.md ve Son_Teknik_Surum_Kaydi.md ile başlayın. Özgün manifesto, TALIMATLAR.md, kontrol matrisi, tam Git geçmişi ve eski sohbetler bu pakette yoktur. Aşağıdaki eski sürüm kayıtları tarihî bağlam sağlar.
 
 ## Çalıştırma
 `python -m http.server 8000` ve tarayıcıda http://localhost:8000/01_Guncel_Uygulama/ .

@@ -57,3 +57,8 @@ Altı modelin 24/24 10 modlu durumu ve R1 X+ ayrı 16 mod çözümü doğruland�
 
 ## v0.69j-vertical-integration
 Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi eklendi. 6 referans, 3 sentetik aktif model ve 17 birim/sınıflama testi. Gerçek yerel 3B alt ağ, mesnet empedansı, yerel yeterlilik, tasarım birleşimleri ve RC aktarımı açık; tasarım kilitli. GitHub aktarımı yok. Ayrıntı: v69j-vertical-integration/surum-kaydi.md ve summary.json.
+
+## v0.69j-vertical-substructure
+- [x] Aktif ağdan tam fiziksel üyeli alt sistemler, MPC sınırları, örtüşme ve kütle kontrolleri. Sınır yoğunlaştırması yalnız bağımsız küçük deneyde sınandı.
+- [ ] Sırada gerçek dış sistemin kütle ve rijitlik paylarını ayırma, MPC dönüşümü, frekansa bağlı empedans ve tam 3B karşılaştırma var. Ardından yerel mod yeterliliği, izlenebilir eşzamanlı birleşimler ve kapasite tasarımı. Üretim aktarımı kapalı.
+- [ ] Özgün MASTER bundle zinciri, manifesto, kullanıcı projesi ve özel GitHub erişimi eksik. Ayrıntılar Son_Teknik_Surum_Kaydi.md ve GITHUB_AKTARIM.md içinde.

@@ -1,5 +1,5 @@
 # Devir ve kaldığımız nokta — 15.12.2026
-**Aktif kaynak:** `v69j-vertical-coupled/index.html`; modül ve build aynı klasörde. `01_Guncel_Uygulama/index.html` aynı baytlar. Son sürüm kaydı `Son_Teknik_Surum_Kaydi.md`. `v69j` önceki zarf aşaması; `v69j-story` sonraki tam ağırlık aşaması. Geriye giderek önceki adımları tekrarlama. Otomasyonun yeni sürümü varsa doğrulanmış dosya, test ve kaynak karşılaştırması yap; sadece sürüm adına güvenme.
+**Aktif kaynak:** `v69j-vertical-substructure/index.html`; modül ve build aynı klasörde. `01_Guncel_Uygulama/index.html` aynı baytlar. Son sürüm kaydı `Son_Teknik_Surum_Kaydi.md`. `v69j` önceki zarf aşaması; `v69j-story` sonraki tam ağırlık aşaması. Geriye giderek önceki adımları tekrarlama. Otomasyonun yeni sürümü varsa doğrulanmış dosya, test ve kaynak karşılaştırması yap; sadece sürüm adına güvenme.
 
 Önceki statik kayıt: altı referans model / 24 statik durum, 52 kat-durum ve 416 uç çifti. 9 olumsuz girdi testi; mobil Chromium panel kaydı. Statik ikinci mertebe göstergeleri deneysel; hiçbiri gerçek projede uygulanmış βII değildir. Önceki 24 arayüz kesme ve 12 yön zarf denetimleri mevcuttur. Test kayıtları `v69j-story/tests.json`, `safety.json`, `live-panel.json` ve `v69j` kayıtlarıdır.
 
@@ -33,3 +33,8 @@ Aktif kaynak `v69j-vertical-coupled/index.html` (aynısı `01_Guncel_Uygulama/in
 
 ## v0.69j-vertical-integration
 Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi eklendi. 6 referans, 3 sentetik aktif model ve 17 birim/sınıflama testi. Gerçek yerel 3B alt ağ, mesnet empedansı, yerel yeterlilik, tasarım birleşimleri ve RC aktarımı açık; tasarım kilitli. GitHub aktarımı yok. Ayrıntı: v69j-vertical-integration/surum-kaydi.md ve summary.json.
+
+## v0.69j-vertical-substructure
+- [x] Aktif ağdan tam fiziksel üyeli alt sistemler, MPC sınırları, örtüşme ve kütle kontrolleri. Sınır yoğunlaştırması yalnız bağımsız küçük deneyde sınandı.
+- [ ] Sırada gerçek dış sistemin kütle ve rijitlik paylarını ayırma, MPC dönüşümü, frekansa bağlı empedans ve tam 3B karşılaştırma var. Ardından yerel mod yeterliliği, izlenebilir eşzamanlı birleşimler ve kapasite tasarımı. Üretim aktarımı kapalı.
+- [ ] Özgün MASTER bundle zinciri, manifesto, kullanıcı projesi ve özel GitHub erişimi eksik. Ayrıntılar Son_Teknik_Surum_Kaydi.md ve GITHUB_AKTARIM.md içinde.
