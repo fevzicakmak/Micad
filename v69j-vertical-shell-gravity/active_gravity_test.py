@@ -343,6 +343,21 @@ def main(out):
             reject(()=>activeGravity69j.columnTransfer(bad,inv,c,a))&&reject(()=>activeGravity69j.columnTransfer(point,inv,c,a))&&
             reject(()=>activeGravity69j.columnTransfer(r,{...inv,parts:[...inv.parts,{id:'other',nodeIds:['c','t']}]},c,a));
         }""")
+        # Manufactured samples: signed six-component differences, no false
+        # physical convergence claim, and strict fixed physical provenance.
+        assert page.evaluate("""()=>{
+          const sample=(h,tri,F)=>({scope:'FIXED_COLUMN_PERIMETER_MESH_SAMPLE',modelHash:'m',physicalInputHash:'i',raft:'R',columnId:'C',weights:[1,1],widthsM:[.4,.6],originM:[1,1,0],normal:[0,0,1],cornersGlobalM:[.6,.5,0,.6,1.5,0,1.4,.5,0,1.4,1.5,0],applied:[0,0,-100,0,0,0],areaM2:.8,hCm:h,triangles:tri,column:[0,0,-100,0,0,0],cut:[0,0,F,0,0,0],surface:[0,0,-4,0,0,0],contact:[0,0,10,0,0,0],balance:[0,0,F-94,0,0,0],designAllowed:false});
+          const rows=[sample(200,40,90),sample(100,100,93),sample(60,220,94)],tol={relative:.05,forceFloorKN:100,momentFloorKNm:10};
+          const a=activeGravity69j.comparePunchingMeshes(rows,tol),reject=f=>{try{f();return false}catch{return true}};
+          const mutate=(key,v)=>rows.map((x,i)=>i===2?{...x,[key]:v}:x);
+          const divergent=activeGravity69j.comparePunchingMeshes([rows[0],rows[1],sample(60,220,120)],tol);
+          return a.allPairsWithinTolerance&&!a.meshConvergenceProven&&!a.punchingTransferAllowed&&
+            Math.abs(a.pairs[0].maxRelative-.03)<1e-12&&Math.abs(a.pairs[1].maxRelative-.01)<1e-12&&!divergent.lastPairWithinTolerance&&
+            reject(()=>activeGravity69j.comparePunchingMeshes(mutate('physicalInputHash','changed'),tol))&&
+            reject(()=>activeGravity69j.comparePunchingMeshes(mutate('cornersGlobalM',Array(12).fill(0)),tol))&&
+            reject(()=>activeGravity69j.comparePunchingMeshes(mutate('triangles',100),tol))&&
+            reject(()=>activeGravity69j.comparePunchingMeshes(mutate('applied',[0,0,-99,0,0,0]),tol));
+        }""")
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
@@ -736,6 +751,37 @@ def main(out):
             assert not page.evaluate("([b,i,c])=>activeGravity69j.currentCases(b,i,c)",[batch,changed,cases])
             for invalid in ([],[cases[0],cases[0]], [dict(id='BAD',G=0,Q=1)], [dict(id='bad id',G=1,Q=1)], [dict(id='BAD',G=1,Q=11)], cases*3):
                 assert page.evaluate("([i,c])=>{try{activeGravity69j.solveCases(i,c);return false}catch{return true}}",[p['input'],invalid])
+        # Genuine active project geometry: enlarge only the outer foundation
+        # axes so a fixed interior contour can surround a corner frame column.
+        # This is a synthetic engineering fixture, not a normative design.
+        enlarged=CAPTURE.replace(
+            " M=validateProject(id.startsWith('W2-')?reference68e.project(id):reference68a.project(id));fi=0;",
+            " const project=reference68a.project(id);project.x[0]-=250;project.x[project.x.length-1]+=250;project.y[0]-=250;project.y[project.y.length-1]+=250;M=validateProject(project);fi=0;")
+        assert enlarged!=CAPTURE
+        cp=json.loads(page.evaluate(enlarged,'R1'))
+        raft=next(k for k,v in cp['input']['classes'].items() if v=='raft')
+        column=next(k for k,v in cp['input']['classes'].items() if v=='column')
+        settings=dict(meshCm=[200,100,60],raft=raft,column=column,offsetM=1.137,G=1.,Q=1.,
+                      tolerances=dict(relative=.05,forceFloorKN=1.,momentFloorKNm=1.))
+        conv=page.evaluate("([i,s])=>activeGravity69j.punchingConvergence(i,s)",[cp['input'],settings])
+        # A blocked physical case is a real regression failure, not a
+        # fabricated converged result. Preserve the reason in the CI log.
+        print('Fixed perimeter sensitivity',json.dumps(conv),flush=True)
+        assert conv['scope']=='FIXED_PHYSICAL_PERIMETER_MESH_SENSITIVITY_DIAGNOSTIC',conv
+        assert not conv['meshConvergenceProven'] and not conv['punchingTransferAllowed']
+        for i,row in enumerate(conv['rows']):
+            assert row['hCm']==settings['meshCm'][i]
+            np.testing.assert_allclose(row['cornersGlobalM'],conv['rows'][0]['cornersGlobalM'],atol=1e-8)
+            np.testing.assert_allclose(row['applied'],conv['rows'][0]['applied'],rtol=1e-7,atol=1e-7)
+        for i,pair in enumerate(conv['pairs']):
+            errors=[]
+            for k in ('column','cut','surface','contact','balance'):
+                x=np.asarray(conv['rows'][i][k]); y=np.asarray(conv['rows'][i+1][k])
+                den=np.maximum(1.,np.maximum(abs(x),abs(y))); delta=y-x
+                np.testing.assert_allclose([v['delta'] for v in pair['components'][k]],delta,atol=1e-9)
+                np.testing.assert_allclose([v['relative'] for v in pair['components'][k]],abs(delta)/den,atol=1e-10)
+                errors.extend(abs(delta)/den)
+            np.testing.assert_allclose(pair['maxRelative'],max(errors),atol=1e-10)
         page.evaluate("()=>{M=validateProject(reference68a.project('R1'));fi=0}")
         assert not page.evaluate("([b,i,c])=>activeGravity69j.currentCases(b,i,c)",[batch,p['input'],cases])
         p=json.loads(page.evaluate(CAPTURE,'R5'))
@@ -947,6 +993,6 @@ def main(out):
         }""",p['input'])
         assert 'error' in bad and 'blob' not in bad
         browser.close()
-    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports,inspectionReports=inspection_reports,sectionReports=section_reports,memberReports=member_reports,nodalReports=nodal_reports,globalReports=global_reports,foundationReports=foundation_reports,commonShellReports=common_shell_reports,wallStabilityReports=wall_stability_reports,upliftReports=uplift_reports),allow_nan=False))
+    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports,inspectionReports=inspection_reports,sectionReports=section_reports,memberReports=member_reports,nodalReports=nodal_reports,globalReports=global_reports,foundationReports=foundation_reports,commonShellReports=common_shell_reports,wallStabilityReports=wall_stability_reports,upliftReports=uplift_reports,punchingConvergence=conv),allow_nan=False))
     (HERE/'active-gravity-candidate.html').write_text(html[:html.rfind('</html>')]+'<script>liveGravity69j.mount(document.body);activeGravity69j.mount(document.body);</script></html>')
 if __name__=='__main__': main(sys.argv[1])
