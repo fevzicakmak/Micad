@@ -69,7 +69,7 @@ def main(out):
     expected=original.replace(guard,'')
     assert expected in active, 'Static-only assembly drift: re-audit upstream changes'
     html=engine[:i]+'<script>'+ (HERE/'live_gravity.js').read_text()+'\n'+active+'\n</script>'+engine[i:]
-    reports=[]; batch_reports=[]
+    reports=[]; batch_reports=[]; geometry_reports=[]
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
         page=browser.new_page(viewport={'width':390,'height':844})
@@ -85,6 +85,44 @@ def main(out):
                 assert not page.evaluate("([a,i,g,q])=>activeGravity69j.current(a,i,g,q+1)",[a,p['input'],g,q])
                 reports.append(dict(model=name,weights=[g,q],maxDisplacementDelta=delta))
                 print(name,g,q,'active geometry gravity delta',delta,flush=True)
+        # Additional distinct geometries: two and three storeys, U and T plan.
+        # Failures are visible test failures, not silently skipped fixtures.
+        for name in ('R2','R3','U1','T1'):
+            p=json.loads(page.evaluate(CAPTURE,name))
+            a=page.evaluate("i=>activeGravity69j.solve(i,1,1)",p['input'])
+            b=reference(p,1.,1.); delta=compare(a,b)
+            inv=a['meshInventory']
+            assert inv['dofCount']==p['mesh']['n'] and inv['nodeCount']==len(p['mesh']['nodes'])
+            assert inv['partCount']==len(p['parts']) and inv['physicalElementCount']==len(p['r']['classes'])
+            assert inv['designAllowed'] is False
+            original={x['id']:x for x in p['parts']}
+            for x in inv['parts']:
+                part=original[x['id']]
+                assert x['dofs']==part['dofs'] and x['element']==part['element']
+                assert x['parent']==part.get('parent',part['id'])
+                if x['kind']=='frame':
+                    assert x['order']==['N','Vy','Vz','T','My','Mz']
+                    np.testing.assert_allclose([v['xyzM'] for v in x['stations']],[part['from'],part['to']],atol=1e-8)
+                    np.testing.assert_allclose(x['axes'],part['axes'],atol=1e-8)
+                else:
+                    from shell import GAUSS,ORDER,UNITS
+                    assert x['order']==ORDER and x['units']==UNITS
+                    np.testing.assert_allclose([v['xyzM'] for v in x['stations']],GAUSS@ (np.asarray(part['xyz'])/100),atol=1e-8)
+            # Corrupted identity and nonfinite station vectors must never be exposed.
+            assert page.evaluate("""a=>{
+              const good=a.meshInventory,check=x=>{try{activeGravity69j.resultCoverage(x,good);return false}catch(e){return true}};
+              const wrong=structuredClone(a);wrong.frames[0].element='wrong';
+              const nonfinite=structuredClone(a);nonfinite.frames[0].I[0]=NaN;
+              const missing=structuredClone(a);missing.shells.pop();
+              return check(wrong)&&check(nonfinite)&&check(missing);
+            }""",a)
+            assert page.evaluate("""i=>{
+              const a=staticGravityAssembly69j.assemble(i),p=verticalIntegration69j.prepare(a.r,a.raw,a.source);
+              p.m.nodes[0].dofs[1]=p.m.nodes[0].dofs[0];
+              try{activeGravity69j.inventory(a.r,p);return false}catch(e){return true}
+            }""",p['input'])
+            geometry_reports.append(dict(model=name,maxDisplacementDelta=delta,dofs=inv['dofCount'],nodes=inv['nodeCount'],parts=inv['partCount']))
+            print(name,'active mesh inventory gravity delta',delta,flush=True)
         # No spectrum requirement must not weaken physical input validation.
         assert page.evaluate("""i=>{
           const bad=[{...i,confirm:false},{...i,source:''},{...i,classes:{}},
@@ -160,6 +198,6 @@ def main(out):
         page.wait_for_function("()=>document.querySelector('#active-gravity-69j button:last-of-type').disabled")
         assert batch_dl.is_disabled()
         browser.close()
-    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports),allow_nan=False))
+    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports),allow_nan=False))
     (HERE/'active-gravity-candidate.html').write_text(html[:html.rfind('</html>')]+'<script>liveGravity69j.mount(document.body);activeGravity69j.mount(document.body);</script></html>')
 if __name__=='__main__': main(sys.argv[1])
