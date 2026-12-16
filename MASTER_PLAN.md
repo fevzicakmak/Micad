@@ -136,3 +136,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-response
 - [x] MASTER düşey test spektrumunda tutulan modların CQC genlik hatası ve toplam sınır için referanssız hesap.
 - [ ] Frekans aralıklarına göre eksik mod sınırını daraltma, farklı spektrumlar, seyrek matris ve fiziksel iOS. İşaretli yatay ve düşey yük eşlemesi açık.
+
+## v0.69j-vertical-bands
+- [x] Eksik modların frekans aralıklarında ağırlıklı sınırı ve önceki sonuçla karşılaştırma.
+- [ ] Kaydırılmış sistemlerde seyrek çözüm ve bellek karşılaştırması, farklı spektrumlar, fiziksel iOS ve işaretli yük eşlemesi.

@@ -99,3 +99,6 @@ Yoğun ayrışım, fiziksel iOS ölçümü ve tutulan modların bağımsız hata
 
 ## v0.69j-vertical-response
 Toplam %1 koşulu yalnız R1’de 120 bileşende gösterildi. Spektrum kapsamı, yuvarlama güvencesi ve mobil maliyet açık.
+
+## v0.69j-vertical-bands
+Toplam %1 koşulu 168 bileşende gösterildi. Dört modelde hiçbir bileşen eşiği karşılamadı. Ek üç ayrışımın maliyeti ve spektrum kapsamı açık.

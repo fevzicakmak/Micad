@@ -107,3 +107,6 @@ R5 en büyük geçiş değişimi %2,87. Küçük değişimle yeterlilik kararı 
 
 ## v0.69j-vertical-response
 Çevrimdışı doğrulama v69j-vertical-response altında. Sırada eksik modların frekans aralıklarına göre sınırlanması var.
+
+## v0.69j-vertical-bands
+Çevrimdışı doğrulama v69j-vertical-bands altında. Sırada yoğun kaydırılmış matrislerin seyrek çözümle karşılaştırılması var.
