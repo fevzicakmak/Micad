@@ -305,3 +305,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-stress
 - [ ] İç dikdörtgen kritik çevre J özellikleri ve iki eksenli gerilme adayı; yayımlanmış ideCAD örneğiyle izole JS farkı %0.0173. CI ve gerçek FEM açık. Sırada 7.11.10–13 donatı türü, kapasite üst sınırları, aralık/ankraj ve dış çevre doğrulaması. Gerçek tasarım aktarımı kilitli.
+
+
+## v0.69j-live-punching-reinforcement
+- [ ] Dört donatı türü için harici tasarım gerilmesiyle koşullu alan/kapasite ve beyan edilen aralık/uzanım/dış çevre kontrolleri eklendi. İzole JS örnekleri geçti. CI, gerçek FEM doğrulaması, otomatik yerleşim, ankraj, gerçek dış çevre gerilmesi, mobil panel ve kesin RC aktarımı açık. Sırada geometrik donatı yerleşim ve dış çevre hesap adayı.
