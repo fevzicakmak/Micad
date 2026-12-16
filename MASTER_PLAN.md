@@ -281,3 +281,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-equilibrium
 - [ ] Kaynak yüzey yükü, kırpılmış alan ve ağırlık merkezi, ayrık net çubuk/MPC/yay/nokta etkileri ile karma çevre denge artığı adayı eklendi. Üretilmiş analitik örnek geçti, gerçek kolon/döşeme ve radye CI açık. Sırada fiziksel kolon bağlantısı aidiyeti ve iç kolon çevresi geometrisi, ağ yakınsaması ve serbest cisim doğrulaması. Kesin zımbalama/RC aktarımı kilitli.
+
+
+## v0.69j-live-punching-column
+- [ ] Yatay radyede kaynak alan bağı eşleşmeli düşey kolon ve açık ofsetli otomatik iç çevre adayı eklendi. İzole geometri ve negatif testler geçti, gerçek model CI açık. Sırada gerçek kaynak kolon bağlarında kuvvet aidiyeti, fiziksel serbest cisim dengesi, ağ yakınsaması; ardından döşeme ve kenar/köşe kolonları ve normatif dayanım. Tasarım kilitli.
