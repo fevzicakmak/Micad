@@ -168,7 +168,9 @@ const liveGravity69j=(()=>{
   const ledger=sections68tc.ledger({...r,n:m.n},els,{...source,G:m.F.G,Q:m.F.Q});
   const elasticRows=sparse63eRows(m.upper,m.n);
   const fl=new Map([...ledger.frames,...ledger.shells].map(f=>[f.id,f]));
-  return Object.freeze({solve:(g,q)=>solveCase(r,m,els,ledger,elasticRows,fl,g,q)});
+  // Retain uniform physical shell density, not equivalent nodal loads.
+  const surfaceLoads=ledger.shells.map(l=>({id:l.id,element:l.element,qG:l.qG.slice(),qQ:l.qQ.slice()}));
+  return Object.freeze({surfaceLoads,solve:(g,q)=>solveCase(r,m,els,ledger,elasticRows,fl,g,q)});
  }
  function prepared(r,source,a,g,q){
   need([g,q].every(Number.isFinite)&&g>0&&g<=10&&Math.abs(q)<=10,'G/Q katsayı sınırı');
