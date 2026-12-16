@@ -338,7 +338,7 @@ const activeGravity69j=(()=>{
   const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
   const p=el('section');p.id='active-static-inspector-69j';p.hidden=true;
   el('h4','Statik sonuç inceleme · tasarım kilitli',p);
-  el('p','Gri: özgün ağ. Mavi: büyütülmüş deplasman. Turuncu: seçili fiziksel eleman. Çubuk: birinci mertebe sabit yayılı yük kesit diyagramı, her analitik parça ayrı. Kabuk: yalnız Gauss istasyonları; gerilme interpolasyonu yok.',p);
+  el('p','Gri: özgün ağ. Mavi: büyütülmüş deplasman. Turuncu: seçili fiziksel eleman. Çubuk: birinci mertebe sabit yayılı yük kesit diyagramı, doğrusal fiziksel eleman boyunca ayrı parça eğrileri. Kabuk: yalnız Gauss istasyonları; gerilme interpolasyonu yok.',p);
   const field=(label,tag)=>{const l=el('label',label+' ',p),e=el(tag,'',l);e.setAttribute('aria-label',label);return e};
   const caseSelect=field('İnceleme yük durumu','select'),element=field('İnceleme elemanı','select'),scale=field('Deformasyon büyütmesi','select');
   for(const v of [0,1,10,50,100,500])scale.add(new Option(String(v)+'×',String(v)));scale.value='50';
@@ -368,11 +368,41 @@ const activeGravity69j=(()=>{
    for(const e of data.edges)line(e,'a','#a3aab4',.8);
    if(factor>0)for(const e of data.edges)line(e,'b','#2563eb',.8);
    for(const e of data.edges)if(e.selected)line(e,factor>0?'b':'a','#d97706',2.8);
+   const selected=data.parts.find(p=>p.id===partSelect.value),m=data.member;
+   const A=selected?.axes??m?.axes,origin=selected?.stations[0].xyzM??m?.originM;
+   if(A&&origin){
+    const start=xy(project(origin)),L=Math.min(Math.max((xmax-xmin+ymax-ymin)*.065,.02),2);
+    for(let i=0;i<3;i++){
+     const end=xy(project(origin.map((x,j)=>x+A[i][j]*L)));
+     ctx.beginPath();ctx.strokeStyle=['#dc2626','#15803d','#1d4ed8'][i];ctx.lineWidth=2;
+     ctx.moveTo(...start);ctx.lineTo(...end);ctx.stroke();ctx.fillStyle=ctx.strokeStyle;
+     ctx.font='14px sans-serif';ctx.fillText(['x','y','z'][i],end[0]+3,end[1]-3);
+    }
+   }
   }
   const fmt=v=>Number(v).toExponential(5);
   function drawDiagram(){
    plot.replaceChildren();if(!data||!valid()||data.kind!=='frame')return;
-   const part=data.parts.find(p=>p.id===partSelect.value),d=part?.sectionDiagram,j=Number(component.value);
+   const j=Number(component.value);
+   if(partSelect.value==='__member__'&&data.member){
+    const m=data.member,key=m.order[j],ex=m.extrema[key],lo=Math.min(0,ex.min.value),hi=Math.max(0,ex.max.value),span=hi-lo||1;
+    const X=x=>24+272*x/m.lengthM,Y=v=>18+126*(hi-v)/span;
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 320 166');svg.style.width='100%';plot.append(svg);
+    const path=(v,color,dash)=>{const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',v);p.setAttribute('fill','none');p.setAttribute('stroke',color);p.setAttribute('stroke-width','1.8');if(dash)p.setAttribute('stroke-dasharray',dash);svg.append(p)};
+    path('M24 '+Y(0)+' H296','#94a3b8');
+    for(const seg of m.segments){
+     const [a,b=0,c=0]=seg.diagram.polynomials[j],x0=X(seg.x0M),x1=X(seg.x1M);
+     path('M'+x0+' '+Y(a)+' Q'+((x0+x1)/2)+' '+Y(a+b/2)+' '+x1+' '+Y(a+b+c),'#2563eb');
+    }
+    for(const joint of m.joints)path('M'+X(joint.xM)+' '+Y(joint.left.vector[j])+' V'+Y(joint.right.vector[j]),'#d97706','3 3');
+    el('p','Bütün fiziksel eleman · '+key+' ('+m.units[j]+') · L='+m.lengthM.toFixed(3)+' m',plot);
+    el('p','Min '+fmt(ex.min.value)+' @ '+ex.min.memberXM.toFixed(3)+' m ('+ex.min.partId+', '+ex.min.sideAtJoint+')',plot);
+    el('p','Maks '+fmt(ex.max.value)+' @ '+ex.max.memberXM.toFixed(3)+' m ('+ex.max.partId+', '+ex.max.sideAtJoint+')',plot);
+    el('p','Başlangıç XYZ (m): '+m.originM.map(x=>x.toFixed(3)).join(' / ')+' · eksen yönü: '+m.axes[0].map(x=>x.toFixed(3)).join(' / '),plot);
+    el('p','Turuncu kesik çizgi: düğümde iki tarafın farkı, ortalama alınmadı. Düğüm yük dengesi ayrıca doğrulanmadı. Yerel başlangıç geometrik olarak seçilir.',plot);
+    return;
+   }
+   const part=data.parts.find(p=>p.id===partSelect.value),d=part?.sectionDiagram;
    if(!d)return;
    const vals=d.stations.map(x=>x.v[j]),lo=Math.min(0,...vals),hi=Math.max(0,...vals),span=hi-lo||1;
    const X=t=>24+272*t,Y=v=>18+126*(hi-v)/span;
@@ -400,6 +430,7 @@ const activeGravity69j=(()=>{
   }
   function show(result){
    data=result;pageIndex=0;partSelect.replaceChildren();partSelect.disabled=data.kind!=='frame';
+   if(data.member)partSelect.add(new Option('Bütün fiziksel eleman','__member__'));
    for(const part of data.parts)if(part.sectionDiagram)partSelect.add(new Option(part.id,part.id));
    const previous=component.value;
    caseSelect.replaceChildren();for(const c of data.cases)caseSelect.add(new Option(c.id+' · '+c.G+'G '+(c.Q>=0?'+':'')+c.Q+'Q',c.id));caseSelect.value=data.caseId;
@@ -407,7 +438,7 @@ const activeGravity69j=(()=>{
    component.replaceChildren();data.parts[0].order.forEach((v,i)=>component.add(new Option(v+' ('+data.parts[0].units[i]+')',String(i))));
    component.value=Number(previous)<data.parts[0].order.length?previous:'0';if(component.value==='')component.value='0';
    const maxUZ=data.nodes.filter(n=>n.selected).reduce((v,n)=>Math.max(v,Math.abs(n.uM[2])),0);
-   status.textContent=data.parts.length+' analitik parça · seçili eleman max |Uz| '+(maxUZ*1000).toFixed(4)+' mm'+(data.contextOmitted?' · çizim sınırı nedeniyle yalnız seçili eleman':'');
+   status.textContent=data.parts.length+' analitik parça · seçili eleman max |Uz| '+(maxUZ*1000).toFixed(4)+' mm'+(data.contextOmitted?' · çizim sınırı nedeniyle yalnız seçili eleman':'')+(data.memberBlockedReason?' · '+data.memberBlockedReason:'');
    draw();renderTable();drawDiagram();
   }
   function load(which,caseId=null,elementId=null){
@@ -433,7 +464,7 @@ const activeGravity69j=(()=>{
   }
   caseSelect.onchange=()=>load(mode,caseSelect.value,element.value);
   element.onchange=()=>load(mode,caseSelect.value,element.value);
-  component.onchange=()=>{pageIndex=0;renderTable();drawDiagram()};partSelect.onchange=drawDiagram;scale.onchange=draw;
+  component.onchange=()=>{pageIndex=0;renderTable();drawDiagram()};partSelect.onchange=()=>{draw();drawDiagram()};scale.onchange=draw;
   return {load,clear,check:()=>{if(mode&&!valid())clear()},dispose:clear};
  }
  function mount(parent){
