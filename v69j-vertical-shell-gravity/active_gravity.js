@@ -110,35 +110,66 @@ const activeGravity69j=(()=>{
    Number.isFinite(result.equilibriumError),'Sonuç denge/sonluluk');
   return true;
  }
+ // Candidate mobile resource guards, not a device RAM estimate or a design criterion.
+ const budgetLimits=Object.freeze({resultNumericValues:2000000,requestedSolverWork:480000000});
+ const now=()=>typeof performance==='undefined'?Date.now():performance.now();
+ function budgetPlan(inv,count,contacts){
+  need(Number.isSafeInteger(count)&&count>=1&&count<=8&&Number.isSafeInteger(contacts)&&contacts>=0&&
+   Number.isSafeInteger(inv.dofCount)&&inv.dofCount>0&&inv.dofCount<=30000&&Array.isArray(inv.parts),'Statik kaynak bütçesi girdisi');
+  let frames=0,shells=0;
+  for(const p of inv.parts){need(p.kind==='frame'||p.kind==='shell','Parça türü');if(p.kind==='frame')frames++;else shells++}
+  const valuesPerCase=2*inv.dofCount+12*frames+24*shells+8*contacts;
+  const requestedNumericValues=count*valuesPerCase;
+  need(Number.isSafeInteger(requestedNumericValues)&&requestedNumericValues<=budgetLimits.resultNumericValues,
+   'Statik sonuç sayısal değer bütçesi; daha az yük durumu seçin');
+  return {dofs:inv.dofCount,frames,shells,contacts,caseCount:count,valuesPerCase,requestedNumericValues,
+   limits:{...budgetLimits},requestedSolverWork:0,peakFactorEntries:0,caseStats:[],
+   ledgerBuilds:0,elasticAuditBuilds:0,deviceMemoryMeasured:false,scope:'REQUESTED_CASE_RESOURCE_DIAGNOSTIC'};
+ }
+ function accountBudget(audit,id,stats,elapsedMs){
+  need(stats&&[stats.work,stats.peakFactorEntries,stats.factorizations].every(v=>Number.isSafeInteger(v)&&v>=0)&&
+   Number.isFinite(elapsedMs)&&elapsedMs>=0,'Kaynak sayaçları');
+  const total=audit.requestedSolverWork+stats.work;
+  need(Number.isSafeInteger(total)&&total<=budgetLimits.requestedSolverWork,
+   'Toplam statik temas işlem bütçesi; daha az yük durumu seçin');
+  audit.requestedSolverWork=total;audit.peakFactorEntries=Math.max(audit.peakFactorEntries,stats.peakFactorEntries);
+  audit.caseStats.push({id,elapsedMs,work:stats.work,peakFactorEntries:stats.peakFactorEntries,factorizations:stats.factorizations});
+  return audit;
+ }
  function solveCases(input,cases,progress=()=>{}){
-  const selected=validateCases(cases),before=hash(),ih=inputHash(input);
+  const started=now(),selected=validateCases(cases),before=hash(),ih=inputHash(input);
   progress(1,'Analitik montaj');
   const a=staticGravityAssembly69j.assemble(input);
   need(a.modelHash===before&&a.inputHash===ih,'Proje/girdi kimliği');
   progress(2,'Analitik ağ hazırlanıyor');
   const p=verticalIntegration69j.prepare(a.r,a.raw,a.source);
   progress(3,'Eleman ve sonuç kapsamı');
-  const meshInventory=inventory(a.r,p);
+  const meshInventory=inventory(a.r,p),resourceAudit=budgetPlan(meshInventory,selected.length,a.r.vertical.length);
+  const ctx=liveGravity69j.prepareBatch(a.r,a.source,p);
+  resourceAudit.ledgerBuilds=1;resourceAudit.elasticAuditBuilds=1;
   const results=selected.map((c,i)=>{
    need(hash()===before&&inputHash(input)===ih,'Proje veya girdi değişti');
    // Each case re-solves unilateral contact; no superposition or synthetic vector.
-   const result=liveGravity69j.prepared(a.r,a.source,p,c.G,c.Q);
+   need(resourceAudit.requestedSolverWork<budgetLimits.requestedSolverWork,'Toplam statik temas işlem bütçesi');
+   const caseStarted=now(),result=ctx.solve(c.G,c.Q);
    resultCoverage(result,meshInventory);
+   accountBudget(resourceAudit,c.id,result.solverStats,Math.max(0,now()-caseStarted));
    progress(4+i,'Tamamlanan yük durumu: '+c.id);
    need(hash()===before&&inputHash(input)===ih,'Proje veya girdi değişti');
    return {...result,caseId:c.id,modelHash:before,inputHash:ih,
     scope:'ACTIVE_PROJECT_STATIC_DIAGNOSTIC',seismicInputsUsed:false,designAllowed:false,
     normVerified:false,combinationTransferAllowed:false};
   });
+  resourceAudit.elapsedMs=Math.max(0,now()-started);
   return {scope:'ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC',modelHash:before,inputHash:ih,
-   cases:selected,results,meshInventory,seismicInputsUsed:false,designAllowed:false,realDesignAllowed:false,rcDesignAllowed:false,
+   cases:selected,results,meshInventory,resourceAudit,seismicInputsUsed:false,designAllowed:false,realDesignAllowed:false,rcDesignAllowed:false,
    dynamicDesignAllowed:false,normVerified:false,combinationTransferAllowed:false};
  }
  function solve(input,g,q){
   need(validWeights(g,q),'G/Q katsayı sınırı');
   const batch=solveCases(input,[{id:'single',G:g,Q:q}]);
   const {caseId,...result}=batch.results[0];
-  return {...result,meshInventory:batch.meshInventory};
+  return {...result,meshInventory:batch.meshInventory,resourceAudit:batch.resourceAudit};
  }
  function current(last,input,g,q){
   return !!last&&last.modelHash===hash()&&last.inputHash===inputHash(input)&&last.weights.G===g&&last.weights.Q===q;
@@ -263,7 +294,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,request,receiptMatches,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,budgetPlan,accountBudget,request,receiptMatches,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
@@ -282,14 +313,14 @@ if(typeof document==='undefined'&&typeof self!=='undefined'){
    emit(req.cases.length+4,'Sonuç paketi');
    let result=batch,summary;
    if(req.mode==='single'){
-    const {caseId,...single}=batch.results[0];result={...single,meshInventory:batch.meshInventory};
+    const {caseId,...single}=batch.results[0];result={...single,meshInventory:batch.meshInventory,resourceAudit:batch.resourceAudit};
     summary={model:result.model,modelHash:result.modelHash,weights:result.weights,
      frames:result.frames.length,shells:result.shells.length,
      maxAbsUZM:result.displacements.reduce((m,x,i)=>i%6===2?Math.max(m,Math.abs(x)):m,0),
-     open:result.open,equilibriumError:result.equilibriumError,designAllowed:false};
+     open:result.open,equilibriumError:result.equilibriumError,resourceAudit:result.resourceAudit,designAllowed:false};
    }else summary={modelHash:batch.modelHash,inputHash:batch.inputHash,
     cases:batch.results.map(r=>({id:r.caseId,weights:r.weights,frames:r.frames.length,shells:r.shells.length,
-     open:r.open,equilibriumError:r.equilibriumError})),designAllowed:false};
+     open:r.open,equilibriumError:r.equilibriumError})),resourceAudit:batch.resourceAudit,designAllowed:false};
    const blob=package69j(result,limits69j.outputBytes);
    postMessage({...receipt,summary:JSON.stringify(summary,null,2),blob});
   }catch(e){postMessage({error:e.message||String(e)})}
