@@ -529,6 +529,53 @@ def main(out):
         np.testing.assert_allclose(rec,[1000,100,-80],atol=1e-8)
         np.testing.assert_allclose(stress['peakAbsKPa'],191.03198668405184,atol=1e-9)
         assert not stress['normativeStressVerified'] and not stress['codePerimeterVerified'] and not stress['designAllowed']
+        # Standalone worker-backed visual report: same-source geometry and
+        # load case, actual stem count, plan/axonometric views and export.
+        punch=page.locator('#punching-report-69j')
+        punch.get_by_role('button',name='Sentetik örnek yükle',exact=True).click()
+        punch_input=punch.get_by_label('Zımbalama rapor girdisi JSON')
+        punch_run=punch.get_by_role('button',name='Zımbalama aday raporu hesapla',exact=True)
+        punch_dl=punch.get_by_role('button',name='Zımbalama aday raporu JSON indir',exact=True)
+        sample=json.loads(punch_input.input_value())
+        report=page.evaluate("i=>activeGravity69j.punchingVisualReport(i)",sample)
+        assert report['layout']['count']==480 and report['outer'] is None
+        np.testing.assert_allclose(report['inner']['peakAbsStressKPa'],1650,atol=1e-9)
+        np.testing.assert_allclose(report['layout']['straightStemMassKG'],78.03293921464403,atol=1e-9)
+        plot=page.evaluate("r=>activeGravity69j.punchingPlotData(r)",report)
+        assert len(plot['stems'])==480 and len(plot['outer'])==8 and len(plot['rails'])==24
+        assert not report['designAllowed'] and not plot['designAllowed']
+        external=dict(scope='EXTERNAL_OUTER_CONTOUR_SIGNED_RESULTANTS',confirm=True,
+                      geometryHash=report['contour']['geometryHash'],DAlreadyIncluded=True,sameDesignCase=True,
+                      netResultantsVerified=True,source='Synthetic',caseId=sample['caseId'],
+                      momentConvention='SIGNED_SHEAR_MOMENTS_AT_CONTOUR_LINE_CENTROID',resultants=[1000,100,-80])
+        report2=page.evaluate("i=>activeGravity69j.punchingVisualReport(i)",dict(sample,outer=external))
+        np.testing.assert_allclose(report2['outer']['peakAbsKPa'],191.03198668405184,atol=1e-9)
+        assert not report2['outer']['normativeStressVerified']
+        for changed in [dict(sample,layout=dict(sample['layout'],tauPDMPa=1.6)),
+                        dict(sample,layout=dict(sample['layout'],caseId='other')),
+                        dict(sample,outer=dict(external,geometryHash='wrong'))]:
+            assert page.evaluate("i=>{try{activeGravity69j.punchingVisualReport(i);return false}catch{return true}}",changed)
+        punch_run.click()
+        expect(punch_dl).to_be_enabled(timeout=30000)
+        expect(punch.get_by_role('status')).to_contain_text('TASARIM KAPALI')
+        expect(punch.locator('table')).to_contain_text('480')
+        plan=punch.locator('canvas').evaluate("c=>c.toDataURL()")
+        punch.get_by_label('Zımbalama çizim görünümü').select_option('3d')
+        assert plan!=punch.locator('canvas').evaluate("c=>c.toDataURL()")
+        with page.expect_download() as download_info:
+            punch_dl.click()
+        downloaded=json.loads(Path(download_info.value.path()).read_text())
+        assert downloaded['inputHash']==report['inputHash'] and not downloaded['designAllowed']
+        punch_input.fill('{}')
+        expect(punch_dl).to_be_disabled()
+        punch_run.click()
+        expect(punch.get_by_role('status')).to_contain_text('RED:',timeout=30000)
+        punch_input.fill(json.dumps(sample))
+        page.evaluate("""()=>{const p=document.querySelector('#punching-report-69j');
+          const btn=t=>[...p.querySelectorAll('button')].find(b=>b.textContent===t);
+          btn('Zımbalama aday raporu hesapla').click();btn('Zımbalama hesabını iptal et').click()}""")
+        expect(punch_dl).to_be_disabled()
+        expect(punch.get_by_role('status')).to_contain_text('İptal')
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
