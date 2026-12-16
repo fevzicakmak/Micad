@@ -25,6 +25,25 @@ bad=F.copy(); bad[8]-=1
 reject(lambda:run(f,bad))
 # Reactions above the cut are counted with their real sign.
 C=np.zeros(12); C[8]=5; F2=F-C
-b=audit(nodes,parts,{'C':'column'},{'C1':f},F2,R,C,zero)
+b=audit(nodes,parts,{'C':'column'},{'C1':f},F2,R,C,zero,
+        [dict(rhs=0,terms=[dict(dof=9,coef=1.)])],[-5.])
 np.testing.assert_allclose(b['cuts'][0]['external']['constraints'],[0,0,5,0,0,0])
 print('Discrete free body analytic, constraint and negative controls passed')
+
+# Constraint-only transfer between offset reference nodes, no physical element.
+nodes2=[dict(dofs=list(range(1,7)),xyzM=[0,0,0]),dict(dofs=list(range(7,13)),xyzM=[0,0,2])]
+F=np.zeros(12); F[8]=-30
+R=np.zeros(12); R[2]=30
+C=np.zeros(12); C[2]=-30; C[8]=30
+row=dict(rhs=0,terms=[dict(dof=3,coef=-1.),dict(dof=9,coef=1.)])
+c=audit(nodes2,[],{}, {},F,R,C,zero,[row],[-30.])['cuts'][0]
+assert c['topology']=='CONSTRAINT_ONLY' and c['geometricElementCount']==0
+assert c['crossingConstraintRows']==[0]
+np.testing.assert_allclose(c['selectedConstraintByTopology']['crossing'],[0,0,30,0,0,0])
+np.testing.assert_allclose(c['crossingResisting'],np.zeros(6))
+reject(lambda:audit(nodes2,[],{}, {},F,R,C,zero,[row],[-29.]))
+reject(lambda:audit(nodes2,[],{}, {},F,R,C,zero))
+# No physical or constraint path is retained as an explicit non-section, not passed as a section.
+c=audit(nodes2,[],{}, {},zero,zero,zero,zero)['cuts'][0]
+assert c['topology']=='NO_TRANSFER_PATH' and not c['parts']
+print('Constraint-only and no-transfer topology controls passed')

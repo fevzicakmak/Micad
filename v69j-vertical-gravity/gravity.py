@@ -65,7 +65,7 @@ def solve(system,load):
         error=np.max(abs(residual))/max(1,np.max(abs(F)))
         compatibility=np.max(abs(C@u),initial=0)
         require(error<1e-7 and compatibility<1e-8,'equilibrium or compatibility')
-        return dict(u=u,reaction=reaction,constraint=constraint,iterations=iteration,
+        return dict(u=u,reaction=reaction,constraint=constraint,multipliers=x[n:].copy(),iterations=iteration,
                     active=int(active.sum()),open=int(np.count_nonzero(springs)-active.sum()),
                     residual=float(error),compatibility=float(compatibility))
     raise ValueError('contact iteration limit')

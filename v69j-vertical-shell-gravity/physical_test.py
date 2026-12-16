@@ -20,3 +20,13 @@ axes=dict(u=[1,0,0],v=[0,0,1],normal=[0,-1,0])
 row=dict(verticesM=x.tolist(),axes=axes,stations=[dict(values=[0,-10,0,0,3,0,0,0]) for _ in GAUSS])
 close(shell_cut(row,1.,o),[0,0,-10,3,5,0],'Shell cut force and moment')
 print('Physical clipping, frame orientation and analytic shell cut tests passed')
+
+from physical import evaluate
+from freebody import audit
+nodes=[dict(dofs=list(range(1,7)),xyzM=[0,0,0]),dict(dofs=list(range(7,13)),xyzM=[0,0,2])]
+zero=np.zeros(12)
+body=audit(nodes,[],{}, {},zero,zero,zero,zero)
+c=evaluate(nodes,[],dict(materials=[],records=[]),'G',[],[],body,{})['cuts'][0]
+assert not c['geometricSectionPresent'] and not c['physicalEquilibriumVerified']
+assert c['scope']=='NO_GEOMETRIC_SECTION_REACTION_BALANCE_ONLY'
+print('Non-geometric section label control passed')

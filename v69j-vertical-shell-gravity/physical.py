@@ -106,7 +106,7 @@ def evaluate(nodes,parts,src,case,frames,shells,body,classes):
     out=[]
     for c in body['cuts']:
         z=c['zM']; o=np.asarray(c['originM'])
-        applied=np.zeros(6); stress=np.zeros(6); by={}; details=[]
+        applied=np.zeros(6); stress=np.zeros(6); by={}; details=[]; crossed=set()
         for p in parts:
             key=p['id']; q=qs[key]
             if p['kind']=='frame':
@@ -119,7 +119,10 @@ def evaluate(nodes,parts,src,case,frames,shells,body,classes):
             applied+=a; stress+=s
             typ=p['kind']+':'+classes[p['element']]
             by.setdefault(typ,np.zeros(6)); by[typ]+=s
-            if np.any(s): details.append(dict(id=key,section=s.tolist()))
+            coords=np.asarray([p['from'],p['to']] if p['kind']=='frame' else row['verticesM'])
+            if np.min(coords[:,2])<z<np.max(coords[:,2]):
+                crossed.add(key); details.append(dict(id=key,section=s.tolist()))
+        require(crossed=={r['id'] for r in c['parts']},'Physical/discrete crossing identity')
         ext=c['external']
         reactions=sum(np.asarray(ext[k]) for k in ('verticalContact','horizontalSprings','constraints'))
         target=applied+reactions
@@ -138,7 +141,9 @@ def evaluate(nodes,parts,src,case,frames,shells,body,classes):
                         target=target.tolist(),residual=residual.tolist(),scaledResidual=error,
                         physicalMinusEquivalentLoad=load_delta.tolist(),
                         physicalMinusDiscreteSection=stress_delta.tolist(),
-                        scope='GEOMETRIC_STRESS_CUT_WITH_DISCRETE_CONSTRAINT_REACTIONS',
+                        topology=c['topology'],geometricSectionPresent=bool(crossed),
+                        scope=('GEOMETRIC_STRESS_CUT_WITH_DISCRETE_CONSTRAINT_REACTIONS' if crossed else
+                               'NO_GEOMETRIC_SECTION_REACTION_BALANCE_ONLY'),
                         designAllowed=False,physicalEquilibriumVerified=False))
     return dict(cuts=out,maxScaledResidual=max(r['scaledResidual'] for r in out),
                 physicalEquilibriumVerified=False,designAllowed=False)

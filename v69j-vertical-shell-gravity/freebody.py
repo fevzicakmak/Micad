@@ -15,7 +15,30 @@ def check_balance(a,b,scale,msg):
     require(err<1e-7,f'{msg}: {err:.6g}')
     return err
 
-def audit(nodes,parts,classes,internal,F,vertical,constraint,horizontal):
+def constraint_ledger(rows,multipliers,n,expected):
+    """Recover each signed constraint force -C_i^T lambda_i."""
+    require(rows is not None and multipliers is not None,'Constraint provenance required')
+    lam=np.asarray(multipliers,float)
+    require(lam.shape==(len(rows),) and np.isfinite(lam).all(),'Constraint multipliers')
+    result=[]; total=np.zeros(n)
+    for i,(row,value) in enumerate(zip(rows,lam)):
+        require(row['rhs']==0 and row['terms'],'Homogeneous constraint required')
+        coeff={}
+        for t in row['terms']:
+            d=t['dof']; c=t['coef']
+            require(type(d) is int and 1<=d<=n and np.isfinite(c),'Constraint term')
+            coeff[d-1]=coeff.get(d-1,0.)+c
+        ids=np.array([d for d,c in coeff.items() if c!=0],dtype=int)
+        require(len(ids)>0,'Empty constraint row')
+        force=-value*np.array([coeff[d] for d in ids])
+        total[ids]+=force
+        result.append((i,ids,force))
+    scale=np.zeros(n)
+    for _,ids,force in result: scale[ids]+=abs(force)
+    check_balance(total,expected,scale+abs(expected),'Constraint multiplier reconstruction')
+    return result
+
+def audit(nodes,parts,classes,internal,F,vertical,constraint,horizontal,rows=None,multipliers=None):
     """For a node set S above a cut, sum elastic nodal resisting forces.
 
     K_el u on S = F + R_vertical + R_constraint + R_horizontal on S.
@@ -33,6 +56,10 @@ def audit(nodes,parts,classes,internal,F,vertical,constraint,horizontal):
     vectors=[np.asarray(v,float) for v in (F,vertical,constraint,horizontal)]
     require(all(v.shape==(n,) and np.isfinite(v).all() for v in vectors),'Nodal vectors')
     lookup={tuple(d):i for i,d in enumerate(idx)}
+    if rows is None and multipliers is None:
+        require(not np.any(vectors[2]),'Nonzero constraints require row provenance')
+        rows=[]; multipliers=[]
+    ledger=constraint_ledger(rows,multipliers,n,vectors[2])
     require(len(internal)==len(parts)==len({p['id'] for p in parts}),'Part coverage')
     items=[]; assembled=np.zeros(n)
     for p in parts:
@@ -83,8 +110,21 @@ def audit(nodes,parts,classes,internal,F,vertical,constraint,horizontal):
             crossing[key]+=rr; cross_abs+=ss
             details.append(dict(id=p['id'],element=p['element'],kind=p['kind'],cls=cls,
                                 selectedNodeDOFs=idx[ii[take]].tolist(),resisting=rr.tolist()))
-        require(details,'No crossing element')
-        cut=sum(crossing.values())
+        selected_dof=np.zeros(n,dtype=bool); selected_dof[mask.ravel()]=True
+        cross_rows=[]; grouped={k:np.zeros(n) for k in ('crossing','upperOnly','lowerOnly')}
+        for i,ids,force in ledger:
+            take=selected_dof[ids]
+            kind='upperOnly' if take.all() else 'lowerOnly' if not take.any() else 'crossing'
+            grouped[kind][ids]+=force
+            if kind=='crossing':
+                cross_rows.append(i)
+        constraint_parts={k:resultant(xs,v[mask],origin) for k,v in grouped.items()}
+        check_balance(sum(constraint_parts.values()),external[2],
+                      sum(abs(v) for v in constraint_parts.values())+terms[2],
+                      'Constraint group reconstruction')
+        topology=('ELEMENT_AND_CONSTRAINT' if cross_rows else 'ELEMENT_ONLY') if details else (
+                  'CONSTRAINT_ONLY' if cross_rows else 'NO_TRANSFER_PATH')
+        cut=sum(crossing.values(),np.zeros(6))
         denom=sum(terms)+cross_abs+contained_abs
         err=check_balance(cut+contained,total,denom,'Discrete upper-node cut')
         contained_error=check_balance(contained,np.zeros(6),contained_abs,'Contained elements resultant')
@@ -95,6 +135,9 @@ def audit(nodes,parts,classes,internal,F,vertical,constraint,horizontal):
         predicted=np.r_[total[:3],total[3:]-np.cross(delta,total[:3])]
         check_balance(shifted,predicted,denom+abs(shifted),'Reference moment shift')
         out.append(dict(zM=float(z),originM=origin.tolist(),selectedNodes=int(selected.sum()),
+                        topology=topology,geometricElementCount=len(details),
+                        crossingConstraintRows=cross_rows,
+                        selectedConstraintByTopology={k:v.tolist() for k,v in constraint_parts.items()},
                         crossingByClass={k:v.tolist() for k,v in crossing.items()},crossingResisting=cut.tolist(),
                         external=dict(zip(('equivalentNodalLoads','verticalContact','constraints','horizontalSprings'),
                                           [r.tolist() for r in external])),

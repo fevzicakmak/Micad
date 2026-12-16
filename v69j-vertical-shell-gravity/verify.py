@@ -70,9 +70,10 @@ def check(obj,src,p):
         energy_ratio=max(t['energyError']/t['energyBudget'] for t in result)
         print(r['id'],case,len(result),'shells',len(result)*3,'Gauss stations',
               'assembly',error,'virtual work',worst,'energy budget ratio',energy_ratio,flush=True)
-        body=audit(m['nodes'],p['parts'],r['classes'],internal,F,a['reaction'],a['constraint'],horizontal)
+        body=audit(m['nodes'],p['parts'],r['classes'],internal,F,a['reaction'],a['constraint'],horizontal,m['rows'],a['multipliers'])
         print(r['id'],case,len(body['cuts']),'discrete free-body cuts',
-              'max residual',max(c['discreteResidual'] for c in body['cuts']),flush=True)
+              'max residual',max(c['discreteResidual'] for c in body['cuts']),
+              'topology counts', {k:sum(c['topology']==k for c in body['cuts']) for k in sorted({c['topology'] for c in body['cuts']})},flush=True)
         physical=evaluate(m['nodes'],p['parts'],src,case,prior['cases'][case]['frames'],result,body,r['classes'])
         print(r['id'],case,'physical cut max scaled residual',physical['maxScaledResidual'],flush=True)
         cases[case]=dict(shells=result,discreteFreeBody=body,physicalCuts=physical,assemblyResidual=error,maxVirtualWorkResidual=worst,maxEnergyBudgetRatio=energy_ratio,
