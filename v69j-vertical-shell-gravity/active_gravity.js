@@ -729,6 +729,67 @@ const activeGravity69j=(()=>{
   }
   return b;
  }
+ // Exact force attribution to the five original finite-area MPC rows.
+ // Compare the column-end action independently, without interpreting net
+ // constraint forces on shell nodes as a single column's reaction.
+ function columnTransfer(r,inv,c,audit){
+  need(c?.scope==='SOURCE_FINITE_AREA_COLUMN_GEOMETRY_CANDIDATE'&&c.designAllowed===false&&
+   audit?.scope==='ORIGINAL_MPC_ROW_REACTION_DIAGNOSTIC'&&audit.designAllowed===false&&audit.rank===audit.rowCount&&
+   audit.maxRelativeResidual<1e-7,'Kolon kaynak kuvvet kaydı');
+  const byNode=new Map(inv.nodes.map(n=>[n.id,n])),byDof=new Map();
+  for(const n of inv.nodes)n.dofs.forEach((d,i)=>byDof.set(d,{n,i}));
+  const endpoint=byNode.get(c.endpoint),ids=new Set(c.rowIndices),masterIds=new Set(c.masterNodes.map(n=>n.id)),zero=()=>Array(6).fill(0);
+  need(endpoint&&ids.size===5&&audit.rows.length===audit.rowCount,'Beş özgün kuvvet satırı');
+  const col=zero(),shell=zero(),other=zero(),terms=new Map(),sideAbs=zero(),center=c.projectedM;
+  const at=(v,node,x)=>{
+   const m=cross(sub(node.xyzM,center),x.slice(0,3));
+   for(let j=0;j<6;j++)v[j]+=x[j]+(j>=3?m[j-3]:0);
+  };
+  let count=0;
+  for(const row of audit.rows){
+   if(!ids.has(row.rowIndex)){
+    for(const t of row.terms)if(endpoint.dofs.includes(t.dof))other[endpoint.dofs.indexOf(t.dof)]+=Math.abs(t.reaction);
+    continue;
+   }
+   count++;need(['finite-area-column-translation','finite-area-column-tangent-rotation'].includes(row.kind),'Kolon kuvvet satırı türü');
+   const rowCol=zero(),rowShell=zero();
+   for(const t of row.terms){
+    const d=byDof.get(t.dof);need(d&&Number.isFinite(t.reaction),'Kolon kuvvet DOF');
+    const x=zero();x[d.i]=t.reaction;
+    if(d.n.id===endpoint.id){col[d.i]+=t.reaction;at(rowCol,d.n,x)}
+    else{
+     need(masterIds.has(d.n.id),'Kolon kuvveti başka düğümde');
+     if(!terms.has(d.n.id))terms.set(d.n.id,{nodeId:d.n.id,xyzM:d.n.xyzM,action:zero()});
+     terms.get(d.n.id).action[d.i]+=t.reaction;at(rowShell,d.n,x);
+    }
+   }
+   for(let j=0;j<6;j++){
+    sideAbs[j]+=Math.abs(rowCol[j])+Math.abs(rowShell[j]);
+    need(Math.abs(rowCol[j]+rowShell[j])<=1e-7*Math.max(1,Math.abs(rowCol[j])+Math.abs(rowShell[j])),'MPC satır fiziksel etki-tepki dengesi');
+   }
+  }
+  need(count===5&&terms.size===masterIds.size,'Kolon kuvvet satırı/düğüm kapsamı');
+  for(const t of terms.values())at(shell,byNode.get(t.nodeId),t.action);
+  const colAtCenter=zero();at(colAtCenter,endpoint,col);
+  const near=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<=1e-7*Math.max(1,Math.abs(v),Math.abs(b[i])));
+  need(near(colAtCenter,shell.map(v=>-v)),'Kolon-radye kuvvet/moment etki-tepki');
+  const adjacent=inv.parts.filter(p=>p.nodeIds.includes(endpoint.id));
+  need(adjacent.length===1&&adjacent[0].kind==='frame'&&adjacent[0].element===c.element,'Kolon uç düğümünde başka eleman');
+  const p=adjacent[0],fr=r.frames.find(x=>x.id===p.id);need(fr&&fr.element===c.element,'Kolon uç kuvveti kaydı');
+  axesCheck(p.axes);const isI=p.nodeIds[0]===endpoint.id,local=(isI?fr.I:fr.J).map(v=>isI?-v:v);
+  need(vector(local,6),'Kolon uç vektörü');
+  const global=[0,3].flatMap(k=>[0,1,2].map(j=>p.axes.reduce((v,a,i)=>v+a[j]*local[k+i],0)));
+  const n=nodeBalance(r,endpoint);
+  need(near(global,n.frame)&&near(col,global)&&near(col,n.constraint),'Kolon uç kuvveti ile özgün alan bağı uyuşmuyor');
+  need(['shell','point','horizontal','contact'].every(k=>n[k].every((v,i)=>Math.abs(v)<=1e-7*Math.max(1,Math.abs(global[i]))))&&
+   other.every((v,i)=>v<=1e-7*Math.max(1,Math.abs(global[i]))),'Kolon ucunda başka yük, mesnet veya kısıt katkısı');
+  const residual=colAtCenter.map((v,i)=>v+shell[i]);
+  return {scope:'SOURCE_COLUMN_MPC_TRANSFER_DIAGNOSTIC',element:c.element,endpoint:c.endpoint,originM:center,
+   framePartId:p.id,frameEnd:isI?'I':'J',rowIndices:c.rowIndices.slice(),columnEndAction:global,columnConstraintAction:col,
+   columnAtProjection:colAtCenter,raftAction:shell,masterActions:[...terms.values()],residual,
+   maxRelativeResidual:Math.max(...residual.map((v,i)=>Math.abs(v)/Math.max(1,sideAbs[i]))),
+   designAllowed:false,physicalJointCapacityVerified:false,punchingTransferAllowed:false};
+ }
  function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
   const ids=new Set(selected.parts.flatMap(p=>p.nodeIds)),byDof=new Map([...ids].map(id=>[byNode.get(id).dofs[2],byNode.get(id)]));
@@ -765,11 +826,11 @@ const activeGravity69j=(()=>{
  }
  // On-demand, read-only candidate. Do not allocate forces to dependent
  // rows, or identify a row as a physical support from its type label.
- function constraintInspection(r,inv,selectedNodes){
+ function constraintInspection(r,inv,selectedNodes,existingAudit=null){
   const ci=inv.constraintInventory;
   need(ci&&Array.isArray(ci.rows)&&ci.rows.length<=12000&&ci.rowTerms<=100000&&
    ci.rows.reduce((v,row)=>v+row.terms.length,0)===ci.rowTerms&&inputHash(ci.rows)===ci.hash,'MPC özgün satır kaydı yok veya değişti');
-  const audit=liveGravity69j.constraintRowsAudit(ci.rows,r.displacements,r.constraintReactions);
+  const audit=existingAudit??liveGravity69j.constraintRowsAudit(ci.rows,r.displacements,r.constraintReactions);
   const byDof=new Map();for(const n of inv.nodes)n.dofs.forEach((d,i)=>byDof.set(d,{nodeId:n.id,xyzM:n.xyzM,i}));
   const picked=[],totals=new Map(),total=Array(6).fill(0),abs=Array(6).fill(0);
   let touchingRows=0,shownTerms=0;
@@ -868,8 +929,20 @@ const activeGravity69j=(()=>{
      edges.set(JSON.stringify([a,b].sort()),{a,b,selected:true})}
    need(edges.size<=12000,'Seçili eleman çizim sınırı');
   }
-  let mpc=null,mpcBlockedReason=null;
-  if(includeMpc===true){try{mpc=constraintInspection(r,inv,selectedNodes)}catch(e){mpcBlockedReason=e.message}}
+  let mpc=null,mpcBlockedReason=null,columnTransfers=null;
+  if(includeMpc===true){try{
+   const ci=inv.constraintInventory;
+   need(ci&&ci.rows.reduce((v,row)=>v+row.terms.length,0)===ci.rowTerms&&ci.hash===inputHash(ci.rows),'MPC kaynak kaydı');
+   const audit=liveGravity69j.constraintRowsAudit(ci.rows,r.displacements,r.constraintReactions);
+   mpc=constraintInspection(r,inv,selectedNodes,audit);
+   if(columnCandidates){
+    columnTransfers={results:[],held:[],omitted:Math.max(0,columnCandidates.candidates.length-100),designAllowed:false};
+    for(const c of columnCandidates.candidates.slice(0,100)){
+     try{columnTransfers.results.push({id:c.id,...columnTransfer(r,inv,c,audit)})}
+     catch(e){columnTransfers.held.push({id:c.id,reason:e.message})}
+    }
+   }
+  }catch(e){mpcBlockedReason=e.message}}
   const nodalBalances=[...selectedNodes].map(id=>nodeBalance(r,byNode.get(id)));
   const loadContext=selected.kind==='shell'?{scope:'SELECTED_SHELL_LOAD_CONTEXT',cls:selected.cls,designAllowed:false,weights:r.weights,
    surfaceLoads:inv.surfaceLoads.filter(l=>l.element===selected.id),nodalBalances,
@@ -877,7 +950,7 @@ const activeGravity69j=(()=>{
   const used=new Set([...edges.values()].flatMap(e=>[e.a,e.b]));
   const nodes=[...used].map(id=>{const n=byNode.get(id),u=n.dofs.slice(0,3).map(d=>r.displacements[d-1]);return {id,xyzM:n.xyzM,uM:u,selected:selectedNodes.has(id)}});
   return {scope:'STATIC_ELEMENT_INSPECTION_ONLY',modelHash:doc.modelHash,inputHash:doc.inputHash,cases,caseId:chosen.id,weights:r.weights,
-   elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,member,memberBlockedReason,shellCommon,shellCommonBlockedReason,foundation,foundationBlockedReason,columnCandidates,columnCandidatesBlockedReason,mpc,mpcBlockedReason,globalAudit:r.globalAudit,nodalBalances,loadContext,nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
+   elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,member,memberBlockedReason,shellCommon,shellCommonBlockedReason,foundation,foundationBlockedReason,columnCandidates,columnCandidatesBlockedReason,columnTransfers,mpc,mpcBlockedReason,globalAudit:r.globalAudit,nodalBalances,loadContext,nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
  }
  function mountInspector(parent,getReceipt,getRequest){
   const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
@@ -941,6 +1014,12 @@ const activeGravity69j=(()=>{
     shellPerimeter(data.shellCommon,data.parts,new Map(data.nodes.map(n=>[n.id,n])),b,data.foundation);
     b.forEach((v,i)=>perimeterFields[i].value=String(v));perimeterOutput.replaceChildren();
     el('p','Kaynak kolon '+c.element+' · '+c.widthsM.join(' × ')+' m · '+c.rowIndices.length+' alan bağı. Ofset kullanıcı beyanıdır, yönetmelik çevresi değildir.',columnInfo);
+    const t=data.columnTransfers?.results.find(x=>x.id===c.id);
+    if(t){
+     el('p','Kolon ucu F/M (kN/kNm) '+t.columnEndAction.map(fmt).join(' / '),columnInfo);
+     el('p','Radye alan bağı etkisi F/M (izdüşüm merkezi) '+t.raftAction.map(fmt).join(' / ')+' · etki-tepki artığı '+fmt(t.maxRelativeResidual),columnInfo);
+     el('p','Yalnız özgün analitik bağ kuvveti; fiziksel birleşim kapasitesi ve zımbalama tasarımı değil.',columnInfo);
+    }else el('p',data.columnTransfers?.held.find(x=>x.id===c.id)?.reason??'Kuvvet aidiyeti için önce MPC bağlantı tepkilerini incele (aday) düğmesini kullanın.',columnInfo);
    }catch(e){el('p','RED: '+e.message,columnInfo)}
   };
   columnSelect.onchange=columnOffset.oninput=()=>{columnInfo.replaceChildren();perimeterOutput.replaceChildren()};
@@ -1289,7 +1368,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
