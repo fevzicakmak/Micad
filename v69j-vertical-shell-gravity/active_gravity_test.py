@@ -69,7 +69,7 @@ def main(out):
     expected=original.replace(guard,'')
     assert expected in active, 'Static-only assembly drift: re-audit upstream changes'
     html=engine[:i]+'<script>'+ (HERE/'live_gravity.js').read_text()+'\n'+active+'\n</script>'+engine[i:]
-    reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]; budget_reports=[]
+    reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]; budget_reports=[]; inspection_reports=[]
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
         page=browser.new_page(viewport={'width':390,'height':844})
@@ -198,7 +198,39 @@ def main(out):
         delta=compare(single,reference(p,1.,1.))
         assert single['meshInventory']['dofCount']==p['mesh']['n']
         worker_reports.append(dict(model='R5',mode='single',maxDisplacementDelta=delta))
+        # Read-only worker inspection preserves original signed station values.
+        panel.get_by_role('button',name='Tekil statik sonucu incele').click()
+        inspector=panel.locator('#active-static-inspector-69j')
+        expect(inspector).to_be_visible()
+        expect(inspector.locator('table')).to_be_visible(timeout=30000)
+        assert inspector.get_by_label('İnceleme yük durumu').input_value()=='single'
+        assert inspector.get_by_label('Deformasyon büyütmesi').input_value()=='50'
+        expected=single['meshInventory']['parts'][0]['element']
+        assert inspector.get_by_label('İnceleme elemanı').input_value()==expected
+        inspector.get_by_label('Deformasyon büyütmesi').select_option('0')
+        assert inspector.locator('canvas').is_visible()
+        for kind in ('frame','shell'):
+            part=next(x for x in single['meshInventory']['parts'] if x['kind']==kind)
+            v=page.evaluate("([d,e])=>activeGravity69j.inspectResult(d,'single',e)",[single,part['element']])
+            assert v['designAllowed'] is False and v['kind']==kind
+            source={r['id']:r for r in single['frames' if kind=='frame' else 'shells']}
+            for row in v['parts']:
+                for station in row['stations']:
+                    original=source[row['id']]
+                    expected_vector=original[station['at']] if kind=='frame' else original['stations'][station['at']-1]['values']
+                    assert station['values']==expected_vector
+            nodes={n['id']:n for n in single['meshInventory']['nodes']}
+            for n in v['nodes']:
+                assert n['uM']==[single['displacements'][d-1] for d in nodes[n['id']]['dofs'][:3]]
+            inspection_reports.append(dict(kind=kind,parts=len(v['parts']),edges=len(v['edges'])))
+        assert page.evaluate("""d=>{
+          const reject=f=>{try{f();return false}catch{return true}};
+          return reject(()=>activeGravity69j.inspectResult(d,'missing',null))&&
+            reject(()=>activeGravity69j.inspectResult(d,'single','missing'))&&
+            reject(()=>activeGravity69j.inspectResult({...d,designAllowed:true},'single',null));
+        }""",single)
         panel.get_by_label('Aktif Q katsayısı').fill('0')
+        expect(inspector).to_be_hidden()
         assert dl.is_disabled()
         project.fill('{}')
         single_btn.click()
@@ -219,7 +251,13 @@ def main(out):
         for c,a in zip(cases,downloaded['results']):
             delta=compare(a,reference(p,c['G'],c['Q']))
             worker_reports.append(dict(model='R5',mode='batch',caseId=c['id'],maxDisplacementDelta=delta))
+        panel.get_by_role('button',name='Çoklu statik sonuçları incele').click()
+        expect(inspector.locator('table')).to_be_visible(timeout=30000)
+        inspector.get_by_label('İnceleme yük durumu').select_option('TEST_SIGNED')
+        expect(inspector.locator('table')).to_be_visible(timeout=30000)
+        assert inspector.get_by_label('İnceleme yük durumu').input_value()=='TEST_SIGNED'
         case_input.fill(json.dumps([cases[0],cases[0]]))
+        expect(inspector).to_be_hidden()
         assert batch_dl.is_disabled()
         batch_btn.click()
         assert panel.locator('pre').last.inner_text().startswith('RED:') and batch_dl.is_disabled()
@@ -256,6 +294,6 @@ def main(out):
         }""",p['input'])
         assert 'error' in bad and 'blob' not in bad
         browser.close()
-    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports),allow_nan=False))
+    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports,inspectionReports=inspection_reports),allow_nan=False))
     (HERE/'active-gravity-candidate.html').write_text(html[:html.rfind('</html>')]+'<script>liveGravity69j.mount(document.body);activeGravity69j.mount(document.body);</script></html>')
 if __name__=='__main__': main(sys.argv[1])
