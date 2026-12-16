@@ -175,3 +175,9 @@ Ortak eksen sonucu beklenirken bağımsız düğümsel üst bölge denetimi ekle
 
 ## v0.69j-vertical-membrane-affine — doğrulama adayı
 Canlı bütünleşik analiz ara hedefi korunuyor. CST sabit membran alanına yerel div N + b = 0 sağlayan sıfır ortalamalı simetrik afin özel çözüm ayrı aday olarak eklenir. Ortalama ve CST sanal işi korunur; eleman kenar integrali ile yerel kuvvet/moment dengesi, analitik kesit ve ortak perde kenarı traksiyon sıçramaları denetlenir. Ham ve aday kesit artıkları yan yana raporlanır; adayın daha iyi olması varsayılmaz. Komşu üçgenler arası denge ve bağımsız ağ yakınsaması açık; sonuçlar tasarıma veya aktif UI'ya aktarılmadı. Yeni CI sonucu bekleniyor.
+
+## v0.69j-vertical-membrane-affine — regresyon başarılı, fiziksel denge açık
+49821098507 (c04b4898) başarılı; 29/29 iş akışı geçti. W2-equal G+Q RMS kenar sıçraması 11,67465→10,97284 kN/m, W2-centered 10,76198→9,78260, W2-offset 9,59424→8,35973. W2-equal G+Q ölçekli kesit artığı 0,73801→0,56113; diğer iki modelin tepe ölçüsü 1 kaldı. Aday fiziksel tasarım sonucu değildir.
+
+## v0.69j-vertical-wall-convergence — doğrulama adayı
+Bağımsız iki serbestlikli CST membran modeli, nu=0 dikdörtgen perde, üniform yayılı yük ve tepe traksiyonu için kapalı analitik çözümle karşılaştırılır. İki üçgenleme düzeni, dört ağ yoğunluğu (2/4/8/16), iki sabit traksiyon yaması, üç sabit fiziksel kesit, L2 gerilme hatası, deplasman ve taban tepkileri. Ham/afin aday yan yana; ağ yakınsaması analitik modelde ölçülür, gerçek W2 ağının doğrulanması sayılmaz. Komşu kenar sıçraması, MPC ve kabuk eğilme/kesme alanı açık; canlı UI ve tasarım kilitleri korunur. CI sonucu bekleniyor.
