@@ -45,9 +45,11 @@ def check(name):
         require(np.all(test[springs>0]<0),'bilateral reference inapplicable')
         np.testing.assert_allclose(a['u'],test,atol=1e-9,rtol=1e-7)
         frames=recover(obj,src,label,a['u'])
-        cases[label]=dict(**{k:v for k,v in a.items() if k not in ('u','reaction','constraint')},
+        cases[label]=dict(**{k:v for k,v in a.items() if k not in ('u','reaction','constraint','multipliers')},
             frames=frames,contacts=[dict(dof=int(i+1),downM=-float(a['u'][i]),
             reactionKN=float(a['reaction'][i])) for i in np.flatnonzero(springs)])
+    # Reject non-serializable report data before publishing.
+    json.dumps(cases,allow_nan=False)
     print(name,len(frames),'frames','archive displacement delta',max_u,
           'constraint delta',max_constraint,'open',opened,'gravity residual',
           max(c['residual'] for c in cases.values()),flush=True)

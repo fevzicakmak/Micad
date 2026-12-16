@@ -76,6 +76,9 @@ def check(obj,src,p):
               'topology counts', {k:sum(c['topology']==k for c in body['cuts']) for k in sorted({c['topology'] for c in body['cuts']})},flush=True)
         physical=evaluate(m['nodes'],p['parts'],src,case,prior['cases'][case]['frames'],result,body,r['classes'])
         print(r['id'],case,'physical cut max scaled residual',physical['maxScaledResidual'],flush=True)
+        worst_cut=max(physical['cuts'],key=lambda c:c['scaledResidual'])
+        print(r['id'],case,'worst cut',worst_cut['zM'],'residual',worst_cut['residual'],
+              'budget by class',worst_cut['residualBudget']['byClass'],flush=True)
         cases[case]=dict(shells=result,discreteFreeBody=body,physicalCuts=physical,assemblyResidual=error,maxVirtualWorkResidual=worst,maxEnergyBudgetRatio=energy_ratio,
                          active=a['active'],open=a['open'])
     return dict(remesh.LOCKS,model=r['id'],mesh='v69c',cases=cases,

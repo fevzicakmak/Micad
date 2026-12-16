@@ -7,6 +7,7 @@ import numpy as np
 from shell import arr,require,close,GAUSS
 from common import traction
 from freebody import resultant
+from budget import entry,summarize
 
 def wrench(p,f,m,o):
     return np.r_[f,m+np.cross(p-o,f)]
@@ -106,7 +107,8 @@ def evaluate(nodes,parts,src,case,frames,shells,body,classes):
     out=[]
     for c in body['cuts']:
         z=c['zM']; o=np.asarray(c['originM'])
-        applied=np.zeros(6); stress=np.zeros(6); by={}; details=[]; crossed=set()
+        applied=np.zeros(6); stress=np.zeros(6); by={}; details=[]; crossed=set(); entries=[]
+        discrete_by={r['id']:np.asarray(r['resisting']) for r in c['parts']}
         for p in parts:
             key=p['id']; q=qs[key]
             if p['kind']=='frame':
@@ -116,6 +118,7 @@ def evaluate(nodes,parts,src,case,frames,shells,body,classes):
                 area,centroid=polygon_area_centroid(upper_polygon(x,z))
                 a=wrench(centroid,q*area,np.zeros(3),o)
                 s=shell_cut(row,z,o)
+            entries.append(entry(p,q,z,o,a,s,discrete_by.get(key,np.zeros(6))))
             applied+=a; stress+=s
             typ=p['kind']+':'+classes[p['element']]
             by.setdefault(typ,np.zeros(6)); by[typ]+=s
@@ -133,12 +136,16 @@ def evaluate(nodes,parts,src,case,frames,shells,body,classes):
         stress_delta=stress-discrete
         close(residual,stress_delta-load_delta+discrete-np.asarray(c['externalTotal']),
               'Residual decomposition')
+        budget=summarize(entries,classes,residual,discrete-np.asarray(c['externalTotal']))
+        close(sum((np.asarray(e['equivalentLoad']) for e in entries),np.zeros(6)),ext['equivalentNodalLoads'],
+              'Independent upper equivalent load ledger',rtol=1e-8,atol=1e-7)
         scale=np.maximum(1.,abs(stress)+abs(target))
         error=float(np.max(abs(residual)/scale))
         out.append(dict(zM=z,originM=o.tolist(),physicalUniformLoads=applied.tolist(),
                         selectedNodalReactions=reactions.tolist(),positiveUpSection=stress.tolist(),
                         sectionByClass={k:v.tolist() for k,v in by.items()},parts=details,
                         target=target.tolist(),residual=residual.tolist(),scaledResidual=error,
+                        residualBudget=budget,
                         physicalMinusEquivalentLoad=load_delta.tolist(),
                         physicalMinusDiscreteSection=stress_delta.tolist(),
                         topology=c['topology'],geometricSectionPresent=bool(crossed),

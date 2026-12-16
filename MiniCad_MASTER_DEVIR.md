@@ -163,3 +163,9 @@ Ortak eksen sonucu beklenirken bağımsız düğümsel üst bölge denetimi ekle
 
 ## v0.69j-vertical-cut-topology — regresyon düzeltmesi adayı
 49802655411 ve 49803023733 başarısız: No crossing element. R1 özgün ağda -0,125 m aralığında sıfır fiziksel eleman, 20 kesişen kısıt satırı (bölünmüş ağ sayısı yeni testte ölçülecek). KKT çarpanlarından her kısıt satırının -C_i^T lambda_i tepkisi yeniden kurulur. Kesitler fiziksel elemanlı, eleman+kısıtlı, yalnız kısıtlı veya aktarım yolu olmayan olarak ayrılır; tüm düğümsel denge kontrolleri korunur. Fiziksel kesit varlığı gerilme büyüklüğünden değil geometri kimliğinden belirlenir. Fiziksel kesit yoksa gerilme dengesi doğrulanmış sayılmaz. Analitik kısıt-only, boş aktarım ve hatalı çarpan kontrolleri eklendi. Yeni regresyon sonucu bekleniyor; üretim kilitleri ve UI değişmedi.
+
+## v0.69j-vertical-cut-topology — düğümsel doğrulama başarılı, fiziksel açık
+49818568413 (e10ca221) başarılı: 189 kot/yük kaydı, en büyük düğümsel ölçekli artık 1,277e-11. R1/L1/R5 fiziksel artık 2,508e-10 altında; W2-equal 0,782304, W2-centered ve W2-offset 1,0. Bu bileşen ölçekli tanı ölçüsüdür, kapasite hatası değildir. Perdeli modellerin fiziksel kesit uygunluğu doğrulanmadı. 49818568665 eski statik raporunda ndarray JSON hatası verdi.
+
+## v0.69j-vertical-cut-budget — doğrulama adayı
+Özgün ağ raporunun skaler özetinden KKT çarpan dizisi çıkarıldı (çözücü ve yeni kısıt defteri değişmedi); JSON sonluluk/serileştirme kontrolü eklendi. Fiziksel kesit artığı her elemanda kesilmiş gerçek yük eksi eşdeğer düğüm yükü ve fiziksel gerilme kesiti eksi ayrık kesit olarak ayrıştırılır. Eleman sınıfı ve her kuvvet/moment bileşeni için işaretli bütçe ve en büyük katkılar raporlanır. Global yük defteri ve artık kapanışı bağımsız denetlenir. Yapay denge düzeltmesi yapılmaz; yeni testler bekliyor. Aktif UI, tasarım kilitleri ve normatif kapsam değişmedi.
