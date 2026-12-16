@@ -35,6 +35,7 @@ jobs:
           python -B common_test.py
           python -B verify.py results.json
           python -B common.py results.json common-results.json
+          python -B refine_wall_test.py
           python -B refine_wall.py refined-wall.json
       - uses: actions/upload-artifact@v4
         with:

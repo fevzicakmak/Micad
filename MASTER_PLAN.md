@@ -227,3 +227,9 @@ W2-equal/centered/offset özgün gerçek referans paketlerinde, fiziksel sınır
 
 ## v0.69j-vertical-signed-gravity — doğrulama adayı
 İç ağ inceltme CI sonucu beklenirken bağımsız işaretli ağırlıklı gravite tanısı eklendi. G/Q için dört beyanlı katsayı çifti: 1/1, 1,2/0,8, 0,9/0, 1/-0,25; yönetmelik birleşimleri değildir. Her durumda tek yönlü zemin yeniden çözülür, bağımsız null-space çözümü ve gerçek aktif DOF maskesi karşılaştırılır. Yalnız aynı temas maskesinde süperpozisyon denetlenir; farklı temaslı analitik negatif kontrol eklendi. Fiziksel çizgi/yüzey yükleri ve öz ağırlık ayrı ağırlıklandırılarak işaretli çubuk ve kabuk sonuçları yeniden üretilir. Aktif UI ve tasarım kilitleri korunur; normatif yatay/düşey spektrum kombinasyonu ve W2 fiziksel kesit doğrulaması açık. İç ağ koordinatları float olarak zorlanarak tip dönüşüm riski giderildi. Yeni CI bekleniyor.
+
+## v0.69j-vertical-signed-gravity — regresyon başarılı
+49838583659 (7249cc57) başarılı: 6 model/24 ağırlıklı doğrudan çözüm, 1152 çubuk kaydı, 7152 kabuk kaydı; bağımsız null-space çözümüne en büyük serbestlik farkı 1,957e-11, tüm 24 durumda zemin yayları basınçta; analitik temas değişimi negatif kontrolü geçti. Yönetmelik birleşimi veya tasarım onayı değildir. Aynı commit 29/30 iş akışı başarılı.
+
+## v0.69j-vertical-wall-refine-resultant — regresyon düzeltmesi adayı
+49838584371 iç ağ testinde düğüm sözlükleri doğrudan koordinat kabul eden freebody.resultant fonksiyonuna verildi (TypeError). Yeni yük bileşkesi bağdaştırıcısı 1 tabanlı altı DOF'ı düğüm koordinatlarıyla eşler, tüm DOF kapsamını denetler ve remesh.resultant ile bağımsız karşılaştırır. Analitik kuvvet/moment, yanlış DOF ve iki üçgenli sınır koruma regresyonu eklendi. Rijitlik boyutu/sonluluk ve eski düğüm/kısıt korunumu kontrolü eklendi. Fiziksel yakınsama henüz doğrulanmadı; yeni CI sonucu bekleniyor. Aktif UI ve tüm tasarım kilitleri değişmedi.

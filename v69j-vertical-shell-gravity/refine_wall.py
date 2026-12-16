@@ -14,7 +14,7 @@ from shell import require,close,recover
 from membrane import field,edge_jumps
 from physical import loads,shell_cut
 from budget import equivalent
-from freebody import resultant
+from freebody import resultant as nodal_wrench
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('shell_verify',Path(__file__).with_name('verify.py'))
@@ -27,6 +27,19 @@ OP="""parts=>JSON.stringify(parts.map(f=>{
  bendingD:t.bendingD,curvatureB:t.curvatureBAtGauss,shearB:t.shearBAtGauss,shearS:t.shearS,
  Kglobal:dkmtShellTri(f.xyz,f.tCm,f.E,f.nu,f.effective).Kglobal};
 }))"""
+
+def load_resultant(nodes,load):
+    """Map one-based node DOFs to six-component wrenches before integration."""
+    f=np.asarray(load,float)
+    idx=np.asarray([n['dofs'] for n in nodes])
+    require(f.ndim==1 and np.isfinite(f).all() and idx.shape==(len(nodes),6)
+            and np.issubdtype(idx.dtype,np.integer)
+            and np.array_equal(np.sort(idx.ravel()),np.arange(1,len(f)+1)),
+            'Refinement load DOF coverage')
+    xyz=np.asarray([n['xyzM'] for n in nodes],float)
+    value=nodal_wrench(xyz,f[idx-1],np.zeros(3))
+    close(value,remesh.resultant(nodes,f),'Independent load resultant',atol=1e-7)
+    return value
 
 def edge(a,b): return tuple(sorted((tuple(a),tuple(b))))
 
@@ -85,6 +98,8 @@ def refine(packet,classes):
             k=(p['element'],edge(ds[i],ds[j])); new_edges[k]=new_edges.get(k,0)+1
     require(all(v<=2 for v in new_edges.values()),'Child nonmanifold edge')
     require({k for k,v in edges.items() if len(v)==1}=={k for k,v in new_edges.items() if v==1},'Boundary changed')
+    require(m['nodes'][:len(packet['mesh']['nodes'])]==packet['mesh']['nodes'] and
+            m['rows'][:len(packet['mesh']['rows'])]==packet['mesh']['rows'], 'Original node or constraint changed')
     return dict(mesh=m,parts=other+new),dict(newNodes=count,wallTriangles=len(new),
                 boundaryEdges=sum(len(v)==1 for v in edges.values()))
 
@@ -94,6 +109,7 @@ def assemble(r,packet,ops,src):
     for p in parts:
         d=np.asarray(p['dofs'])-1
         K=np.asarray(p['Kglobal'] if p['kind']=='frame' else ops[p['id']]['Kglobal'])
+        require(K.shape==(len(d),len(d)) and np.isfinite(K).all(),'Refinement stiffness shape')
         close(K,K.T,'Element matrix symmetry',atol=1e-6)
         rr.extend(np.repeat(d,len(d))); cc.extend(np.tile(d,len(d))); vv.extend(K.ravel())
     for s in r['horizontal']:
@@ -153,8 +169,8 @@ def main(out):
                     require(np.max(abs(diff.data),initial=0.)<1e-7*max(1,np.max(abs(old[0].data))),'Baseline assembly')
                     for k in ('G','Q'): close(F[k],base['mesh']['F'][k],'Baseline nodal load',atol=1e-7)
                 for k in ('G','Q'):
-                    close(resultant(packet['mesh']['nodes'],F[k],np.zeros(3)),
-                          resultant(base['mesh']['nodes'],base['mesh']['F'][k],np.zeros(3)),
+                    close(load_resultant(packet['mesh']['nodes'],F[k]),
+                          load_resultant(base['mesh']['nodes'],base['mesh']['F'][k]),
                           'Load resultant preservation',atol=1e-7)
                 cases={}; sols={}
                 for case in ('G','Q','G+Q'):
