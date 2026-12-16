@@ -261,3 +261,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-mpc-reactions
 - [ ] Aday özgün MPC satır tepki defteri ve bağımsız QR karşılaştırması eklendi (076f0e38/a3ca6920); W2, W2-centered, W2-offset G+Q CI doğrulamasını tamamla. Bağımlı/koşulluluğu belirsiz satırlarda dağıtım yapılmaz. Sonraki adım güvenli inceleme paneli ve bağlantı grubu serbest cisim dengesi; açık temas ve kabuk kesit/zımbalama doğrulaması. Normatif/RC kilitleri korunur.
+
+
+## v0.69j-live-mpc-inspector
+- [ ] Aday salt okunur, isteğe bağlı MPC inceleme ekranı ve özgün satır/tür/global bileşke denetimi eklendi. İzole iki düğümlü moment deneyi geçti; gerçek W2 ve Chromium CI açık. Aktif ana uygulama değişmedi. Sırada açık temaslı temel durumları, fiziksel bağlantı serbest cisim dengesi, kabuk kesit ve zımbalama; tasarım kilitleri korunur.
