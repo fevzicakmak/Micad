@@ -96,7 +96,7 @@ def main(out):
     expected=original.replace(guard,'')
     assert expected in active, 'Static-only assembly drift: re-audit upstream changes'
     html=engine[:i]+'<script>'+ (HERE/'live_gravity.js').read_text()+'\n'+active+'\n</script>'+engine[i:]
-    reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]; budget_reports=[]; inspection_reports=[]; section_reports=[]; member_reports=[]; nodal_reports=[]
+    reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]; budget_reports=[]; inspection_reports=[]; section_reports=[]; member_reports=[]; nodal_reports=[]; global_reports=[]
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
         page=browser.new_page(viewport={'width':390,'height':844})
@@ -271,6 +271,30 @@ def main(out):
                 np.testing.assert_allclose(rel,audit['relative'],atol=1e-12)
                 assert max(rel)<1e-7 and audit['physicalJointDesignVerified'] is False
                 nodal_reports.append(dict(model=name,caseId=c['id'],dofs=n,maxRelativeResidual=float(max(rel))))
+                ga=a['globalAudit']
+                F=c['G']*np.asarray(p['mesh']['F']['G'])+c['Q']*np.asarray(p['mesh']['F']['Q'])
+                np.testing.assert_allclose(a['appliedLoadVector'],F,rtol=1e-10,atol=1e-9)
+                def resultant(vec):
+                    total=np.zeros(6)
+                    for node in p['mesh']['nodes']:
+                        v=np.asarray(vec)[np.asarray(node['dofs'])-1]
+                        total+=np.r_[v[:3],v[3:]+np.cross(node['xyzM'],v[:3])]
+                    return total
+                applied=resultant(F)
+                vertical=resultant(contact)
+                horizontal=-resultant(audit['horizontal'])
+                constraint=resultant(b['constraintReactions'])
+                np.testing.assert_allclose(ga['applied'],applied,atol=1e-7,rtol=1e-8)
+                np.testing.assert_allclose(ga['vertical'],vertical,atol=1e-4,rtol=1e-6)
+                np.testing.assert_allclose(ga['horizontal'],horizontal,atol=1e-7,rtol=1e-8)
+                np.testing.assert_allclose(ga['constraint'],constraint,atol=1e-4,rtol=1e-6)
+                np.testing.assert_allclose(ga['residual'],applied+horizontal+vertical+constraint,atol=1e-4)
+                np.testing.assert_allclose(ga['applied'],sum(np.asarray(x) for x in ga['source'].values()),atol=1e-7)
+                assert ga['maxRelativeResidual']<1e-7 and ga['maxSourceRelativeResidual']<1e-7
+                assert ga['designAllowed'] is False and ga['geotechnicalCapacityVerified'] is False
+                np.testing.assert_allclose(sum(f['reactionKN'] for f in ga['foundation']),vertical[2],atol=1e-4)
+                global_reports.append(dict(model=name,caseId=c['id'],maxRelativeResidual=ga['maxRelativeResidual'],
+                    maxSourceRelativeResidual=ga['maxSourceRelativeResidual'],verticalKN=ga['vertical'][2]))
                 print(name,c['id'],'active batch gravity delta',delta,flush=True)
             assert page.evaluate("([b,i,c])=>activeGravity69j.currentCases(b,i,c)",[batch,p['input'],cases])
             assert not page.evaluate("([b,i,c])=>activeGravity69j.currentCases(b,i,c)",[batch,p['input'],list(reversed(cases))])
@@ -308,6 +332,8 @@ def main(out):
         assert inspector.get_by_label('İnceleme yük durumu').input_value()=='single'
         expect(inspector.get_by_label('Düğüm denge noktası')).to_be_visible()
         expect(inspector).to_contain_text('Net kısıt')
+        expect(inspector.get_by_label('Global denge ve temel sonuçları')).to_contain_text('Bütün model')
+        assert page.evaluate("""d=>{const b=structuredClone(d);b.globalAudit.foundation[0].reactionKN+=1;try{activeGravity69j.inspectResult(b,'single',null);return false}catch{return true}}""",single)
         assert page.evaluate("""d=>{
           const bad=structuredClone(d);bad.nodalAudit.shell[0]+=100;
           try{activeGravity69j.inspectResult(bad,'single',null);return false}catch{return true}
@@ -412,6 +438,6 @@ def main(out):
         }""",p['input'])
         assert 'error' in bad and 'blob' not in bad
         browser.close()
-    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports,inspectionReports=inspection_reports,sectionReports=section_reports,memberReports=member_reports,nodalReports=nodal_reports),allow_nan=False))
+    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports,inspectionReports=inspection_reports,sectionReports=section_reports,memberReports=member_reports,nodalReports=nodal_reports,globalReports=global_reports),allow_nan=False))
     (HERE/'active-gravity-candidate.html').write_text(html[:html.rfind('</html>')]+'<script>liveGravity69j.mount(document.body);activeGravity69j.mount(document.body);</script></html>')
 if __name__=='__main__': main(sys.argv[1])
