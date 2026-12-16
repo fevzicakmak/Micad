@@ -272,3 +272,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-rails
 - Şerit/ray düşey kol yerleşimi ve kritik alan örneği geçti. Dış dikdörtgen yalnız engel zarfıdır; eğik normatif çevre ve dış gerilme, gerçek etriye/ray imalat boyları, ankraj ve tam çakışma, mobil gösterim ve CI açık. RC aktarımı kapalı.
+
+
+## v0.69j-live-punching-outer
+- Eğik çevre açık konveks ofset varsayımıdır, normatif çevre değildir. Harici V/M ile üç bileşenli çizgisel gerilme dengesi sentetik testte geçti. Gerçek dış FEM bileşkeleri, normatif uygunluk, uzanım optimizasyonu, mobil panel ve CI açık.
