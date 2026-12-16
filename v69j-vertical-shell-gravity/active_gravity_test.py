@@ -96,7 +96,7 @@ def main(out):
     expected=original.replace(guard,'')
     assert expected in active, 'Static-only assembly drift: re-audit upstream changes'
     html=engine[:i]+'<script>'+ (HERE/'live_gravity.js').read_text()+'\n'+active+'\n</script>'+engine[i:]
-    reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]; budget_reports=[]; inspection_reports=[]; section_reports=[]
+    reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]; budget_reports=[]; inspection_reports=[]; section_reports=[]; member_reports=[]
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
         page=browser.new_page(viewport={'width':390,'height':844})
@@ -121,6 +121,27 @@ def main(out):
           let rejected=false;try{fn([0,0,20,0,0,0],[0,0,-20,0,5,0],4,[0,0,10])}catch(e){rejected=true}
           return x.xM===2&&x.value===20&&y.xM===2&&y.value===-20&&
             b.extrema.N.min.value===-4&&b.extrema.T.max.value===3&&rejected;
+        }""")
+        # Reversed analytical chord and rotated transverse axes; unordered input.
+        assert page.evaluate("""()=>{
+          const fn=liveGravity69j.sectionDiagram,m=activeGravity69j.memberDiagram,
+            A=[[1,0,0],[0,1,0],[0,0,1]],B=[[-1,0,0],[0,0,1],[0,1,0]];
+          const part=(id,nodeIds,xyz,axes,I,J,q)=>({id,nodeIds,axes,
+            stations:[{at:'I',xyzM:xyz[0],values:I},{at:'J',xyzM:xyz[1],values:J}],
+            sectionDiagram:fn(I,J,Math.hypot(...xyz[1].map((x,i)=>x-xyz[0][i])),q)});
+          const p=part('p',['a','b'],[[0,0,0],[2,0,0]],A,[0,0,20,0,0,0],[0,0,0,0,20,0],[0,0,10]);
+          const r=part('r',['c','b'],[[4,0,0],[2,0,0]],B,[0,20,0,0,0,0],[0,0,0,0,0,-20],[0,10,0]);
+          const x=m([r,p]),reject=f=>{try{f();return false}catch{return true}};
+          // Separate one-sided values at a concentrated nodal discontinuity.
+          const q=part('q',['b','c'],[[2,0,0],[4,0,0]],A,[0,0,-5,0,20,0],[0,0,-5,0,10,0],[0,0,0]);
+          const jump=m([p,q]).joints[0];
+          const kink=part('k',['b','d'],[[2,0,0],[2,2,0]],[[0,1,0],[-1,0,0],[0,0,1]],
+            [0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0]);
+          return x.lengthM===4&&x.segments[0].partId==='p'&&x.segments[1].reverse&&
+            x.extrema.My.max.value===20&&x.extrema.My.max.memberXM===2&&
+            x.joints[0].jump.every(v=>v===0)&&x.jointEquilibriumVerified===false&&
+            jump.left.vector[2]===0&&jump.right.vector[2]===-5&&jump.jump[2]===-5&&
+            reject(()=>m([p,{...r,nodeIds:['c','e']}]))&&reject(()=>m([p,q,kink]))&&reject(()=>m([p,kink]));
         }""")
         # Additional distinct geometries: two and three storeys, U and T plan.
         # Failures are visible test failures, not silently skipped fixtures.
@@ -201,6 +222,25 @@ def main(out):
             assert audit['requestedNumericValues']<=audit['limits']['resultNumericValues']
             assert audit['requestedSolverWork']<=audit['limits']['requestedSolverWork']
             budget_reports.append(dict(model=name,**audit))
+            # All physical straight frame chains in these fixtures must be complete.
+            checked=page.evaluate("""d=>{
+              const ids=[...new Set(d.meshInventory.parts.filter(p=>p.kind==='frame').map(p=>p.element))];
+              return ids.map(id=>{
+                const v=activeGravity69j.inspectResult(d,'GQ',id),m=v.member;
+                if(!m)throw Error(v.memberBlockedReason);
+                const parts=new Map(v.parts.map(p=>[p.id,p]));
+                if(m.segments.length!==parts.size||m.joints.length!==parts.size-1)throw Error('member coverage');
+                for(const seg of m.segments){
+                  const p=parts.get(seg.partId),R=m.axes.map(a=>p.axes.map(b=>a.reduce((z,x,i)=>z+x*b[i],0)));
+                  const signed=(v,sign)=>[0,1].flatMap(k=>R.map(row=>sign*row.reduce((z,x,i)=>z+x*v[3*k+i],0)));
+                  const near=(a,b)=>a.every((x,i)=>Math.abs(x-b[i])<1e-7*Math.max(1,Math.abs(x),Math.abs(b[i])));
+                  if(!near(seg.I,signed(p.stations[seg.reverse?1:0].values,seg.reverse?-1:1))||
+                     !near(seg.J,signed(p.stations[seg.reverse?0:1].values,seg.reverse?-1:1)))throw Error('signed end');
+                }
+                return {id,segments:m.segments.length,lengthM:m.lengthM,maxEndError:Math.max(...m.segments.map(s=>s.diagram.endError))};
+              })
+            }""",batch)
+            member_reports.append(dict(model=name,members=checked))
             for c,a in zip(cases,batch['results']):
                 assert a['modelHash']==batch['modelHash'] and a['inputHash']==batch['inputHash']
                 assert a['weights']==dict(G=c['G'],Q=c['Q'])
@@ -255,6 +295,10 @@ def main(out):
                 inspector.get_by_label('İnceleme elemanı').select_option(part['element'])
                 expect(inspector.get_by_label('Kesit kuvvet diyagramı').locator('svg')).to_be_visible(timeout=30000)
                 assert all(row['sectionDiagram']['scope']=='LINEAR_UNIFORM_LOAD_SECTION_DIAGNOSTIC' for row in v['parts'])
+                assert v['member']['designAllowed'] is False
+                inspector.get_by_label('Diyagram analitik parçası').select_option('__member__')
+                expect(inspector.get_by_label('Kesit kuvvet diyagramı')).to_contain_text('Bütün fiziksel eleman')
+                inspector.get_by_label('Diyagram analitik parçası').select_option(v['parts'][0]['id'])
             else:
                 assert all(row['sectionDiagram'] is None for row in v['parts'])
             source={r['id']:r for r in single['frames' if kind=='frame' else 'shells']}
@@ -338,6 +382,6 @@ def main(out):
         }""",p['input'])
         assert 'error' in bad and 'blob' not in bad
         browser.close()
-    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports,inspectionReports=inspection_reports,sectionReports=section_reports),allow_nan=False))
+    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports,inspectionReports=inspection_reports,sectionReports=section_reports,memberReports=member_reports),allow_nan=False))
     (HERE/'active-gravity-candidate.html').write_text(html[:html.rfind('</html>')]+'<script>liveGravity69j.mount(document.body);activeGravity69j.mount(document.body);</script></html>')
 if __name__=='__main__': main(sys.argv[1])
