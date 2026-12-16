@@ -28,6 +28,23 @@ const liveGravity69j=(()=>{
   const stations=[...new Set(ts)].sort((a,b)=>a-b).map(t=>({s:t,xM:t*L,v:at(t)}));
   return {scope:'LINEAR_UNIFORM_LOAD_SECTION_DIAGNOSTIC',lengthM:L,qLocalKNm:q.slice(),polynomials:p,stations,extrema,endError:err,designAllowed:false};
  }
+ // Algebraic equilibrium at original analytical DOFs. Element actions are
+ // K_e u_e - f_e (consistent distributed load removed); constraint reaction
+ // is the signed net C^T reaction, not an independently identified support.
+ function auditNodal(a){
+  const names=['frame','shell','point','horizontal','contact','constraint'],n=a?.frame?.length;
+  need(Number.isSafeInteger(n)&&n>0&&n<=30000&&names.every(k=>Array.isArray(a[k])&&a[k].length===n&&a[k].every(Number.isFinite)),'Düğüm denge vektörleri');
+  const residual=[],relative=[];let worst=0,worstDof=1;
+  for(let i=0;i<n;i++){
+   const v=a.frame[i]+a.shell[i]-a.point[i]+a.horizontal[i]-a.contact[i]-a.constraint[i],
+    den=Math.max(1,names.reduce((z,k)=>z+Math.abs(a[k][i]),0)),e=Math.abs(v)/den;
+   need(Number.isFinite(v)&&Number.isFinite(e),'Düğüm denge sonluluğu');
+   residual.push(v);relative.push(e);if(e>worst){worst=e;worstDof=i+1}
+  }
+  need(worst<1e-7,'Düğüm kuvvet/moment dengesi: '+worst+' DOF '+worstDof);
+  return {scope:'ALGEBRAIC_NODAL_EQUILIBRIUM_DIAGNOSTIC',...a,residual,relative,maxRelativeResidual:worst,worstDof,
+   designAllowed:false,constraintIndividualForcesVerified:false,physicalJointDesignVerified:false};
+ }
  function run(r,raw,source,g,q){
   need([g,q].every(Number.isFinite)&&g>0&&g<=10&&Math.abs(q)<=10,'G/Q katsayı sınırı');
   need(['realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed'].every(k=>r[k]===false),'Yalnız kilitli referans model');
@@ -40,7 +57,7 @@ const liveGravity69j=(()=>{
   need(['realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed'].every(k=>r[k]===false&&m[k]===false),'Kilitli ağ gerekli');
   const ledger=sections68tc.ledger({...r,n:m.n},els,{...source,G:m.F.G,Q:m.F.Q});
   const elasticRows=sparse63eRows(m.upper,m.n);
-  const fl=new Map(ledger.frames.map(f=>[f.id,f]));
+  const fl=new Map([...ledger.frames,...ledger.shells].map(f=>[f.id,f]));
   return Object.freeze({solve:(g,q)=>solveCase(r,m,els,ledger,elasticRows,fl,g,q)});
  }
  function prepared(r,source,a,g,q){
@@ -53,12 +70,14 @@ const liveGravity69j=(()=>{
   const sol=contact61rSolve({dofCount:m.n,upper:m.upper,constraints:m.rows},F,r.vertical);
   need(sol.realDesignAllowed===false&&sol.solveAllowed===false,'Temas kapsamı');
   const u=sol.displacements,frames=[],shells=[],assembled=Array(m.n).fill(0);
+  const nodal=Object.fromEntries(['frame','shell','point','horizontal','contact'].map(k=>[k,Array(m.n).fill(0)]));
+  const scatter=(dest,dofs,v)=>{need(dofs.length===v.length&&v.every(Number.isFinite),'Düğüm katkısı');dofs.forEach((d,i)=>{need(Number.isSafeInteger(d)&&d>=1&&d<=m.n,'Düğüm katkı DOF');dest[d-1]+=v[i]})};
   for(const f of els){
-   const x=f.dofs.map(d=>u[d-1]); let K;
+   const x=f.dofs.map(d=>u[d-1]); let K,global;
+   const l=fl.get(f.id);need(l&&l.dofs.join()===f.dofs.join(),'Eleman yük kimliği');
    if(f.kind==='frame'){
-    K=f.Kglobal; const l=fl.get(f.id);
-    need(l&&l.dofs.join()===f.dofs.join(),'Çubuk yük kimliği');
-    const global=mv(K,x).map((v,i)=>v-g*l.G[i]-q*l.Q[i]);
+    K=f.Kglobal;
+    global=mv(K,x).map((v,i)=>v-g*l.G[i]-q*l.Q[i]);
     const local=Array.from({length:4},(_,i)=>mv(f.axes,global.slice(3*i,3*i+3))).flat();
     const I=scale(local.slice(0,6),-1),J=local.slice(6),qLocal=mv(f.axes,add(scale(l.qG,g),scale(l.qQ,q)));
     const sectionLoad=sectionDiagram(I,J,f.lengthM,qLocal,false);
@@ -74,9 +93,15 @@ const liveGravity69j=(()=>{
     const N=scale(mv(b.D,mv(b.B,tr)),b.thicknessM);
     shells.push({id:f.id,element:f.element,stations:[0,1,2].map(j=>({at:j+1,values:[...N,...mv(t.bendingD,mv(t.curvatureBAtGauss[j],rot)),...scale(mv(t.shearBAtGauss[j],rot),t.shearS)]}))});
    }
-   mv(K,x).forEach((v,i)=>assembled[f.dofs[i]-1]+=v);
+   const elastic=mv(K,x);
+   if(f.kind==='shell')global=elastic.map((v,i)=>v-g*l.G[i]-q*l.Q[i]);
+   scatter(nodal[f.kind],f.dofs,global);
+   scatter(assembled,f.dofs,elastic);
   }
-  for(const s of r.horizontal)assembled[s.dof-1]+=(s.kKNperM??s.k)*u[s.dof-1];
+  for(const p of ledger.points)scatter(nodal.point,p.dofs,scale(p.v,p.case==='G'?g:q));
+  for(const s of r.horizontal){const v=(s.kKNperM??s.k)*u[s.dof-1];scatter(nodal.horizontal,[s.dof],[v]);scatter(assembled,[s.dof],[v])}
+  for(const c of sol.contacts)scatter(nodal.contact,[c.dof],[c.reactionKN]);
+  const nodalAudit=auditNodal({...nodal,constraint:sol.constraintReaction.slice()});
   const ku=Array.from(sparse63eMV(elasticRows,u));
   const err=max(assembled.map((v,i)=>v-ku[i]))/Math.max(1,max(ku));
   need(err<1e-7,'Eleman montaj dengesi');
@@ -85,7 +110,7 @@ const liveGravity69j=(()=>{
   return {...locks,model:r.id,weights:{G:g,Q:q},displacements:u,constraintReactions:sol.constraintReaction,
     solverStats:{work,limit,peakFactorEntries:peak,factorizations:factors,baseEntries,reducedDofs:sol.reducedDofs,iterations:sol.iterations},
     contactActiveDofs:sol.contacts.filter(c=>c.state==='COMPRESSION').map(c=>c.dof).sort((a,b)=>a-b),
-    contacts:sol.contacts,open:sol.openNodeCount,assemblyResidual:err,frames,shells,
+    contacts:sol.contacts,open:sol.openNodeCount,assemblyResidual:err,frames,shells,nodalAudit,
     equilibriumError:sol.equilibriumError,normativeCombinationVerified:false,scope:'LIVE_REFERENCE_GRAVITY_DIAGNOSTIC'};
  }
  function mount(parent){
@@ -113,5 +138,5 @@ const liveGravity69j=(()=>{
    const a=document.createElement('a');a.href=url;a.download='live-gravity-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};
   return p;
  }
- return {run,prepared,prepareBatch,sectionDiagram,mount};
+ return {run,prepared,prepareBatch,sectionDiagram,auditNodal,mount};
 })();
