@@ -56,6 +56,33 @@ def reference(p,g,q):
                 contactActiveDofs=(np.flatnonzero((sys[2]>0)&(a['u']<0))+1).tolist(),
                 open=a['open'],frames=frames,shells=shells)
 
+def check_sections(page,p,a,g,q):
+    """Independent first-order free-body equilibrium using source loads and local axes."""
+    parts={f['id']:f for f in p['parts'] if f['kind']=='frame'}
+    material={f['element']:f for f in p['source']['materials']}
+    max_error=0.
+    for f in a['frames']:
+        raw=parts[f['id']]
+        G=np.array([0.,0.,-material[raw['element']]['gammaKNm3']*raw['section']['areaM2']])
+        Q=np.zeros(3)
+        for load in p['source']['records']:
+            if load['element']==raw['element'] and load['kind']=='line':
+                if load['case']=='G': G+=np.asarray(load['q'])
+                elif load['case']=='Q': Q+=np.asarray(load['q'])
+        local=np.asarray(raw['axes'])@(g*G+q*Q)
+        L=float(np.linalg.norm(np.asarray(raw['to'])-raw['from']))
+        load=f['sectionLoad']
+        np.testing.assert_allclose(load['qLocalKNm'],local,atol=1e-9)
+        np.testing.assert_allclose(load['lengthM'],L,atol=1e-9)
+        I=np.asarray(f['I']); J=np.asarray(f['J'])
+        for x in [0., L*.31, L]:
+            force=I[:3]-x*local
+            moment=I[3:]-np.cross([x,0.,0.],I[:3])+np.cross([x*x/2,0.,0.],local)
+            if x==L:
+                np.testing.assert_allclose(np.r_[force,moment],J,rtol=1e-7,atol=1e-7)
+        max_error=max(max_error,load['endError'])
+    return max_error
+
 def main(out):
     engine=(ROOT/'v69j-vertical-review/index.html').read_text(); i=engine.rfind('</html>')
     active=(HERE/'active_gravity.js').read_text()
@@ -69,7 +96,7 @@ def main(out):
     expected=original.replace(guard,'')
     assert expected in active, 'Static-only assembly drift: re-audit upstream changes'
     html=engine[:i]+'<script>'+ (HERE/'live_gravity.js').read_text()+'\n'+active+'\n</script>'+engine[i:]
-    reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]; budget_reports=[]; inspection_reports=[]
+    reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]; budget_reports=[]; inspection_reports=[]; section_reports=[]
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
         page=browser.new_page(viewport={'width':390,'height':844})
@@ -85,6 +112,16 @@ def main(out):
                 assert not page.evaluate("([a,i,g,q])=>activeGravity69j.current(a,i,g,q+1)",[a,p['input'],g,q])
                 reports.append(dict(model=name,weights=[g,q],maxDisplacementDelta=delta))
                 print(name,g,q,'active geometry gravity delta',delta,flush=True)
+        # Analytical simply supported examples: both bending planes, axial load and torsion.
+        assert page.evaluate("""()=>{
+          const fn=liveGravity69j.sectionDiagram;
+          const a=fn([0,0,20,0,0,0],[0,0,-20,0,0,0],4,[0,0,10]);
+          const b=fn([4,20,0,3,0,0],[-4,-20,0,3,0,0],4,[2,10,0]);
+          const x=a.extrema.My.max,y=b.extrema.Mz.min;
+          let rejected=false;try{fn([0,0,20,0,0,0],[0,0,-20,0,5,0],4,[0,0,10])}catch(e){rejected=true}
+          return x.xM===2&&x.value===20&&y.xM===2&&y.value===-20&&
+            b.extrema.N.min.value===-4&&b.extrema.T.max.value===3&&rejected;
+        }""")
         # Additional distinct geometries: two and three storeys, U and T plan.
         # Failures are visible test failures, not silently skipped fixtures.
         for name in ('R2','R3','U1','T1'):
@@ -169,6 +206,7 @@ def main(out):
                 assert a['weights']==dict(G=c['G'],Q=c['Q'])
                 b=reference(p,c['G'],c['Q']); delta=compare(a,b)
                 batch_reports.append(dict(model=name,caseId=c['id'],maxDisplacementDelta=delta))
+                section_reports.append(dict(model=name,caseId=c['id'],maxEndError=check_sections(page,p,a,c['G'],c['Q'])))
                 print(name,c['id'],'active batch gravity delta',delta,flush=True)
             assert page.evaluate("([b,i,c])=>activeGravity69j.currentCases(b,i,c)",[batch,p['input'],cases])
             assert not page.evaluate("([b,i,c])=>activeGravity69j.currentCases(b,i,c)",[batch,p['input'],list(reversed(cases))])
@@ -213,6 +251,12 @@ def main(out):
             part=next(x for x in single['meshInventory']['parts'] if x['kind']==kind)
             v=page.evaluate("([d,e])=>activeGravity69j.inspectResult(d,'single',e)",[single,part['element']])
             assert v['designAllowed'] is False and v['kind']==kind
+            if kind=='frame':
+                inspector.get_by_label('İnceleme elemanı').select_option(part['element'])
+                expect(inspector.get_by_label('Kesit kuvvet diyagramı').locator('svg')).to_be_visible(timeout=30000)
+                assert all(row['sectionDiagram']['scope']=='LINEAR_UNIFORM_LOAD_SECTION_DIAGNOSTIC' for row in v['parts'])
+            else:
+                assert all(row['sectionDiagram'] is None for row in v['parts'])
             source={r['id']:r for r in single['frames' if kind=='frame' else 'shells']}
             for row in v['parts']:
                 for station in row['stations']:
@@ -294,6 +338,6 @@ def main(out):
         }""",p['input'])
         assert 'error' in bad and 'blob' not in bad
         browser.close()
-    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports,inspectionReports=inspection_reports),allow_nan=False))
+    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports,inspectionReports=inspection_reports,sectionReports=section_reports),allow_nan=False))
     (HERE/'active-gravity-candidate.html').write_text(html[:html.rfind('</html>')]+'<script>liveGravity69j.mount(document.body);activeGravity69j.mount(document.body);</script></html>')
 if __name__=='__main__': main(sys.argv[1])
