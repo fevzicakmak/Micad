@@ -216,3 +216,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-mpc-reactions
 - Özgün MPC satırlarına tepki ayrıştırması aday API ve QR testleri mevcut; gerçek tarayıcı CI henüz teyit edilmedi. Normal çözüm/panel entegrasyonu, fiziksel bağlantı kuvveti ve kapasitesi, gruplu serbest cisim dengesi, açık zemin teması ve fiziksel iOS açık. Kesin tasarım aktarımı yok.
+
+
+## v0.69j-live-mpc-inspector
+- Aday inceleme worker'ı ve satır kuvvetleri ekranı eklendi; bağımsız QR/gerçek model/Chromium CI henüz teyit edilmedi. Tür bazlı bileşke fiziksel bağlantı kapasitesi değildir. Gerçek açık temas durumları, kabuk kesit/zımbalama, fiziksel cihaz ve standart doğrulaması açık.
