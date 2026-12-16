@@ -422,10 +422,11 @@ const activeGravity69j=(()=>{
  // Shell-only straight cut, same-normal common axes. Piecewise affine
  // recovery from three Gauss stations; no cross-element smoothing.
  // Source: common.py traction (physical rotation beta=(-theta_v,theta_u)).
- function shellCut(common,parts,byNode,axis,offsetM,originShiftM=0){
+ function shellCut(common,parts,byNode,axis,offsetM,originShiftM=0,interval=null){
   need(common?.scope==='COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC'&&common.designAllowed===false&&
    ['u','v'].includes(axis)&&Number.isFinite(offsetM)&&Number.isFinite(originShiftM)&&
    Array.isArray(parts)&&parts.length>0&&parts.length<=12000,'Kabuk kesit girdisi');
+  need(interval===null||(vector(interval,2)&&interval[1]>interval[0]),'Kesit aralığı');
   const A=common.axes;axesCheck(A);const origin=common.originM;
   const d=axis==='u'?0:1,t=1-d,m=A[d],tangent=A[t],n=A[2],
    o=origin.map((v,i)=>v+m[i]*offsetM+tangent[i]*originShiftM);
@@ -456,7 +457,14 @@ const activeGravity69j=(()=>{
    }
    need(hits.length===2,'Kesit üçgen kesişimi');
    hits.sort((a,b)=>uv(a.xyz)[t]-uv(b.xyz)[t]);
-   const [a,b]=hits,length=norm(sub(b.xyz,a.xyz));need(length>tol,'Kesit sıfır uzunluk');
+   let [a,b]=hits;
+   if(interval!==null){
+    const lo=uv(a.xyz)[t],hi=uv(b.xyz)[t],l=Math.max(lo,interval[0]),h=Math.min(hi,interval[1]);
+    if(h-l<=tol)continue;
+    const at=q=>({xyz:add(scale(a.xyz,1-q),scale(b.xyz,q)),L:add(scale(a.L,1-q),scale(b.L,q))});
+    const aa=at((l-lo)/(hi-lo)),bb=at((h-lo)/(hi-lo));a=aa;b=bb;
+   }
+   const length=norm(sub(b.xyz,a.xyz));need(length>tol,'Kesit sıfır uzunluk');
    const st=groups.get(p.id)?.slice().sort((a,b)=>a.at-b.at);
    need(st?.length===3&&st.every((v,i)=>v.at===i+1&&vector(v.values,8)),'Kesit Gauss kaydı');
    // Inverse of barycentric Gauss matrix: nodal_i=2*g_i-mean(g).
@@ -488,6 +496,79 @@ const activeGravity69j=(()=>{
    lengthM:segments.reduce((v,s)=>v+s.lengthM,0),segments,gapsM:gaps,Fglobal:F,Mglobal:M,
    Flocal:A.map(a=>dot(a,F)),Mlocal:A.map(a=>dot(a,M)),maxIntegralError,
    designAllowed:false,physicalFreebodyVerified:false,punchingTransferAllowed:false,continuousFieldVerified:false};
+ }
+ // Closed interior rectangle in the common plane, outward normals.
+ // Boundary coverage + interior clipped area; reject mesh boundaries/holes
+ // within the rectangle rather than pretending edge/corner punching is solved.
+ function shellPerimeter(common,parts,byNode,bounds,foundation=null){
+  need(common?.scope==='COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC'&&vector(bounds,4),'Kapalı çevre girdisi');
+  const [u0,u1,v0,v1]=bounds,du=u1-u0,dv=v1-v0,tol=1e-7*Math.max(1,du,dv);
+  need(du>tol&&dv>tol&&Number.isFinite(du*dv),'Pozitif çevre boyutları');
+  const A=common.axes;axesCheck(A);const origin=common.originM,uv=p=>A.slice(0,2).map(a=>dot(a,sub(p,origin)));
+  const center=origin.map((x,i)=>x+(u0+du/2)*A[0][i]+(v0+dv/2)*A[1][i]);
+  const edges=new Map();
+  for(const p of parts)for(const [i,j] of [[0,1],[1,2],[2,0]]){
+   const ids=[p.nodeIds[i],p.nodeIds[j]].sort(),key=JSON.stringify(ids);
+   if(!edges.has(key))edges.set(key,{ids,count:0});edges.get(key).count++;
+  }
+  // Clip segment against closed rectangle by parametric slabs.
+  function hitsBox(a,b){
+   let lo=0,hi=1;
+   for(const [d,l,h] of [[0,u0-tol,u1+tol],[1,v0-tol,v1+tol]]){
+    const delta=b[d]-a[d];
+    if(Math.abs(delta)<1e-14){if(a[d]<l||a[d]>h)return false;continue}
+    const [x,y]=[(l-a[d])/delta,(h-a[d])/delta].sort((x,y)=>x-y);
+    lo=Math.max(lo,x);hi=Math.min(hi,y);if(lo>hi)return false;
+   }
+   return true;
+  }
+  for(const e of edges.values()){
+   need(e.count<=2,'Çevre ağ kenarı');
+   if(e.count===1)need(!hitsBox(...e.ids.map(id=>uv(byNode.get(id).xyzM))),'Çevre kabuk sınırı veya boşluğuna temas ediyor');
+  }
+  function clip(poly,d,limit,sign){
+   const out=[];
+   for(let i=0;i<poly.length;i++){
+    const a=poly[i],b=poly[(i+1)%poly.length],ha=sign*(a[d]-limit),hb=sign*(b[d]-limit);
+    if(ha>=0)out.push(a);
+    if((ha>=0)!==(hb>=0)){const q=ha/(ha-hb);out.push(a.map((x,j)=>x+q*(b[j]-x)))}
+   }
+   return out;
+  }
+  let area=0;
+  for(const p of parts){
+   let poly=p.nodeIds.map(id=>uv(byNode.get(id).xyzM));
+   for(const [d,l,sign] of [[0,u0,1],[0,u1,-1],[1,v0,1],[1,v1,-1]])poly=clip(poly,d,l,sign);
+   if(poly.length>=3){const a=poly[0];for(let j=1;j+1<poly.length;j++)area+=Math.abs((poly[j][0]-a[0])*(poly[j+1][1]-a[1])-(poly[j][1]-a[1])*(poly[j+1][0]-a[0]))/2}
+  }
+  need(Math.abs(area-du*dv)<=1e-7*du*dv,'Çevre içi ağ alanı eksik veya çakışıyor');
+  const F=[0,0,0],M=[0,0,0],sides=[];
+  for(const [axis,offset,range,sign,shift] of [['u',u0,[v0,v1],-1,v0+dv/2],['u',u1,[v0,v1],1,v0+dv/2],['v',v0,[u0,u1],-1,u0+du/2],['v',v1,[u0,u1],1,u0+du/2]]){
+   const a=shellCut(common,parts,byNode,axis,offset,shift,range),first=a.segments[0].intervalM[0],last=a.segments.at(-1).intervalM[1];
+   need(!a.gapsM.length&&Math.abs(first-range[0])<=tol&&Math.abs(last-range[1])<=tol&&Math.abs(a.lengthM-(range[1]-range[0]))<=tol,'Çevre kenarı eksik');
+   const f=a.Fglobal.map(v=>v*sign),momentShift=cross(sub(a.originM,center),f),m=a.Mglobal.map((v,i)=>sign*v+momentShift[i]);
+   f.forEach((v,i)=>{F[i]+=v;M[i]+=m[i]});
+   sides.push({axis,offsetM:offset,normal:a.positiveNormal.map(v=>v*sign),lengthM:a.lengthM,segmentCount:a.segments.length,Fglobal:f,Mglobal:m,maxIntegralError:a.maxIntegralError});
+  }
+  let discreteContact=null;
+  if(foundation!==null){
+   need(foundation.scope==='RAFT_NODAL_CONTACT_AND_LOCAL_GAUSS_DIAGNOSTIC'&&foundation.designAllowed===false&&Math.abs(Math.abs(A[2][2])-1)<1e-8,'Yalnız yatay radye temas muhasebesi');
+   let force=0,moment=[0,0,0],count=0,open=0;
+   for(const p of foundation.points){
+    const [u,v]=uv(p.xyzM);
+    const inBox=u>=u0-tol&&u<=u1+tol&&v>=v0-tol&&v<=v1+tol;
+    if(!inBox)continue;
+    need(Math.min(u-u0,u1-u,v-v0,v1-v)>tol,'Çevre temas düğümünden geçiyor');
+    need(Number.isFinite(p.reactionKN)&&p.reactionKN>=0,'Temas kuvveti');
+    force+=p.reactionKN;count++;if(p.state==='OPEN')open++;
+    const mm=cross(sub(p.xyzM,center),[0,0,p.reactionKN]);moment=moment.map((x,i)=>x+mm[i]);
+   }
+   discreteContact={nodeCount:count,openCount:open,Fglobal:[0,0,force],Mglobal:moment,scope:'INTERIOR_LUMPED_NODE_REACTIONS_ONLY',continuousPressureIntegralVerified:false};
+  }
+  need(F.every(Number.isFinite)&&M.every(Number.isFinite),'Çevre bileşkesi');
+  return {scope:'INTERIOR_RECTANGULAR_SHELL_PERIMETER_DIAGNOSTIC',boundsM:bounds.slice(),centerM:center,
+   lengthM:2*(du+dv),areaM2:area,sides,Fglobal:F,Mglobal:M,Flocal:A.map(a=>dot(a,F)),Mlocal:A.map(a=>dot(a,M)),
+   discreteContact,designAllowed:false,physicalFreebodyVerified:false,punchingTransferAllowed:false,codePerimeterVerified:false};
  }
  function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
@@ -679,6 +760,23 @@ const activeGravity69j=(()=>{
    }catch(e){el('p','RED: '+e.message,cutOutput)}
   };
   cutAxis.onchange=cutOffset.oninput=()=>cutOutput.replaceChildren();
+  const perimeterFields=['U alt','U üst','V alt','V üst'].map(k=>{
+   const l=el('label',k+' (m) ',commonPanel),e=el('input','',l);e.type='number';e.step='any';e.setAttribute('aria-label','Çevre '+k);return e;
+  });
+  const perimeterButton=el('button','Kapalı çevreyi hesapla (aday)',commonPanel),perimeterOutput=el('div','',commonPanel);
+  perimeterOutput.setAttribute('aria-label','Kapalı kabuk çevresi sonuçları');
+  for(const e of perimeterFields)e.oninput=()=>perimeterOutput.replaceChildren();
+  perimeterButton.onclick=()=>{
+   perimeterOutput.replaceChildren();if(!data?.shellCommon||!valid())return;
+   try{
+    need(perimeterFields.every(e=>e.value.trim()),'Dört çevre koordinatı gerekli');
+    const a=shellPerimeter(data.shellCommon,data.parts,new Map(data.nodes.map(n=>[n.id,n])),perimeterFields.map(e=>Number(e.value)),data.foundation);
+    el('p','Kapalı çevre '+a.lengthM.toFixed(4)+' m · iç alan '+a.areaM2.toFixed(4)+' m²',perimeterOutput);
+    el('p','Dışa normal kabuk bileşkesi F (kN) '+a.Fglobal.map(fmt).join(' / ')+' · M (kNm) '+a.Mglobal.map(fmt).join(' / '),perimeterOutput);
+    if(a.discreteContact)el('p','İç düğüm zemin tepkisi '+fmt(a.discreteContact.Fglobal[2])+' kN · '+a.discreteContact.nodeCount+' düğüm; sürekli basınç integrali değil.',perimeterOutput);
+    el('p','Yalnız iç dikdörtgen çevre. Yük ve bağlantı katkıları tamamlanmadı; yönetmelik zımbalama çevresi, serbest cisim dengesi ve RC tasarım onayı değil.',perimeterOutput);
+   }catch(e){el('p','RED: '+e.message,perimeterOutput)}
+  };
   const pager=el('div','',p),prev=el('button','Önceki istasyonlar',pager),next=el('button','Sonraki istasyonlar',pager),pageLabel=el('span','',pager);
   let job=null,mode=null,data=null,pageIndex=0;
   prev.onclick=()=>{pageIndex--;renderTable()};next.onclick=()=>{pageIndex++;renderTable()};
@@ -820,7 +918,7 @@ const activeGravity69j=(()=>{
   }
   foundationMode.onchange=drawFoundation;foundationPoint.onchange=drawFoundation;
   function clearCommonShell(){
-   commonPanel.hidden=true;commonInfo.replaceChildren();cutOutput.replaceChildren();commonCanvas.getContext('2d')?.clearRect(0,0,commonCanvas.width,commonCanvas.height);
+   commonPanel.hidden=true;commonInfo.replaceChildren();cutOutput.replaceChildren();perimeterOutput.replaceChildren();commonCanvas.getContext('2d')?.clearRect(0,0,commonCanvas.width,commonCanvas.height);
   }
   function renderCommonShell(){
    clearCommonShell();if(!data||!valid()||data.kind!=='shell')return;
@@ -1004,7 +1102,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
