@@ -63,9 +63,10 @@ def check(obj,src,p):
         error=float(np.max(abs(assembled-ref))/max(1,np.max(abs(ref))))
         require(error<1e-7,'Global elastic internal force assembly')
         worst=max(t['virtualWorkResidual'] for t in result)
+        energy_ratio=max(t['energyError']/t['energyBudget'] for t in result)
         print(r['id'],case,len(result),'shells',len(result)*3,'Gauss stations',
-              'assembly',error,'virtual work',worst,flush=True)
-        cases[case]=dict(shells=result,assemblyResidual=error,maxVirtualWorkResidual=worst,
+              'assembly',error,'virtual work',worst,'energy budget ratio',energy_ratio,flush=True)
+        cases[case]=dict(shells=result,assemblyResidual=error,maxVirtualWorkResidual=worst,maxEnergyBudgetRatio=energy_ratio,
                          active=a['active'],open=a['open'])
     return dict(remesh.LOCKS,model=r['id'],mesh='v69c',cases=cases,
                 order=ORDER,units=UNITS,shellLocalAxesOnly=True,

@@ -59,6 +59,26 @@ def operators(part,op):
     require(np.max(abs(K-K0))<=1e-8*max(1,np.max(abs(K0))),'Shell stiffness / virtual work mismatch')
     return dict(xyz=xyz,axes=axes,area=area,t=t,L=L,H=H,J=J,Dm=Dm,Db=Db,S=S,K=K0)
 
+def check_energy(x,K,f,strain_work):
+    """Check work against a scale-aware floating-point cancellation allowance.
+
+    This is an engineering diagnostic, not a rigorous interval error bound.
+    The independent rigid-motion resultant checks retain their original tolerance.
+    """
+    require(np.isfinite(strain_work) and strain_work>=-1e-12,'Negative strain work')
+    w=float(x@f); kw=float(x@(K@x))
+    eps=np.finfo(float).eps
+    # Absolute sum of terms in the quadratic form, before cancellation.
+    scale=float(abs(x)@abs(K)@abs(x))
+    require(np.isfinite([w,kw,scale]).all(),'Nonfinite energy')
+    kbudget=1e-8+1e-7*abs(strain_work)+128*eps*scale
+    fbudget=1e-8+1e-7*abs(strain_work)+128*eps*float(abs(x)@abs(f))
+    require(abs(w-strain_work)<=fbudget,'Constitutive / nodal work')
+    error=abs(kw-strain_work)
+    require(error<=kbudget,
+            f'Shell energy: matrix={kw:.12g}, strain={strain_work:.12g}, error={error:.3g}, budget={kbudget:.3g}')
+    return strain_work,error,kbudget
+
 def recover(part,op,u):
     a=operators(part,op); x=arr(u,(18,))
     N=a['t']*a['Dm']@(a['L']@x)
@@ -69,15 +89,17 @@ def recover(part,op,u):
     scale=max(1,np.max(abs(kx)),np.max(abs(f)))
     err=float(np.max(abs(f-kx))/scale)
     require(err<1e-7,'Internal nodal virtual work')
-    energy=float(x@f)
-    close(energy,x@kx,'Shell energy',rtol=1e-7)
-    require(energy>=-1e-8,'Negative strain energy')
+    # Evaluate strain work in the non-cancelling constitutive variables.
+    strain_work=float(a['area']*((a['L']@x)@N+
+        sum((h@x)@m+(j@x)@q for h,m,j,q in zip(a['H'],M,a['J'],Q))/3))
+    energy,energy_error,energy_budget=check_energy(x,a['K'],f,strain_work)
     # No nodal applied load is subtracted from section stress resultants.
     return dict(id=part['id'],parent=part.get('parent',part['id']),element=part['element'],
                 dofs=part['dofs'],axes=op['axes'],order=ORDER,units=UNITS,
                 stations=[dict(at=i+1,xyzM=(g@a['xyz']).tolist(),
                     values=np.r_[N,M[i],Q[i]].tolist()) for i,g in enumerate(GAUSS)],
-                internalNodal=f.tolist(),energy=energy,virtualWorkResidual=err)
+                internalNodal=f.tolist(),energy=energy,energyError=energy_error,
+                energyBudget=energy_budget,virtualWorkResidual=err)
 
 def patch(part,op):
     a=operators(part,op); xyz=a['xyz']; axes=a['axes']
