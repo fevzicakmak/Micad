@@ -1301,6 +1301,57 @@ const activeGravity69j=(()=>{
    recovered,resultants:external.resultants.slice(),designAllowed:false,codePerimeterVerified:false,
    normativeStressVerified:false,physicalFEMVerified:false,punchingTransferAllowed:false};
  }
+ // Standalone report, based on external design inputs only. No live
+ // gravity receipt is accepted as a normative design load case.
+ function punchingVisualReport(input){
+  need(input?.scope==='EXTERNAL_PUNCHING_VISUAL_REPORT_INPUT'&&input.confirm===true&&
+   typeof input.caseId==='string'&&input.caseId.trim()&&input.caseId.length<=80&&
+   input.inner?.scope==='EXTERNAL_TBDY7118_STRESS_INPUT'&&input.inner.caseId===input.caseId&&
+   input.layout&&input.layout.caseId===input.caseId&&input.layout.externalDesignStressVerified===true&&
+   ['EXTERNAL_DISTRIBUTED_PUNCHING_LAYOUT_INPUT','EXTERNAL_STRIP_PUNCHING_LAYOUT_INPUT'].includes(input.layout.scope),
+   'Harici eşzamanlı tasarım durumu ve yerleşim gerekli');
+  const inner=seismicPunchingStress(input.inner),l=input.layout;
+  const same=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+  need(vector(l.columnWidthsM,2)&&l.columnWidthsM.every((v,i)=>same(v,input.inner.columnWidthsM[i]))&&
+   ['hM','dM','fctdMPa'].every(k=>same(l[k],input.inner[k]))&&same(l.tauPDMPa,inner.peakAbsStressKPa/1000)&&
+   l.DAlreadyIncluded===true,'İç gerilme, kolon ve donatı girdisi aynı olmalı; MPa/kPa kontrolü');
+  const strip=l.scope==='EXTERNAL_STRIP_PUNCHING_LAYOUT_INPUT';
+  // Do not accept the older scalar outer check in a combined report.
+  const clean={...l};delete clean.outerCheck;
+  let contour=null,outer=null;
+  const layout=strip?stripPunchingLayout(clean):distributedPunchingLayout(clean);
+  if(strip&&layout.status==='GEOMETRIC_CANDIDATE_ONLY'){
+   const c=outerPunchingContour(clean);
+   contour={geometryHash:c.geometryHash,polygon:c.polygon,lengthM:c.lengthM,areaM2:c.areaM2,offsetM:c.offsetM,codePerimeterVerified:false};
+   if(input.outer){
+    need(input.outer.caseId===input.caseId,'Dış çevre yük durumu değişti');
+    outer=outerPunchingStress(clean,input.outer);
+   }
+  }else need(!input.outer,'Bu yerleşim için dış eğik çevre hesabı yok');
+  const {positions=[],sections=[],rails=[],...summary}=layout;
+  return {scope:'EXTERNAL_PUNCHING_VISUAL_REPORT_DIAGNOSTIC',inputHash:inputHash(input),caseId:input.caseId,
+   inputs:JSON.parse(JSON.stringify(input)),inner,layout:{...summary,positions,sections,rails},contour,outer,
+   limits:['Harici eşzamanlı tasarım girdileri; canlı FEM yük aktarımı yok.',
+    'İç çevre şerit polar J; dış çevre ayrı çizgisel gerilme adayı, normatif doğrulama yok.',
+    'Düz gövde metrajı; kanca, yatay kol, başlık, ray, ankraj ve tüm çakışmalar dahil değil.',
+    'Kesin betonarme tasarım, imalat ve ruhsat çıktısı değildir.'],
+   designAllowed:false,codeCompliance:null,normativeCombinationVerified:false,punchingTransferAllowed:false};
+ }
+ // Report plot data is independent of DOM; preserve actual positions and
+ // provide a stable common-scale plan and axonometric representation.
+ function punchingPlotData(report){
+  need(report?.scope==='EXTERNAL_PUNCHING_VISUAL_REPORT_DIAGNOSTIC'&&report.designAllowed===false,'Kilitli rapor gerekli');
+  const [cx,cy]=report.inputs.inner.columnWidthsM,h=report.inner.hM,d=report.inner.dM;
+  const rect=(x,y)=>[[-x/2,-y/2],[x/2,-y/2],[x/2,y/2],[-x/2,y/2]];
+  const l=report.layout,stems=l.positions.map(p=>{
+   need(vector([p.xM,p.yM,p.z0M,p.z1M,p.diameterMM],5)&&p.z1M>p.z0M,'Donatı çizim kaydı');
+   return {id:p.id??null,a:[p.xM,p.yM,p.z0M],b:[p.xM,p.yM,p.z1M],diameterMM:p.diameterMM};
+  });
+  need(stems.length<=12000,'Çizim sınırı');
+  return {column:rect(cx,cy),critical:rect(cx+d,cy+d),outer:report.contour?.polygon??null,
+   hM:h,stems,rails:l.rails,cornerStresses:report.inner.corners,outerStresses:report.outer?.vertices??[],
+   boundsM:l.outerBoundsM,designAllowed:false};
+ }
  function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
   const ids=new Set(selected.parts.flatMap(p=>p.nodeIds)),byDof=new Map([...ids].map(id=>[byNode.get(id).dofs[2],byNode.get(id)]));
@@ -1879,7 +1930,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
