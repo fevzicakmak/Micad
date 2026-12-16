@@ -465,6 +465,41 @@ def main(out):
         np.testing.assert_allclose(layout['straightStemLengthM'],sum(lengths),atol=1e-9)
         np.testing.assert_allclose(layout['straightStemMassKG'],sum(lengths)*np.pi*10**2/4*.00785,atol=1e-9)
         assert not layout['physicalLayoutVerified'] and not layout['anchorageVerified'] and not layout['outerStressVerified']
+        # Orthogonal strip/rail geometry: count only stems exactly on the
+        # critical contour, then independently audit spacing and quantities.
+        strip_layouts=page.evaluate("""()=>{
+          const p={scope:'EXTERNAL_STRIP_PUNCHING_LAYOUT_INPUT',confirm:true,source:'Synthetic',geometrySourceVerified:true,geometrySource:'Independent rectangular geometry',externalDesignStressVerified:true,DAlreadyIncluded:true,type:'closed-stirrup-strips',columnWidthsM:[.4,.6],clearBoundsM:[-4,4,-4,4],obstacles:[],hM:.5,dM:.4,extensionM:2,coverTopM:.04,coverBottomM:.04,minimumClearM:.025,tauPDMPa:1.65,fctdMPa:1.2,fydMPa:365,diametersMM:[8,10,12,14,16],spacingsM:[.1,.15,.2],legsPerFace:[2,4,6,8]};
+          const calc=x=>activeGravity69j.stripPunchingLayout({...p,...x}),reject=f=>{try{f();return false}catch{return true}};
+          if(!reject(()=>calc({obstacles:[{id:'hole',boundsM:[1,1.2,1,1.2]}]}))||
+             !reject(()=>calc({clearBoundsM:[-2,2,-2,2]}))||
+             calc({diametersMM:[8],legsPerFace:[2],spacingsM:[.2]}).status!=='NO_FEASIBLE_GEOMETRIC_CANDIDATE'||
+             calc({tauPDMPa:1.81}).status!=='CAPACITY_LIMIT_EXCEEDED')throw Error('Strip scope gate');
+          return [calc({}),calc({type:'stud-rails',tauPDMPa:1.95})];
+        }""")
+        from scipy.spatial.distance import pdist
+        for layout in strip_layouts:
+            assert layout['status']=='GEOMETRIC_CANDIDATE_ONLY'
+            xy=np.asarray([[p['xM'],p['yM']] for p in layout['positions']])
+            assert len(xy)==layout['count']==480
+            assert layout['diameterMM']==8 and layout['criticalLegCount']==24
+            assert len(np.unique(xy,axis=0))==len(xy)
+            assert np.min(pdist(xy))>=.033-1e-10
+            offsets=np.max(np.abs(xy)-[.2,.3],axis=1)
+            on=np.isclose(offsets,.2,rtol=0,atol=1e-10)
+            assert sum(on)==24 and {p['id'] for p,v in zip(layout['positions'],on) if v}==set(layout['criticalLegIds'])
+            np.testing.assert_allclose(layout['criticalAreaMM2'],sum(on)*np.pi*8**2/4,atol=1e-9)
+            np.testing.assert_allclose(layout['calculation']['requiredAreaMM2'],1.2/365*3.6*.1*1e6,atol=1e-8)
+            np.testing.assert_allclose(np.max(np.diff(layout['rowOffsetsM'])),layout['actualRadialSpacingM'],atol=1e-10)
+            np.testing.assert_allclose([min(offsets),max(offsets)],[.1,2.],atol=1e-10)
+            lengths=np.array([p['z1M']-p['z0M'] for p in layout['positions']])
+            np.testing.assert_allclose(layout['straightStemMassKG'],sum(lengths)*np.pi*8**2/4*.00785,atol=1e-9)
+            assert len(layout['rails'])==24
+            if layout['type']=='closed-stirrup-strips':
+                assert len(layout['sections'])==240
+                assert sorted(x for s in layout['sections'] for x in s['legIds'])==sorted(p['id'] for p in layout['positions'])
+            else:
+                assert not layout['sections']
+            assert not layout['designAllowed'] and not layout['anchorageVerified'] and not layout['outerStressVerified']
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
