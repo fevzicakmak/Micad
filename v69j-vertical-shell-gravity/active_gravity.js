@@ -100,7 +100,13 @@ const activeGravity69j=(()=>{
   for(const p of inv.parts){
    const v=map.get(p.id);
    need(v&&v.kind===p.kind&&v.element===p.element,'Sonuç fiziksel kimliği');
-   if(p.kind==='frame')need(vector(v.I,6)&&vector(v.J,6),'Çubuk uç vektörü');
+   if(p.kind==='frame'){
+    need(vector(v.I,6)&&vector(v.J,6),'Çubuk uç vektörü');
+    const L=norm(sub(p.stations[1].xyzM,p.stations[0].xyzM)),load=v.sectionLoad;
+    need(load&&Math.abs(load.lengthM-L)<=1e-8*Math.max(1,L),'Kesit yükü/uzunluk');
+    const cut=liveGravity69j.sectionDiagram(v.I,v.J,L,load.qLocalKNm,false);
+    need(Number.isFinite(load.endError)&&Math.abs(cut.endError-load.endError)<1e-7,'Kesit denge kaydı');
+   }
    else need(Array.isArray(v.stations)&&v.stations.length===3&&
     v.stations.every((s,i)=>s.at===p.stations[i].at&&vector(s.values,8)),'Kabuk Gauss vektörü');
   }
@@ -118,7 +124,7 @@ const activeGravity69j=(()=>{
    Number.isSafeInteger(inv.dofCount)&&inv.dofCount>0&&inv.dofCount<=30000&&Array.isArray(inv.parts),'Statik kaynak bütçesi girdisi');
   let frames=0,shells=0;
   for(const p of inv.parts){need(p.kind==='frame'||p.kind==='shell','Parça türü');if(p.kind==='frame')frames++;else shells++}
-  const valuesPerCase=2*inv.dofCount+12*frames+24*shells+8*contacts;
+  const valuesPerCase=2*inv.dofCount+17*frames+24*shells+8*contacts;
   const requestedNumericValues=count*valuesPerCase;
   need(Number.isSafeInteger(requestedNumericValues)&&requestedNumericValues<=budgetLimits.resultNumericValues,
    'Statik sonuç sayısal değer bütçesi; daha az yük durumu seçin');
@@ -230,7 +236,8 @@ const activeGravity69j=(()=>{
    const order=p.kind==='frame'?frameOrder:shellOrder,units=p.kind==='frame'?frameUnits:shellUnits;
    need(p.order.join()===order.join()&&p.units.join()===units.join(),'Bileşen/birim şeması');axesCheck(p.axes);
    need(Array.isArray(p.stations)&&p.stations.length===(p.kind==='frame'?2:3),'İstasyon kapsamı');
-   return {id:p.id,parent:p.parent,nodeIds:p.nodeIds,axes:p.axes,order,units,
+   const diagram=p.kind==='frame'?liveGravity69j.sectionDiagram(v.I,v.J,v.sectionLoad.lengthM,v.sectionLoad.qLocalKNm):null;
+   return {id:p.id,parent:p.parent,nodeIds:p.nodeIds,axes:p.axes,order,units,sectionDiagram:diagram,
     stations:p.stations.map((s,i)=>{
      need(vector(s.xyzM,3)&&s.at===(p.kind==='frame'?(i?'J':'I'):i+1),'İstasyon kimliği');
      return {at:s.at,xyzM:s.xyzM,values:p.kind==='frame'?(i?v.J:v.I):v.stations[i].values};
@@ -260,7 +267,7 @@ const activeGravity69j=(()=>{
   const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
   const p=el('section');p.id='active-static-inspector-69j';p.hidden=true;
   el('h4','Statik sonuç inceleme · tasarım kilitli',p);
-  el('p','Gri: özgün ağ. Mavi: büyütülmüş deplasman. Turuncu: seçili fiziksel eleman. Yalnız hesaplanan I/J ve Gauss istasyonları; sürekli diyagram veya gerilme interpolasyonu değildir.',p);
+  el('p','Gri: özgün ağ. Mavi: büyütülmüş deplasman. Turuncu: seçili fiziksel eleman. Çubuk: birinci mertebe sabit yayılı yük kesit diyagramı, her analitik parça ayrı. Kabuk: yalnız Gauss istasyonları; gerilme interpolasyonu yok.',p);
   const field=(label,tag)=>{const l=el('label',label+' ',p),e=el(tag,'',l);e.setAttribute('aria-label',label);return e};
   const caseSelect=field('İnceleme yük durumu','select'),element=field('İnceleme elemanı','select'),scale=field('Deformasyon büyütmesi','select');
   for(const v of [0,1,10,50,100,500])scale.add(new Option(String(v)+'×',String(v)));scale.value='50';
@@ -268,11 +275,13 @@ const activeGravity69j=(()=>{
   canvas.setAttribute('aria-label','Analitik model ve deformasyon');
   const status=el('div','',p);status.setAttribute('role','status');
   const component=field('İç kuvvet bileşeni','select'),table=el('div','',p);table.style.cssText='overflow:auto;max-height:360px';
+  const plot=el('div','',p);plot.setAttribute('aria-label','Kesit kuvvet diyagramı');
+  const partSelect=field('Diyagram analitik parçası','select');
   const pager=el('div','',p),prev=el('button','Önceki istasyonlar',pager),next=el('button','Sonraki istasyonlar',pager),pageLabel=el('span','',pager);
   let job=null,mode=null,data=null,pageIndex=0;
   prev.onclick=()=>{pageIndex--;renderTable()};next.onclick=()=>{pageIndex++;renderTable()};
   function stop(){if(job){clearTimeout(job.timer);job.worker.terminate();URL.revokeObjectURL(job.url);job=null}}
-  function clear(){stop();data=null;mode=null;p.hidden=true;table.replaceChildren();status.textContent='';caseSelect.replaceChildren();element.replaceChildren();component.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height)}
+  function clear(){stop();data=null;mode=null;p.hidden=true;table.replaceChildren();plot.replaceChildren();partSelect.replaceChildren();status.textContent='';caseSelect.replaceChildren();element.replaceChildren();component.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height)}
   function valid(){try{return mode&&receiptMatches(getReceipt(mode),getRequest(mode))}catch{return false}}
   function draw(){
    if(!data||!valid())return clear();
@@ -290,6 +299,23 @@ const activeGravity69j=(()=>{
    for(const e of data.edges)if(e.selected)line(e,factor>0?'b':'a','#d97706',2.8);
   }
   const fmt=v=>Number(v).toExponential(5);
+  function drawDiagram(){
+   plot.replaceChildren();if(!data||!valid()||data.kind!=='frame')return;
+   const part=data.parts.find(p=>p.id===partSelect.value),d=part?.sectionDiagram,j=Number(component.value);
+   if(!d)return;
+   const vals=d.stations.map(x=>x.v[j]),lo=Math.min(0,...vals),hi=Math.max(0,...vals),span=hi-lo||1;
+   const X=t=>24+272*t,Y=v=>18+126*(hi-v)/span;
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 320 166');svg.style.width='100%';plot.append(svg);
+   const path=(v,color)=>{const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',v);p.setAttribute('fill','none');p.setAttribute('stroke',color);p.setAttribute('stroke-width','1.8');svg.append(p)};
+   path('M24 '+Y(0)+' H296','#94a3b8');
+   const coeff=d.polynomials[j],a=coeff[0],b=coeff[1]??0,c=coeff[2]??0;
+   // Exact quadratic Bézier for a degree <=2 polynomial in normalized x.
+   path('M24 '+Y(a)+' Q160 '+Y(a+b/2)+' 296 '+Y(a+b+c),'#2563eb');
+   const e=d.extrema[part.order[j]];
+   el('p',part.id+' · '+part.order[j]+' ('+part.units[j]+') · L='+d.lengthM.toFixed(3)+' m',plot);
+   el('p','Min '+fmt(e.min.value)+' @ '+e.min.xM.toFixed(3)+' m · Maks '+fmt(e.max.value)+' @ '+e.max.xM.toFixed(3)+' m',plot);
+   el('p','Yerel I→J; N/V/T/M işaretleri canlı kesit konvansiyonunda. Birinci mertebe, normatif tasarım değil.',plot);
+  }
   function renderTable(){
    if(!data||!valid())return clear();table.replaceChildren();
    const j=Number(component.value),t=el('table','',table);t.style.cssText='border-collapse:collapse;width:100%;font-size:12px';
@@ -302,7 +328,8 @@ const activeGravity69j=(()=>{
    pageLabel.textContent=' '+(pageIndex*size+1)+'–'+Math.min((pageIndex+1)*size,rows.length)+' / '+rows.length;
   }
   function show(result){
-   data=result;pageIndex=0;
+   data=result;pageIndex=0;partSelect.replaceChildren();partSelect.disabled=data.kind!=='frame';
+   for(const part of data.parts)if(part.sectionDiagram)partSelect.add(new Option(part.id,part.id));
    const previous=component.value;
    caseSelect.replaceChildren();for(const c of data.cases)caseSelect.add(new Option(c.id+' · '+c.G+'G '+(c.Q>=0?'+':'')+c.Q+'Q',c.id));caseSelect.value=data.caseId;
    element.replaceChildren();for(const e of data.elements)element.add(new Option(e.cls+' · '+e.id,e.id));element.value=data.element;
@@ -310,10 +337,10 @@ const activeGravity69j=(()=>{
    component.value=Number(previous)<data.parts[0].order.length?previous:'0';if(component.value==='')component.value='0';
    const maxUZ=data.nodes.filter(n=>n.selected).reduce((v,n)=>Math.max(v,Math.abs(n.uM[2])),0);
    status.textContent=data.parts.length+' analitik parça · seçili eleman max |Uz| '+(maxUZ*1000).toFixed(4)+' mm'+(data.contextOmitted?' · çizim sınırı nedeniyle yalnız seçili eleman':'');
-   draw();renderTable();
+   draw();renderTable();drawDiagram();
   }
   function load(which,caseId=null,elementId=null){
-   stop();data=null;mode=which;p.hidden=false;table.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);status.textContent='Sonuç inceleniyor…';
+   stop();data=null;mode=which;p.hidden=false;table.replaceChildren();plot.replaceChildren();partSelect.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);status.textContent='Sonuç inceleniyor…';
    let url=null;
    try{
     need(valid(),'Proje veya girdi değişti');
@@ -335,7 +362,7 @@ const activeGravity69j=(()=>{
   }
   caseSelect.onchange=()=>load(mode,caseSelect.value,element.value);
   element.onchange=()=>load(mode,caseSelect.value,element.value);
-  component.onchange=()=>{pageIndex=0;renderTable()};scale.onchange=draw;
+  component.onchange=()=>{pageIndex=0;renderTable();drawDiagram()};partSelect.onchange=drawDiagram;scale.onchange=draw;
   return {load,clear,check:()=>{if(mode&&!valid())clear()},dispose:clear};
  }
  function mount(parent){
