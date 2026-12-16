@@ -48,7 +48,7 @@ def reference(p,g,q):
 def main(out):
     engine=(ROOT/'v69j-vertical-review/index.html').read_text(); i=engine.rfind('</html>')
     html=engine[:i]+'<script>'+ (HERE/'live_gravity.js').read_text()+'\n'+(HERE/'active_gravity.js').read_text()+'\n</script>'+engine[i:]
-    reports=[]
+    reports=[]; batch_reports=[]
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
         page=browser.new_page(viewport={'width':390,'height':844})
@@ -64,6 +64,29 @@ def main(out):
                 assert not page.evaluate("([a,i,g,q])=>activeGravity69j.current(a,i,g,q+1)",[a,p['input'],g,q])
                 reports.append(dict(model=name,weights=[g,q],maxDisplacementDelta=delta))
                 print(name,g,q,'active geometry gravity delta',delta,flush=True)
+        # Batch shares assembly, but each case has an independent contact solution.
+        cases=[dict(id='G',G=1.,Q=0.),dict(id='GQ',G=1.,Q=1.),dict(id='TEST_SIGNED',G=1.,Q=-.25)]
+        for name in ('R1','L1','R5'):
+            p=json.loads(page.evaluate(CAPTURE,name))
+            batch=page.evaluate("([i,c])=>activeGravity69j.solveCases(i,c)",[p['input'],cases])
+            assert batch['designAllowed'] is False and batch['combinationTransferAllowed'] is False
+            assert batch['scope']=='ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC'
+            assert [r['caseId'] for r in batch['results']]==[c['id'] for c in cases]
+            for c,a in zip(cases,batch['results']):
+                assert a['modelHash']==batch['modelHash'] and a['inputHash']==batch['inputHash']
+                assert a['weights']==dict(G=c['G'],Q=c['Q'])
+                b=reference(p,c['G'],c['Q']); delta=compare(a,b)
+                batch_reports.append(dict(model=name,caseId=c['id'],maxDisplacementDelta=delta))
+                print(name,c['id'],'active batch gravity delta',delta,flush=True)
+            assert page.evaluate("([b,i,c])=>activeGravity69j.currentCases(b,i,c)",[batch,p['input'],cases])
+            assert not page.evaluate("([b,i,c])=>activeGravity69j.currentCases(b,i,c)",[batch,p['input'],list(reversed(cases))])
+            changed=dict(p['input'],source='Changed input fingerprint')
+            assert not page.evaluate("([b,i,c])=>activeGravity69j.currentCases(b,i,c)",[batch,changed,cases])
+            for invalid in ([],[cases[0],cases[0]], [dict(id='BAD',G=0,Q=1)], [dict(id='bad id',G=1,Q=1)], [dict(id='BAD',G=1,Q=11)], cases*3):
+                assert page.evaluate("([i,c])=>{try{activeGravity69j.solveCases(i,c);return false}catch{return true}}",[p['input'],invalid])
+        page.evaluate("()=>{M=validateProject(reference68a.project('R1'));fi=0}")
+        assert not page.evaluate("([b,i,c])=>activeGravity69j.currentCases(b,i,c)",[batch,p['input'],cases])
+        p=json.loads(page.evaluate(CAPTURE,'R5'))
         page.evaluate("()=>activeGravity69j.mount(document.body)")
         panel=page.locator('#active-gravity-69j')
         panel.get_by_label('Aktif proje analiz girdileri').fill(json.dumps(p['input']))
@@ -77,6 +100,6 @@ def main(out):
         panel.get_by_role('button',name='Aktif projeyi statik çöz').click()
         assert panel.locator('pre').inner_text().startswith('RED:') and dl.is_disabled()
         browser.close()
-    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports),allow_nan=False))
+    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports),allow_nan=False))
     (HERE/'active-gravity-candidate.html').write_text(html[:html.rfind('</html>')]+'<script>liveGravity69j.mount(document.body);activeGravity69j.mount(document.body);</script></html>')
 if __name__=='__main__': main(sys.argv[1])
