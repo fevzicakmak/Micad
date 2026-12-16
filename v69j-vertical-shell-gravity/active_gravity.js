@@ -151,6 +151,23 @@ const activeGravity69j=(()=>{
    groups:[...groups.values()].map(g=>({...g,openTributaryFraction:g.openTributaryAreaM2/g.areaM2})),
    designAllowed:false,continuousContactAreaVerified:false,geotechnicalCapacityVerified:false};
  }
+ function surfaceLoadAudit(r,inv){
+  need(Array.isArray(inv.surfaceLoads)&&inv.surfaceLoadHash===inputHash(inv.surfaceLoads),'Kabuk kaynak yük kaydı');
+  const loads=new Map(inv.surfaceLoads.map(l=>[l.id,l])),nodes=new Map(inv.nodes.map(n=>[n.id,n.xyzM])),total=Array(6).fill(0),abs=Array(6).fill(0);
+  const parts=inv.parts.filter(p=>p.kind==='shell');
+  need(loads.size===parts.length&&inv.surfaceLoads.length===parts.length,'Kabuk yük kapsamı');
+  for(const p of parts){
+   const l=loads.get(p.id);need(l&&l.element===p.element&&vector(l.qG,3)&&vector(l.qQ,3),'Kabuk kaynak yük kimliği');
+   const x=p.nodeIds.map(id=>nodes.get(id));need(x.every(v=>vector(v,3)),'Kabuk yük koordinatı');
+   const area=norm(cross(sub(x[1],x[0]),sub(x[2],x[0])))/2;
+   const center=x[0].map((_,i)=>(x[0][i]+x[1][i]+x[2][i])/3);
+   const f=l.qG.map((v,i)=>area*(r.weights.G*v+r.weights.Q*l.qQ[i]));
+   const z=[...f,...cross(center,f)];z.forEach((v,i)=>{total[i]+=v;abs[i]+=Math.abs(v)});
+  }
+  const expected=r.globalAudit.source.surface;
+  need(total.every((v,i)=>Number.isFinite(v)&&Math.abs(v-expected[i])<=1e-7*Math.max(1,abs[i],Math.abs(expected[i]))),'Kabuk kaynak yük bileşkesi');
+  return loads;
+ }
  function resultCoverage(result,inv){
   need(vector(result.displacements,inv.dofCount)&&vector(result.constraintReactions,inv.dofCount),'Sonuç DOF boyutu/sonluluk');
   const rows=[...result.frames.map(v=>({...v,kind:'frame'})),...result.shells.map(v=>({...v,kind:'shell'}))];
@@ -190,6 +207,7 @@ const activeGravity69j=(()=>{
   const globalChecked=liveGravity69j.globalBalance(inv.nodes,result.appliedLoadVector,a,result.contacts,ga.source);
   need(center65a.canonical(ga)===center65a.canonical(globalChecked),'Global denge kayıt uyuşmazlığı');
   contactAudit(result,inv);
+  surfaceLoadAudit(result,inv);
   const mask=result.contactActiveDofs;
   need(Array.isArray(mask)&&mask.every((d,i)=>Number.isSafeInteger(d)&&d>=1&&d<=inv.dofCount&&(!i||mask[i-1]<d)),'Temas maskesi');
   need(Number.isFinite(result.assemblyResidual)&&result.assemblyResidual>=0&&result.assemblyResidual<1e-7&&
@@ -232,6 +250,8 @@ const activeGravity69j=(()=>{
   progress(3,'Eleman ve sonuç kapsamı');
   const meshInventory=inventory(a.r,p),resourceAudit=budgetPlan(meshInventory,selected.length,a.r.vertical.length);
   const ctx=liveGravity69j.prepareBatch(a.r,a.source,p);
+  meshInventory.surfaceLoads=ctx.surfaceLoads;
+  meshInventory.surfaceLoadHash=inputHash(ctx.surfaceLoads);
   resourceAudit.ledgerBuilds=1;resourceAudit.elasticAuditBuilds=1;
   const results=selected.map((c,i)=>{
    need(hash()===before&&inputHash(input)===ih,'Proje veya girdi değişti');
@@ -535,11 +555,20 @@ const activeGravity69j=(()=>{
    }
    return out;
   }
-  let area=0;
+  let area=0;const clipped=[];
   for(const p of parts){
    let poly=p.nodeIds.map(id=>uv(byNode.get(id).xyzM));
    for(const [d,l,sign] of [[0,u0,1],[0,u1,-1],[1,v0,1],[1,v1,-1]])poly=clip(poly,d,l,sign);
-   if(poly.length>=3){const a=poly[0];for(let j=1;j+1<poly.length;j++)area+=Math.abs((poly[j][0]-a[0])*(poly[j+1][1]-a[1])-(poly[j][1]-a[1])*(poly[j+1][0]-a[0]))/2}
+   if(poly.length>=3){
+    const a=poly[0],firstMoment=[0,0];let partArea=0;
+    for(let j=1;j+1<poly.length;j++){
+     const b=poly[j],c=poly[j+1],w=Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/2;
+     partArea+=w;for(let i=0;i<2;i++)firstMoment[i]+=w*(a[i]+b[i]+c[i])/3;
+    }
+    area+=partArea;if(partArea>0){const uvC=firstMoment.map(v=>v/partArea);
+     clipped.push({partId:p.id,areaM2:partArea,centroidM:origin.map((v,i)=>v+uvC[0]*A[0][i]+uvC[1]*A[1][i])});
+    }
+   }
   }
   need(Math.abs(area-du*dv)<=1e-7*du*dv,'Çevre içi ağ alanı eksik veya çakışıyor');
   const F=[0,0,0],M=[0,0,0],sides=[];
@@ -567,8 +596,54 @@ const activeGravity69j=(()=>{
   }
   need(F.every(Number.isFinite)&&M.every(Number.isFinite),'Çevre bileşkesi');
   return {scope:'INTERIOR_RECTANGULAR_SHELL_PERIMETER_DIAGNOSTIC',boundsM:bounds.slice(),centerM:center,
-   lengthM:2*(du+dv),areaM2:area,sides,Fglobal:F,Mglobal:M,Flocal:A.map(a=>dot(a,F)),Mlocal:A.map(a=>dot(a,M)),
+   lengthM:2*(du+dv),areaM2:area,clipped,sides,Fglobal:F,Mglobal:M,Flocal:A.map(a=>dot(a,F)),Mlocal:A.map(a=>dot(a,M)),
    discreteContact,designAllowed:false,physicalFreebodyVerified:false,punchingTransferAllowed:false,codePerimeterVerified:false};
+ }
+ // Physical surface loads + algebraic nodal interface actions, kept distinct.
+ // No other shell may share an interior node: otherwise its share is unknown.
+ // Raw residual is diagnostic only; no stress recovery or code approval.
+ function perimeterBalance(perimeter,common,ctx){
+  need(perimeter?.scope==='INTERIOR_RECTANGULAR_SHELL_PERIMETER_DIAGNOSTIC'&&
+   ctx?.scope==='SELECTED_SHELL_LOAD_CONTEXT'&&ctx.designAllowed===false&&
+   Math.abs(Math.abs(common.axes[2][2])-1)<1e-8,'Yalnız yatay kabuk çevre denetimi');
+  const [u0,u1,v0,v1]=perimeter.boundsM,A=common.axes,origin=common.originM,center=perimeter.centerM,
+   tol=1e-7*Math.max(1,u1-u0,v1-v0),zero=()=>Array(6).fill(0);
+  const loadMap=new Map(ctx.surfaceLoads.map(l=>[l.id,l]));
+  need(loadMap.size===ctx.surfaceLoads.length&&vector([ctx.weights.G,ctx.weights.Q],2),'Çevre yük kaydı');
+  const names=['shellCut','surface','frame','point','horizontal','contact','constraint'],groups=Object.fromEntries(names.map(k=>[k,zero()]));
+  groups.shellCut=[...perimeter.Fglobal,...perimeter.Mglobal];
+  const accumulate=(key,xyz,v,sign=1)=>{
+   need(vector(xyz,3)&&vector(v,6),'Çevre kuvvet kaydı');
+   const f=v.slice(0,3),m=cross(sub(xyz,center),f);
+   for(let i=0;i<3;i++){groups[key][i]+=sign*f[i];groups[key][i+3]+=sign*(v[i+3]+m[i])}
+  };
+  for(const p of perimeter.clipped){
+   const l=loadMap.get(p.partId);need(l&&vector(l.qG,3)&&vector(l.qQ,3),'Çevre yüzey yükü eksik');
+   accumulate('surface',p.centroidM,[...l.qG.map((v,i)=>p.areaM2*(ctx.weights.G*v+ctx.weights.Q*l.qQ[i])),0,0,0]);
+  }
+  const shared=new Set(ctx.sharedShellNodes),seen=new Set(),interior=[];
+  for(const n of ctx.nodalBalances){
+   need(!seen.has(n.nodeId)&&vector(n.xyzM,3),'Çevre düğüm kaydı');seen.add(n.nodeId);
+   const [u,v]=A.slice(0,2).map(a=>dot(a,sub(n.xyzM,origin)));
+   if(u<u0-tol||u>u1+tol||v<v0-tol||v>v1+tol)continue;
+   need(Math.min(u-u0,u1-u,v-v0,v1-v)>tol,'Çevre düğümünden geçiyor');
+   need(!shared.has(n.nodeId),'İç düğüm başka fiziksel kabukla ortak; katkı ayrıştırılmadı');
+   for(const [key,sign] of [['frame',-1],['point',1],['horizontal',-1],['contact',1],['constraint',1]])accumulate(key,n.xyzM,n[key],sign);
+   interior.push(n.nodeId);
+  }
+  const expected=perimeter.discreteContact;
+  if(ctx.cls==='raft'){
+   need(expected&&groups.contact.every((v,i)=>Math.abs(v-[...expected.Fglobal,...expected.Mglobal][i])<=1e-7*Math.max(1,Math.abs(v))),'Çevre temas toplamı');
+  }else need(ctx.cls==='slab'&&groups.contact.every(v=>v===0),'Kabuk sınıfı veya temas aidiyeti');
+  const residual=zero(),relative=zero();
+  for(let i=0;i<6;i++){
+   residual[i]=names.reduce((v,k)=>v+groups[k][i],0);
+   relative[i]=Math.abs(residual[i])/Math.max(1,names.reduce((v,k)=>v+Math.abs(groups[k][i]),0));
+  }
+  need(residual.every(Number.isFinite)&&relative.every(Number.isFinite),'Çevre denge sonluluğu');
+  return {scope:'MIXED_CONTINUUM_DISCRETE_PERIMETER_BALANCE_DIAGNOSTIC',groups,residual,relative,
+   maxRelativeResidual:Math.max(...relative),interiorNodes:interior,designAllowed:false,
+   physicalFreebodyVerified:false,punchingTransferAllowed:false,continuousContactVerified:false};
  }
  function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
@@ -709,10 +784,14 @@ const activeGravity69j=(()=>{
   }
   let mpc=null,mpcBlockedReason=null;
   if(includeMpc===true){try{mpc=constraintInspection(r,inv,selectedNodes)}catch(e){mpcBlockedReason=e.message}}
+  const nodalBalances=[...selectedNodes].map(id=>nodeBalance(r,byNode.get(id)));
+  const loadContext=selected.kind==='shell'?{scope:'SELECTED_SHELL_LOAD_CONTEXT',cls:selected.cls,designAllowed:false,weights:r.weights,
+   surfaceLoads:inv.surfaceLoads.filter(l=>l.element===selected.id),nodalBalances,
+   sharedShellNodes:[...new Set(inv.parts.filter(p=>p.kind==='shell'&&p.element!==selected.id).flatMap(p=>p.nodeIds).filter(id=>selectedNodes.has(id)))]}:null;
   const used=new Set([...edges.values()].flatMap(e=>[e.a,e.b]));
   const nodes=[...used].map(id=>{const n=byNode.get(id),u=n.dofs.slice(0,3).map(d=>r.displacements[d-1]);return {id,xyzM:n.xyzM,uM:u,selected:selectedNodes.has(id)}});
   return {scope:'STATIC_ELEMENT_INSPECTION_ONLY',modelHash:doc.modelHash,inputHash:doc.inputHash,cases,caseId:chosen.id,weights:r.weights,
-   elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,member,memberBlockedReason,shellCommon,shellCommonBlockedReason,foundation,foundationBlockedReason,mpc,mpcBlockedReason,globalAudit:r.globalAudit,nodalBalances:[...selectedNodes].map(id=>nodeBalance(r,byNode.get(id))),nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
+   elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,member,memberBlockedReason,shellCommon,shellCommonBlockedReason,foundation,foundationBlockedReason,mpc,mpcBlockedReason,globalAudit:r.globalAudit,nodalBalances,loadContext,nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
  }
  function mountInspector(parent,getReceipt,getRequest){
   const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
@@ -774,7 +853,12 @@ const activeGravity69j=(()=>{
     el('p','Kapalı çevre '+a.lengthM.toFixed(4)+' m · iç alan '+a.areaM2.toFixed(4)+' m²',perimeterOutput);
     el('p','Dışa normal kabuk bileşkesi F (kN) '+a.Fglobal.map(fmt).join(' / ')+' · M (kNm) '+a.Mglobal.map(fmt).join(' / '),perimeterOutput);
     if(a.discreteContact)el('p','İç düğüm zemin tepkisi '+fmt(a.discreteContact.Fglobal[2])+' kN · '+a.discreteContact.nodeCount+' düğüm; sürekli basınç integrali değil.',perimeterOutput);
-    el('p','Yalnız iç dikdörtgen çevre. Yük ve bağlantı katkıları tamamlanmadı; yönetmelik zımbalama çevresi, serbest cisim dengesi ve RC tasarım onayı değil.',perimeterOutput);
+    if(['slab','raft'].includes(data.cls)){
+     const b=perimeterBalance(a,data.shellCommon,data.loadContext);
+     for(const [k,label] of [['surface','Yüzey yükü'],['frame','Net çubuk düğüm etkisi'],['point','Nokta yükü'],['horizontal','Yatay yay'],['contact','Düşey temas'],['constraint','Net MPC/kısıt']])el('p',label+' · '+b.groups[k].map(fmt).join(' / '),perimeterOutput);
+     el('p','Karma denge artığı (Fx,Fy,Fz,Mx,My,Mz) '+b.residual.map(fmt).join(' / ')+' · normalize maks '+fmt(b.maxRelativeResidual),perimeterOutput);
+    }
+    el('p','Yalnız iç dikdörtgen çevre. Sürekli kabuk integrali ile ayrık düğüm etkilerinin tanısal karşılaştırması; fiziksel serbest cisim dengesi veya yönetmelik zımbalama ve RC tasarım onayı değil.',perimeterOutput);
    }catch(e){el('p','RED: '+e.message,perimeterOutput)}
   };
   const pager=el('div','',p),prev=el('button','Önceki istasyonlar',pager),next=el('button','Sonraki istasyonlar',pager),pageLabel=el('span','',pager);
@@ -1102,7 +1186,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
