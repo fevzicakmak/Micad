@@ -680,7 +680,7 @@ const activeGravity69j=(()=>{
      need(Math.max(...aa)>1-1e-8&&Math.max(...bb)>1-1e-8&&aa.indexOf(Math.max(...aa))!==bb.indexOf(Math.max(...bb)),'Dönük kolon kesiti kapsam dışı');
      const widths=aa[0]>aa[1]?[section.widthM,section.depthM]:[section.depthM,section.widthM];
      need(links.length===5&&links.filter(i=>ci.rows[i].kind==='finite-area-column-translation').length===3,'Beş kaynak alan bağı gerekli');
-     const masters=new Set(),components=new Set();
+     const masters=new Set(),components=new Set(),weightMaps=[],rowColumns=[];
      for(const i of links){
       const row=ci.rows[i],col=row.terms.filter(t=>endpoint.dofs.includes(t.dof)),master=row.terms.filter(t=>!endpoint.dofs.includes(t.dof));
       need(col.length>0&&master.length>0&&master.every(t=>shellNodes.has(byDof.get(t.dof)?.n.id)),'Bağ başka elemanla ortak');
@@ -690,9 +690,26 @@ const activeGravity69j=(()=>{
       components.add(component);
       const sum=master.reduce((v,t)=>v+t.coef,0);
       need(Math.abs(sum+1)<1e-8&&master.every(t=>t.coef<0&&byDof.get(t.dof).i===component),'Alan ağırlığı');
-      master.forEach(t=>masters.add(byDof.get(t.dof).n.id));
+      const weights=new Map();
+      for(const t of master){const node=byDof.get(t.dof).n.id;need(!weights.has(node),'Tekrarlı alan düğümü');weights.set(node,-t.coef);masters.add(node)}
+      weightMaps.push(weights);rowColumns.push({component,col});
+
      }
+     const w=weightMaps[0];
+     need(weightMaps.every(a=>a.size===w.size&&[...w].every(([id,v])=>Math.abs((a.get(id)??-1)-v)<1e-9)),'Alan bağlarında farklı düğüm ağırlıkları');
+     const centroid=[0,1,2].map(j=>[...w].reduce((v,[id,k])=>v+k*byNode.get(id).xyzM[j],0));
      const planeDistance=dot(sub(endpoint.xyzM,o),A[2]),projected=endpoint.xyzM.map((v,i)=>v-planeDistance*A[2][i]);
+     need(norm(sub(centroid,projected))<1e-7,'Alan ağırlık merkezi kolon izdüşümünde değil');
+     const offset=sub(endpoint.xyzM,centroid);
+     for(const {component,col} of rowColumns){
+      const actual=new Map(col.map(t=>[t.dof,t.coef]));
+      need(actual.size===col.length,'Tekrarlı kolon DOF');
+      for(let j=0;j<6;j++){
+       let expected=j===component?1:0;
+       if(component<3&&j>=3){const basis=[0,0,0];basis[j-3]=1;expected-=cross(basis,offset)[component]}
+       need(Math.abs((actual.get(endpoint.dofs[j])??0)-expected)<1e-8,'Kolon rijit ofset katsayısı');
+      }
+     }
      const centerUV=A.slice(0,2).map(v=>dot(v,sub(projected,o)));
      candidates.push({id:element+'|'+id,element,endpoint:id,endpointM:endpoint.xyzM,projectedM:projected,centerUV,widthsM:widths,
       columnDirection:Math.sign(other.xyzM[2]-endpoint.xyzM[2]),rowIndices:links,masterNodes:[...masters].map(id=>({id,xyzM:byNode.get(id).xyzM})),
