@@ -307,6 +307,20 @@ def main(out):
             reject(()=>activeGravity69j.perimeterBalance({...p,discreteContact:{Fglobal:[0,0,11],Mglobal:[-1,5,0]}},common,ctx))&&
             reject(()=>activeGravity69j.perimeterBalance(p,common,{...ctx,surfaceLoads:[]}));
         }""")
+        # Source-matched finite-area column geometry, rigid vertical offset.
+        assert page.evaluate("""()=>{
+          const nodes=[['c',[1,1,.25]],['t',[1,1,3]],['s1',[.8,.8,0]],['s2',[1.2,.8,0]],['s3',[1.2,1.2,0]],['s4',[.8,1.2,0]]].map(([id,xyzM],i)=>({id,xyzM,dofs:Array.from({length:6},(_,j)=>6*i+j+1)}));
+          const rows=Array.from({length:5},(_,j)=>({kind:j<3?'finite-area-column-translation':'finite-area-column-tangent-rotation',rhs:0,terms:[{dof:nodes[0].dofs[j],coef:1},...nodes.slice(2).map(n=>({dof:n.dofs[j],coef:-.25})),...(j===0?[{dof:5,coef:-.25}]:j===1?[{dof:4,coef:.25}]:[])]}));
+          const inv={nodes,parts:[{element:'C1',cls:'column',kind:'frame',nodeIds:['c','t'],axes:[[0,0,1],[1,0,0],[0,1,0]],columnSection:{widthM:.4,depthM:.6}}],constraintInventory:{rows,hash:hash65a(center65a.canonical(rows))}};
+          const selected={cls:'raft',parts:[{nodeIds:['s1','s2','s3']},{nodeIds:['s1','s3','s4']}]},common={axes:[[1,0,0],[0,1,0],[0,0,1]],originM:[0,0,0]};
+          const a=activeGravity69j.columnPerimeterCandidates(inv,selected,common),c=a.candidates[0],b=activeGravity69j.columnPerimeterBounds(c,common,.2);
+          for(const change of [v=>v.constraintInventory.rows[0].terms[1].coef=-.1,v=>v.constraintInventory.rows[0].terms.at(-1).coef=.25,v=>{v.constraintInventory.rows[4].terms[1].coef=-.1;v.constraintInventory.rows[4].terms[2].coef=-.4},v=>v.nodes[2].xyzM[0]+=.1]){
+            const v=structuredClone(inv);change(v);v.constraintInventory.hash=hash65a(center65a.canonical(v.constraintInventory.rows));const x=activeGravity69j.columnPerimeterCandidates(v,selected,common);
+            if(x.candidates.length||x.held.length!==1)return false;
+          }
+          let reject=false;try{activeGravity69j.columnPerimeterBounds({...c,masterNodes:[{id:'far',xyzM:[1.8,1,0]}]},common,.2)}catch{reject=true}
+          return a.candidates.length===1&&c.rowIndices.length===5&&b.every((v,i)=>Math.abs(v-[.6,1.4,.5,1.5][i])<1e-9)&&reject&&!c.designAllowed;
+        }""")
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
@@ -722,6 +736,12 @@ def main(out):
         delta=compare(single,reference(p,1.,1.))
         assert single['meshInventory']['dofCount']==p['mesh']['n']
         inv=single['meshInventory']
+        raw_columns={x['id']:x for x in p['parts'] if x['kind']=='frame'}
+        for part in inv['parts']:
+            if part['cls']=='column':
+                assert part['columnSection']['widthM']==raw_columns[part['id']]['section']['widthM']
+                assert part['columnSection']['depthM']==raw_columns[part['id']]['section']['depthM']
+
         materials={x['element']:x for x in p['source']['materials']}
         raw={x['id']:x for x in p['parts']}
         for l in inv['surfaceLoads']:
