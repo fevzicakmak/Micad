@@ -45,6 +45,67 @@ const liveGravity69j=(()=>{
   return {scope:'ALGEBRAIC_NODAL_EQUILIBRIUM_DIAGNOSTIC',...a,residual,relative,maxRelativeResidual:worst,worstDof,
    designAllowed:false,constraintIndividualForcesVerified:false,physicalJointDesignVerified:false};
  }
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const minus=(a,b)=>a.map((v,i)=>v-b[i]),zero6=()=>Array(6).fill(0);
+ function addAt(out,xyz,force,moment=[0,0,0]){
+  const m=add(cross(xyz,force),moment);
+  for(let j=0;j<3;j++){out[j]+=force[j];out[j+3]+=m[j]}
+ }
+ function resultants(nodes,vec){
+  const out=zero6(),seen=new Set();
+  need(Array.isArray(vec)&&vec.length>0&&vec.length<=30000&&vec.every(Number.isFinite),'Global vektör');
+  for(const n of nodes){
+   need(Array.isArray(n.xyzM)&&n.xyzM.length===3&&n.xyzM.every(Number.isFinite)&&Array.isArray(n.dofs)&&n.dofs.length===6,'Global düğüm');
+   for(const d of n.dofs){need(Number.isSafeInteger(d)&&d>=1&&d<=vec.length&&!seen.has(d),'Global DOF');seen.add(d)}
+   const v=n.dofs.map(d=>vec[d-1]);addAt(out,n.xyzM,v.slice(0,3),v.slice(3));
+  }
+  need(seen.size===vec.length&&out.every(Number.isFinite),'Global kapsam');return out;
+ }
+ function sourceResultants(nodes,els,ledger,g,q){
+  const byId=new Map([...ledger.frames,...ledger.shells].map(x=>[x.id,x])),byDof=new Map(nodes.map(n=>[n.dofs[0],n]));
+  const line=zero6(),surface=zero6(),point=zero6();
+  for(const e of els){
+   const l=byId.get(e.id);need(l&&l.dofs.join()===e.dofs.join(),'Global yük kimliği');
+   const density=add(scale(l.qG,g),scale(l.qQ,q));
+   if(e.kind==='frame'){
+    const d=minus(e.to,e.from),L=Math.hypot(...d);
+    need(L>0,'Global çizgi uzunluğu');addAt(line,scale(add(e.from,e.to),.5),scale(density,L));
+   }else{
+    const xyz=e.xyz.map(v=>scale(v,.01)),area=Math.hypot(...cross(minus(xyz[1],xyz[0]),minus(xyz[2],xyz[0])))/2;
+    need(area>0,'Global kabuk alanı');addAt(surface,scale(add(add(xyz[0],xyz[1]),xyz[2]),1/3),scale(density,area));
+   }
+  }
+  for(const p of ledger.points){const n=byDof.get(p.dofs[0]);need(n&&n.dofs.join()===p.dofs.join(),'Global nokta yükü');const v=scale(p.v,p.case==='G'?g:q);addAt(point,n.xyzM,v.slice(0,3),v.slice(3))}
+  return {line,surface,point};
+ }
+ function globalBalance(nodes,F,a,contacts,source){
+  const finite6=v=>Array.isArray(v)&&v.length===6&&v.every(Number.isFinite);
+  need(source&&['line','surface','point'].every(k=>finite6(source[k])),'Global kaynak bileşkesi');
+  const applied=resultants(nodes,F),integrated=add(add(source.line,source.surface),source.point),
+   horizontal=scale(resultants(nodes,a.horizontal),-1),vertical=resultants(nodes,a.contact),constraint=resultants(nodes,a.constraint);
+  const support=add(add(horizontal,vertical),constraint),residual=add(applied,support),sourceResidual=minus(applied,integrated);
+  const rel=(r,terms)=>r.map((x,i)=>Math.abs(x)/Math.max(1,terms.reduce((z,t)=>z+Math.abs(t[i]),0)));
+  const relative=rel(residual,[applied,horizontal,vertical,constraint]),sourceRelative=rel(sourceResidual,[applied,source.line,source.surface,source.point]);
+  need(Math.max(...relative,...sourceRelative)<1e-7,'Global kuvvet/moment dengesi '+Math.max(...relative,...sourceRelative));
+  const byDof=new Map(nodes.map(n=>[n.dofs[2],n])),groups=new Map(),seen=new Set();
+  for(const c of contacts){
+   const n=byDof.get(c.dof);need(n&&!seen.has(c.dof)&&Number.isFinite(c.area)&&c.area>0&&Number.isFinite(c.reactionKN)&&c.reactionKN>=0&&Number.isFinite(c.pressureKPa)&&c.pressureKPa>=0&&['COMPRESSION','OPEN'].includes(c.state),'Global temel teması');
+   seen.add(c.dof);const id=typeof c.element==='string'&&c.element?c.element:'UNASSIGNED';
+   if(!groups.has(id))groups.set(id,{id,nodeCount:0,openCount:0,areaM2:0,compressedAreaM2:0,reactionKN:0,peakNodalPressureKPa:0,weightedXYZ:[0,0,0],resultant:zero6()});
+   const t=groups.get(id);t.nodeCount++;t.openCount+=c.state==='OPEN'?1:0;t.areaM2+=c.area;t.compressedAreaM2+=c.state==='COMPRESSION'?c.area:0;
+   t.reactionKN+=c.reactionKN;t.peakNodalPressureKPa=Math.max(t.peakNodalPressureKPa,c.pressureKPa);
+   t.weightedXYZ=add(t.weightedXYZ,scale(n.xyzM,c.reactionKN));addAt(t.resultant,n.xyzM,[0,0,c.reactionKN]);
+  }
+  const foundation=[...groups.values()].map(({weightedXYZ,...t})=>({...t,
+   centerOfPressureM:t.reactionKN>0?scale(weightedXYZ,1/t.reactionKN):null,
+   meanOverTributaryAreaKPa:t.reactionKN/t.areaM2,meanOverCompressedAreaKPa:t.compressedAreaM2>0?t.reactionKN/t.compressedAreaM2:null}));
+  const total=foundation.reduce((z,t)=>add(z,t.resultant),zero6());
+  need(Math.max(...rel(minus(total,vertical),[total,vertical]))<1e-7,'Temel bileşke kapsamı');
+  return {scope:'GLOBAL_ORIGINAL_GEOMETRY_EQUILIBRIUM_DIAGNOSTIC',originM:[0,0,0],order:['Fx','Fy','Fz','Mx','My','Mz'],units:['kN','kN','kN','kNm','kNm','kNm'],
+   source,applied,horizontal,vertical,constraint,support,residual,relative,sourceResidual,sourceRelative,foundation,
+   maxRelativeResidual:Math.max(...relative),maxSourceRelativeResidual:Math.max(...sourceRelative),
+   designAllowed:false,geotechnicalCapacityVerified:false,constraintIndividualForcesVerified:false};
+ }
  function run(r,raw,source,g,q){
   need([g,q].every(Number.isFinite)&&g>0&&g<=10&&Math.abs(q)<=10,'G/Q katsayı sınırı');
   need(['realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed'].every(k=>r[k]===false),'Yalnız kilitli referans model');
@@ -102,6 +163,7 @@ const liveGravity69j=(()=>{
   for(const s of r.horizontal){const v=(s.kKNperM??s.k)*u[s.dof-1];scatter(nodal.horizontal,[s.dof],[v]);scatter(assembled,[s.dof],[v])}
   for(const c of sol.contacts)scatter(nodal.contact,[c.dof],[c.reactionKN]);
   const nodalAudit=auditNodal({...nodal,constraint:sol.constraintReaction.slice()});
+  const globalAudit=globalBalance(m.nodes,F,nodalAudit,sol.contacts,sourceResultants(m.nodes,els,ledger,g,q));
   const ku=Array.from(sparse63eMV(elasticRows,u));
   const err=max(assembled.map((v,i)=>v-ku[i]))/Math.max(1,max(ku));
   need(err<1e-7,'Eleman montaj dengesi');
@@ -110,7 +172,7 @@ const liveGravity69j=(()=>{
   return {...locks,model:r.id,weights:{G:g,Q:q},displacements:u,constraintReactions:sol.constraintReaction,
     solverStats:{work,limit,peakFactorEntries:peak,factorizations:factors,baseEntries,reducedDofs:sol.reducedDofs,iterations:sol.iterations},
     contactActiveDofs:sol.contacts.filter(c=>c.state==='COMPRESSION').map(c=>c.dof).sort((a,b)=>a-b),
-    contacts:sol.contacts,open:sol.openNodeCount,assemblyResidual:err,frames,shells,nodalAudit,
+    contacts:sol.contacts,open:sol.openNodeCount,assemblyResidual:err,frames,shells,nodalAudit,globalAudit,appliedLoadVector:F,
     equilibriumError:sol.equilibriumError,normativeCombinationVerified:false,scope:'LIVE_REFERENCE_GRAVITY_DIAGNOSTIC'};
  }
  function mount(parent){
@@ -138,5 +200,5 @@ const liveGravity69j=(()=>{
    const a=document.createElement('a');a.href=url;a.download='live-gravity-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};
   return p;
  }
- return {run,prepared,prepareBatch,sectionDiagram,auditNodal,mount};
+ return {run,prepared,prepareBatch,sectionDiagram,auditNodal,globalBalance,mount};
 })();
