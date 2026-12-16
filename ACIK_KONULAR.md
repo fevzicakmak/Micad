@@ -117,3 +117,6 @@ Haricî sonuç dizilerinin aynı model ve spektrumdan geldiği otomatik doğrula
 
 ## v0.69j-vertical-match
 Merkezî 10 mod dışındaki durumlar, ek dışmerkezlik ve işaretli statik yükler açık. Kaynak doğrulaması için güvenilir üretim özeti gerekir.
+
+## v0.69j-vertical-offset
+Arşivde ayrı G ve Q iç kuvvetleri yok. Temas durumları, A1 büyütmesi, yatay ölçekler, iOS ve mevzuat teyidi açık.

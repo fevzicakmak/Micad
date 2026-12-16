@@ -160,3 +160,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-match
 - [x] Merkezî X/Y/Z için model, spektrum, modal baz ve istasyon eşleştirmesi. İşaretli modal katkılar korunuyor.
 - [ ] Ek dışmerkezlikte farklı bazların fiziksel istasyon eşlemesi, statik yük işaretleri, fiziksel iOS ve standart teyidi.
+
+## v0.69j-vertical-offset
+- [x] Ek dışmerkezlikli fiziksel istasyon eşlemesi, kat kütle kaymaları, G ve Q yük bileşkeleri, G+Q dengesi.
+- [ ] G ve Q için bağımsız temas çözümleri, işaretli istasyon iç kuvvetleri ve denge. A1, fiziksel iOS ve standart teyidi açık.

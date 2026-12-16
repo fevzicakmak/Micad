@@ -1,0 +1,36 @@
+name: Vertical eccentric matching
+on:
+  push:
+    branches: [development, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy scipy playwright
+      - name: Select browser
+        run: |
+          if command -v google-chrome >/dev/null; then
+            echo "CHROMIUM_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            python -m playwright install --with-deps chromium
+          fi
+      - working-directory: v69j-vertical-offset
+        run: |
+          data=$(mktemp -d)
+          python -B static_check.py
+          python -B static_reject.py
+          python -B collect.py "$data"
+          python -B reject.py "$data"
+          python -B verify.py "$data"
+          hash=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["R1"])' "$data/manifest.json")
+          python -B export.py "$data/R1.json" R1 "$hash" "$data/R1-matched.json.gz"
+          gzip -t "$data/R1-matched.json.gz"

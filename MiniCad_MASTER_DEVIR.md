@@ -125,3 +125,6 @@ R5 en büyük geçiş değişimi %2,87. Küçük değişimle yeterlilik kararı 
 
 ## v0.69j-vertical-match
 Çevrimdışı merkezî eşleştirme v69j-vertical-match altında. Sonraki adım farklı modal bazlarda fiziksel istasyon kimliğini korumaktır. CQC genliklerinden işaret üretme.
+
+## v0.69j-vertical-offset
+Çevrimdışı eşleştirme v69j-vertical-offset altında. Sırada ayrı G ve Q yük durumlarında temas ve iç kuvvet denetimi var. G+Q çözümünü oranlayarak ayırma.
