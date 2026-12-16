@@ -419,6 +419,76 @@ const activeGravity69j=(()=>{
    order:shellOrder.slice(),units:shellUnits.slice(),partCount:parts.length,maxRoundTrip,maxInvariantError,
    designAllowed:false,commonAxisShellDemandVerified:false,continuousFieldVerified:false,punchingTransferAllowed:false};
  }
+ // Shell-only straight cut, same-normal common axes. Piecewise affine
+ // recovery from three Gauss stations; no cross-element smoothing.
+ // Source: common.py traction (physical rotation beta=(-theta_v,theta_u)).
+ function shellCut(common,parts,byNode,axis,offsetM,originShiftM=0){
+  need(common?.scope==='COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC'&&common.designAllowed===false&&
+   ['u','v'].includes(axis)&&Number.isFinite(offsetM)&&Number.isFinite(originShiftM)&&
+   Array.isArray(parts)&&parts.length>0&&parts.length<=12000,'Kabuk kesit girdisi');
+  const A=common.axes;axesCheck(A);const origin=common.originM;
+  const d=axis==='u'?0:1,t=1-d,m=A[d],tangent=A[t],n=A[2],
+   o=origin.map((v,i)=>v+m[i]*offsetM+tangent[i]*originShiftM);
+  const uv=p=>A.slice(0,2).map(a=>dot(a,sub(p,origin)));
+  const groups=new Map();for(const st of common.stations){
+   if(!groups.has(st.partId))groups.set(st.partId,[]);groups.get(st.partId).push(st);
+  }
+  const zero=()=>[0,0,0],add=(a,b)=>a.map((x,i)=>x+b[i]),scale=(a,k)=>a.map(x=>x*k),
+   F=zero(),M=zero(),segments=[],seen=new Set();
+  let maxIntegralError=0;
+  function traction(v){
+   const nf=d===0?[v[0],v[2]]:[v[2],v[1]],mf=d===0?[v[3],v[5]]:[v[5],v[4]];
+   const force=add(add(scale(A[0],nf[0]),scale(A[1],nf[1])),scale(n,v[6+d]));
+   const couple=scale(cross(n,add(scale(A[0],mf[0]),scale(A[1],mf[1]))),-1);
+   return {force,couple};
+  }
+  for(const p of parts){
+   need(!seen.has(p.id)&&p.nodeIds.length===3,'Kesit parça kimliği');seen.add(p.id);
+   const xyz=p.nodeIds.map(id=>byNode.get(id)?.xyzM);need(xyz.every(v=>vector(v,3)),'Kesit düğüm kaydı');
+   const coords=xyz.map(uv),h=coords.map(v=>v[d]-offsetM);
+   const tol=1e-8*Math.max(1,...coords.flat().map(Math.abs),Math.abs(offsetM));
+   need(h.every(v=>Math.abs(v)>tol),'Kesit ağ düğümünden geçiyor; küçük bir ofset seçin');
+   if(h.every(v=>v>0)||h.every(v=>v<0))continue;
+   const hits=[];
+   for(const [i,j] of [[0,1],[1,2],[2,0]])if(h[i]*h[j]<0){
+    const q=h[i]/(h[i]-h[j]),L=[0,0,0];L[i]=1-q;L[j]=q;
+    hits.push({L,xyz:add(scale(xyz[i],1-q),scale(xyz[j],q))});
+   }
+   need(hits.length===2,'Kesit üçgen kesişimi');
+   hits.sort((a,b)=>uv(a.xyz)[t]-uv(b.xyz)[t]);
+   const [a,b]=hits,length=norm(sub(b.xyz,a.xyz));need(length>tol,'Kesit sıfır uzunluk');
+   const st=groups.get(p.id)?.slice().sort((a,b)=>a.at-b.at);
+   need(st?.length===3&&st.every((v,i)=>v.at===i+1&&vector(v.values,8)),'Kesit Gauss kaydı');
+   // Inverse of barycentric Gauss matrix: nodal_i=2*g_i-mean(g).
+   const avg=st[0].values.map((_,i)=>st.reduce((z,v)=>z+v.values[i],0)/3);
+   const nodal=st.map(v=>v.values.map((x,i)=>2*x-avg[i]));
+   const at=L=>avg.map((_,i)=>L.reduce((z,v,j)=>z+v*nodal[j][i],0));
+   const f=zero(),mm=zero();
+   for(const q of [(1-1/Math.sqrt(3))/2,(1+1/Math.sqrt(3))/2]){
+    const P=add(scale(a.xyz,1-q),scale(b.xyz,q)),L=add(scale(a.L,1-q),scale(b.L,q));
+    const {force,couple}=traction(at(L)),moment=add(cross(sub(P,o),force),couple);
+    for(let i=0;i<3;i++){f[i]+=length/2*force[i];mm[i]+=length/2*moment[i]}
+   }
+   const fa=traction(at(a.L)),fb=traction(at(b.L)),fm=scale(add(fa.force,fb.force),.5),
+    midpoint=scale(add(a.xyz,b.xyz),.5),ef=scale(fm,length),
+    em=scale(add(add(cross(sub(midpoint,o),fm),scale(cross(sub(b.xyz,a.xyz),sub(fb.force,fa.force)),1/12)),scale(add(fa.couple,fb.couple),.5)),length);
+   for(const [actual,exact] of [[f,ef],[mm,em]])for(let i=0;i<3;i++)
+    maxIntegralError=Math.max(maxIntegralError,Math.abs(actual[i]-exact[i])/Math.max(1,norm(actual),norm(exact)));
+   for(let i=0;i<3;i++){F[i]+=f[i];M[i]+=mm[i]}
+   segments.push({partId:p.id,startM:a.xyz,endM:b.xyz,intervalM:[uv(a.xyz)[t],uv(b.xyz)[t]],lengthM:length,Fglobal:f,Mglobal:mm});
+  }
+  need(seen.size===groups.size&&segments.length>0,'Boş veya eksik kabuk kesiti');
+  segments.sort((a,b)=>a.intervalM[0]-b.intervalM[0]);const gaps=[];
+  for(let i=1;i<segments.length;i++){
+   const gap=segments[i].intervalM[0]-segments[i-1].intervalM[1];
+   need(gap>=-1e-7,'Çakışan kesit parçaları');if(gap>1e-7)gaps.push(gap);
+  }
+  need(maxIntegralError<1e-8&&F.every(Number.isFinite)&&M.every(Number.isFinite),'Kesit integral denetimi');
+  return {scope:'SHELL_ONLY_AFFINE_CUT_DIAGNOSTIC',axis,offsetM,originM:o,positiveNormal:m,
+   lengthM:segments.reduce((v,s)=>v+s.lengthM,0),segments,gapsM:gaps,Fglobal:F,Mglobal:M,
+   Flocal:A.map(a=>dot(a,F)),Mlocal:A.map(a=>dot(a,M)),maxIntegralError,
+   designAllowed:false,physicalFreebodyVerified:false,punchingTransferAllowed:false,continuousFieldVerified:false};
+ }
  function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
   const ids=new Set(selected.parts.flatMap(p=>p.nodeIds)),byDof=new Map([...ids].map(id=>[byNode.get(id).dofs[2],byNode.get(id)]));
@@ -593,6 +663,22 @@ const activeGravity69j=(()=>{
   const commonPanel=el('section','',p);commonPanel.hidden=true;commonPanel.setAttribute('aria-label','Ortak kabuk ekseni sonuçları');
   const commonCanvas=el('canvas','',commonPanel);commonCanvas.width=720;commonCanvas.height=420;commonCanvas.style.cssText='width:100%;max-width:720px;background:#f8fafc;border:1px solid #94a3b8';commonCanvas.setAttribute('aria-label','Ortak kabuk Gauss planı');
   const commonInfo=el('div','',commonPanel);
+  const cutAxis=el('select','',commonPanel);cutAxis.setAttribute('aria-label','Kabuk kesit normal ekseni');
+  cutAxis.add(new Option('Ortak X normal','u'));cutAxis.add(new Option('Ortak Y normal','v'));
+  const cutOffset=el('input','',commonPanel);cutOffset.type='number';cutOffset.step='any';cutOffset.placeholder='Kesit ofseti (m)';cutOffset.setAttribute('aria-label','Kabuk kesit ofseti (m)');
+  const cutButton=el('button','Kabuk kesitini hesapla (aday)',commonPanel),cutOutput=el('div','',commonPanel);cutOutput.setAttribute('aria-label','Kabuk kesit sonuçları');
+  cutButton.onclick=()=>{
+   cutOutput.replaceChildren();if(!data?.shellCommon||!valid())return;
+   try{
+    need(cutOffset.value.trim(),'Kesit ofseti gerekli');
+    const a=shellCut(data.shellCommon,data.parts,new Map(data.nodes.map(n=>[n.id,n])),cutAxis.value,Number(cutOffset.value));
+    el('p','Kabuk kesiti · uzunluk '+a.lengthM.toFixed(4)+' m · '+a.segments.length+' parça',cutOutput);
+    el('p','Global F (kN): '+a.Fglobal.map(fmt).join(' / ')+' · M (kNm): '+a.Mglobal.map(fmt).join(' / '),cutOutput);
+    el('p','Ortak yerel F (kN): '+a.Flocal.map(fmt).join(' / ')+' · M (kNm): '+a.Mlocal.map(fmt).join(' / '),cutOutput);
+    el('p','Kesit boşlukları '+a.gapsM.length+' · integral artığı '+fmt(a.maxIntegralError)+' · yalnız kabuk katkısı; serbest cisim dengesi, zımbalama ve tasarım doğrulanmadı.',cutOutput);
+   }catch(e){el('p','RED: '+e.message,cutOutput)}
+  };
+  cutAxis.onchange=cutOffset.oninput=()=>cutOutput.replaceChildren();
   const pager=el('div','',p),prev=el('button','Önceki istasyonlar',pager),next=el('button','Sonraki istasyonlar',pager),pageLabel=el('span','',pager);
   let job=null,mode=null,data=null,pageIndex=0;
   prev.onclick=()=>{pageIndex--;renderTable()};next.onclick=()=>{pageIndex++;renderTable()};
@@ -734,7 +820,7 @@ const activeGravity69j=(()=>{
   }
   foundationMode.onchange=drawFoundation;foundationPoint.onchange=drawFoundation;
   function clearCommonShell(){
-   commonPanel.hidden=true;commonInfo.replaceChildren();commonCanvas.getContext('2d')?.clearRect(0,0,commonCanvas.width,commonCanvas.height);
+   commonPanel.hidden=true;commonInfo.replaceChildren();cutOutput.replaceChildren();commonCanvas.getContext('2d')?.clearRect(0,0,commonCanvas.width,commonCanvas.height);
   }
   function renderCommonShell(){
    clearCommonShell();if(!data||!valid()||data.kind!=='shell')return;
@@ -782,7 +868,7 @@ const activeGravity69j=(()=>{
    mpcButton.disabled=false;draw();renderTable();drawDiagram();renderJoint();renderGlobal();drawFoundation();renderCommonShell();renderMpc();
   }
   function load(which,caseId=null,elementId=null,includeMpc=false){
-   stop();data=null;mode=which;p.hidden=false;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();globalTable.replaceChildren();mpcPanel.replaceChildren();mpcButton.disabled=true;jointSelect.replaceChildren();partSelect.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);status.textContent='Sonuç inceleniyor…';
+   stop();data=null;mode=which;p.hidden=false;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();globalTable.replaceChildren();mpcPanel.replaceChildren();mpcButton.disabled=true;clearCommonShell();clearFoundation();jointSelect.replaceChildren();partSelect.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);status.textContent='Sonuç inceleniyor…';
    let url=null;
    try{
     need(valid(),'Proje veya girdi değişti');
@@ -918,7 +1004,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
