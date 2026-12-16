@@ -122,3 +122,6 @@ R5 en büyük geçiş değişimi %2,87. Küçük değişimle yeterlilik kararı 
 
 ## v0.69j-vertical-spectra
 Çevrimdışı doğrulama v69j-vertical-spectra altında. Sonraki aşamada model, spektrum ve istasyon kimliğini doğrula. CQC genliğinden işaret türetme.
+
+## v0.69j-vertical-match
+Çevrimdışı merkezî eşleştirme v69j-vertical-match altında. Sonraki adım farklı modal bazlarda fiziksel istasyon kimliğini korumaktır. CQC genliklerinden işaret üretme.

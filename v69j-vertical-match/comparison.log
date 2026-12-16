@@ -1,0 +1,6 @@
+R1 512 matched stations 12096 axis components 2.1316282072803006e-14 max CQC error
+L1 1188 matched stations 28080 axis components 7.105427357601002e-15 max CQC error
+R5 832 matched stations 19008 axis components 5.684341886080802e-14 max CQC error
+W2-equal 1136 matched stations 26640 axis components 2.4868995751603507e-14 max CQC error
+W2-centered 1136 matched stations 26640 axis components 8.881784197001252e-15 max CQC error
+W2-offset 1136 matched stations 26640 axis components 5.684341886080802e-14 max CQC error

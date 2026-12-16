@@ -114,3 +114,6 @@ Kazanımlar Linux doğrulama sürecinde ölçüldü. Mobil cihaz, farklı spektr
 
 ## v0.69j-vertical-spectra
 Haricî sonuç dizilerinin aynı model ve spektrumdan geldiği otomatik doğrulanmıyor. İşaretli istasyon girdileri ve fiziksel iOS denetimi açık.
+
+## v0.69j-vertical-match
+Merkezî 10 mod dışındaki durumlar, ek dışmerkezlik ve işaretli statik yükler açık. Kaynak doğrulaması için güvenilir üretim özeti gerekir.

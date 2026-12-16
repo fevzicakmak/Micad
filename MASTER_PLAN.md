@@ -156,3 +156,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-spectra
 - [x] SDS ve SD1 parametreleri, köşe periyotları, geçersiz girdiler, üç spektrumda altı model karşılaştırması.
 - [ ] Spektrum ve model kimliği ile işaretli yatay ve düşey istasyon sonuçlarının eşleştirilmesi. Fiziksel iOS ve standart teyidi açık.
+
+## v0.69j-vertical-match
+- [x] Merkezî X/Y/Z için model, spektrum, modal baz ve istasyon eşleştirmesi. İşaretli modal katkılar korunuyor.
+- [ ] Ek dışmerkezlikte farklı bazların fiziksel istasyon eşlemesi, statik yük işaretleri, fiziksel iOS ve standart teyidi.
