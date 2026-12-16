@@ -413,11 +413,19 @@ const activeGravity69j=(()=>{
   const partSelect=field('Diyagram analitik parçası','select');
   const jointSelect=field('Düğüm denge noktası','select'),jointTable=el('div','',p);jointTable.style.cssText='overflow:auto';
   const globalTable=el('div','',p);globalTable.style.cssText='overflow:auto';globalTable.setAttribute('aria-label','Global denge ve temel sonuçları');
+  const foundationPanel=el('section','',p);foundationPanel.hidden=true;foundationPanel.setAttribute('aria-label','Radye temel sonuçları');
+  el('h4','Radye · temas ve oturma',foundationPanel);
+  const foundationMode=el('select','',foundationPanel);foundationMode.setAttribute('aria-label','Radye sonuç türü');
+  for(const [v,t] of [['pressure','Düğüm basıncı (kPa)'],['settlement','Aşağı oturma (mm)'],['state','Temas durumu'],['shell','Yerel kabuk Gauss sonucu']])foundationMode.add(new Option(t,v));
+  const foundationCanvas=el('canvas','',foundationPanel);foundationCanvas.width=720;foundationCanvas.height=480;foundationCanvas.style.cssText='width:100%;max-width:720px;background:#f8fafc;border:1px solid #94a3b8';
+  foundationCanvas.setAttribute('aria-label','Radye sonuç planı');
+  const foundationLegend=el('p','',foundationPanel),foundationPoint=el('select','',foundationPanel);foundationPoint.setAttribute('aria-label','Radye temas düğümü');
+  const foundationDetail=el('div','',foundationPanel);
   const pager=el('div','',p),prev=el('button','Önceki istasyonlar',pager),next=el('button','Sonraki istasyonlar',pager),pageLabel=el('span','',pager);
   let job=null,mode=null,data=null,pageIndex=0;
   prev.onclick=()=>{pageIndex--;renderTable()};next.onclick=()=>{pageIndex++;renderTable()};
   function stop(){if(job){clearTimeout(job.timer);job.worker.terminate();URL.revokeObjectURL(job.url);job=null}}
-  function clear(){stop();data=null;mode=null;p.hidden=true;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();globalTable.replaceChildren();jointSelect.replaceChildren();partSelect.replaceChildren();status.textContent='';caseSelect.replaceChildren();element.replaceChildren();component.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height)}
+  function clear(){stop();data=null;mode=null;p.hidden=true;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();globalTable.replaceChildren();clearFoundation();jointSelect.replaceChildren();partSelect.replaceChildren();status.textContent='';caseSelect.replaceChildren();element.replaceChildren();component.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height)}
   function valid(){try{return mode&&receiptMatches(getReceipt(mode),getRequest(mode))}catch{return false}}
   function draw(){
    if(!data||!valid())return clear();
@@ -520,8 +528,40 @@ const activeGravity69j=(()=>{
    }
    el('p','Basınçlar düğüm katkı alanları üzerindedir; sürekli basınç haritası veya zemin taşıma gücü onayı değildir.',globalTable);
   }
+  function clearFoundation(){
+   foundationPanel.hidden=true;foundationPoint.replaceChildren();foundationLegend.textContent='';foundationDetail.replaceChildren();
+   foundationCanvas.getContext('2d')?.clearRect(0,0,foundationCanvas.width,foundationCanvas.height);
+  }
+  function drawFoundation(){
+   const f=data?.foundation;foundationPanel.hidden=!f&&!data?.foundationBlockedReason;
+   if(!f||!valid()){if(data?.foundationBlockedReason){foundationLegend.textContent='RED: '+data.foundationBlockedReason}return}
+   const ctx=foundationCanvas.getContext('2d');if(!ctx)return;
+   const xyz=f.triangles.flatMap(t=>t.xyzM),xs=xyz.map(v=>v[0]),ys=xyz.map(v=>v[1]);
+   const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys),
+    k=Math.min((foundationCanvas.width-50)/Math.max(xmax-xmin,1e-6),(foundationCanvas.height-50)/Math.max(ymax-ymin,1e-6));
+   const xy=v=>[foundationCanvas.width/2+k*(v[0]-(xmin+xmax)/2),foundationCanvas.height/2-k*(v[1]-(ymin+ymax)/2)];
+   ctx.clearRect(0,0,foundationCanvas.width,foundationCanvas.height);
+   for(const t of f.triangles){ctx.beginPath();ctx.moveTo(...xy(t.xyzM[0]));for(const v of t.xyzM.slice(1))ctx.lineTo(...xy(v));ctx.closePath();ctx.strokeStyle='#cbd5e1';ctx.lineWidth=.8;ctx.stroke()}
+   const mode=foundationMode.value,j=Number(component.value),isShell=mode==='shell',
+    records=isShell?f.stations:f.points,read=v=>isShell?v.values[j]:mode==='settlement'?1000*v.downM:mode==='state'?(v.state==='COMPRESSION'?1:0):v.pressureKPa;
+   const values=records.map(read),lo=mode==='state'?0:Math.min(...values),hi=mode==='state'?1:Math.max(...values);
+   const color=v=>{const t=hi===lo?.5:(v-lo)/(hi-lo);return 'hsl('+Math.round(220*(1-t))+',75%,45%)'};
+   for(const v of records){
+    const [x,y]=xy(v.xyzM);ctx.beginPath();ctx.arc(x,y,isShell?2.8:4,0,Math.PI*2);
+    ctx.fillStyle=!isShell&&v.state==='OPEN'?'#94a3b8':mode==='state'?'#2563eb':color(read(v));ctx.fill();
+    if(!isShell&&v.id===foundationPoint.value){ctx.strokeStyle='#111827';ctx.lineWidth=2;ctx.stroke()}
+   }
+   const label=isShell?f.order[j]+' ('+f.units[j]+')':mode==='pressure'?'kPa':mode==='settlement'?'mm':'';
+   foundationLegend.textContent=mode==='state'?'Mavi: basınç; gri: açık düğüm.':('Mavi düşük, kırmızı yüksek · min '+fmt(lo)+' / maks '+fmt(hi)+' '+label+(isShell?' · her üçgenin kendi yerel ekseni; ortak yön zarfı değil.':' · gri: açık temas; yalnız hesap noktaları.'));
+   if(f.nonContactMeshNodes.length)foundationLegend.textContent+=' Temas kaydı olmayan ağ düğümleri: '+f.nonContactMeshNodes.length+'.';
+   foundationDetail.replaceChildren();
+   const p=f.points.find(p=>p.id===foundationPoint.value);
+   if(p)el('p',p.id+' · XYZ (m) '+p.xyzM.map(v=>v.toFixed(3)).join(' / ')+' · '+(p.state==='OPEN'?'Açık':'Basınç')+' · '+p.pressureKPa.toFixed(4)+' kPa · tepki '+p.reactionKN.toFixed(4)+' kN · aşağı oturma '+(p.downM*1000).toFixed(4)+' mm · katkı alanı '+p.areaM2.toFixed(5)+' m²',foundationDetail);
+   el('p','Maksimum aşağı oturma '+(f.maxDown.downM*1000).toFixed(4)+' mm · en küçük '+(f.minDown.downM*1000).toFixed(4)+' mm. Sürekli basınç alanı, zımbalama, donatı veya geoteknik yeterlilik hesabı değil.',foundationDetail);
+  }
+  foundationMode.onchange=drawFoundation;foundationPoint.onchange=drawFoundation;
   function show(result){
-   data=result;pageIndex=0;jointSelect.replaceChildren();for(const n of data.nodalBalances)jointSelect.add(new Option(n.nodeId,n.nodeId));partSelect.replaceChildren();partSelect.disabled=data.kind!=='frame';
+   data=result;pageIndex=0;foundationPoint.replaceChildren();if(data.foundation)for(const p of data.foundation.points)foundationPoint.add(new Option(p.id,p.id));jointSelect.replaceChildren();for(const n of data.nodalBalances)jointSelect.add(new Option(n.nodeId,n.nodeId));partSelect.replaceChildren();partSelect.disabled=data.kind!=='frame';
    if(data.member)partSelect.add(new Option('Bütün fiziksel eleman','__member__'));
    for(const part of data.parts)if(part.sectionDiagram)partSelect.add(new Option(part.id,part.id));
    const previous=component.value;
@@ -531,7 +571,7 @@ const activeGravity69j=(()=>{
    component.value=Number(previous)<data.parts[0].order.length?previous:'0';if(component.value==='')component.value='0';
    const maxUZ=data.nodes.filter(n=>n.selected).reduce((v,n)=>Math.max(v,Math.abs(n.uM[2])),0);
    status.textContent=data.parts.length+' analitik parça · seçili eleman max |Uz| '+(maxUZ*1000).toFixed(4)+' mm'+(data.contextOmitted?' · çizim sınırı nedeniyle yalnız seçili eleman':'')+(data.memberBlockedReason?' · '+data.memberBlockedReason:'');
-   draw();renderTable();drawDiagram();renderJoint();renderGlobal();
+   draw();renderTable();drawDiagram();renderJoint();renderGlobal();drawFoundation();
   }
   function load(which,caseId=null,elementId=null){
    stop();data=null;mode=which;p.hidden=false;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();globalTable.replaceChildren();jointSelect.replaceChildren();partSelect.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);status.textContent='Sonuç inceleniyor…';
@@ -556,7 +596,7 @@ const activeGravity69j=(()=>{
   }
   caseSelect.onchange=()=>load(mode,caseSelect.value,element.value);
   element.onchange=()=>load(mode,caseSelect.value,element.value);
-  component.onchange=()=>{pageIndex=0;renderTable();drawDiagram()};partSelect.onchange=()=>{draw();drawDiagram()};scale.onchange=draw;
+  component.onchange=()=>{pageIndex=0;renderTable();drawDiagram();drawFoundation()};partSelect.onchange=()=>{draw();drawDiagram()};scale.onchange=draw;
   return {load,clear,check:()=>{if(mode&&!valid())clear()},dispose:clear};
  }
  function mount(parent){
