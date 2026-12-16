@@ -58,7 +58,17 @@ def reference(p,g,q):
 
 def main(out):
     engine=(ROOT/'v69j-vertical-review/index.html').read_text(); i=engine.rfind('</html>')
-    html=engine[:i]+'<script>'+ (HERE/'live_gravity.js').read_text()+'\n'+(HERE/'active_gravity.js').read_text()+'\n</script>'+engine[i:]
+    active=(HERE/'active_gravity.js').read_text()
+    # Fail closed if future upstream assembly changes: only the three spectrum
+    # guards may differ, not the shared physical assembly or its validation.
+    start=engine.index('function assemble(input){',engine.index('const verticalIntegration69j='))
+    end=engine.index('\n// No eccentric',start)
+    guard="need(['1','1a','2','2a','3','3a','4','4a'].includes(input.dts),'DTS gerekli');vertical69j.parameters(input.SDS,input.SD1);need(Number.isInteger(input.modeCount)&&input.modeCount>=2&&input.modeCount<=40,'Mod sayısı 2–40');"
+    original=engine[start:end]
+    assert original.count(guard)==1
+    expected=original.replace(guard,'')
+    assert expected in active, 'Static-only assembly drift: re-audit upstream changes'
+    html=engine[:i]+'<script>'+ (HERE/'live_gravity.js').read_text()+'\n'+active+'\n</script>'+engine[i:]
     reports=[]; batch_reports=[]
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
@@ -75,6 +85,13 @@ def main(out):
                 assert not page.evaluate("([a,i,g,q])=>activeGravity69j.current(a,i,g,q+1)",[a,p['input'],g,q])
                 reports.append(dict(model=name,weights=[g,q],maxDisplacementDelta=delta))
                 print(name,g,q,'active geometry gravity delta',delta,flush=True)
+        # No spectrum requirement must not weaken physical input validation.
+        assert page.evaluate("""i=>{
+          const bad=[{...i,confirm:false},{...i,source:''},{...i,classes:{}},
+            {...i,static:{...i.static,psi:null}},
+            {...i,static:{...i.static,elements:i.static.elements.map((e,j)=>j?e:{...e,massG:false})}}];
+          return bad.every(x=>{try{activeGravity69j.solve(x,1,1);return false}catch(e){return true}});
+        }""",p['input'])
         # Batch shares assembly, but each case has an independent contact solution.
         cases=[dict(id='G',G=1.,Q=0.),dict(id='GQ',G=1.,Q=1.),dict(id='TEST_SIGNED',G=1.,Q=-.25)]
         for name in ('R1','L1','R5'):
