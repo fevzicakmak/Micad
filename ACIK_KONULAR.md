@@ -108,3 +108,6 @@ Faktör alanı azaldı. Toplam süreç belleği, cihaz ölçümleri ve yoğun te
 
 ## v0.69j-vertical-profile
 Seyrek yöntem altı modelde daha yavaş ölçüldü. Bellek farkı %1 altında. Gerçek cihaz ve tarayıcı maliyeti açık.
+
+## v0.69j-vertical-reuse
+Kazanımlar Linux doğrulama sürecinde ölçüldü. Mobil cihaz, farklı spektrumlar ve işaretli istasyon eşlemesi açık.

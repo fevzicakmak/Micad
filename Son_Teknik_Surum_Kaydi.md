@@ -1,16 +1,18 @@
-## MiniCad 8 · v0.69j-vertical-profile
+## MiniCad 8 · v0.69j-vertical-reuse
 
-Altı modelin son kapalı kesimlerinde yoğun ve seyrek çözücüler 36 ayrı Linux sürecinde ölçüldü. Tüm eksik mod sınırları ilk yoğun çözümle sayısal tolerans içinde eşleşti.
+Çevrimdışı düşey yanıt denetiminde aynı çağrı içinde rijitlik ve modal baz yeniden kullanılıyor. Rijitlik Cholesky çağrıları altıdan bire, kaydırılmış LDLᵀ çağrıları üçten ikiye indi. Model değişiklikleri arasında veri saklanmıyor.
 
-Üç tekrarın medyanında seyrek yöntem altı modelin tamamında daha uzun sürdü. Tepe bellek farkı her modelde %1’in altında kaldı. W2-equal örneğinde seyrek yöntemin tepe belleği biraz yükseldi. Bu ölçümlere dayanarak otomatik çözücü seçimi etkinleştirilmedi.
+Altı modelde 36 bağımsız Linux sürecinin üçer tekrarlı ölçümlerinde önceki yoğun yönteme göre medyan değerlendirme süresi %21,88–57,32 kısaldı. Tepe bellek %0,44–1,43 azaldı. En küçük modeldeki yüksek hız farkı diğer modellere genellenemez. 162 sentetik eşdeğerlik senaryosunda en büyük mutlak fark yaklaşık 4,09×10⁻¹⁴ oldu.
 
-Süre yalnız değerlendirme çağrısını, tepe bellek ise çözüm sürecini kapsar. Mobil tarayıcı ve fiziksel iOS ölçümü yapılmadı. Aktif uygulama review sürümünde kaldı. Kesin tasarım ve birleşim aktarımı kapalı.
+Ölçüm yalnız çevrimdışı doğrulama içindir. Fiziksel iOS ölçümü yoktur. Uygulama review sürümünde kaldı. İşaretli yük eşlemesi ve standart teyidi açık. Kesin tasarım ve birleşim aktarımı kapalı.
 
-| Model | SD | Yoğun MiB | Seyrek MiB | Yoğun sn | Seyrek sn |
+| Model | SD | Yoğun MiB | Ortak MiB | Yoğun sn | Ortak sn |
 |---|---:|---:|---:|---:|---:|
-| R1 | 546 | 66.211 | 66.164 | 0.097 | 0.109 |
-| L1 | 1204 | 135.945 | 134.781 | 0.775 | 0.860 |
-| R5 | 1014 | 115.125 | 115.070 | 0.718 | 0.754 |
-| W2-equal | 1240 | 142.469 | 142.559 | 0.899 | 0.905 |
-| W2-centered | 1216 | 138.215 | 138.129 | 0.851 | 0.859 |
-| W2-offset | 1192 | 135.445 | 135.094 | 0.799 | 0.804 |
+| R1 | 546 | 66.789 | 65.832 | 0.144 | 0.061 |
+| L1 | 1204 | 136.254 | 134.684 | 0.716 | 0.506 |
+| R5 | 1014 | 115.266 | 114.297 | 0.659 | 0.499 |
+| W2-equal | 1240 | 142.645 | 141.223 | 0.914 | 0.714 |
+| W2-centered | 1216 | 139.406 | 138.031 | 0.899 | 0.637 |
+| W2-offset | 1192 | 135.547 | 134.945 | 0.927 | 0.688 |
+
+Altı model ve iki kesimde 6.912 uç bileşeni tam spektrum karşılaştırmasından geçti. Son kesimde toplam %1 araştırma eşiğini karşılayan bileşen sayısı 168 olarak kaldı.

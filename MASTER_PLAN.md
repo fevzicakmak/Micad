@@ -148,3 +148,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-profile
 - [x] Altı modelin yoğun ve seyrek çözümlerini 36 ayrı Linux sürecinde süre ve tepe bellek açısından karşılaştırma.
 - [ ] Tekrarlanan yoğun ayrışımları azaltma, fiziksel iOS maliyeti, farklı spektrumlar ve işaretli yatay ve düşey yük eşlemesi.
+
+## v0.69j-vertical-reuse
+- [x] Ortak rijitlik çarpanı, modal baz ve kesim denetimi. Ayrışım sayımı, model değişikliği ve altı modelde süre ile tepe bellek ölçümü.
+- [ ] Farklı spektrum girdileri ve geçerlilik kontrolleri, işaretli yatay ve düşey yük eşlemesi, fiziksel iOS ölçümü.

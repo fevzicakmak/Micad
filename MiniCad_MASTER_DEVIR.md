@@ -116,3 +116,6 @@ R5 en büyük geçiş değişimi %2,87. Küçük değişimle yeterlilik kararı 
 
 ## v0.69j-vertical-profile
 Ölçümler v69j-vertical-profile altında. Otomatik seyrek seçim etkin değil. Sonraki adım tekrarlanan yoğun ayrışımların azaltılması.
+
+## v0.69j-vertical-reuse
+Çevrimdışı ölçümler v69j-vertical-reuse altında. Analizler arası önbellek yok. Sırada farklı spektrumların sınanması var.
