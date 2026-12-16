@@ -96,3 +96,6 @@ Sınır daraldı ancak beş modelde %1 gösterilemedi. Çok küçük kütlelerin
 
 ## v0.69j-vertical-inertia
 Yoğun ayrışım, fiziksel iOS ölçümü ve tutulan modların bağımsız hata sınırı açık. Beş modelde %1 gösterilemedi.
+
+## v0.69j-vertical-response
+Toplam %1 koşulu yalnız R1’de 120 bileşende gösterildi. Spektrum kapsamı, yuvarlama güvencesi ve mobil maliyet açık.

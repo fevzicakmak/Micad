@@ -132,3 +132,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-inertia
 - [x] Tam modal çözüm olmadan LDLᵀ sayımı, alt uzay sapma payı ve bloklu istasyon hesabının Python bellek ölçümü.
 - [ ] Tutulan modların CQC yanıt farkını referanssız sınırlama, seyrek matris ve fiziksel iOS ölçümü. İşaretli yatay ve düşey yük eşlemesi açık.
+
+## v0.69j-vertical-response
+- [x] MASTER düşey test spektrumunda tutulan modların CQC genlik hatası ve toplam sınır için referanssız hesap.
+- [ ] Frekans aralıklarına göre eksik mod sınırını daraltma, farklı spektrumlar, seyrek matris ve fiziksel iOS. İşaretli yatay ve düşey yük eşlemesi açık.

@@ -1,7 +1,7 @@
-## MiniCad 8 · v0.69j-vertical-inertia
+## MiniCad 8 · v0.69j-vertical-response
 
-Çevrimdışı doğrulama modülünde tam modal çözüm gerektirmeyen LDLᵀ sayımı, yaklaşık özuzay sapma payı ve bloklu istasyon hesabı eklendi. Altı modelde 12 kesim ve 6.912 uç bileşeni karşılaştırması geçti. 134 sentetik sayım ve 54 açı testi geçti. İlk denemede yuvarlama asimetrisi reddedildi. Ölçekli simetri toleransıyla test tekrarlandı.
+Çevrimdışı doğrulama modülü tutulan modların kuvvet ve moment genliği hatasını tam referans çözümü olmadan sınırlıyor. Eksik mod etkisi ayrıca ekleniyor. Kapsam MASTER düşey test spektrumu, %5 sönüm ve en fazla 3 saniye periyotla sınırlıdır.
 
-256 serbestlik ve 2048 satır örneğinde 32 satırlık bloklarla izlenen tepe tahsis 13,37 MB düzeyinden 2,84 MB düzeyine indi. Ölçüm Python tracemalloc ile girdi oluşturulduktan sonra yapıldı. Fiziksel iOS cihazı ölçülmedi.
+162 sentetik senaryoda 2.268 sınır kontrolü ve altı modelin iki kesiminde 6.912 bileşen karşılaştırması sayısal tolerans içinde geçti. Son kesimlerde 3.456 bileşenin 2.570 tanesinde tutulan modların hata sınırı %1 araştırma eşiğini karşıladı. Eksik modlar eklendiğinde yalnız R1’de 120 bileşen eşiği karşıladı. Diğer bileşenlerde gerçek hatanın %1’i aştığı sonucu çıkarılamaz.
 
-Tutulan modların yanıt farkı hâlâ tam referansla ölçülüyor. %1 araştırma eşiğini son kesimde yalnız R1’deki 120 bileşen karşıladı. Aktif uygulama review sürümünde korundu. Bağımsız eş model, standart teyidi ve kesin tasarım aktarımı açık geliştirme konularıdır. Tasarım kilidi korunuyor.
+Tam spektrum yalnız test karşılaştırmasında kullanıldı. Yoğun matrisler, yuvarlama güvencesi, fiziksel iOS, ideCAD eş modeli ve mevzuat teyidi açık. Aktif uygulama review sürümünde kaldı. Tasarım ve birleşim aktarımı kilitli.
