@@ -173,3 +173,9 @@ Canlı bütünleşik analiz ara hedefi korunuyor. CST sabit membran alanına yer
 
 ## v0.69j-vertical-wall-convergence — doğrulama adayı
 Bağımsız iki serbestlikli CST membran modeli, nu=0 dikdörtgen perde, üniform yayılı yük ve tepe traksiyonu için kapalı analitik çözümle karşılaştırılır. İki üçgenleme düzeni, dört ağ yoğunluğu (2/4/8/16), iki sabit traksiyon yaması, üç sabit fiziksel kesit, L2 gerilme hatası, deplasman ve taban tepkileri. Ham/afin aday yan yana; ağ yakınsaması analitik modelde ölçülür, gerçek W2 ağının doğrulanması sayılmaz. Komşu kenar sıçraması, MPC ve kabuk eğilme/kesme alanı açık; canlı UI ve tasarım kilitleri korunur. CI sonucu bekleniyor.
+
+## v0.69j-vertical-wall-convergence — analitik doğrulama başarılı
+49822796880 (87e303f7), 29/29 iş akışı başarılı. Alternatif üçgenleme 16→1024 üçgen: ham L2 4,1053→0,5089%, afin aday 2,2977→0,2796%; son kesit hatası 0,8578→0,3676% (aynı 1024 ağda ham→aday). İki sabit gerilme yaması geçti. Tam bina ağı doğrulanmış değil.
+
+## v0.69j-vertical-wall-interior-refine — doğrulama adayı
+W2-equal/centered/offset özgün gerçek referans paketlerinde, fiziksel sınır kenarlarını ve tüm mevcut MPC, düğüm, çubuk ve yayları değiştirmeden iç ortak kenar ortası ve üçgen merkeziyle yerel kabuk inceltmesi. Yeni düğümün enerjisiz delme dönmesi için ayrı gauge; sınır kenar kimliği ve alan korunumu. Gerçek JS CST/DKMT operatörleri, bağımsız montaj, başlangıç rijitlik/yük eşliği, global yük bileşkesi, G/Q/G+Q yeniden çözümü, aynı kotlarda ham/afin perde kesitleri ve kenar sıçraması. Bu yalnız iç ağ hassasiyetidir, sınır ağı yakınsaması veya tasarım doğrulaması değildir. Yeni CI bekleniyor; canlı UI korunuyor.

@@ -3,3 +3,5 @@ common-results.json
 __pycache__/
 
 wall-convergence.json
+
+refined-wall.json
