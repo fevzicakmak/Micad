@@ -232,3 +232,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-perimeter
 - İç dikdörtgen çevre analitik testi geçti, gerçek model CI doğrulanmadı. Ayrık temas tepkileri sürekli basınç integrali değildir. Kaynak yükleri, çubuk/MPC katkıları, fiziksel serbest cisim dengesi, kolon ve normatif zımbalama çevresi/kenar/köşe halleri açık; RC aktarımı kapalı.
+
+
+## v0.69j-live-punching-equilibrium
+- Kaynak yükü ve ayrık düğüm etkileriyle karma çevre denge tanısı eklendi. Yapay dengeli örnek geçti; fiziksel kolon bağlantısı ve gerçek proje dengesi henüz doğrulanmadı. Net kısıt tepkisi tekil kolon kuvveti değildir; sürekli zemin basıncı, ağ yakınsaması, kritik çevre geometrisi ve normatif dayanım açık. CI bekliyor.
