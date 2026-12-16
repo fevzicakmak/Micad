@@ -27,9 +27,13 @@ jobs:
       - working-directory: v69j-vertical-shell-gravity
         run: |
           python -B energy_test.py
+          python -B common_test.py
           python -B verify.py results.json
+          python -B common.py results.json common-results.json
       - uses: actions/upload-artifact@v4
         with:
           name: signed-shell-gravity-diagnostic
-          path: v69j-vertical-shell-gravity/results.json
+          path: |
+            v69j-vertical-shell-gravity/results.json
+            v69j-vertical-shell-gravity/common-results.json
           if-no-files-found: error

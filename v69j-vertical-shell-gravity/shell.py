@@ -96,6 +96,7 @@ def recover(part,op,u):
     # No nodal applied load is subtracted from section stress resultants.
     return dict(id=part['id'],parent=part.get('parent',part['id']),element=part['element'],
                 dofs=part['dofs'],axes=op['axes'],order=ORDER,units=UNITS,
+                verticesM=a['xyz'].tolist(),areaM2=float(a['area']),
                 stations=[dict(at=i+1,xyzM=(g@a['xyz']).tolist(),
                     values=np.r_[N,M[i],Q[i]].tolist()) for i,g in enumerate(GAUSS)],
                 internalNodal=f.tolist(),energy=energy,energyError=energy_error,
