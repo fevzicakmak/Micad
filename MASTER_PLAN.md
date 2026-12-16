@@ -277,3 +277,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-perimeter
 - [ ] İç dikdörtgen kabuk çevresi, dışa normal integral, ağ kapsamı ve ayrık radye düğüm tepkisi denetimi adayı eklendi. İki üçgenli analitik test geçti; bina/NumPy/Chromium CI açık. Sırada kaynak yükleri ve fiziksel bağlantı/kolon katkıları, çevre serbest cisim dengesi, sonra normatif zımbalama; kenar/köşe/boşluk kapsamı ve tasarım kilitli.
+
+
+## v0.69j-live-punching-equilibrium
+- [ ] Kaynak yüzey yükü, kırpılmış alan ve ağırlık merkezi, ayrık net çubuk/MPC/yay/nokta etkileri ile karma çevre denge artığı adayı eklendi. Üretilmiş analitik örnek geçti, gerçek kolon/döşeme ve radye CI açık. Sırada fiziksel kolon bağlantısı aidiyeti ve iç kolon çevresi geometrisi, ağ yakınsaması ve serbest cisim doğrulaması. Kesin zımbalama/RC aktarımı kilitli.
