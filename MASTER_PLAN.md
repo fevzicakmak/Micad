@@ -265,3 +265,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-mpc-inspector
 - [ ] Aday salt okunur, isteğe bağlı MPC inceleme ekranı ve özgün satır/tür/global bileşke denetimi eklendi. İzole iki düğümlü moment deneyi geçti; gerçek W2 ve Chromium CI açık. Aktif ana uygulama değişmedi. Sırada açık temaslı temel durumları, fiziksel bağlantı serbest cisim dengesi, kabuk kesit ve zımbalama; tasarım kilitleri korunur.
+
+
+## v0.69j-live-foundation-uplift
+- [ ] Özgün yay kayıt denetimi, ayrılma ve kısmi temas nokta incelemesi eklendi. Üç yaylı analitik test geçti; R1 eksantrik Q ve bağımsız KKT/Chromium regresyonları bekliyor. Ardından kabuk kesit/zımbalama, gerçek temas sınırı ve fiziksel cihaz doğrulaması. Tasarım kilitleri korunur.
