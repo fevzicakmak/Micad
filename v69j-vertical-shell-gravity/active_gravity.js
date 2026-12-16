@@ -925,6 +925,43 @@ const activeGravity69j=(()=>{
    stressMPa:stress,ratio,axialCapacityExceeded:ratio>1,gamma:1,
    designAllowed:false,codeCompliance:null,normativeCombinationVerified:false,seismicVerified:false,reinforcementDesignAllowed:false,punchingTransferAllowed:false};
  }
+ // TS500 Eq.8.24 and Fig.8.3: external plate-face moment sums and
+ // axial force difference, NOT raw frame moments or net punching shear.
+ function eccentricPunchingDesign(candidate,common,parts,byNode,input){
+  need(input?.scope==='EXTERNAL_TS500_ECCENTRIC_INPUT'&&input.confirm===true&&input.noSeismicDesignClaim===true&&
+   input.momentConvention==='FIG_8_3_PLATE_FACE_SUM_MAGNITUDES'&&vector(input.plateMomentSumsKNm,2)&&
+   input.plateMomentSumsKNm.every(v=>v>=0&&v<=1000000)&&Number.isFinite(input.axialDifferenceKN)&&input.axialDifferenceKN>0&&input.axialDifferenceKN<=100000,
+   'TS500 Şekil 8.3 harici moment toplamları ve eksenel kuvvet farkı gerekli');
+  // Same geometry validation and externally supplied net gravity pressure.
+  const a=conditionalPunchingDesign(candidate,common,parts,byNode,{...input,scope:'EXTERNAL_UNIFORM_AXIAL_DESIGN_INPUT',axialOnly:true});
+  const [bx,by]=candidate.widthsM.map(v=>v+a.dM);
+  const [ex,ey]=input.plateMomentSumsKNm.map(v=>.4*v/input.axialDifferenceKN);
+  const gamma=1/(1+1.5*(ex+ey)/Math.sqrt(bx*by)),Vpr=a.VprKN*gamma;
+  need(Number.isFinite(gamma)&&gamma>=.01&&gamma<=1,'Dışmerkezlik katsayısı laboratuvar sınırı');
+  const legacy=rc57ePunch({cx:candidate.widthsM[0]*1000,cy:candidate.widthsM[1]*1000,h:a.hM*1000,d:a.dM*1000,N:input.NkN,q:input.qKPa,fctd:input.fctdMPa,gamma,position:'inner'});
+  need(Math.abs(Vpr-legacy.Vpr)<=1e-9*Math.max(1,Vpr),'Dışmerkezli dayanım birim denetimi');
+  const {axialCapacityExceeded,...base}=a;
+  return {...base,scope:'TS500_CONDITIONAL_EXTERNAL_ECCENTRIC_INTERIOR_CHECK',gamma,exM:ex,eyM:ey,criticalWidthsM:[bx,by],
+   axialDifferenceKN:input.axialDifferenceKN,plateMomentSumsKNm:input.plateMomentSumsKNm.slice(),VprKN:Vpr,
+   ratio:a.VpdKN/Vpr,eccentricCapacityExceeded:a.VpdKN>Vpr,codeCompliance:null};
+ }
+ // TBDY 7.11.8-9, Eq.7.28 only: partition externally obtained
+ // simultaneous design moments (D effects already included by engineer).
+ // No J assumption or stress envelope until separately verified.
+ function seismicMomentPartition(input){
+  need(input?.scope==='EXTERNAL_TBDY7118_MOMENT_INPUT'&&input.confirm===true&&
+   typeof input.source==='string'&&input.source.trim()&&input.source.length<=500&&
+   input.DAlreadyIncluded===true&&input.simultaneousSignedMoments===true&&
+   input.section==='INTERIOR_RECTANGULAR'&&vector(input.criticalWidthsM,2)&&input.criticalWidthsM.every(v=>v>0&&v<=5)&&
+   vector(input.momentsKNm,2)&&input.momentsKNm.every(v=>Math.abs(v)<=1000000),'TBDY harici eşzamanlı moment ve D kapsamı');
+  const [bx,by]=input.criticalWidthsM;
+  // Moments about x vary along y, and moments about y along x.
+  const gammaF=[1/(1+2/3*Math.sqrt(by/bx)),1/(1+2/3*Math.sqrt(bx/by))],gammaV=gammaF.map(v=>1-v);
+  const flexure=input.momentsKNm.map((v,i)=>v*gammaF[i]),shear=input.momentsKNm.map((v,i)=>v*gammaV[i]);
+  need(flexure.every((v,i)=>Math.abs(v+shear[i]-input.momentsKNm[i])<=1e-12*Math.max(1,Math.abs(input.momentsKNm[i]))),'Moment paylaşımı dengesi');
+  return {scope:'TBDY7119_EXTERNAL_MOMENT_PARTITION_DIAGNOSTIC',source:input.source,order:['Mx','My'],gammaF,gammaV,flexureKNm:flexure,shearKNm:shear,
+   designAllowed:false,stressDistributionVerified:false,normativeCombinationVerified:false,seismicVerified:false,punchingTransferAllowed:false};
+ }
  function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
   const ids=new Set(selected.parts.flatMap(p=>p.nodeIds)),byDof=new Map([...ids].map(id=>[byNode.get(id).dofs[2],byNode.get(id)]));
@@ -1503,7 +1540,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
