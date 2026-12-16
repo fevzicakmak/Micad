@@ -284,6 +284,63 @@ def main(out):
           return a.rank===1&&a.shownRows===1&&Math.abs(a.rows[0].resultant[5]-8)<1e-10&&
             a.maxGlobalResultantResidual<1e-10&&rejected;
         }""")
+        # Closed-form rigid line with 3 zero-gap springs, x=-1,0,+1 m.
+        # F=100 kN, e=0 or ±0.8 m. At e=1 only one spring remains:
+        # rotation is unrestrained and the tangent must be rejected.
+        assert page.evaluate("""()=>{
+          const a={dofCount:3,upper:[],constraints:[{rhs:0,terms:[{dof:1,coef:1},{dof:2,coef:-2},{dof:3,coef:1}]}]};
+          const springs=[1,2,3].map(dof=>({dof,k:1000,area:1,element:'raft'})),inv={contactInventory:springs,dofCount:3};
+          const run=F=>{const s=contact61rSolve(a,F,springs),r={...s,open:s.openNodeCount,
+            contactActiveDofs:s.contacts.filter(c=>c.state==='COMPRESSION').map(c=>c.dof)};
+            return {r,audit:activeGravity69j.contactAudit(r,inv)}};
+          const full=run([-50,0,-50]),partial=run([-10,0,-90]),reverse=run([-90,0,-10]);
+          const check=(x,expected)=>x.r.contacts.every((c,i)=>Math.abs(c.reactionKN-expected[i])<1e-8);
+          const reject=f=>{try{f();return false}catch{return true}};
+          const bad=structuredClone(partial.r);bad.contacts[0].reactionKN=1;
+          const mask=structuredClone(partial.r);mask.contactActiveDofs=[1,2,3];
+          const k=structuredClone(partial.r);k.contacts[1].k=2000;
+          return check(full,[100/3,100/3,100/3])&&check(partial,[0,20,80])&&check(reverse,[80,20,0])&&
+            partial.audit.openCount===1&&Math.abs(partial.audit.groups[0].maxGapM-.04)<1e-10&&
+            partial.r.energyError<1e-8&&reject(()=>activeGravity69j.contactAudit(bad,inv))&&
+            reject(()=>activeGravity69j.contactAudit(mask,inv))&&reject(()=>activeGravity69j.contactAudit(k,inv))&&
+            reject(()=>contact61rSolve(a,[0,0,-100],springs));
+        }""")
+        # Editable active R1 geometry, deliberately extreme asymmetric Q on
+        # opposite perimeter beams. Not a code load combination or real project.
+        uplift_reports=[]
+        for side in (0,2):
+            capture=CAPTURE.replace(' const a=staticGravityAssembly69j.assemble(input);',
+                """ const beams=input.static.elements.filter(e=>input.classes[e.key]==='beam');
+                for(const e of input.static.elements)e.q=0;
+                beams["""+str(side)+"""].q=300;
+                const a=staticGravityAssembly69j.assemble(input);""")
+            p=json.loads(page.evaluate(capture,'R1'))
+            cases_u=[dict(id='GRAVITY',G=1.,Q=0.),dict(id='ECCENTRIC',G=1.,Q=1.)]
+            batch_u=page.evaluate("([i,c])=>activeGravity69j.solveCases(i,c)",[p['input'],cases_u])
+            assert batch_u['results'][0]['open']==0
+            assert batch_u['results'][1]['open']>0
+            for c,a in zip(cases_u,batch_u['results']):
+                delta=compare(a,reference(p,c['G'],c['Q']))
+                inv=batch_u['meshInventory']
+                assert {x['dof'] for x in inv['contactInventory']}=={x['dof'] for x in p['r']['vertical']}
+                for spring,contact in zip(sorted(p['r']['vertical'],key=lambda s:s['dof']),
+                                          sorted(a['contacts'],key=lambda s:s['dof'])):
+                    assert spring['dof']==contact['dof']
+                    uz=a['displacements'][spring['dof']-1]
+                    np.testing.assert_allclose(contact['reactionKN'],spring['k']*max(0,-uz),atol=1e-8)
+                    if uz>=0: assert contact['reactionKN']==0 and contact['pressureKPa']==0
+                owner=next(x['element'] for x in inv['parts'] if x['cls']=='raft')
+                v=page.evaluate("([d,c,e])=>activeGravity69j.inspectResult(d,c,e)",[batch_u,c['id'],owner])
+                assert v['foundation'] is not None,v['foundationBlockedReason']
+                uplift=v['foundation']['uplift']
+                assert uplift['openCount']==a['open']
+                assert uplift['maxGapM']==max(0,max(a['displacements'][x['dof']-1] for x in a['contacts']))
+                uplift_reports.append(dict(side=side,caseId=c['id'],open=a['open'],
+                    maxGapM=uplift['maxGapM'],maxDisplacementDelta=delta))
+            assert page.evaluate("""d=>{
+              const b=structuredClone(d);b.results[1].contactActiveDofs=[];
+              try{activeGravity69j.inspectResult(b,'ECCENTRIC');return false}catch{return true}
+            }""",batch_u)
         # Active wall-profile regression, separate from unmodified dynamic assembly.
         for name in ('W2','W2-centered','W2-offset'):
             p=json.loads(page.evaluate(CAPTURE,name))
@@ -524,7 +581,7 @@ def main(out):
         expect(fp).to_be_visible(timeout=30000)
         expect(fp.get_by_label('Radye sonuç planı')).to_be_visible()
         expect(inspector.get_by_label('Ortak kabuk ekseni sonuçları').get_by_label('Ortak kabuk Gauss planı')).to_be_visible()
-        for result_type in ('settlement','state','shell','pressure'):
+        for result_type in ('settlement','gap','state','shell','pressure'):
             fp.get_by_label('Radye sonuç türü').select_option(result_type)
         expect(fp).to_contain_text('Sürekli basınç alanı')
         inspector.get_by_label('İnceleme elemanı').select_option(single['meshInventory']['parts'][0]['element'])
@@ -639,6 +696,6 @@ def main(out):
         }""",p['input'])
         assert 'error' in bad and 'blob' not in bad
         browser.close()
-    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports,inspectionReports=inspection_reports,sectionReports=section_reports,memberReports=member_reports,nodalReports=nodal_reports,globalReports=global_reports,foundationReports=foundation_reports,commonShellReports=common_shell_reports,wallStabilityReports=wall_stability_reports),allow_nan=False))
+    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports,inspectionReports=inspection_reports,sectionReports=section_reports,memberReports=member_reports,nodalReports=nodal_reports,globalReports=global_reports,foundationReports=foundation_reports,commonShellReports=common_shell_reports,wallStabilityReports=wall_stability_reports,upliftReports=uplift_reports),allow_nan=False))
     (HERE/'active-gravity-candidate.html').write_text(html[:html.rfind('</html>')]+'<script>liveGravity69j.mount(document.body);activeGravity69j.mount(document.body);</script></html>')
 if __name__=='__main__': main(sys.argv[1])
