@@ -1,7 +1,7 @@
 """Regression for node dictionary vs coordinate-array resultant and refinement topology."""
-import copy
+import copy,json
 import numpy as np
-from refine_wall import load_resultant,refine
+from refine_wall import load_resultant,refine,browser_parts,OP
 from shell import close
 
 nodes=[dict(id='B',element='W',dofs=list(range(7,13)),xyzM=[2.,0.,1.]),
@@ -28,3 +28,23 @@ assert refined['mesh']['nodes'][:4]==nodes
 for row in refined['mesh']['rows']:
     assert row['kind']=='refinement-drilling-gauge' and len(row['terms'])==1
 print('Refinement load-resultant mapping and preserved-boundary controls passed')
+
+payload=browser_parts(refined)
+assert len(payload)==8 and all(type(d) is int for p in payload for d in p['dofs'])
+assert json.loads(json.dumps(refined,allow_nan=False))==refined
+for value in (np.int64(1),1.5,True,float('nan'),1000):
+    bad=copy.deepcopy(refined); bad['parts'][0]['dofs'][0]=value
+    try: browser_parts(bad)
+    except ValueError: pass
+    else: raise AssertionError('Unexpected DOF type or range accepted')
+# Reproduce the exact Python-to-browser boundary on a small mesh.
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import os,shutil
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
+    page=browser.new_page()
+    received=page.evaluate("parts=>parts.map(p=>p.dofs)",payload)
+    assert received==[p['dofs'] for p in payload]
+    browser.close()
+print('Native JSON and actual browser transport regression passed')

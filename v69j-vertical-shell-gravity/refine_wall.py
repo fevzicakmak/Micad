@@ -72,7 +72,7 @@ def refine(packet,classes):
             n=normals[ids[0]]; close(abs(n@normals[ids[1]]),1.,'Noncoplanar wall edge')
             mid[(element,k)]=add(element,(xyz(k[0])+xyz(k[1]))/2,n,'edge')
     for p in walls:
-        ds=[tuple(d) for d in np.asarray(p['dofs']).reshape(3,6)]
+        ds=[tuple(d) for d in np.asarray(p['dofs']).reshape(3,6).tolist()]
         x=np.array([xyz(d) for d in ds]); n=normals[p['id']]
         center=add(p['element'],x.mean(axis=0),n,'center')
         perimeter=[]
@@ -86,7 +86,7 @@ def refine(packet,classes):
             cross=np.cross(coords[1]-coords[0],coords[2]-coords[0])
             require(cross@n>0,'Child orientation')
             area+=np.linalg.norm(cross)/2
-            new.append(dict(p,id=p['id']+'/r'+str(i),dofs=[d for a in tri for d in a],xyz=(coords*100).tolist()))
+            new.append(dict(p,id=p['id']+'/r'+str(i),dofs=[int(d) for a in tri for d in a],xyz=(coords*100).tolist()))
         close(area,np.linalg.norm(np.cross(x[1]-x[0],x[2]-x[0]))/2,'Parent area preservation')
     old_ids={p['id'] for p in walls}
     other=[p for p in parts if p['id'] not in old_ids]
@@ -98,10 +98,24 @@ def refine(packet,classes):
             k=(p['element'],edge(ds[i],ds[j])); new_edges[k]=new_edges.get(k,0)+1
     require(all(v<=2 for v in new_edges.values()),'Child nonmanifold edge')
     require({k for k,v in edges.items() if len(v)==1}=={k for k,v in new_edges.items() if v==1},'Boundary changed')
+    require(all(type(d) is int for p in new for d in p['dofs']),'Native integer child DOFs')
     require(m['nodes'][:len(packet['mesh']['nodes'])]==packet['mesh']['nodes'] and
             m['rows'][:len(packet['mesh']['rows'])]==packet['mesh']['rows'], 'Original node or constraint changed')
     return dict(mesh=m,parts=other+new),dict(newNodes=count,wallTriangles=len(new),
                 boundaryEdges=sum(len(v)==1 for v in edges.values()))
+
+def browser_parts(packet):
+    """Fail locally before Playwright on an invalid or non-JSON mesh payload."""
+    n=packet['mesh']['n']
+    parts=[p for p in packet['parts'] if p['kind']=='shell']
+    require(len({p['id'] for p in parts})==len(parts),'Duplicate shell ID')
+    for p in parts:
+        d=p['dofs']
+        require(len(d)==18 and len(set(d))==18 and
+                all(type(i) is int and 1<=i<=n for i in d),'Browser shell DOF schema')
+        x=np.asarray(p['xyz'],float)
+        require(x.shape==(3,3) and np.isfinite(x).all(),'Browser shell geometry')
+    return json.loads(json.dumps(parts,allow_nan=False))
 
 def assemble(r,packet,ops,src):
     m=packet['mesh']; n=m['n']; parts=packet['parts']
@@ -161,7 +175,7 @@ def main(out):
             require(len(levels)>=4,'Fixed cut coverage')
             steps=[]
             for packet in (base,refined):
-                ops={o['id']:o for o in json.loads(page.evaluate(OP,[p for p in packet['parts'] if p['kind']=='shell']))}
+                ops={o['id']:o for o in json.loads(page.evaluate(OP,browser_parts(packet)))}
                 system,F=assemble(r,packet,ops,src)
                 if packet is base:
                     old=remesh.operators(dict(r,n=base['mesh']['n'],rows=base['mesh']['rows'],upper=base['mesh']['upper']))
