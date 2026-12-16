@@ -321,3 +321,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-outer
 - [ ] Şekil 7.16 esinli sekizgen ofset geometrisi ve harici işaretli bileşkelerle dengeye uygun çizgisel gerilme adayı eklendi. İzole JS denge ve negatif testler geçti; CI ve normatif doğrulama açık. Sırada aday 2D/3D inceleme ve rapor paneli, gerçek FEM dış çevre ve uzanım optimizasyonu. Kesin RC aktarımı kapalı.
+
+
+## v0.69j-live-punching-visual-report
+- [ ] Harici yük durumuna bağlı ortak zımbalama aday raporu, worker ve gerçek koordinatlı 2D/3D ekran, JSON indirme eklendi. İzole hesap/kimlik testleri geçti; browser CI ve ana uygulama entegrasyonu açık. Sırada gerçek FEM ve dış çevreye aktarım doğrulaması, birikmiş CI regresyonlarının giderilmesi, sonra kesin RC raporuna geçiş. Tasarım kilitli.
