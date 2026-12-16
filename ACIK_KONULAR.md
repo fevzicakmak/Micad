@@ -244,3 +244,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-transfer
 - Özgün MPC satırlarından kolon-radye kuvvet ayrıştırması ve bağımsız uç karşılaştırması sentetik testte geçti. Gerçek R5 CI bekliyor. Ağ yakınsaması ve fiziksel serbest cisim dengesi doğrulanmadı; kolon bağlantı kapasitesi veya zımbalama tasarım kuvveti olarak kullanılamaz.
+
+
+## v0.69j-live-punching-convergence
+- Üç ağlı karşılaştırıcı sentetik testi geçti; gerçek R1 ağ çözümleri ve CI henüz doğrulanmadı. Mobil arayüz entegrasyonu açık. Kullanıcı toleransı tek başına fiziksel yakınsama kanıtı değildir; normatif zımbalama/RC aktarımı kapalı.
