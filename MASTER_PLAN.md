@@ -285,3 +285,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-column
 - [ ] Yatay radyede kaynak alan bağı eşleşmeli düşey kolon ve açık ofsetli otomatik iç çevre adayı eklendi. İzole geometri ve negatif testler geçti, gerçek model CI açık. Sırada gerçek kaynak kolon bağlarında kuvvet aidiyeti, fiziksel serbest cisim dengesi, ağ yakınsaması; ardından döşeme ve kenar/köşe kolonları ve normatif dayanım. Tasarım kilitli.
+
+
+## v0.69j-live-punching-transfer
+- [ ] Özgün beş alan bağı kuvvet aidiyeti, ortak merkezde etki-tepki ve çubuk uç dengesi adayı eklendi. Sentetik JS testi geçti; R5 gerçek geometrili regresyon/QR ve CI açık. Sırada sabit fiziksel çevrede çoklu ağ çözümü, kuvvet ve moment yakınsaması, çevre yük/bağlantı kapsamı; normatif zımbalama ve RC aktarımı kilitli.
