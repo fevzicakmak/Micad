@@ -443,6 +443,28 @@ def main(out):
             !calc({arrangement:{...p.arrangement,radialSpacingM:.21}}).checks.radial&&
             !calc({arrangement:{...p.arrangement,extensionM:1.99}}).checks.minimumExtension;
         }""")
+        # Independently verify generated distributed stem coordinates, clearance,
+        # count and straight steel mass. No hook/rail or anchorage quantities.
+        layout=page.evaluate("""()=>{
+          const p={scope:'EXTERNAL_DISTRIBUTED_PUNCHING_LAYOUT_INPUT',confirm:true,source:'Synthetic design input',geometrySourceVerified:true,geometrySource:'Independent rectangular geometry',externalDesignStressVerified:true,DAlreadyIncluded:true,type:'distributed-ties',columnWidthsM:[.4,.6],clearBoundsM:[-4,4,-4,4],obstacles:[],hM:.5,dM:.4,extensionM:2,coverTopM:.04,coverBottomM:.04,minimumClearM:.025,tauPDMPa:1.65,fctdMPa:1.2,fydMPa:365,diametersMM:[8,10,12,14,16],spacingsM:[.1,.15,.2]};
+          const a=activeGravity69j.distributedPunchingLayout(p),calc=x=>activeGravity69j.distributedPunchingLayout({...p,...x}),reject=f=>{try{f();return false}catch{return true}};
+          if(!reject(()=>calc({obstacles:[{id:'hole',boundsM:[1,1.2,1,1.2]}]}))||!reject(()=>calc({clearBoundsM:[-2,2,-2,2]}))||
+             calc({tauPDMPa:1.81}).status!=='CAPACITY_LIMIT_EXCEEDED'||calc({diametersMM:[8],spacingsM:[.2]}).status!=='NO_FEASIBLE_GEOMETRIC_CANDIDATE')throw Error('Layout scope gate');
+          return a;
+        }""")
+        from scipy.spatial.distance import pdist
+        xy=np.asarray([[p['xM'],p['yM']] for p in layout['positions']])
+        assert layout['diameterMM']==10 and len(xy)==layout['count']==980
+        assert len(np.unique(xy,axis=0))==len(xy)
+        np.testing.assert_allclose(np.min(pdist(xy)),layout['actualMinSpacingM'],atol=1e-10)
+        assert np.min(pdist(xy))>=.035
+        assert np.min(np.linalg.norm(np.maximum(np.abs(xy)-[.2,.3],0),axis=1))>=.03-1e-10
+        assert np.all(np.abs(xy)<=[2.2+1e-9,2.3+1e-9])
+        np.testing.assert_allclose(layout['outerBoundsM'],[-2.4,2.4,-2.5,2.5],atol=1e-10)
+        lengths=np.array([p['z1M']-p['z0M'] for p in layout['positions']])
+        np.testing.assert_allclose(layout['straightStemLengthM'],sum(lengths),atol=1e-9)
+        np.testing.assert_allclose(layout['straightStemMassKG'],sum(lengths)*np.pi*10**2/4*.00785,atol=1e-9)
+        assert not layout['physicalLayoutVerified'] and not layout['anchorageVerified'] and not layout['outerStressVerified']
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
