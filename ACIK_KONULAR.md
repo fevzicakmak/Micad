@@ -240,3 +240,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-column
 - Radye kolon adayında 5 özgün alan bağı ve açık ofsetli otomatik çevre geometri testi geçti. Gerçek bina CI ve fiziksel kuvvet/bağlantı doğrulaması açık. Kullanıcı ofseti normatif kritik çevre değildir. Döşeme/kenar/köşe/dönük kolon, ağ yakınsaması ve RC aktarımı doğrulanmadı.
+
+
+## v0.69j-live-punching-transfer
+- Özgün MPC satırlarından kolon-radye kuvvet ayrıştırması ve bağımsız uç karşılaştırması sentetik testte geçti. Gerçek R5 CI bekliyor. Ağ yakınsaması ve fiziksel serbest cisim dengesi doğrulanmadı; kolon bağlantı kapasitesi veya zımbalama tasarım kuvveti olarak kullanılamaz.
