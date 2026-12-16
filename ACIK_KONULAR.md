@@ -264,3 +264,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-reinforcement
 - Harici gerilme ile dört donatı seçeneğinin sayısal kontrolü mevcut. Gerçek yerleşim, ankraj, çakışma, donatı boyları/metrajı, dış çevre FEM gerilmesi ve CI doğrulanmadı. Tasarım aktarımı kapalı.
+
+
+## v0.69j-live-punching-layout
+- Düzenli konum ve düz gövde metrajı sentetik testi geçti. Gerçek imalat boyu, kanca/başlık, ankraj, donatı çakışması, dış çevre gerilmesi ve CI doğrulanmadı. Şerit/ray ve mobil gösterim henüz açık; RC aktarımı kapalı.
