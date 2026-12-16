@@ -220,3 +220,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-mpc-inspector
 - Aday inceleme worker'ı ve satır kuvvetleri ekranı eklendi; bağımsız QR/gerçek model/Chromium CI henüz teyit edilmedi. Tür bazlı bileşke fiziksel bağlantı kapasitesi değildir. Gerçek açık temas durumları, kabuk kesit/zımbalama, fiziksel cihaz ve standart doğrulaması açık.
+
+
+## v0.69j-live-foundation-uplift
+- İzole üç yaylı tam/kısmi temas testi geçti. Eksantrik R1 bina modeli CI sonucu henüz yok. Düğüm katkı alanı, geometrik temas sınırı değildir; sürekli basınç, geoteknik kapasite, zımbalama ve RC aktarımı doğrulanmadı.
