@@ -124,6 +124,12 @@ const activeGravity69j=(()=>{
    Math.abs(c.pressureKPa-c.reactionKN/c.area)<1e-8*Math.max(1,c.pressureKPa)&&c.state===(c.downM>0?'COMPRESSION':'OPEN')),'Temas tepki kaydı');
   for(const c of result.contacts)expectedContact[c.dof-1]=c.reactionKN;
   need(expectedContact.every((v,i)=>v===a.contact[i]),'Düğüm temas tepkisi');
+  need(vector(result.appliedLoadVector,inv.dofCount),'Global yük vektörü');
+  const ga=result.globalAudit;
+  need(ga?.scope==='GLOBAL_ORIGINAL_GEOMETRY_EQUILIBRIUM_DIAGNOSTIC'&&ga.designAllowed===false&&
+   ga.geotechnicalCapacityVerified===false&&ga.constraintIndividualForcesVerified===false,'Global denge kapsamı');
+  const globalChecked=liveGravity69j.globalBalance(inv.nodes,result.appliedLoadVector,a,result.contacts,ga.source);
+  need(center65a.canonical(ga)===center65a.canonical(globalChecked),'Global denge kayıt uyuşmazlığı');
   const mask=result.contactActiveDofs;
   need(Array.isArray(mask)&&mask.every((d,i)=>Number.isSafeInteger(d)&&d>=1&&d<=inv.dofCount&&(!i||mask[i-1]<d)),'Temas maskesi');
   need(Number.isFinite(result.assemblyResidual)&&result.assemblyResidual>=0&&result.assemblyResidual<1e-7&&
@@ -138,7 +144,7 @@ const activeGravity69j=(()=>{
    Number.isSafeInteger(inv.dofCount)&&inv.dofCount>0&&inv.dofCount<=30000&&Array.isArray(inv.parts),'Statik kaynak bütçesi girdisi');
   let frames=0,shells=0;
   for(const p of inv.parts){need(p.kind==='frame'||p.kind==='shell','Parça türü');if(p.kind==='frame')frames++;else shells++}
-  const valuesPerCase=10*inv.dofCount+17*frames+24*shells+8*contacts;
+  const valuesPerCase=11*inv.dofCount+17*frames+24*shells+8*contacts;
   const requestedNumericValues=count*valuesPerCase;
   need(Number.isSafeInteger(requestedNumericValues)&&requestedNumericValues<=budgetLimits.resultNumericValues,
    'Statik sonuç sayısal değer bütçesi; daha az yük durumu seçin');
@@ -353,7 +359,7 @@ const activeGravity69j=(()=>{
   const used=new Set([...edges.values()].flatMap(e=>[e.a,e.b]));
   const nodes=[...used].map(id=>{const n=byNode.get(id),u=n.dofs.slice(0,3).map(d=>r.displacements[d-1]);return {id,xyzM:n.xyzM,uM:u,selected:selectedNodes.has(id)}});
   return {scope:'STATIC_ELEMENT_INSPECTION_ONLY',modelHash:doc.modelHash,inputHash:doc.inputHash,cases,caseId:chosen.id,weights:r.weights,
-   elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,member,memberBlockedReason,nodalBalances:[...selectedNodes].map(id=>nodeBalance(r,byNode.get(id))),nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
+   elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,member,memberBlockedReason,globalAudit:r.globalAudit,nodalBalances:[...selectedNodes].map(id=>nodeBalance(r,byNode.get(id))),nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
  }
  function mountInspector(parent,getReceipt,getRequest){
   const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
@@ -370,11 +376,12 @@ const activeGravity69j=(()=>{
   const plot=el('div','',p);plot.setAttribute('aria-label','Kesit kuvvet diyagramı');
   const partSelect=field('Diyagram analitik parçası','select');
   const jointSelect=field('Düğüm denge noktası','select'),jointTable=el('div','',p);jointTable.style.cssText='overflow:auto';
+  const globalTable=el('div','',p);globalTable.style.cssText='overflow:auto';globalTable.setAttribute('aria-label','Global denge ve temel sonuçları');
   const pager=el('div','',p),prev=el('button','Önceki istasyonlar',pager),next=el('button','Sonraki istasyonlar',pager),pageLabel=el('span','',pager);
   let job=null,mode=null,data=null,pageIndex=0;
   prev.onclick=()=>{pageIndex--;renderTable()};next.onclick=()=>{pageIndex++;renderTable()};
   function stop(){if(job){clearTimeout(job.timer);job.worker.terminate();URL.revokeObjectURL(job.url);job=null}}
-  function clear(){stop();data=null;mode=null;p.hidden=true;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();jointSelect.replaceChildren();partSelect.replaceChildren();status.textContent='';caseSelect.replaceChildren();element.replaceChildren();component.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height)}
+  function clear(){stop();data=null;mode=null;p.hidden=true;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();globalTable.replaceChildren();jointSelect.replaceChildren();partSelect.replaceChildren();status.textContent='';caseSelect.replaceChildren();element.replaceChildren();component.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height)}
   function valid(){try{return mode&&receiptMatches(getReceipt(mode),getRequest(mode))}catch{return false}}
   function draw(){
    if(!data||!valid())return clear();
@@ -461,6 +468,22 @@ const activeGravity69j=(()=>{
    el('p','Maks. normalize düğüm artığı: '+fmt(Math.max(...n.relative))+' · Fiziksel birleşim tasarımı doğrulanmadı.',jointTable);
   }
   jointSelect.onchange=renderJoint;
+  function renderGlobal(){
+   globalTable.replaceChildren();if(!data||!valid())return;
+   const g=data.globalAudit;
+   el('h4','Bütün model · global kuvvet ve moment dengesi',globalTable);
+   el('p','Momentler özgün geometride global (0,0,0) noktasına göredir. Net kısıt kuvveti mesnet bazında ayrıştırılmadı.',globalTable);
+   const t=el('table','',globalTable);t.style.cssText='font-size:11px;border-collapse:collapse';
+   const row=xs=>{const tr=el('tr','',t);for(const x of xs){const td=el('td',String(x),tr);td.style.cssText='padding:4px;border-bottom:1px solid #cbd5e1;white-space:nowrap'}};
+   row(['Bileşke',...g.order.map((v,i)=>v+' '+g.units[i])]);
+   for(const [k,label] of [['applied','Dış yük'],['horizontal','Yatay yay'],['vertical','Düşey temas'],['constraint','Net kısıt'],['residual','Artık']])row([label,...g[k].map(fmt)]);
+   el('p','Normalize global artık: '+fmt(g.maxRelativeResidual)+' · Kaynak yük bileşke farkı: '+fmt(g.maxSourceRelativeResidual),globalTable);
+   for(const f of g.foundation){
+    el('p','Temel '+f.id+' · toplam tepki '+f.reactionKN.toFixed(3)+' kN · düğüm basıncı maks. '+f.peakNodalPressureKPa.toFixed(3)+' kPa · ağırlıklı alan '+f.areaM2.toFixed(3)+' m² · basınç alanı '+f.compressedAreaM2.toFixed(3)+' m² · açık düğüm '+f.openCount+'/'+f.nodeCount,globalTable);
+    if(f.centerOfPressureM)el('p','Tepki merkezi XYZ (m): '+f.centerOfPressureM.map(x=>x.toFixed(3)).join(' / '),globalTable);
+   }
+   el('p','Basınçlar düğüm katkı alanları üzerindedir; sürekli basınç haritası veya zemin taşıma gücü onayı değildir.',globalTable);
+  }
   function show(result){
    data=result;pageIndex=0;jointSelect.replaceChildren();for(const n of data.nodalBalances)jointSelect.add(new Option(n.nodeId,n.nodeId));partSelect.replaceChildren();partSelect.disabled=data.kind!=='frame';
    if(data.member)partSelect.add(new Option('Bütün fiziksel eleman','__member__'));
@@ -472,10 +495,10 @@ const activeGravity69j=(()=>{
    component.value=Number(previous)<data.parts[0].order.length?previous:'0';if(component.value==='')component.value='0';
    const maxUZ=data.nodes.filter(n=>n.selected).reduce((v,n)=>Math.max(v,Math.abs(n.uM[2])),0);
    status.textContent=data.parts.length+' analitik parça · seçili eleman max |Uz| '+(maxUZ*1000).toFixed(4)+' mm'+(data.contextOmitted?' · çizim sınırı nedeniyle yalnız seçili eleman':'')+(data.memberBlockedReason?' · '+data.memberBlockedReason:'');
-   draw();renderTable();drawDiagram();renderJoint();
+   draw();renderTable();drawDiagram();renderJoint();renderGlobal();
   }
   function load(which,caseId=null,elementId=null){
-   stop();data=null;mode=which;p.hidden=false;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();jointSelect.replaceChildren();partSelect.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);status.textContent='Sonuç inceleniyor…';
+   stop();data=null;mode=which;p.hidden=false;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();globalTable.replaceChildren();jointSelect.replaceChildren();partSelect.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);status.textContent='Sonuç inceleniyor…';
    let url=null;
    try{
     need(valid(),'Proje veya girdi değişti');
