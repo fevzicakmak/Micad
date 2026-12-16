@@ -358,6 +358,25 @@ def main(out):
             reject(()=>activeGravity69j.comparePunchingMeshes(mutate('triangles',100),tol))&&
             reject(()=>activeGravity69j.comparePunchingMeshes(mutate('applied',[0,0,-99,0,0,0]),tol));
         }""")
+        # Restricted axial TS500 check: external factored input, no FEM
+        # result promoted to design demand. Independent SI expected numbers.
+        assert page.evaluate("""()=>{
+          const nodes=new Map([['a',{xyzM:[-4,-4,0]}],['b',{xyzM:[4,-4,0]}],['c',{xyzM:[4,4,0]}],['d',{xyzM:[-4,4,0]}]]);
+          const common={scope:'COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC',axes:[[1,0,0],[0,1,0],[0,0,1]],originM:[0,0,0]};
+          const c={scope:'SOURCE_FINITE_AREA_COLUMN_GEOMETRY_CANDIDATE',element:'C1',designAllowed:false,widthsM:[.4,.6],centerUV:[0,0]};
+          const parts=[{nodeIds:['a','b','c'],shellThicknessM:.5},{nodeIds:['a','c','d'],shellThicknessM:.5}];
+          const input={scope:'EXTERNAL_UNIFORM_AXIAL_DESIGN_INPUT',confirm:true,source:'Synthetic independent design inputs',axialOnly:true,uniformOpposingDesignPressure:true,singleCriticalSection:true,noSeismicDesignClaim:true,dM:.4,NkN:1000,qKPa:200,fctdMPa:1.2};
+          const a=activeGravity69j.conditionalPunchingDesign(c,common,parts,nodes,input);
+          const close=(x,y)=>Math.abs(x-y)<1e-9,reject=f=>{try{f();return false}catch{return true}};
+          return close(a.perimeterM,3.6)&&close(a.areaM2,.8)&&close(a.opposingKN,160)&&close(a.VpdKN,840)&&close(a.VprKN,1728)&&close(a.stressMPa,840/1440)&&close(a.ratio,840/1728)&&
+            !a.designAllowed&&a.codeCompliance===null&&!a.punchingTransferAllowed&&!a.reinforcementDesignAllowed&&
+            activeGravity69j.conditionalPunchingDesign(c,common,parts,nodes,{...input,NkN:3000}).axialCapacityExceeded&&
+            reject(()=>activeGravity69j.conditionalPunchingDesign(c,common,parts,nodes,{...input,axialOnly:false}))&&
+            reject(()=>activeGravity69j.conditionalPunchingDesign(c,common,parts,nodes,{...input,dM:.6}))&&
+            reject(()=>activeGravity69j.conditionalPunchingDesign(c,common,parts,nodes,{...input,NkN:100}))&&
+            reject(()=>activeGravity69j.conditionalPunchingDesign({...c,centerUV:[3,0]},common,parts,nodes,input))&&
+            reject(()=>activeGravity69j.conditionalPunchingDesign(c,common,[parts[0],{...parts[1],shellThicknessM:.6}],nodes,input));
+        }""")
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
@@ -832,6 +851,10 @@ def main(out):
             np.testing.assert_allclose(t['raftAction'],raft_action,atol=1e-6,rtol=1e-7)
             np.testing.assert_allclose(t['columnAtProjection'],-raft_action,atol=1e-6,rtol=1e-7)
             assert not t['punchingTransferAllowed']
+        raw_shells={x['id']:x for x in p['parts'] if x['kind']=='shell'}
+        for part in inv['parts']:
+            if part['kind']=='shell':
+                assert part['shellThicknessM']==raw_shells[part['id']]['tCm']/100
         raw_columns={x['id']:x for x in p['parts'] if x['kind']=='frame'}
         for part in inv['parts']:
             if part['cls']=='column':
