@@ -1,0 +1,54 @@
+/* Active project gravity diagnostic, shares the validated assembly path.
+   Existing explicit static/material/spring/vertical profile inputs are retained.
+   No production design approval, no silent defaults. */
+const activeGravity69j=(()=>{
+ const need=(ok,msg)=>{if(!ok)throw Error(msg)};
+ const hash=()=>hash65a(center65a.canonical(M));
+ const inputHash=input=>hash65a(center65a.canonical(input));
+ function solve(input,g,q){
+  need([g,q].every(Number.isFinite)&&g>0&&g<=10&&Math.abs(q)<=10,'G/Q katsayı sınırı');
+  const before=hash(),a=verticalIntegration69j.assemble(input);
+  need(a.modelHash===before&&a.inputHash===inputHash(input),'Proje/girdi kimliği');
+  const p=verticalIntegration69j.prepare(a.r,a.raw,a.source);
+  const result=liveGravity69j.prepared(a.r,a.source,p,g,q);
+  need(hash()===before,'Proje değişti');
+  return {...result,modelHash:before,inputHash:inputHash(input),
+   scope:'ACTIVE_PROJECT_STATIC_DIAGNOSTIC',designAllowed:false,
+   normVerified:false,combinationTransferAllowed:false};
+ }
+ function current(last,input,g,q){
+  return !!last&&last.modelHash===hash()&&last.inputHash===inputHash(input)&&last.weights.G===g&&last.weights.Q===q;
+ }
+ function mount(parent){
+  const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
+  const p=el('section');p.id='active-gravity-69j';p.style.cssText='padding:12px;border:1px solid #9aa4ae;border-radius:10px;margin:12px';
+  el('h3','Aktif proje · canlı statik tanı',p);
+  el('p','Açık proje, belgeli G/Q, malzeme, temel yayları ve etkin rijitlik girdileri. Mevcut montaj şablonu DTS ve spektrum beyanı da ister; bu çözümde deprem yükü uygulanmaz. Tasarım kilitli.',p);
+  const ta=el('textarea','',p);ta.rows=12;ta.style.width='100%';ta.setAttribute('aria-label','Aktif proje analiz girdileri');
+  const reset=el('button','Aktif proje girdi şablonu',p);
+  const inputs=['G','Q'].map(k=>{const l=el('label',k+' katsayısı ',p),i=el('input','',l);i.type='number';i.step='any';i.value=1;i.setAttribute('aria-label','Aktif '+k+' katsayısı');return i});
+  const b=el('button','Aktif projeyi statik çöz',p),dl=el('button','Aktif statik tanı JSON indir',p),out=el('pre','',p);
+  out.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';out.setAttribute('role','status');
+  let last=null;
+  const clear=()=>{last=null;dl.disabled=true;out.textContent='Girdi veya proje değişti; sonuç yok.'};
+  const args=()=>{need(inputs.every(e=>e.value.trim()),'Katsayı gerekli');return [JSON.parse(ta.value),...inputs.map(e=>Number(e.value))]};
+  clear();ta.oninput=clear;for(const i of inputs)i.oninput=clear;
+  reset.onclick=()=>{clear();try{ta.value=JSON.stringify(verticalIntegration69j.template(),null,2)}catch(e){out.textContent='RED: '+e.message}};
+  b.onclick=()=>{clear();try{
+    last=solve(...args());
+    out.textContent=JSON.stringify({model:last.model,modelHash:last.modelHash,weights:last.weights,
+      frames:last.frames.length,shells:last.shells.length,maxAbsUZM:last.displacements.filter((_,i)=>i%6===2).reduce((m,x)=>Math.max(m,Math.abs(x)),0),
+      open:last.open,equilibriumError:last.equilibriumError,designAllowed:false},null,2);
+    dl.disabled=false;
+   }catch(e){clear();out.textContent='RED: '+e.message}};
+  dl.onclick=()=>{try{
+    need(current(last,...args()),'Proje veya girdi değişti');
+    const url=URL.createObjectURL(new Blob([JSON.stringify(last)],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download='active-gravity-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+   }catch(e){clear();out.textContent='RED: '+e.message}};
+  // External model edits invalidate the display as well as the export.
+  const timer=setInterval(()=>{if(!p.isConnected){clearInterval(timer);return}if(last){try{if(!current(last,...args()))clear()}catch{clear()}}},500);
+  return p;
+ }
+ return {solve,current,mount};
+})();

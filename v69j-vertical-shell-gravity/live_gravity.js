@@ -7,7 +7,12 @@ const liveGravity69j=(()=>{
  function run(r,raw,source,g,q){
   need([g,q].every(Number.isFinite)&&g>0&&g<=10&&Math.abs(q)<=10,'G/Q katsayı sınırı');
   need(['realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed'].every(k=>r[k]===false),'Yalnız kilitli referans model');
-  const a=response69i.prepare(r,raw,source),{m,els}=a;
+  return prepared(r,source,response69i.prepare(r,raw,source),g,q);
+ }
+ function prepared(r,source,a,g,q){
+  need([g,q].every(Number.isFinite)&&g>0&&g<=10&&Math.abs(q)<=10,'G/Q katsayı sınırı');
+  const {m,els}=a;
+  need(['realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed'].every(k=>r[k]===false&&m[k]===false),'Kilitli ağ gerekli');
   const ledger=sections68tc.ledger({...r,n:m.n},els,{...source,G:m.F.G,Q:m.F.Q});
   const F=add(scale(ledger.G,g),scale(ledger.Q,q));
   const sol=contact61rSolve({dofCount:m.n,upper:m.upper,constraints:m.rows},F,r.vertical);
@@ -69,5 +74,5 @@ const liveGravity69j=(()=>{
    const a=document.createElement('a');a.href=url;a.download='live-gravity-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};
   return p;
  }
- return {run,mount};
+ return {run,prepared,mount};
 })();

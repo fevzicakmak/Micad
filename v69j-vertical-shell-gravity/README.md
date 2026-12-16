@@ -69,3 +69,9 @@ W2-equal/centered/offset özgün gerçek referans paketlerinde, fiziksel sınır
 
 ## v0.69j-live-reference-gravity — doğrulama adayı
 İlk canlı analiz ara hedefi için özgün JavaScript contact61rSolve, response69i.prepare ve sections68tc.ledger üzerinden G/Q ağırlıklı doğrudan tarayıcı çözümü, çubuk uçları ve CST/DKMT kabuk istasyonları eklenir. Altı model/dört durum mevcut bağımsız Python çözümüyle karşılaştırılır; kısıt tepkileri, temas kimliği, kuvvet ve montaj denetimi. Ayrı referans paneli ve JSON tanı çıktısı; hatalı girdide çıktı yok. Aktif HTML ve worker kaynak ofsetleri korunur, ayrı aday HTML CI artefaktı üretilir. Gerçek kullanıcı projesi, fiziksel cihaz ve normatif birleşim henüz açık. Perde ağ testi henüz tamamlanmadı; yeni CI bekleniyor.
+
+## v0.69j-live-reference-gravity / wall interior refine — regresyon başarılı
+53cbd5c5: 49843661612 ve 49843661706 başarılı. Canlı JS / Python 24 çözümde en büyük deplasman bileşeni farkı 1,957e-11; iç kuvvet ve temas kontrolleri geçti. W2 üç modelde 1836→2700 DOF; G+Q afin RMS kenar sıçraması 10,973→5,921; 9,783→5,219; 8,360→4,463 kN/m. İç ağ hassasiyeti, tam fiziksel denge veya normatif tasarım doğrulaması değildir. Kontrol sırasında 29/30 tamamlanmış başarılı, bir iş akışı sürüyordu.
+
+## v0.69j-live-active-gravity — doğrulama adayı
+Mevcut aktif proje verticalIntegration69j.assemble/prepare altyapısına doğrulanmış tarayıcı statik çözümü bağlandı. Açık G/Q, malzeme, temel ve etkin rijitlik beyanı; mevcut ortak montaj şablonu ayrıca DTS/spektrum ister (statik çözümde kullanılmaz). Üç düzenlenebilir geometri fikstüründe iki katsayı çifti, bağımsız Python KKT ve eleman sonuç karşılaştırması. Proje/girdi parmak izi, geçersizleşme, panel ve JSON indirme kilidi. Ayrı aday HTML oluşturulur, aktif uygulama/worker ofsetleri korunur. Yeni CI bekleniyor; gerçek kullanıcı projesi, fiziksel cihaz, genel ağ ve yönetmelik doğrulaması açık.

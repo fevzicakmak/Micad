@@ -31,6 +31,7 @@ jobs:
           python -B signed_gravity.py signed-gravity.json
           python -B signed_vectors.py signed-gravity.json signed-vectors.json
           python -B live_gravity_test.py signed-gravity.json live-gravity-results.json
+          python -B active_gravity_test.py active-gravity-results.json
       - uses: actions/upload-artifact@v4
         with:
           name: weighted-signed-gravity-diagnostic
@@ -39,4 +40,6 @@ jobs:
             v69j-vertical-shell-gravity/signed-vectors.json
             v69j-vertical-shell-gravity/live-gravity-results.json
             v69j-vertical-shell-gravity/live-gravity-candidate.html
+            v69j-vertical-shell-gravity/active-gravity-results.json
+            v69j-vertical-shell-gravity/active-gravity-candidate.html
           if-no-files-found: error

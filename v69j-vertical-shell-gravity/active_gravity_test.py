@@ -1,0 +1,82 @@
+"""Geometry-to-live-static test on isolated editable project fixtures.
+
+Compare a fresh independently assembled Python sparse KKT solution with
+browser displacements, frame ends, shell Gauss vectors and contact masks.
+"""
+import json,os,shutil,sys
+from pathlib import Path
+import numpy as np
+from playwright.sync_api import sync_playwright
+from signed_gravity import remesh,weighted_source
+from shell import recover
+from live_gravity_test import compare
+
+ROOT=Path(__file__).resolve().parents[1]; HERE=Path(__file__).resolve().parent
+CAPTURE="""id=>{
+ M=validateProject(reference68a.project(id));fi=0;
+ const input=verticalIntegration69j.template();
+ input.static=reference68a.inputs();input.classes={};
+ for(const e of input.static.elements){
+  const key=e.key.split(':').slice(2).join(':'),el=M.floors.flatMap(f=>f.e).find(v=>v.id===key);
+  if(!el)throw Error('Fixture key '+e.key);
+  input.classes[e.key]=({Kolon:'column',Kiriş:'beam',Döşeme:'slab',Perde:'wall',Temel:'raft'})[el.type];
+ }
+ Object.assign(input,{confirm:true,source:'Synthetic active gravity regression',dts:'1',SDS:1,SD1:.4,modeCount:10});
+ const a=verticalIntegration69j.assemble(input),p=verticalIntegration69j.prepare(a.r,a.raw,a.source);
+ const {n,nodes,rows,upper,F}=p.m;
+ const ops=p.els.filter(f=>f.kind==='shell').map(f=>{
+  const b=memTri(f.xyz,f.tCm,f.E,f.nu,f.effective.slice(0,2)),t=dkmtTri(f.xyz,f.tCm,f.E,f.nu,f.effective.slice(2));
+  return {id:f.id,area:b.areaM2,axes:b.axes,B:b.B,D:b.D,thickness:b.thicknessM,
+    bendingD:t.bendingD,curvatureB:t.curvatureBAtGauss,shearB:t.shearBAtGauss,shearS:t.shearS,
+    Kglobal:dkmtShellTri(f.xyz,f.tCm,f.E,f.nu,f.effective).Kglobal};
+ });
+ return JSON.stringify({r:a.r,input,source:a.source,mesh:{n,nodes,rows,upper,F},parts:p.els,ops},(_,x)=>ArrayBuffer.isView(x)?Array.from(x):x);
+}"""
+
+def reference(p,g,q):
+    m=p['mesh']; r=dict(p['r'],n=m['n'],nodes=m['nodes'],rows=m['rows'],upper=m['upper'])
+    src=dict(p['source'],G=m['F']['G'],Q=m['F']['Q'])
+    sys=remesh.operators(r); F=g*np.asarray(src['G'])+q*np.asarray(src['Q'])
+    a=remesh.solve(sys,F)
+    frames=remesh.recover(dict(r=r,raw=p['parts']),weighted_source(src,g,q),'G+Q',a['u'])
+    ops={o['id']:o for o in p['ops']}
+    shells=[recover(f,ops[f['id']],a['u'][np.asarray(f['dofs'])-1]) for f in p['parts'] if f['kind']=='shell']
+    return dict(displacements=a['u'].tolist(),constraintReactions=a['constraint'].tolist(),
+                contactActiveDofs=(np.flatnonzero((sys[2]>0)&(a['u']<0))+1).tolist(),
+                open=a['open'],frames=frames,shells=shells)
+
+def main(out):
+    engine=(ROOT/'v69j-vertical-review/index.html').read_text(); i=engine.rfind('</html>')
+    html=engine[:i]+'<script>'+ (HERE/'live_gravity.js').read_text()+'\n'+(HERE/'active_gravity.js').read_text()+'\n</script>'+engine[i:]
+    reports=[]
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
+        page=browser.new_page(viewport={'width':390,'height':844})
+        page.evaluate("()=>Object.defineProperty(window,'localStorage',{value:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}})")
+        page.set_content(html)
+        for name in ('R1','L1','R5'):
+            p=json.loads(page.evaluate(CAPTURE,name))
+            for g,q in ((1.,1.),(1.2,.8)):
+                a=page.evaluate("([i,g,q])=>activeGravity69j.solve(i,g,q)",[p['input'],g,q])
+                b=reference(p,g,q); delta=compare(a,b)
+                assert a['scope']=='ACTIVE_PROJECT_STATIC_DIAGNOSTIC'
+                assert page.evaluate("([a,i,g,q])=>activeGravity69j.current(a,i,g,q)",[a,p['input'],g,q])
+                assert not page.evaluate("([a,i,g,q])=>activeGravity69j.current(a,i,g,q+1)",[a,p['input'],g,q])
+                reports.append(dict(model=name,weights=[g,q],maxDisplacementDelta=delta))
+                print(name,g,q,'active geometry gravity delta',delta,flush=True)
+        page.evaluate("()=>activeGravity69j.mount(document.body)")
+        panel=page.locator('#active-gravity-69j')
+        panel.get_by_label('Aktif proje analiz girdileri').fill(json.dumps(p['input']))
+        panel.get_by_role('button',name='Aktif projeyi statik çöz').click()
+        assert not panel.locator('pre').inner_text().startswith('RED:')
+        dl=panel.get_by_role('button',name='Aktif statik tanı JSON indir')
+        assert dl.is_enabled()
+        panel.get_by_label('Aktif Q katsayısı').fill('0')
+        assert dl.is_disabled()
+        panel.get_by_label('Aktif proje analiz girdileri').fill('{}')
+        panel.get_by_role('button',name='Aktif projeyi statik çöz').click()
+        assert panel.locator('pre').inner_text().startswith('RED:') and dl.is_disabled()
+        browser.close()
+    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports),allow_nan=False))
+    (HERE/'active-gravity-candidate.html').write_text(html[:html.rfind('</html>')]+'<script>liveGravity69j.mount(document.body);activeGravity69j.mount(document.body);</script></html>')
+if __name__=='__main__': main(sys.argv[1])
