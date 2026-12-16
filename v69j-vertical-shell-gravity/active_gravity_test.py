@@ -397,6 +397,36 @@ def main(out):
             reject(()=>activeGravity69j.seismicMomentPartition({...si,DAlreadyIncluded:false}))&&
             reject(()=>activeGravity69j.seismicMomentPartition({...si,simultaneousSignedMoments:false}));
         }""")
+        # Published ideCAD Example 1: J polar strip convention, exact gamma
+        # rather than the rounded coefficients printed in the example.
+        stress=page.evaluate("""()=>{
+          const input={scope:'EXTERNAL_TBDY7118_STRESS_INPUT',confirm:true,source:'ideCAD published Example 1',fullInteriorPerimeterVerified:true,singleCriticalSection:true,uniformEffectiveDepth:true,noTorsionTransfer:true,netDesignShearVerified:true,JConvention:'RECTANGULAR_STRIP_POLAR_PLUS_SECOND_MOMENT',columnWidthsM:[1,.8],hM:.27,dM:.24,VdKN:683.13,fctdMPa:1.38042,DAlreadyIncluded:true,simultaneousSignedMoments:true,section:'INTERIOR_RECTANGULAR',momentsKNm:[546.65,143.53]};
+          const a=activeGravity69j.seismicPunchingStress(input),zero=activeGravity69j.seismicPunchingStress({...input,momentsKNm:[0,0]});
+          const rev=activeGravity69j.seismicPunchingStress({...input,VdKN:-input.VdKN,momentsKNm:input.momentsKNm.map(v=>-v)});
+          const swapped=activeGravity69j.seismicPunchingStress({...input,columnWidthsM:[.8,1],momentsKNm:[143.53,546.65]});
+          const reject=f=>{try{f();return false}catch{return true}};
+          if(Math.abs(zero.peakAbsStressKPa-a.uniformStressKPa)>1e-9||Math.abs(rev.peakAbsStressKPa-a.peakAbsStressKPa)>1e-9||Math.abs(swapped.peakAbsStressKPa-a.peakAbsStressKPa)>1e-9)throw Error('Stress symmetry');
+          if(!reject(()=>activeGravity69j.seismicPunchingStress({...input,DAlreadyIncluded:false}))||
+             !reject(()=>activeGravity69j.seismicPunchingStress({...input,dM:.28}))||
+             !reject(()=>activeGravity69j.seismicPunchingStress({...input,fullInteriorPerimeterVerified:false}))||
+             !reject(()=>activeGravity69j.seismicPunchingStress({...input,noTorsionTransfer:false})))throw Error('Scope gate');
+          return a;
+        }""")
+        np.testing.assert_allclose([stress['JxM4'],stress['JyM4']],[.2083328,.27101448],rtol=1e-6)
+        np.testing.assert_allclose(stress['shearAreaM2'],1.0944,atol=1e-10)
+        np.testing.assert_allclose(stress['peakAbsStressKPa'],1279.56,rtol=2e-4)
+        np.testing.assert_allclose(stress['integratedVerticalKN'],683.13,atol=1e-9)
+        assert not stress['physicalMomentEquilibriumVerified'] and not stress['punchingTransferAllowed']
+        # Independently integrate strip polar/parallel-axis contributions
+        # with two-dimensional Gauss quadrature, not the JS closed formula.
+        bx,by=stress['criticalWidthsM']; d=stress['dM']; J=np.zeros(2)
+        q,w=np.polynomial.legendre.leggauss(3)
+        for L,center,along_x in [(bx,-by/2,True),(bx,by/2,True),(by,-bx/2,False),(by,bx/2,False)]:
+            for i,t in enumerate(q):
+                for j,z in enumerate(q):
+                    own=(L*t/2)**2+(d*z/2)**2
+                    J+=w[i]*w[j]*L*d/4*np.array([center**2 if along_x else own,own if along_x else center**2])
+        np.testing.assert_allclose(J,[stress['JxM4'],stress['JyM4']],rtol=1e-10)
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
