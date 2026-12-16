@@ -5,19 +5,48 @@ const activeGravity69j=(()=>{
  const need=(ok,msg)=>{if(!ok)throw Error(msg)};
  const hash=()=>hash65a(center65a.canonical(M));
  const inputHash=input=>hash65a(center65a.canonical(input));
- function solve(input,g,q){
-  need([g,q].every(Number.isFinite)&&g>0&&g<=10&&Math.abs(q)<=10,'G/Q katsayı sınırı');
-  const before=hash(),a=verticalIntegration69j.assemble(input);
-  need(a.modelHash===before&&a.inputHash===inputHash(input),'Proje/girdi kimliği');
+ function validWeights(g,q){
+  return [g,q].every(Number.isFinite)&&g>0&&g<=10&&Math.abs(q)<=10;
+ }
+ function validateCases(cases){
+  need(Array.isArray(cases)&&cases.length>=1&&cases.length<=8,'1–8 açık yük durumu gerekli');
+  const ids=new Set();
+  return cases.map(c=>{
+   need(c&&typeof c.id==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(c.id)&&!ids.has(c.id),'Benzersiz yük durumu kimliği gerekli');
+   need(validWeights(c.G,c.Q),'G/Q katsayı sınırı');
+   ids.add(c.id);return {id:c.id,G:c.G,Q:c.Q};
+  });
+ }
+ function solveCases(input,cases){
+  const selected=validateCases(cases),before=hash(),ih=inputHash(input);
+  const a=verticalIntegration69j.assemble(input);
+  need(a.modelHash===before&&a.inputHash===ih,'Proje/girdi kimliği');
   const p=verticalIntegration69j.prepare(a.r,a.raw,a.source);
-  const result=liveGravity69j.prepared(a.r,a.source,p,g,q);
-  need(hash()===before,'Proje değişti');
-  return {...result,modelHash:before,inputHash:inputHash(input),
-   scope:'ACTIVE_PROJECT_STATIC_DIAGNOSTIC',designAllowed:false,
-   normVerified:false,combinationTransferAllowed:false};
+  const results=selected.map(c=>{
+   need(hash()===before&&inputHash(input)===ih,'Proje veya girdi değişti');
+   // Each case re-solves unilateral contact; no superposition or synthetic vector.
+   const result=liveGravity69j.prepared(a.r,a.source,p,c.G,c.Q);
+   need(hash()===before&&inputHash(input)===ih,'Proje veya girdi değişti');
+   return {...result,caseId:c.id,modelHash:before,inputHash:ih,
+    scope:'ACTIVE_PROJECT_STATIC_DIAGNOSTIC',designAllowed:false,
+    normVerified:false,combinationTransferAllowed:false};
+  });
+  return {scope:'ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC',modelHash:before,inputHash:ih,
+   cases:selected,results,designAllowed:false,realDesignAllowed:false,rcDesignAllowed:false,
+   dynamicDesignAllowed:false,normVerified:false,combinationTransferAllowed:false};
+ }
+ function solve(input,g,q){
+  need(validWeights(g,q),'G/Q katsayı sınırı');
+  const {caseId,...result}=solveCases(input,[{id:'single',G:g,Q:q}]).results[0];
+  return result;
  }
  function current(last,input,g,q){
   return !!last&&last.modelHash===hash()&&last.inputHash===inputHash(input)&&last.weights.G===g&&last.weights.Q===q;
+ }
+ function currentCases(last,input,cases){
+  try{return !!last&&last.scope==='ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC'&&
+   last.modelHash===hash()&&last.inputHash===inputHash(input)&&
+   inputHash(last.cases)===inputHash(validateCases(cases));}catch{return false}
  }
  function mount(parent){
   const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
@@ -50,5 +79,5 @@ const activeGravity69j=(()=>{
   const timer=setInterval(()=>{if(!p.isConnected){clearInterval(timer);return}if(last){try{if(!current(last,...args()))clear()}catch{clear()}}},500);
   return p;
  }
- return {solve,current,mount};
+ return {solve,current,solveCases,currentCases,mount};
 })();
