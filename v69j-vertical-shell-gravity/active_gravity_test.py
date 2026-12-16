@@ -14,15 +14,26 @@ from live_gravity_test import compare
 ROOT=Path(__file__).resolve().parents[1]; HERE=Path(__file__).resolve().parent
 CAPTURE="""id=>{
  M=validateProject(reference68a.project(id));fi=0;
- const input=verticalIntegration69j.template();
+ const input=staticGravityAssembly69j.template();
  input.static=reference68a.inputs();input.classes={};
  for(const e of input.static.elements){
   const key=e.key.split(':').slice(2).join(':'),el=M.floors.flatMap(f=>f.e).find(v=>v.id===key);
   if(!el)throw Error('Fixture key '+e.key);
   input.classes[e.key]=({Kolon:'column',Kiriş:'beam',Döşeme:'slab',Perde:'wall',Temel:'raft'})[el.type];
  }
- Object.assign(input,{confirm:true,source:'Synthetic active gravity regression',dts:'1',SDS:1,SD1:.4,modeCount:10});
- const a=verticalIntegration69j.assemble(input),p=verticalIntegration69j.prepare(a.r,a.raw,a.source);
+ Object.assign(input,{confirm:true,source:'Synthetic active gravity regression'});
+ if(['dts','SDS','SD1','modeCount'].some(k=>Object.hasOwn(input,k)))throw Error('Static template contains dynamic fields');
+ const a=staticGravityAssembly69j.assemble(input);
+ const dynamicInput={...input,dts:'1',SDS:1,SD1:.4,modeCount:10};
+ const legacy=verticalIntegration69j.assemble(dynamicInput);
+ const canonical=x=>center65a.canonical(x);
+ for(const k of ['r','raw','source','modelHash']){
+  if(canonical(a[k])!==canonical(legacy[k]))throw Error('Static/dynamic shared assembly drift: '+k);
+ }
+ let rejected=false;
+ try{verticalIntegration69j.assemble(input)}catch(e){rejected=true}
+ if(!rejected)throw Error('Dynamic assembly accepted missing spectrum');
+ const p=verticalIntegration69j.prepare(a.r,a.raw,a.source);
  const {n,nodes,rows,upper,F}=p.m;
  const ops=p.els.filter(f=>f.kind==='shell').map(f=>{
   const b=memTri(f.xyz,f.tCm,f.E,f.nu,f.effective.slice(0,2)),t=dkmtTri(f.xyz,f.tCm,f.E,f.nu,f.effective.slice(2));
@@ -59,7 +70,7 @@ def main(out):
             for g,q in ((1.,1.),(1.2,.8)):
                 a=page.evaluate("([i,g,q])=>activeGravity69j.solve(i,g,q)",[p['input'],g,q])
                 b=reference(p,g,q); delta=compare(a,b)
-                assert a['scope']=='ACTIVE_PROJECT_STATIC_DIAGNOSTIC'
+                assert a['scope']=='ACTIVE_PROJECT_STATIC_DIAGNOSTIC' and a['seismicInputsUsed'] is False
                 assert page.evaluate("([a,i,g,q])=>activeGravity69j.current(a,i,g,q)",[a,p['input'],g,q])
                 assert not page.evaluate("([a,i,g,q])=>activeGravity69j.current(a,i,g,q+1)",[a,p['input'],g,q])
                 reports.append(dict(model=name,weights=[g,q],maxDisplacementDelta=delta))
@@ -70,7 +81,7 @@ def main(out):
             p=json.loads(page.evaluate(CAPTURE,name))
             batch=page.evaluate("([i,c])=>activeGravity69j.solveCases(i,c)",[p['input'],cases])
             assert batch['designAllowed'] is False and batch['combinationTransferAllowed'] is False
-            assert batch['scope']=='ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC'
+            assert batch['scope']=='ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC' and batch['seismicInputsUsed'] is False
             assert [r['caseId'] for r in batch['results']]==[c['id'] for c in cases]
             for c,a in zip(cases,batch['results']):
                 assert a['modelHash']==batch['modelHash'] and a['inputHash']==batch['inputHash']
@@ -89,6 +100,10 @@ def main(out):
         p=json.loads(page.evaluate(CAPTURE,'R5'))
         page.evaluate("()=>activeGravity69j.mount(document.body)")
         panel=page.locator('#active-gravity-69j')
+        panel.get_by_role('button',name='Aktif proje girdi şablonu').click()
+        template=json.loads(panel.get_by_label('Aktif proje analiz girdileri').input_value())
+        assert not {'dts','SDS','SD1','modeCount'}.intersection(template)
+        assert template['static']['psi'] is None and template['confirm'] is False
         panel.get_by_label('Aktif proje analiz girdileri').fill(json.dumps(p['input']))
         panel.get_by_role('button',name='Aktif projeyi statik çöz').click()
         assert not panel.locator('pre').first.inner_text().startswith('RED:')
