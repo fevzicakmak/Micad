@@ -224,3 +224,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-foundation-uplift
 - İzole üç yaylı tam/kısmi temas testi geçti. Eksantrik R1 bina modeli CI sonucu henüz yok. Düğüm katkı alanı, geometrik temas sınırı değildir; sürekli basınç, geoteknik kapasite, zımbalama ve RC aktarımı doğrulanmadı.
+
+
+## v0.69j-live-shell-cut
+- Kabuk kesit integralinin izole analitik testi geçti. Gerçek model CI, afin geri kazanım fiziksel doğrulaması, serbest cisim dengesi, kapalı çevre ve zımbalama hesabı açık. Kesit kabuk katkısı tek başına tasarım talebi değildir.
