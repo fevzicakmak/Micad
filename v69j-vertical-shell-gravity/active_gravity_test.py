@@ -377,6 +377,26 @@ def main(out):
             reject(()=>activeGravity69j.conditionalPunchingDesign({...c,centerUV:[3,0]},common,parts,nodes,input))&&
             reject(()=>activeGravity69j.conditionalPunchingDesign(c,common,[parts[0],{...parts[1],shellThicknessM:.6}],nodes,input));
         }""")
+        # TS500 Eq.8.24 and TBDY Eq.7.28 are separate conditional paths.
+        assert page.evaluate("""()=>{
+          const nodes=new Map([['a',{xyzM:[-4,-4,0]}],['b',{xyzM:[4,-4,0]}],['c',{xyzM:[4,4,0]}],['d',{xyzM:[-4,4,0]}]]);
+          const common={scope:'COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC',axes:[[1,0,0],[0,1,0],[0,0,1]],originM:[0,0,0]};
+          const c={scope:'SOURCE_FINITE_AREA_COLUMN_GEOMETRY_CANDIDATE',element:'C1',designAllowed:false,widthsM:[.4,.6],centerUV:[0,0]};
+          const parts=[{nodeIds:['a','b','c'],shellThicknessM:.5},{nodeIds:['a','c','d'],shellThicknessM:.5}];
+          const input={scope:'EXTERNAL_TS500_ECCENTRIC_INPUT',confirm:true,source:'Synthetic independent design inputs',uniformOpposingDesignPressure:true,singleCriticalSection:true,noSeismicDesignClaim:true,dM:.4,NkN:1000,qKPa:200,fctdMPa:1.2,momentConvention:'FIG_8_3_PLATE_FACE_SUM_MAGNITUDES',plateMomentSumsKNm:[100,50],axialDifferenceKN:1000};
+          const a=activeGravity69j.eccentricPunchingDesign(c,common,parts,nodes,input),zero=activeGravity69j.eccentricPunchingDesign(c,common,parts,nodes,{...input,plateMomentSumsKNm:[0,0]});
+          const si={scope:'EXTERNAL_TBDY7118_MOMENT_INPUT',confirm:true,source:'External factored moment fixture',DAlreadyIncluded:true,simultaneousSignedMoments:true,section:'INTERIOR_RECTANGULAR',criticalWidthsM:[.8,1],momentsKNm:[100,-50]};
+          const b=activeGravity69j.seismicMomentPartition(si),square=activeGravity69j.seismicMomentPartition({...si,criticalWidthsM:[1,1]});
+          const close=(x,y)=>Math.abs(x-y)<1e-9,reject=f=>{try{f();return false}catch{return true}};
+          return close(a.exM,.04)&&close(a.eyM,.02)&&close(a.gamma,.9085762758050354)&&close(a.VprKN,1570.019804591101)&&close(a.VpdKN,840)&&zero.gamma===1&&
+            close(b.gammaF[0],.5729490168751578)&&close(b.gammaF[1],.626454630000087)&&close(b.shearKNm[0],42.705098312484225)&&close(b.shearKNm[1],-18.677268499995648)&&square.gammaF.every(x=>close(x,.6))&&
+            !a.designAllowed&&!b.designAllowed&&!b.stressDistributionVerified&&a.codeCompliance===null&&
+            reject(()=>activeGravity69j.eccentricPunchingDesign(c,common,parts,nodes,{...input,axialDifferenceKN:0}))&&
+            reject(()=>activeGravity69j.eccentricPunchingDesign(c,common,parts,nodes,{...input,plateMomentSumsKNm:[-100,50]}))&&
+            reject(()=>activeGravity69j.eccentricPunchingDesign(c,common,parts,nodes,{...input,noSeismicDesignClaim:false}))&&
+            reject(()=>activeGravity69j.seismicMomentPartition({...si,DAlreadyIncluded:false}))&&
+            reject(()=>activeGravity69j.seismicMomentPartition({...si,simultaneousSignedMoments:false}));
+        }""")
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
