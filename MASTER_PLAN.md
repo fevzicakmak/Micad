@@ -301,3 +301,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-eccentric
 - [ ] TS500 dışmerkezlik ve ayrı TBDY 7.28 moment paylaşımı harici girdiyle eklendi. İzole analitik örnek geçti; CI ve gerçek FEM yakınsaması açık. Sırada TBDY kritik kesit J/iki eksenli kayma gerilmesi, bağımsız örnek doğrulaması ve 7.11.10–12 donatı koşulları. Canlı tasarım aktarımı kilitli.
+
+
+## v0.69j-live-punching-stress
+- [ ] İç dikdörtgen kritik çevre J özellikleri ve iki eksenli gerilme adayı; yayımlanmış ideCAD örneğiyle izole JS farkı %0.0173. CI ve gerçek FEM açık. Sırada 7.11.10–13 donatı türü, kapasite üst sınırları, aralık/ankraj ve dış çevre doğrulaması. Gerçek tasarım aktarımı kilitli.
