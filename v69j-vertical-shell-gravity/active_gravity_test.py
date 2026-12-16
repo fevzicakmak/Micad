@@ -271,6 +271,19 @@ def main(out):
             reject(()=>audit(rows,[.1,.2,.1],r))&&reject(()=>audit(rows,u,[4,3,-6]))&&
             reject(()=>audit([row([[1,1],[1,2]])],u,r));
         }""")
+        # Two original node coordinates: opposite X forces separated by 2 m.
+        # Algebraic constraint rows need not individually represent physical joints.
+        assert page.evaluate("""()=>{
+          const rows=[{rhs:0,kind:'synthetic',source:'test',unit:'m',terms:[{dof:1,coef:1},{dof:7,coef:-1}]}];
+          const inv={constraintInventory:{rows,rowTerms:2,hash:hash65a(center65a.canonical(rows))},
+            nodes:[{id:'a',xyzM:[0,0,0],dofs:[1,2,3,4,5,6]},{id:'b',xyzM:[0,2,0],dofs:[7,8,9,10,11,12]}]};
+          const u=Array(12).fill(0),reaction=Array(12).fill(0);reaction[0]=4;reaction[6]=-4;
+          const r={displacements:u,constraintReactions:reaction,globalAudit:{constraint:[0,0,0,0,0,8]}};
+          const a=activeGravity69j.constraintInspection(r,inv,new Set(['a']));
+          let rejected=false;try{activeGravity69j.constraintInspection({...r,globalAudit:{constraint:[0,0,0,0,0,0]}},inv,new Set(['a']))}catch(e){rejected=true}
+          return a.rank===1&&a.shownRows===1&&Math.abs(a.rows[0].resultant[5]-8)<1e-10&&
+            a.maxGlobalResultantResidual<1e-10&&rejected;
+        }""")
         # Active wall-profile regression, separate from unmodified dynamic assembly.
         for name in ('W2','W2-centered','W2-offset'):
             p=json.loads(page.evaluate(CAPTURE,name))
