@@ -309,3 +309,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-reinforcement
 - [ ] Dört donatı türü için harici tasarım gerilmesiyle koşullu alan/kapasite ve beyan edilen aralık/uzanım/dış çevre kontrolleri eklendi. İzole JS örnekleri geçti. CI, gerçek FEM doğrulaması, otomatik yerleşim, ankraj, gerçek dış çevre gerilmesi, mobil panel ve kesin RC aktarımı açık. Sırada geometrik donatı yerleşim ve dış çevre hesap adayı.
+
+
+## v0.69j-live-punching-layout
+- [ ] Düzgün yayılı düşey donatı konumu, çap/aralık seçimi ve düz gövde metrajı adayı; dış çevre/geometrik engel kontrolü. İzole test geçti; CI, gerçek ankraj/çakışma, şerit/ray, dış gerilme ve mobil çizim açık. Sırada şerit/ray geometrisi ve görsel/rapor entegrasyonu. Kesin tasarım kilitli.
