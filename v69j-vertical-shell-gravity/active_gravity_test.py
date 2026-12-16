@@ -123,6 +123,51 @@ def check_constraint_rows(page,p,a):
                 maxCompatibility=audit['maxCompatibility'],maxRelativeResidual=audit['maxRelativeResidual'],
                 maxQRDelta=float(np.max(np.abs(mu*scales-y))))
 
+def check_shell_cuts(page,view):
+    """Independent affine fit in physical plane and 3-point line quadrature."""
+    common=view['shellCommon']
+    A=np.asarray(common['axes']); origin=np.asarray(common['originM'])
+    nodes={n['id']:np.asarray(n['xyzM']) for n in view['nodes']}
+    xyz=np.array([nodes[n] for p in view['parts'] for n in p['nodeIds']])
+    uv=(xyz-origin)@A[:2].T
+    result=[]
+    for d,axis in enumerate(('u','v')):
+        levels=np.sort(np.unique(np.round(uv[:,d],9)))
+        widths=np.diff(levels); i=int(np.argmax(widths))
+        offset=float((levels[i]+levels[i+1])/2)
+        a=page.evaluate("([v,axis,x])=>activeGravity69j.shellCut(v.shellCommon,v.parts,new Map(v.nodes.map(n=>[n.id,n])),axis,x)",[view,axis,offset])
+        assert a['designAllowed'] is False and a['physicalFreebodyVerified'] is False
+        F=np.zeros(3); M=np.zeros(3); length=0.; count=0
+        o=origin+A[d]*offset
+        for part in view['parts']:
+            pts=np.asarray([nodes[n] for n in part['nodeIds']])
+            h=(pts-origin)@A[d]-offset
+            hits=[pts[i]+h[i]/(h[i]-h[j])*(pts[j]-pts[i])
+                  for i,j in ((0,1),(1,2),(2,0)) if h[i]*h[j]<0]
+            if not hits: continue
+            assert len(hits)==2
+            P,Q=hits; L=np.linalg.norm(Q-P); length+=L; count+=1
+            stations=sorted((x for x in common['stations'] if x['partId']==part['id']),key=lambda x:x['at'])
+            gp=np.array([x['xyzM'] for x in stations]); xy=(gp-origin)@A[:2].T
+            coef=np.linalg.solve(np.c_[np.ones(3),xy],np.array([x['values'] for x in stations]))
+            for x,w in zip(*np.polynomial.legendre.leggauss(3)):
+                point=(P+Q)/2+x*(Q-P)/2
+                v=np.r_[1.,(point-origin)@A[:2].T]@coef
+                N=np.array([[v[0],v[2]],[v[2],v[1]]])
+                B=np.array([[v[3],v[5]],[v[5],v[4]]])
+                force=A[:2].T@N[:,d]+A[2]*v[6+d]
+                couple=-np.cross(A[2],A[:2].T@B[:,d])
+                F+=w*L/2*force; M+=w*L/2*(np.cross(point-o,force)+couple)
+        np.testing.assert_allclose(a['Fglobal'],F,atol=1e-6,rtol=1e-7)
+        np.testing.assert_allclose(a['Mglobal'],M,atol=1e-6,rtol=1e-7)
+        np.testing.assert_allclose(a['lengthM'],length,atol=1e-8)
+        assert len(a['segments'])==count
+        shifted=page.evaluate("([v,axis,x])=>activeGravity69j.shellCut(v.shellCommon,v.parts,new Map(v.nodes.map(n=>[n.id,n])),axis,x,.37)",[view,axis,offset])
+        np.testing.assert_allclose(shifted['Fglobal'],F,atol=1e-6)
+        np.testing.assert_allclose(shifted['Mglobal'],M-np.cross(.37*A[1-d],F),atol=1e-6)
+        result.append(dict(axis=axis,lengthM=length,segments=count,maxIntegralError=a['maxIntegralError']))
+    return result
+
 def main(out):
     engine=(ROOT/'v69j-vertical-review/index.html').read_text(); i=engine.rfind('</html>')
     active=(HERE/'active_gravity.js').read_text()
@@ -152,6 +197,26 @@ def main(out):
                 assert not page.evaluate("([a,i,g,q])=>activeGravity69j.current(a,i,g,q+1)",[a,p['input'],g,q])
                 reports.append(dict(model=name,weights=[g,q],maxDisplacementDelta=delta))
                 print(name,g,q,'active geometry gravity delta',delta,flush=True)
+        # Two triangles, affine Nxx=10+2y and constant other resultants.
+        assert page.evaluate("""()=>{
+          const xyz=[[0,0,0],[2,0,0],[2,1,0],[0,1,0]],nodes=new Map(xyz.map((p,i)=>[String(i),{xyzM:p}]));
+          const A=[[1,0,0],[0,1,0],[0,0,1]],values=y=>[10+2*y,2,3,5,7,6,4,8];
+          const parts=[[0,1,2],[0,2,3]].map((ids,i)=>{
+            const p=ids.map(j=>xyz[j]),ex=p[1].map((v,j)=>v-p[0][j]),L=Math.hypot(...ex),a=ex.map(v=>v/L);
+            const axes=[a,[-a[1],a[0],0],[0,0,1]];
+            return {id:String(i),nodeIds:ids.map(String),axes,stations:p.map((_,j)=>{
+              const q=p[0].map((v,k)=>p.reduce((z,w,l)=>z+w[k]*(j===l?2/3:1/6),0));
+              return {at:j+1,xyzM:q,values:activeGravity69j.rotateShell(values(q[1]),A,axes)};
+            })};
+          });
+          const c=activeGravity69j.shellCommonAxes(parts,nodes),a=activeGravity69j.shellCut(c,parts,nodes,'u',.7),
+            b=activeGravity69j.shellCut(c,parts,nodes,'u',.7,.3);
+          const close=(x,y)=>x.every((v,i)=>Math.abs(v-y[i])<1e-9);
+          const reject=f=>{try{f();return false}catch{return true}};
+          return a.lengthM===1&&close(a.Fglobal,[11,3,4])&&close(a.Mglobal,[8,-5,-17/3])&&
+            close(b.Mglobal,[6.8,-5,-71/30])&&a.segments.length===2&&
+            reject(()=>activeGravity69j.shellCut(c,parts,nodes,'u',0))&&reject(()=>activeGravity69j.shellCut(c,parts,nodes,'u',3));
+        }""")
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
@@ -362,6 +427,7 @@ def main(out):
             for owner in {x['element'] for x in a['meshInventory']['parts'] if x['cls']=='wall'}:
                 view=page.evaluate("([d,e])=>activeGravity69j.inspectResult(d,'single',e)",[a,owner])
                 assert view['shellCommon'] is not None,view['shellCommonBlockedReason']
+                check_shell_cuts(page,view)
                 assert view['mpc'] is None
                 mpc=page.evaluate("([d,e])=>activeGravity69j.inspectResult(d,'single',e,true)",[a,owner])
                 assert mpc['mpc'] is not None,mpc['mpcBlockedReason']
@@ -517,7 +583,7 @@ def main(out):
                         expected.extend(R@raw[6:])
                         np.testing.assert_allclose(st['values'],expected,rtol=1e-6,atol=1e-4)
                     common_shell_reports.append(dict(model=name,caseId=c['id'],element=element_id,
-                        stations=len(common['stations']),maxRoundTrip=common['maxRoundTrip']))
+                        stations=len(common['stations']),maxRoundTrip=common['maxRoundTrip'],cuts=check_shell_cuts(page,view)))
                 for base in ga['foundation']:
                     view=page.evaluate("([d,c,e])=>activeGravity69j.inspectResult(d,c,e)",[batch,c['id'],base['id']])
                     f=view['foundation']
@@ -581,6 +647,14 @@ def main(out):
         expect(fp).to_be_visible(timeout=30000)
         expect(fp.get_by_label('Radye sonuç planı')).to_be_visible()
         expect(inspector.get_by_label('Ortak kabuk ekseni sonuçları').get_by_label('Ortak kabuk Gauss planı')).to_be_visible()
+        view=page.evaluate("([d,e])=>activeGravity69j.inspectResult(d,'single',e)",[single,raft])
+        A=np.asarray(view['shellCommon']['axes']); o=np.asarray(view['shellCommon']['originM'])
+        xyz=np.array([n['xyzM'] for n in view['nodes'] if n['selected']])
+        levels=np.sort(np.unique(np.round((xyz-o)@A[0],9))); i=int(np.argmax(np.diff(levels)))
+        inspector.get_by_label('Kabuk kesit ofseti (m)').fill(str(float((levels[i]+levels[i+1])/2)))
+        inspector.get_by_role('button',name='Kabuk kesitini hesapla (aday)').click()
+        expect(inspector.get_by_label('Kabuk kesit sonuçları')).to_contain_text('Global F')
+        expect(inspector.get_by_label('Kabuk kesit sonuçları')).to_contain_text('tasarım doğrulanmadı')
         for result_type in ('settlement','gap','state','shell','pressure'):
             fp.get_by_label('Radye sonuç türü').select_option(result_type)
         expect(fp).to_contain_text('Sürekli basınç alanı')
