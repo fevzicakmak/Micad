@@ -102,3 +102,6 @@ Toplam %1 koşulu yalnız R1’de 120 bileşende gösterildi. Spektrum kapsamı,
 
 ## v0.69j-vertical-bands
 Toplam %1 koşulu 168 bileşende gösterildi. Dört modelde hiçbir bileşen eşiği karşılamadı. Ek üç ayrışımın maliyeti ve spektrum kapsamı açık.
+
+## v0.69j-vertical-sparse
+Faktör alanı azaldı. Toplam süreç belleği, cihaz ölçümleri ve yoğun temel modal denetimlerin maliyeti açık.

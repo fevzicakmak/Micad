@@ -110,3 +110,6 @@ R5 en büyük geçiş değişimi %2,87. Küçük değişimle yeterlilik kararı 
 
 ## v0.69j-vertical-bands
 Çevrimdışı doğrulama v69j-vertical-bands altında. Sırada yoğun kaydırılmış matrislerin seyrek çözümle karşılaştırılması var.
+
+## v0.69j-vertical-sparse
+Çevrimdışı doğrulama v69j-vertical-sparse altında. Sonraki adım yoğun ve seyrek yöntemlerin toplam bellek ve süre ölçümü.

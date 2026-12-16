@@ -140,3 +140,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-bands
 - [x] Eksik modların frekans aralıklarında ağırlıklı sınırı ve önceki sonuçla karşılaştırma.
 - [ ] Kaydırılmış sistemlerde seyrek çözüm ve bellek karşılaştırması, farklı spektrumlar, fiziksel iOS ve işaretli yük eşlemesi.
+
+## v0.69j-vertical-sparse
+- [x] Kaydırılmış üç sistem için seyrek LU, artık denetimi, yoğun sonuç ve faktör depolama karşılaştırması.
+- [ ] Süreç tepe belleği, süre ve fiziksel iOS maliyeti, farklı spektrumlar, işaretli yatay ve düşey yük eşlemesi.
