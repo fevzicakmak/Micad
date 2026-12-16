@@ -317,3 +317,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-rails
 - [ ] İki dik doğrultuda şerit/ray düşey kol geometrisi, kritik d/2 sırası A_wp, çap/kol/aralık taraması ve düz gövde metrajı adayı eklendi. İzole JS geçti, CI açık. Sırada Şekil 7.16 eğik dış çevre, gerçek dış gerilme ve aday 2D/3D inceleme paneli. Ankraj/imalat ve kesin RC aktarımı kapalı.
+
+
+## v0.69j-live-punching-outer
+- [ ] Şekil 7.16 esinli sekizgen ofset geometrisi ve harici işaretli bileşkelerle dengeye uygun çizgisel gerilme adayı eklendi. İzole JS denge ve negatif testler geçti; CI ve normatif doğrulama açık. Sırada aday 2D/3D inceleme ve rapor paneli, gerçek FEM dış çevre ve uzanım optimizasyonu. Kesin RC aktarımı kapalı.
