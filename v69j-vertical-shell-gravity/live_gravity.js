@@ -4,6 +4,30 @@ const liveGravity69j=(()=>{
  mv=(a,x)=>a.map(r=>dot(r,x)),scale=(a,k)=>a.map(x=>x*k),
  add=(a,b)=>a.map((x,i)=>x+b[i]),max=a=>a.reduce((m,x)=>Math.max(m,Math.abs(x)),0),
  locks={designAllowed:false,realDesignAllowed:false,rcDesignAllowed:false,dynamicDesignAllowed:false,combinationTransferAllowed:false};
+ // Linear original-chord equilibrium with the live signed cut convention:
+ // F'=-q, M'=-ex cross F. Uniform force only, no distributed couples.
+ const sectionKeys=['N','Vy','Vz','T','My','Mz'];
+ function sectionDiagram(I,J,L,q,details=true){
+  need([I,J].every(v=>Array.isArray(v)&&v.length===6&&v.every(Number.isFinite))&&
+   Array.isArray(q)&&q.length===3&&q.every(Number.isFinite)&&Number.isFinite(L)&&L>1e-9,'Kesit diyagramı girdisi');
+  const [qx,qy,qz]=q;
+  const p=[[I[0],-qx*L],[I[1],-qy*L],[I[2],-qz*L],[I[3]],
+   [I[4],I[2]*L,-qz*L*L/2],[I[5],-I[1]*L,qy*L*L/2]];
+  const at=t=>p.map(a=>a.reduceRight((v,c)=>v*t+c,0));
+  const end=at(1),errors=end.map((v,i)=>Math.abs(v-J[i])/Math.max(1,Math.abs(I[i]),Math.abs(J[i]),...p[i].map(Math.abs)));
+  const err=Math.max(...errors);
+  need(Number.isFinite(err)&&err<1e-7,'Birinci mertebe kesit uç dengesi: '+err);
+  if(!details)return {lengthM:L,qLocalKNm:q.slice(),endError:err};
+  const extrema={},ts=Array.from({length:21},(_,i)=>i/20);
+  p.forEach((a,i)=>{
+   const candidates=[0,1],b=a[1]??0,c=a[2]??0;
+   if(c!==0){const t=-b/(2*c);if(Number.isFinite(t)&&t>0&&t<1){candidates.push(t);ts.push(t)}}
+   const v=candidates.map(t=>({s:t,xM:t*L,value:at(t)[i],vector:at(t)})).sort((a,b)=>a.value-b.value);
+   extrema[sectionKeys[i]]={min:v[0],max:v[v.length-1]};
+  });
+  const stations=[...new Set(ts)].sort((a,b)=>a-b).map(t=>({s:t,xM:t*L,v:at(t)}));
+  return {scope:'LINEAR_UNIFORM_LOAD_SECTION_DIAGNOSTIC',lengthM:L,qLocalKNm:q.slice(),polynomials:p,stations,extrema,endError:err,designAllowed:false};
+ }
  function run(r,raw,source,g,q){
   need([g,q].every(Number.isFinite)&&g>0&&g<=10&&Math.abs(q)<=10,'G/Q katsayı sınırı');
   need(['realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed'].every(k=>r[k]===false),'Yalnız kilitli referans model');
@@ -36,7 +60,9 @@ const liveGravity69j=(()=>{
     need(l&&l.dofs.join()===f.dofs.join(),'Çubuk yük kimliği');
     const global=mv(K,x).map((v,i)=>v-g*l.G[i]-q*l.Q[i]);
     const local=Array.from({length:4},(_,i)=>mv(f.axes,global.slice(3*i,3*i+3))).flat();
-    frames.push({id:f.id,element:f.element,I:scale(local.slice(0,6),-1),J:local.slice(6)});
+    const I=scale(local.slice(0,6),-1),J=local.slice(6),qLocal=mv(f.axes,add(scale(l.qG,g),scale(l.qQ,q)));
+    const sectionLoad=sectionDiagram(I,J,f.lengthM,qLocal,false);
+    frames.push({id:f.id,element:f.element,I,J,sectionLoad});
    }else{
     const b=memTri(f.xyz,f.tCm,f.E,f.nu,f.effective.slice(0,2)),t=dkmtTri(f.xyz,f.tCm,f.E,f.nu,f.effective.slice(2));
     K=dkmtShellTri(f.xyz,f.tCm,f.E,f.nu,f.effective).Kglobal;
@@ -87,5 +113,5 @@ const liveGravity69j=(()=>{
    const a=document.createElement('a');a.href=url;a.download='live-gravity-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};
   return p;
  }
- return {run,prepared,prepareBatch,mount};
+ return {run,prepared,prepareBatch,sectionDiagram,mount};
 })();
