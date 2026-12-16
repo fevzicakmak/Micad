@@ -26,28 +26,115 @@ const activeGravity69j=(()=>{
    ids.add(c.id);return {id:c.id,G:c.G,Q:c.Q};
   });
  }
+ const vector=(x,n)=>Array.isArray(x)&&x.length===n&&x.every(Number.isFinite);
+ const norm=x=>Math.hypot(...x),sub=(a,b)=>a.map((x,i)=>x-b[i]),
+  dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0),
+  cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const samePoint=(a,b)=>vector(a,3)&&vector(b,3)&&norm(sub(a,b))<=1e-8;
+ const frameOrder=['N','Vy','Vz','T','My','Mz'],frameUnits=['kN','kN','kN','kNm','kNm','kNm'];
+ const shellOrder=['Nxx','Nyy','Nxy','Mxx','Myy','Mxy','Qx','Qy'],
+  shellUnits=['kN/m','kN/m','kN/m','kNm/m','kNm/m','kNm/m','kN/m','kN/m'];
+ function axesCheck(A){
+  need(Array.isArray(A)&&A.length===3&&A.every(v=>vector(v,3)),'Yerel eksen boyutu');
+  need(A.every((v,i)=>A.every((w,j)=>Math.abs(dot(v,w)-(i===j?1:0))<1e-8))&&
+   norm(sub(cross(A[0],A[1]),A[2]))<1e-8,'Yerel eksen ortogonalliği/yönü');
+ }
+ function inventory(r,p){
+  const {m,els}=p,n=m.n,byDof=new Map(),nodeIds=new Set(),rawIds=new Set(),owners=new Set();
+  need(Number.isSafeInteger(n)&&n>0&&n<=30000&&Array.isArray(m.nodes)&&Array.isArray(els),'Analitik ağ boyutu');
+  for(const node of m.nodes){
+   need(typeof node.id==='string'&&node.id&&!nodeIds.has(node.id)&&vector(node.xyzM,3)&&
+    Array.isArray(node.dofs)&&node.dofs.length===6,'Düğüm kimliği/geometri');
+   nodeIds.add(node.id);
+   for(const d of node.dofs){
+    need(Number.isSafeInteger(d)&&d>=1&&d<=n&&!byDof.has(d),'Tekil DOF kapsamı');
+    byDof.set(d,node);
+   }
+  }
+  need(byDof.size===n,'Eksik DOF kapsamı');
+  const parts=els.map(e=>{
+   need(['frame','shell'].includes(e.kind)&&typeof e.id==='string'&&e.id&&!rawIds.has(e.id)&&
+    typeof e.element==='string'&&Object.hasOwn(r.classes,e.element),'Fiziksel eleman kimliği');
+   rawIds.add(e.id);owners.add(e.element);
+   const count=e.kind==='frame'?2:3;
+   need(Array.isArray(e.dofs)&&e.dofs.length===count*6&&new Set(e.dofs).size===count*6,'Parça DOF boyutu');
+   const nodes=Array.from({length:count},(_,i)=>{
+    const d=e.dofs.slice(6*i,6*i+6),node=byDof.get(d[0]);
+    need(node&&d.every((v,j)=>v===node.dofs[j]),'Parça/düğüm DOF eşleşmesi');
+    return node;
+   });
+   let xyz,axes,stations,order,units;
+   if(e.kind==='frame'){
+    xyz=[e.from,e.to];axes=e.axes;order=frameOrder;units=frameUnits;
+    stations=xyz.map((v,i)=>({at:i?'J':'I',xyzM:v}));
+   }else{
+    need(Array.isArray(e.xyz)&&e.xyz.length===3&&e.xyz.every(v=>vector(v,3)),'Kabuk koordinatı');
+    xyz=e.xyz.map(v=>v.map(x=>x/100));
+    const b=memTri(e.xyz,e.tCm,e.E,e.nu,e.effective.slice(0,2));
+    axes=[b.axes.u,b.axes.v,b.axes.normal];order=shellOrder;units=shellUnits;
+    stations=xyz.map((v,i)=>({at:i+1,xyzM:v.map((x,j)=>xyz.reduce((sum,w,k)=>sum+w[j]*(i===k?2/3:1/6),0))}));
+   }
+   need(xyz.every((v,i)=>samePoint(v,nodes[i].xyzM)),'Parça fiziksel koordinatı');
+   axesCheck(axes);
+   const d=sub(xyz[1],xyz[0]),L=norm(d);
+   need(L>1e-9&&norm(sub(axes[0],d.map(x=>x/L)))<1e-8,'Yerel I yönü');
+   if(e.kind==='shell'){
+    const c=cross(d,sub(xyz[2],xyz[0])),a=norm(c);
+    need(a>1e-12&&norm(sub(axes[2],c.map(x=>x/a)))<1e-8,'Kabuk alan/normal');
+   }
+   return {id:e.id,parent:e.parent??e.id,element:e.element,cls:r.classes[e.element],kind:e.kind,
+    dofs:e.dofs.slice(),nodeIds:nodes.map(v=>v.id),axes:axes.map(v=>v.slice()),order:order.slice(),units:units.slice(),stations};
+  });
+  need(parts.length>0&&Object.keys(r.classes).every(k=>owners.has(k)),'Eksik fiziksel eleman');
+  need(Array.isArray(m.rows)&&m.rows.every(row=>Array.isArray(row.terms)&&row.terms.length&&
+   row.terms.every(t=>byDof.has(t.dof)&&Number.isFinite(t.coef))),'MPC bağı kapsamı');
+  return {dofCount:n,nodeCount:nodeIds.size,partCount:parts.length,physicalElementCount:owners.size,
+   nodes:m.nodes.map(v=>({id:v.id,xyzM:v.xyzM.slice(),dofs:v.dofs.slice()})),parts,
+   scope:'ANALYTICAL_IDENTITY_CHECK_ONLY',designAllowed:false};
+ }
+ function resultCoverage(result,inv){
+  need(vector(result.displacements,inv.dofCount)&&vector(result.constraintReactions,inv.dofCount),'Sonuç DOF boyutu/sonluluk');
+  const rows=[...result.frames.map(v=>({...v,kind:'frame'})),...result.shells.map(v=>({...v,kind:'shell'}))];
+  const map=new Map(rows.map(v=>[v.id,v]));
+  need(rows.length===inv.parts.length&&map.size===rows.length,'Sonuç parça kapsamı');
+  for(const p of inv.parts){
+   const v=map.get(p.id);
+   need(v&&v.kind===p.kind&&v.element===p.element,'Sonuç fiziksel kimliği');
+   if(p.kind==='frame')need(vector(v.I,6)&&vector(v.J,6),'Çubuk uç vektörü');
+   else need(Array.isArray(v.stations)&&v.stations.length===3&&
+    v.stations.every((s,i)=>s.at===p.stations[i].at&&vector(s.values,8)),'Kabuk Gauss vektörü');
+  }
+  const mask=result.contactActiveDofs;
+  need(Array.isArray(mask)&&mask.every((d,i)=>Number.isSafeInteger(d)&&d>=1&&d<=inv.dofCount&&(!i||mask[i-1]<d)),'Temas maskesi');
+  need(Number.isFinite(result.assemblyResidual)&&result.assemblyResidual>=0&&result.assemblyResidual<1e-7&&
+   Number.isFinite(result.equilibriumError),'Sonuç denge/sonluluk');
+  return true;
+ }
  function solveCases(input,cases){
   const selected=validateCases(cases),before=hash(),ih=inputHash(input);
   const a=staticGravityAssembly69j.assemble(input);
   need(a.modelHash===before&&a.inputHash===ih,'Proje/girdi kimliği');
   const p=verticalIntegration69j.prepare(a.r,a.raw,a.source);
+  const meshInventory=inventory(a.r,p);
   const results=selected.map(c=>{
    need(hash()===before&&inputHash(input)===ih,'Proje veya girdi değişti');
    // Each case re-solves unilateral contact; no superposition or synthetic vector.
    const result=liveGravity69j.prepared(a.r,a.source,p,c.G,c.Q);
+   resultCoverage(result,meshInventory);
    need(hash()===before&&inputHash(input)===ih,'Proje veya girdi değişti');
    return {...result,caseId:c.id,modelHash:before,inputHash:ih,
     scope:'ACTIVE_PROJECT_STATIC_DIAGNOSTIC',seismicInputsUsed:false,designAllowed:false,
     normVerified:false,combinationTransferAllowed:false};
   });
   return {scope:'ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC',modelHash:before,inputHash:ih,
-   cases:selected,results,seismicInputsUsed:false,designAllowed:false,realDesignAllowed:false,rcDesignAllowed:false,
+   cases:selected,results,meshInventory,seismicInputsUsed:false,designAllowed:false,realDesignAllowed:false,rcDesignAllowed:false,
    dynamicDesignAllowed:false,normVerified:false,combinationTransferAllowed:false};
  }
  function solve(input,g,q){
   need(validWeights(g,q),'G/Q katsayı sınırı');
-  const {caseId,...result}=solveCases(input,[{id:'single',G:g,Q:q}]).results[0];
-  return result;
+  const batch=solveCases(input,[{id:'single',G:g,Q:q}]);
+  const {caseId,...result}=batch.results[0];
+  return {...result,meshInventory:batch.meshInventory};
  }
  function current(last,input,g,q){
   return !!last&&last.modelHash===hash()&&last.inputHash===inputHash(input)&&last.weights.G===g&&last.weights.Q===q;
@@ -113,5 +200,5 @@ const activeGravity69j=(()=>{
   const timer=setInterval(()=>{if(!p.isConnected){clearInterval(timer);return}if(last){try{if(!current(last,...args()))clear()}catch{clear()}}if(lastBatch){try{if(!currentCases(lastBatch,...batchArgs()))clearBatch()}catch{clearBatch()}}},500);
   return p;
  }
- return {solve,current,solveCases,currentCases,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,mount};
 })();
