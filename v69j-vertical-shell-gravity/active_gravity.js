@@ -294,6 +294,71 @@ const activeGravity69j=(()=>{
  }
  // Selected raft: exact nodal spring records and Gauss stations, never
  // extrapolate pressure or shell resultants into a continuous contour field.
+ // Same-normal, coplanar shell resultants. N and M are symmetric
+ // tensors, Q is an in-plane vector. Opposite normals are deliberately
+ // rejected until face/rotation sign conventions are independently verified.
+ function rotateShell(v,from,to){
+  need(vector(v,8),'Kabuk kuvvet vektörü');axesCheck(from);axesCheck(to);
+  need(norm(sub(from[2],to[2]))<1e-8,'Kabuk normal yönü farklı');
+  const R=to.slice(0,2).map(a=>from.slice(0,2).map(b=>dot(a,b)));
+  const tensor=(a,b,c)=>{
+   const T=[[a,c],[c,b]],m=R.map(x=>R.map(y=>x.reduce((z,w,i)=>z+w*dot(T[i],y),0)));
+   return [m[0][0],m[1][1],(m[0][1]+m[1][0])/2];
+  };
+  const out=[...tensor(...v.slice(0,3)),...tensor(...v.slice(3,6)),...R.map(row=>dot(row,v.slice(6)))];
+  need(vector(out,8),'Kabuk dönüşüm sonluluğu');return out;
+ }
+ function shellCommonAxes(parts,byNode){
+  need(Array.isArray(parts)&&parts.length>0&&parts.length<=12000,'Kabuk parça sınırı');
+  const ordered=parts.slice().sort((a,b)=>a.id.localeCompare(b.id)),first=ordered[0];
+  axesCheck(first.axes);
+  const n=first.axes[2].slice(),origin=byNode.get(first.nodeIds[0])?.xyzM;
+  need(vector(origin,3),'Kabuk ortak eksen başlangıcı');
+  // Project global X unless nearly parallel to the normal, then global Y.
+  const ref=Math.abs(n[0])>.95?[0,1,0]:[1,0,0],x=sub(ref,n.map(v=>v*dot(ref,n))),L=norm(x),u=x.map(v=>v/L);
+  const A=[u,cross(n,u),n];axesCheck(A);
+  const ids=new Set(),stations=[],extrema={},edges=new Map(),partNeighbors=new Map();let maxRoundTrip=0,maxInvariantError=0;
+  for(const p of ordered){
+   need(typeof p.id==='string'&&!ids.has(p.id)&&Array.isArray(p.nodeIds)&&p.nodeIds.length===3&&new Set(p.nodeIds).size===3,'Kabuk parça kimliği');
+   ids.add(p.id);partNeighbors.set(p.id,new Set());axesCheck(p.axes);
+   need(norm(sub(p.axes[2],n))<1e-8,'Kabuk normal yönü veya düzlemi farklı');
+   const xyz=p.nodeIds.map(id=>byNode.get(id)?.xyzM);
+   need(xyz.every(v=>vector(v,3)&&Math.abs(dot(sub(v,origin),n))<=1e-8*Math.max(1,norm(sub(v,origin)))),'Kabuk ortak düzlem');
+   const c=cross(sub(xyz[1],xyz[0]),sub(xyz[2],xyz[0])),area=norm(c)/2;
+   need(area>1e-12&&norm(sub(c.map(v=>v/(2*area)),n))<1e-8,'Kabuk üçgen yönü');
+   for(const [a,b] of [[0,1],[1,2],[2,0]]){
+    const key=JSON.stringify([p.nodeIds[a],p.nodeIds[b]].sort());
+    if(!edges.has(key))edges.set(key,[]);const e=edges.get(key);e.push(p.id);need(e.length<=2,'Kabuk ağ kenarı çoklu bağlantı');
+   }
+   need(Array.isArray(p.stations)&&p.stations.length===3,'Kabuk Gauss kapsamı');
+   for(const [i,st] of p.stations.entries()){
+    const expected=xyz[0].map((v,j)=>xyz.reduce((z,w,k)=>z+w[j]*(i===k?2/3:1/6),0));
+    need(st.at===i+1&&samePoint(st.xyzM,expected),'Kabuk Gauss konumu');
+    const values=rotateShell(st.values,p.axes,A),back=rotateShell(values,A,p.axes);
+    const scale=Math.max(1,...st.values.map(Math.abs));
+    maxRoundTrip=Math.max(maxRoundTrip,...back.map((v,j)=>Math.abs(v-st.values[j])/scale));
+    // Scale each invariant by the magnitude of the tensor, not by a
+    // nearly cancelling trace/determinant or by another physical unit.
+    for(const j of [0,3]){
+     const v=st.values.slice(j,j+3),w=values.slice(j,j+3),d=Math.max(1,...v.map(Math.abs),...w.map(Math.abs));
+     maxInvariantError=Math.max(maxInvariantError,Math.abs(v[0]+v[1]-w[0]-w[1])/d,
+      Math.abs(v[0]*v[1]-v[2]**2-w[0]*w[1]+w[2]**2)/(d*d));
+    }
+    maxInvariantError=Math.max(maxInvariantError,Math.abs(norm(st.values.slice(6))-norm(values.slice(6)))/Math.max(1,norm(st.values.slice(6))));
+    const row={partId:p.id,at:st.at,xyzM:st.xyzM,uvM:A.slice(0,2).map(a=>dot(a,sub(st.xyzM,origin))),values};
+    stations.push(row);
+    shellOrder.forEach((k,j)=>{const candidate={...row,value:values[j]};if(!extrema[k])extrema[k]={min:candidate,max:candidate};
+     else{if(candidate.value<extrema[k].min.value)extrema[k].min=candidate;if(candidate.value>extrema[k].max.value)extrema[k].max=candidate}});
+   }
+  }
+  for(const e of edges.values())if(e.length===2){partNeighbors.get(e[0]).add(e[1]);partNeighbors.get(e[1]).add(e[0])}
+  const seen=new Set([first.id]),stack=[first.id];while(stack.length){for(const id of partNeighbors.get(stack.pop()))if(!seen.has(id)){seen.add(id);stack.push(id)}}
+  need(seen.size===parts.length,'Kabuk kenar bağlantısı kopuk');
+  need(maxRoundTrip<1e-8&&maxInvariantError<1e-8,'Kabuk dönüşüm invariantı');
+  return {scope:'COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC',axes:A,originM:origin,referenceAxis:ref,stations,extrema,
+   order:shellOrder.slice(),units:shellUnits.slice(),partCount:parts.length,maxRoundTrip,maxInvariantError,
+   designAllowed:false,commonAxisShellDemandVerified:false,continuousFieldVerified:false,punchingTransferAllowed:false};
+ }
  function foundationView(r,selected,byNode,parts){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
   const ids=new Set(selected.parts.flatMap(p=>p.nodeIds)),byDof=new Map([...ids].map(id=>[byNode.get(id).dofs[2],byNode.get(id)]));
@@ -373,6 +438,8 @@ const activeGravity69j=(()=>{
      return {at:s.at,xyzM:s.xyzM,values:p.kind==='frame'?(i?v.J:v.I):v.stations[i].values};
     })};
   });
+  let shellCommon=null,shellCommonBlockedReason=null;
+  if(selected.kind==='shell'){try{shellCommon=shellCommonAxes(parts,byNode)}catch(e){shellCommonBlockedReason=e.message}}
   let foundation=null,foundationBlockedReason=null;
   if(selected.cls==='raft'){try{foundation=foundationView(r,selected,byNode,parts)}catch(e){foundationBlockedReason=e.message}}
   let member=null,memberBlockedReason=null;
@@ -395,7 +462,7 @@ const activeGravity69j=(()=>{
   const used=new Set([...edges.values()].flatMap(e=>[e.a,e.b]));
   const nodes=[...used].map(id=>{const n=byNode.get(id),u=n.dofs.slice(0,3).map(d=>r.displacements[d-1]);return {id,xyzM:n.xyzM,uM:u,selected:selectedNodes.has(id)}});
   return {scope:'STATIC_ELEMENT_INSPECTION_ONLY',modelHash:doc.modelHash,inputHash:doc.inputHash,cases,caseId:chosen.id,weights:r.weights,
-   elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,member,memberBlockedReason,foundation,foundationBlockedReason,globalAudit:r.globalAudit,nodalBalances:[...selectedNodes].map(id=>nodeBalance(r,byNode.get(id))),nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
+   elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,member,memberBlockedReason,shellCommon,shellCommonBlockedReason,foundation,foundationBlockedReason,globalAudit:r.globalAudit,nodalBalances:[...selectedNodes].map(id=>nodeBalance(r,byNode.get(id))),nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
  }
  function mountInspector(parent,getReceipt,getRequest){
   const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
@@ -709,7 +776,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,budgetPlan,accountBudget,request,receiptMatches,inspectResult,memberDiagram,nodeBalance,foundationView,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,budgetPlan,accountBudget,request,receiptMatches,inspectResult,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
