@@ -248,3 +248,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-convergence
 - Üç ağlı karşılaştırıcı sentetik testi geçti; gerçek R1 ağ çözümleri ve CI henüz doğrulanmadı. Mobil arayüz entegrasyonu açık. Kullanıcı toleransı tek başına fiziksel yakınsama kanıtı değildir; normatif zımbalama/RC aktarımı kapalı.
+
+
+## v0.69j-live-punching-design
+- Harici yük girdili iç radye eksenel dayanım adayı analitik testi geçti. Gerçek FEM kuvvetleri tasarıma aktarılmadı. Gerçek üç ağ ve CI, moment/deprem, yakın boşluk/kenar/köşe, donatı, yük birleşimleri ve mobil ekran açık; kesin RC tasarım kapalı.
