@@ -1005,9 +1005,73 @@ const activeGravity69j=(()=>{
    hM:input.hM,dM:d,criticalWidthsM:[bx,by],perimeterM:up,shearAreaM2:Az,JxM4:Jx,JyM4:Jy,partition,
    uniformStressKPa:base,corners,minStressKPa:min,maxStressKPa:max,peakAbsStressKPa:peak,
    VdKN:input.VdKN,integratedVerticalKN:integrated,fctdMPa:input.fctdMPa,ratio,concreteStressExceeded:ratio>1,
-   reinforcementThicknessEligible:input.hM>.25,reinforcementDesignAllowed:false,
+   reinforcementThicknessEligible:input.hM>=.25,reinforcementDesignAllowed:false,
    designAllowed:false,physicalMomentEquilibriumVerified:false,codeCompliance:null,
    normativeCombinationVerified:false,seismicVerified:false,punchingTransferAllowed:false};
+ }
+ // TBDY 7.11.10–13, conditional reinforcement quantity and declared
+ // detailing checks. No automatic layout, anchorage or FEM demand transfer.
+ function punchingReinforcement(input){
+  need(input?.scope==='EXTERNAL_TBDY711_REINFORCEMENT_INPUT'&&input.confirm===true&&
+   typeof input.source==='string'&&input.source.trim()&&input.source.length<=500&&
+   input.externalDesignStressVerified===true&&input.DAlreadyIncluded===true&&
+   ['distributed-ties','distributed-studs','closed-stirrup-strips','stud-rails'].includes(input.type)&&
+   vector([input.hM,input.dM,input.perimeterM,input.tauPDMPa,input.fctdMPa,input.fydMPa],6)&&
+   input.hM>=.1&&input.hM<=1.5&&input.dM>input.hM/2&&input.dM<input.hM&&
+   input.perimeterM>0&&input.perimeterM<=30&&input.tauPDMPa>=0&&input.tauPDMPa<=100&&
+   input.fctdMPa>=.1&&input.fctdMPa<=4&&input.fydMPa>0&&input.fydMPa<=600,'Harici zımbalama donatısı tasarım girdisi');
+  const h=input.hM,d=input.dM,fc=input.fctdMPa,fy=input.fydMPa,tau=input.tauPDMPa,up=input.perimeterM,
+   studs=input.type.includes('stud'),distributed=input.type.startsWith('distributed'),
+   concrete=(studs?.75:.5)*fc,upper=(studs?1.75:1.5)*fc,
+   requiredSteelMPa=Math.max(fc,tau-concrete),requiredRho=requiredSteelMPa/fy;
+  const base={scope:'TBDY711_CONDITIONAL_PUNCHING_REINFORCEMENT_DIAGNOSTIC',source:input.source,type:input.type,
+   equation:distributed?(studs?'7.29b':'7.29a'):(studs?'7.30b':'7.30a'),
+   tauPDMPa:tau,concreteMPa:concrete,capacityLimitMPa:upper,designAllowed:false,codeCompliance:null,
+   punchingTransferAllowed:false,anchorageVerified:false,physicalLayoutVerified:false};
+  if(tau<=fc)return {...base,status:'CONCRETE_ONLY_STRESS_CHECK',requiredRho:0};
+  if(h<.25||tau>upper)return {...base,status:h<.25?'THICKNESS_BELOW_250_MM':'CAPACITY_LIMIT_EXCEEDED',requiredRho:null};
+  // Check declared arrangement dimensions, without asserting actual bar positions.
+  const a=input.arrangement;
+  need(a&&Number.isFinite(a.firstOffsetM)&&a.firstOffsetM>0&&
+   Number.isFinite(a.radialSpacingM)&&a.radialSpacingM>0&&
+   Number.isFinite(a.parallelSpacingM)&&a.parallelSpacingM>0&&
+   Number.isFinite(a.extensionM)&&a.extensionM>0,'Açık donatı yerleşimi gerekli');
+  const s=a.radialSpacingM,t=a.parallelSpacingM,checks={
+   firstOffset:a.firstOffsetM<=d/4+1e-12,radial:s<=d/2+1e-12,
+   parallel:t<=(distributed?d/2:2*d)+1e-12,
+   minimumExtension:a.extensionM>=4*h-1e-12
+  };
+  let providedRho,requiredAreaMM2,providedAreaMM2,densityPerM2=null;
+  if(distributed){
+   need(Number.isFinite(a.verticalAreaPerPositionMM2)&&a.verticalAreaPerPositionMM2>0&&a.verticalAreaPerPositionMM2<=10000,'Birim konum düşey kesit alanı');
+   densityPerM2=1/(s*t);checks.minimumDensity=densityPerM2>=4-1e-12;
+   requiredAreaMM2=requiredRho*s*t*1e6;providedAreaMM2=a.verticalAreaPerPositionMM2;
+   providedRho=providedAreaMM2/(s*t*1e6);
+  }else{
+   need(a.twoOrthogonalDirections===true&&Number.isFinite(a.totalVerticalAreaPerPerimeterMM2)&&a.totalVerticalAreaPerPerimeterMM2>0&&a.totalVerticalAreaPerPerimeterMM2<=1e6,'İki dik doğrultu ve çevre üzerindeki toplam A_wp gerekli');
+   requiredAreaMM2=requiredRho*up*s*1e6;providedAreaMM2=a.totalVerticalAreaPerPerimeterMM2;
+   providedRho=providedAreaMM2/(up*s*1e6);
+  }
+  const steelMPa=providedRho*fy,capacityMPa=Math.min(upper,concrete+steelMPa);
+  checks.minimumSteel=steelMPa>=fc-1e-12;checks.stress=tau<=capacityMPa+1e-12;
+  // Outer shear must be supplied independently at the actual termination
+  // +d/2 contour, not extrapolated from the inner stress.
+  const outer=input.outerCheck;
+  let outerStatus='MISSING_EXTERNAL_OUTER_STRESS';
+  if(outer){
+   need(outer.independentDesignStressVerified===true&&outer.sameDesignCase===true&&
+    typeof outer.source==='string'&&outer.source.trim()&&outer.source.length<=500&&
+    Number.isFinite(outer.offsetFromColumnFaceM)&&Number.isFinite(outer.tauPDMPa)&&outer.tauPDMPa>=0,
+    'Harici dış çevre gerilmesi kaydı');
+   checks.outerLocation=Math.abs(outer.offsetFromColumnFaceM-(a.extensionM+d/2))<=1e-8;
+   checks.outerStress=outer.tauPDMPa<=fc/2+1e-12;
+   outerStatus=checks.outerLocation&&checks.outerStress?'DECLARED_OUTER_CHECK_WITHIN_LIMIT':'DECLARED_OUTER_CHECK_FAILED';
+  }
+  const passed=Object.values(checks).every(Boolean)&&outerStatus==='DECLARED_OUTER_CHECK_WITHIN_LIMIT';
+  return {...base,status:passed?'DECLARED_NUMERICAL_CHECKS_WITHIN_LIMIT':'DETAIL_OR_OUTER_CHECK_INCOMPLETE',
+   requiredSteelMPa,requiredRho,requiredAreaMM2,providedAreaMM2,providedRho,steelMPa,capacityMPa,densityPerM2,
+   limits:{firstOffsetM:d/4,radialSpacingM:d/2,parallelSpacingM:distributed?d/2:2*d,extensionM:4*h,outerTauMPa:fc/2},
+   outerStatus,checks,allDeclaredNumericalChecksWithinLimit:passed};
  }
  function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
@@ -1587,7 +1651,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
