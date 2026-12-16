@@ -427,6 +427,22 @@ def main(out):
                     own=(L*t/2)**2+(d*z/2)**2
                     J+=w[i]*w[j]*L*d/4*np.array([center**2 if along_x else own,own if along_x else center**2])
         np.testing.assert_allclose(J,[stress['JxM4'],stress['JyM4']],rtol=1e-10)
+        # TBDY 7.29a/b and 7.30a/b, including minimum steel contribution,
+        # exact 250 mm boundary and independently declared outer contour.
+        assert page.evaluate("""()=>{
+          const p={scope:'EXTERNAL_TBDY711_REINFORCEMENT_INPUT',confirm:true,source:'Synthetic design input',externalDesignStressVerified:true,DAlreadyIncluded:true,type:'distributed-ties',hM:.5,dM:.4,perimeterM:3.6,tauPDMPa:1.65,fctdMPa:1.2,fydMPa:365,arrangement:{firstOffsetM:.1,radialSpacingM:.15,parallelSpacingM:.15,extensionM:2,verticalAreaPerPositionMM2:Math.PI*100/4,twoOrthogonalDirections:true,totalVerticalAreaPerPerimeterMM2:1800},outerCheck:{independentDesignStressVerified:true,sameDesignCase:true,source:'Synthetic outer',offsetFromColumnFaceM:2.2,tauPDMPa:.55}};
+          const calc=x=>activeGravity69j.punchingReinforcement({...p,...x}),a=calc({}),b=calc({type:'distributed-studs',tauPDMPa:1.95}),c=calc({type:'closed-stirrup-strips'}),d=calc({type:'stud-rails',tauPDMPa:1.95});
+          const close=(x,y)=>Math.abs(x-y)<1e-9;
+          return [a,b,c,d].every(v=>v.allDeclaredNumericalChecksWithinLimit&&!v.designAllowed&&!v.physicalLayoutVerified&&!v.anchorageVerified)&&
+            close(a.requiredAreaMM2,73.97260273972603)&&close(c.requiredAreaMM2,1775.3424657534247)&&close(a.capacityMPa,1.8)&&close(b.capacityMPa,2.1)&&close(d.capacityMPa,2.1)&&
+            calc({tauPDMPa:1.81}).status==='CAPACITY_LIMIT_EXCEEDED'&&calc({hM:.249,dM:.2}).status==='THICKNESS_BELOW_250_MM'&&
+            calc({hM:.25,dM:.2}).status!=='THICKNESS_BELOW_250_MM'&&calc({outerCheck:null}).status==='DETAIL_OR_OUTER_CHECK_INCOMPLETE'&&
+            !calc({outerCheck:{...p.outerCheck,tauPDMPa:.61}}).checks.outerStress&&
+            !calc({outerCheck:{...p.outerCheck,offsetFromColumnFaceM:2.1}}).checks.outerLocation&&
+            !calc({arrangement:{...p.arrangement,verticalAreaPerPositionMM2:50}}).checks.minimumSteel&&
+            !calc({arrangement:{...p.arrangement,radialSpacingM:.21}}).checks.radial&&
+            !calc({arrangement:{...p.arrangement,extensionM:1.99}}).checks.minimumExtension;
+        }""")
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
