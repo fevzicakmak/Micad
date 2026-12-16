@@ -27,9 +27,13 @@ jobs:
       - working-directory: v69j-vertical-shell-gravity
         run: |
           python -B signed_gravity_test.py
+          python -B signed_vectors_test.py
           python -B signed_gravity.py signed-gravity.json
+          python -B signed_vectors.py signed-gravity.json signed-vectors.json
       - uses: actions/upload-artifact@v4
         with:
           name: weighted-signed-gravity-diagnostic
-          path: v69j-vertical-shell-gravity/signed-gravity.json
+          path: |
+            v69j-vertical-shell-gravity/signed-gravity.json
+            v69j-vertical-shell-gravity/signed-vectors.json
           if-no-files-found: error

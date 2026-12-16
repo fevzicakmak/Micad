@@ -49,6 +49,8 @@ def run(obj,src,p):
     G,Q=(np.asarray(remapped[k]) for k in ('G','Q'))
     ga,qa=remesh.solve(system,G),remesh.solve(system,Q)
     ops={o['id']:o for o in p['ops']}; results=[]
+    parts={f['id']:f for f in p['parts']}
+    require(len(parts)==len(p['parts']),'Unique part identity')
     for g,q in WEIGHTS:
         load=g*G+q*Q
         sol=remesh.solve(system,load)
@@ -59,6 +61,10 @@ def run(obj,src,p):
         # Scale physical line and surface loads, not just end-force vectors.
         source=weighted_source(remapped,g,q)
         frames=remesh.recover(dict(r=rr,raw=p['parts']),source,'G+Q',sol['u'])
+        for row in frames:
+            f=parts[row['id']]
+            row.update(parent=f.get('parent',f['id']),dofs=f['dofs'],axes=f['axes'],
+                       fromM=f['from'],toM=f['to'],cls=r['classes'][f['element']])
         shells=[]; assembled=np.zeros(m['n'])
         for f in p['parts']:
             idx=np.asarray(f['dofs'])-1
@@ -82,7 +88,7 @@ def run(obj,src,p):
                             scope='DIAGNOSTIC_DIRECT_SIGNED_GRAVITY_NOT_CODE_COMBINATION'))
         print(r['id'],g,q,'weighted frames/shells',len(frames),len(shells),'open',sol['open'],
               'same contact',linear,'reference delta',results[-1]['referenceMaxDelta'],flush=True)
-    return dict(remesh.LOCKS,model=r['id'],cases=results,frameOrder=['N','Vy','Vz','T','My','Mz'],
+    return dict(remesh.LOCKS,model=r['id'],cases=results,frameOrder=['N','Vy','Vz','T','My','Mz'],frameUnits=['kN']*3+['kNm']*3,
                 shellOrder=ORDER,shellUnits=UNITS,normativeCombinationVerified=False,
                 simultaneousDynamicActions=False,combinationRows=[])
 
