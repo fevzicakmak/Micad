@@ -99,7 +99,9 @@ const activeGravity69j=(()=>{
     const c=cross(d,sub(xyz[2],xyz[0])),a=norm(c);
     need(a>1e-12&&norm(sub(axes[2],c.map(x=>x/a)))<1e-8,'Kabuk alan/normal');
    }
-   return {id:e.id,parent:e.parent??e.id,element:e.element,cls:r.classes[e.element],kind:e.kind,
+   const columnSection=r.classes[e.element]==='column'&&e.kind==='frame'?{widthM:e.section.widthM,depthM:e.section.depthM}:null;
+   if(columnSection)need(vector([columnSection.widthM,columnSection.depthM],2)&&columnSection.widthM>0&&columnSection.depthM>0,'Kolon kesit boyutu');
+   return {id:e.id,parent:e.parent??e.id,element:e.element,cls:r.classes[e.element],kind:e.kind,columnSection,
     dofs:e.dofs.slice(),nodeIds:nodes.map(v=>v.id),axes:axes.map(v=>v.slice()),order:order.slice(),units:units.slice(),stations};
   });
   need(parts.length>0&&Object.keys(r.classes).every(k=>owners.has(k)),'Eksik fiziksel eleman');
@@ -645,6 +647,71 @@ const activeGravity69j=(()=>{
    maxRelativeResidual:Math.max(...relative),interiorNodes:interior,designAllowed:false,
    physicalFreebodyVerified:false,punchingTransferAllowed:false,continuousContactVerified:false};
  }
+ // Strict first scope: direct source finite-area column/base MPCs only.
+ // No inference from proximity, no transfer of code punching demand.
+ function columnPerimeterCandidates(inv,selected,common){
+  need(selected?.cls==='raft'&&common&&Math.abs(Math.abs(common.axes[2][2])-1)<1e-8,'Yalnız yatay radye kolon adayı');
+  const ci=inv.constraintInventory;
+  need(ci&&Array.isArray(ci.rows)&&ci.hash===inputHash(ci.rows),'Özgün MPC satır kaydı gerekli');
+  const A=common.axes,o=common.originM,byNode=new Map(inv.nodes.map(n=>[n.id,n])),byDof=new Map();
+  for(const n of inv.nodes)n.dofs.forEach((d,i)=>byDof.set(d,{n,i}));
+  const shellNodes=new Set(selected.parts.flatMap(p=>p.nodeIds)),groups=new Map(),candidates=[],held=[];
+  for(const p of inv.parts)if(p.cls==='column'&&p.kind==='frame'){
+   if(!groups.has(p.element))groups.set(p.element,[]);groups.get(p.element).push(p);
+  }
+  const rowsByDof=new Map();for(const [i,row] of ci.rows.entries())for(const t of row.terms){
+   if(!rowsByDof.has(t.dof))rowsByDof.set(t.dof,[]);rowsByDof.get(t.dof).push(i);
+  }
+  for(const [element,parts] of groups){
+   const counts=new Map();for(const p of parts)for(const id of p.nodeIds)counts.set(id,(counts.get(id)||0)+1);
+   for(const [id,count] of counts){
+    if(count!==1)continue;
+    const endpoint=byNode.get(id),ids=[...new Set(endpoint.dofs.flatMap(d=>rowsByDof.get(d)||[]))];
+    const links=ids.filter(i=>['finite-area-column-translation','finite-area-column-tangent-rotation'].includes(ci.rows[i].kind)&&
+     ci.rows[i].terms.some(t=>shellNodes.has(byDof.get(t.dof)?.n.id)));
+    if(!links.length)continue;
+    try{
+     const p=parts.find(p=>p.nodeIds.includes(id)),other=byNode.get(p.nodeIds.find(n=>n!==id));
+     need(counts.size===parts.length+1&&[...counts.values()].every(v=>v===1||v===2)&&Math.abs(Math.abs(p.axes[0][2])-1)<1e-8&&
+      parts.every(v=>Math.abs(Math.abs(v.axes[0][2])-1)<1e-8&&v.columnSection?.widthM===p.columnSection.widthM&&v.columnSection?.depthM===p.columnSection.depthM),'Düşey sabit kesitli kolon gerekli');
+     const section=p.columnSection;need(section&&section.widthM>0&&section.depthM>0,'Kolon kesiti');
+     const a=p.axes[1],b=p.axes[2],align=x=>A.slice(0,2).map(v=>Math.abs(dot(v,x)));
+     const aa=align(a),bb=align(b);
+     need(Math.max(...aa)>1-1e-8&&Math.max(...bb)>1-1e-8&&aa.indexOf(Math.max(...aa))!==bb.indexOf(Math.max(...bb)),'Dönük kolon kesiti kapsam dışı');
+     const widths=aa[0]>aa[1]?[section.widthM,section.depthM]:[section.depthM,section.widthM];
+     need(links.length===5&&links.filter(i=>ci.rows[i].kind==='finite-area-column-translation').length===3,'Beş kaynak alan bağı gerekli');
+     const masters=new Set(),components=new Set();
+     for(const i of links){
+      const row=ci.rows[i],col=row.terms.filter(t=>endpoint.dofs.includes(t.dof)),master=row.terms.filter(t=>!endpoint.dofs.includes(t.dof));
+      need(col.length>0&&master.length>0&&master.every(t=>shellNodes.has(byDof.get(t.dof)?.n.id)),'Bağ başka elemanla ortak');
+      const component=endpoint.dofs.indexOf(row.terms[0].dof);
+      need(component>=0&&component<5&&!components.has(component)&&row.terms[0].coef===1&&
+       (component<3)===(row.kind==='finite-area-column-translation'),'Kolon bağ bileşeni');
+      components.add(component);
+      const sum=master.reduce((v,t)=>v+t.coef,0);
+      need(Math.abs(sum+1)<1e-8&&master.every(t=>t.coef<0&&byDof.get(t.dof).i===component),'Alan ağırlığı');
+      master.forEach(t=>masters.add(byDof.get(t.dof).n.id));
+     }
+     const planeDistance=dot(sub(endpoint.xyzM,o),A[2]),projected=endpoint.xyzM.map((v,i)=>v-planeDistance*A[2][i]);
+     const centerUV=A.slice(0,2).map(v=>dot(v,sub(projected,o)));
+     candidates.push({id:element+'|'+id,element,endpoint:id,endpointM:endpoint.xyzM,projectedM:projected,centerUV,widthsM:widths,
+      columnDirection:Math.sign(other.xyzM[2]-endpoint.xyzM[2]),rowIndices:links,masterNodes:[...masters].map(id=>({id,xyzM:byNode.get(id).xyzM})),
+      scope:'SOURCE_FINITE_AREA_COLUMN_GEOMETRY_CANDIDATE',designAllowed:false});
+    }catch(e){held.push({element,endpoint:id,reason:e.message})}
+   }
+  }
+  return {candidates,held,designAllowed:false};
+ }
+ function columnPerimeterBounds(candidate,common,offsetM){
+  need(candidate?.scope==='SOURCE_FINITE_AREA_COLUMN_GEOMETRY_CANDIDATE'&&candidate.designAllowed===false&&Number.isFinite(offsetM)&&offsetM>0&&offsetM<=5,'Açık pozitif çevre ofseti gerekli (m)');
+  const [u,v]=candidate.centerUV,[w,h]=candidate.widthsM,b=[u-w/2-offsetM,u+w/2+offsetM,v-h/2-offsetM,v+h/2+offsetM];
+  const tol=1e-7*Math.max(1,w,h,offsetM);
+  for(const n of candidate.masterNodes){
+   const [x,y]=common.axes.slice(0,2).map(a=>dot(a,sub(n.xyzM,common.originM)));
+   need(x>b[0]+tol&&x<b[1]-tol&&y>b[2]+tol&&y<b[3]-tol,'Kaynak alan bağı düğümü çevre dışında veya üzerinde');
+  }
+  return b;
+ }
  function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
   const ids=new Set(selected.parts.flatMap(p=>p.nodeIds)),byDof=new Map([...ids].map(id=>[byNode.get(id).dofs[2],byNode.get(id)]));
@@ -767,6 +834,8 @@ const activeGravity69j=(()=>{
   if(selected.cls==='raft'){try{foundation=foundationView(r,selected,byNode,parts,inv)}catch(e){foundationBlockedReason=e.message}}
   let member=null,memberBlockedReason=null;
   if(selected.kind==='frame'){try{member=memberDiagram(parts)}catch(e){memberBlockedReason=e.message}}
+  let columnCandidates=null,columnCandidatesBlockedReason=null;
+  if(selected.cls==='raft'&&shellCommon){try{columnCandidates=columnPerimeterCandidates(inv,selected,shellCommon)}catch(e){columnCandidatesBlockedReason=e.message}}
   const selectedNodes=new Set(selected.parts.flatMap(p=>p.nodeIds)),edges=new Map();
   let contextOmitted=false;
   for(const p of inv.parts){
@@ -791,7 +860,7 @@ const activeGravity69j=(()=>{
   const used=new Set([...edges.values()].flatMap(e=>[e.a,e.b]));
   const nodes=[...used].map(id=>{const n=byNode.get(id),u=n.dofs.slice(0,3).map(d=>r.displacements[d-1]);return {id,xyzM:n.xyzM,uM:u,selected:selectedNodes.has(id)}});
   return {scope:'STATIC_ELEMENT_INSPECTION_ONLY',modelHash:doc.modelHash,inputHash:doc.inputHash,cases,caseId:chosen.id,weights:r.weights,
-   elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,member,memberBlockedReason,shellCommon,shellCommonBlockedReason,foundation,foundationBlockedReason,mpc,mpcBlockedReason,globalAudit:r.globalAudit,nodalBalances,loadContext,nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
+   elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,member,memberBlockedReason,shellCommon,shellCommonBlockedReason,foundation,foundationBlockedReason,columnCandidates,columnCandidatesBlockedReason,mpc,mpcBlockedReason,globalAudit:r.globalAudit,nodalBalances,loadContext,nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
  }
  function mountInspector(parent,getReceipt,getRequest){
   const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
@@ -842,6 +911,22 @@ const activeGravity69j=(()=>{
   const perimeterFields=['U alt','U üst','V alt','V üst'].map(k=>{
    const l=el('label',k+' (m) ',commonPanel),e=el('input','',l);e.type='number';e.step='any';e.setAttribute('aria-label','Çevre '+k);return e;
   });
+  const columnPanel=el('div','',commonPanel);columnPanel.hidden=true;
+  const columnSelect=el('select','',columnPanel);columnSelect.setAttribute('aria-label','Radye kolon çevre adayı');
+  const columnOffset=el('input','',columnPanel);columnOffset.type='number';columnOffset.step='any';columnOffset.placeholder='Açık ofset (m)';columnOffset.setAttribute('aria-label','Kolon yüzünden çevre ofseti (m)');
+  const columnButton=el('button','Kolon çevresini oluştur (aday)',columnPanel),columnInfo=el('div','',columnPanel);
+  columnButton.onclick=()=>{
+   columnInfo.replaceChildren();if(!data?.columnCandidates||!valid())return;
+   try{
+    const c=data.columnCandidates.candidates.find(x=>x.id===columnSelect.value);
+    const b=columnPerimeterBounds(c,data.shellCommon,Number(columnOffset.value));
+    // Validate geometry before populating the manual perimeter input.
+    shellPerimeter(data.shellCommon,data.parts,new Map(data.nodes.map(n=>[n.id,n])),b,data.foundation);
+    b.forEach((v,i)=>perimeterFields[i].value=String(v));perimeterOutput.replaceChildren();
+    el('p','Kaynak kolon '+c.element+' · '+c.widthsM.join(' × ')+' m · '+c.rowIndices.length+' alan bağı. Ofset kullanıcı beyanıdır, yönetmelik çevresi değildir.',columnInfo);
+   }catch(e){el('p','RED: '+e.message,columnInfo)}
+  };
+  columnSelect.onchange=columnOffset.oninput=()=>{columnInfo.replaceChildren();perimeterOutput.replaceChildren()};
   const perimeterButton=el('button','Kapalı çevreyi hesapla (aday)',commonPanel),perimeterOutput=el('div','',commonPanel);
   perimeterOutput.setAttribute('aria-label','Kapalı kabuk çevresi sonuçları');
   for(const e of perimeterFields)e.oninput=()=>perimeterOutput.replaceChildren();
@@ -1002,7 +1087,7 @@ const activeGravity69j=(()=>{
   }
   foundationMode.onchange=drawFoundation;foundationPoint.onchange=drawFoundation;
   function clearCommonShell(){
-   commonPanel.hidden=true;commonInfo.replaceChildren();cutOutput.replaceChildren();perimeterOutput.replaceChildren();commonCanvas.getContext('2d')?.clearRect(0,0,commonCanvas.width,commonCanvas.height);
+   commonPanel.hidden=true;commonInfo.replaceChildren();cutOutput.replaceChildren();perimeterOutput.replaceChildren();columnPanel.hidden=true;columnSelect.replaceChildren();columnInfo.replaceChildren();commonCanvas.getContext('2d')?.clearRect(0,0,commonCanvas.width,commonCanvas.height);
   }
   function renderCommonShell(){
    clearCommonShell();if(!data||!valid()||data.kind!=='shell')return;
@@ -1018,6 +1103,7 @@ const activeGravity69j=(()=>{
     for(const p of data.parts){const v=p.nodeIds.map(id=>nodes.get(id));if(v.some(x=>!x))continue;ctx.beginPath();ctx.moveTo(...xy(v[0]));ctx.lineTo(...xy(v[1]));ctx.lineTo(...xy(v[2]));ctx.closePath();ctx.strokeStyle='#cbd5e1';ctx.lineWidth=.8;ctx.stroke()}
     for(const st of c.stations){const [x,y]=xy(st.uvM),t=hi===lo?.5:(st.values[j]-lo)/(hi-lo);ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fillStyle='hsl('+Math.round(220*(1-t))+',75%,45%)';ctx.fill()}
    }
+   if(data.cls==='raft'){columnPanel.hidden=false;for(const c of data.columnCandidates?.candidates??[])columnSelect.add(new Option(c.element,c.id));columnButton.disabled=!columnSelect.options.length;el('p','Kaynak alan bağı adayı: '+columnSelect.options.length+' · reddedilen '+(data.columnCandidates?.held.length??0)+(data.columnCandidatesBlockedReason?' · '+data.columnCandidatesBlockedReason:''),columnInfo)}
    el('h4','Ortak fiziksel eleman ekseni · '+key+' ('+c.units[j]+')',commonInfo);
    el('p','X: '+c.axes[0].map(v=>v.toFixed(3)).join(' / ')+' · Y: '+c.axes[1].map(v=>v.toFixed(3)).join(' / ')+' · normal: '+c.axes[2].map(v=>v.toFixed(3)).join(' / '),commonInfo);
    for(const [label,x] of [['Min',e.min],['Maks',e.max]])el('p',label+' '+fmt(x.value)+' · '+x.partId+' / Gauss '+x.at+' · XYZ (m) '+x.xyzM.map(v=>v.toFixed(3)).join(' / ')+' · eşzamanlı vektör '+x.values.map(fmt).join(' / '),commonInfo);
@@ -1186,7 +1272,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
