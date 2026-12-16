@@ -111,3 +111,6 @@ Seyrek yöntem altı modelde daha yavaş ölçüldü. Bellek farkı %1 altında.
 
 ## v0.69j-vertical-reuse
 Kazanımlar Linux doğrulama sürecinde ölçüldü. Mobil cihaz, farklı spektrumlar ve işaretli istasyon eşlemesi açık.
+
+## v0.69j-vertical-spectra
+Haricî sonuç dizilerinin aynı model ve spektrumdan geldiği otomatik doğrulanmıyor. İşaretli istasyon girdileri ve fiziksel iOS denetimi açık.

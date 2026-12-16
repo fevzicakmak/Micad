@@ -1,18 +1,13 @@
-## MiniCad 8 · v0.69j-vertical-reuse
+## MiniCad 8 · v0.69j-vertical-spectra
 
-Çevrimdışı düşey yanıt denetiminde aynı çağrı içinde rijitlik ve modal baz yeniden kullanılıyor. Rijitlik Cholesky çağrıları altıdan bire, kaydırılmış LDLᵀ çağrıları üçten ikiye indi. Model değişiklikleri arasında veri saklanmıyor.
+Çevrimdışı düşey yanıt ve hata sınırları artık değişken SDS ve SD1 değerleriyle hesaplanıyor. Uygulamanın mevcut giriş kuralları ve varsayılan spektrum korundu.
 
-Altı modelde 36 bağımsız Linux sürecinin üçer tekrarlı ölçümlerinde önceki yoğun yönteme göre medyan değerlendirme süresi %21,88–57,32 kısaldı. Tepe bellek %0,44–1,43 azaldı. En küçük modeldeki yüksek hız farkı diğer modellere genellenemez. 162 sentetik eşdeğerlik senaryosunda en büyük mutlak fark yaklaşık 4,09×10⁻¹⁴ oldu.
+Altı model, üç spektrum ve iki modal kesimde 20.736 bileşen karşılaştırması sayısal tolerans içinde geçti. Ayrıca 648 sentetik senaryo, 162 geriye dönük eşdeğerlik denemesi ve JavaScript motoruyla 1.848 spektrum değeri kontrol edildi.
 
-Ölçüm yalnız çevrimdışı doğrulama içindir. Fiziksel iOS ölçümü yoktur. Uygulama review sürümünde kaldı. İşaretli yük eşlemesi ve standart teyidi açık. Kesin tasarım ve birleşim aktarımı kapalı.
+| SDS | SD1 | Son kesimde %1 araştırma eşiğini karşılayan bileşen |
+|---:|---:|---:|
+| 1,0 | 0,4 | 168 / 3.456 |
+| 1,5 | 0,15 | 120 / 3.456 |
+| 0,5 | 1,2 | 154 / 3.456 |
 
-| Model | SD | Yoğun MiB | Ortak MiB | Yoğun sn | Ortak sn |
-|---|---:|---:|---:|---:|---:|
-| R1 | 546 | 66.789 | 65.832 | 0.144 | 0.061 |
-| L1 | 1204 | 136.254 | 134.684 | 0.716 | 0.506 |
-| R5 | 1014 | 115.266 | 114.297 | 0.659 | 0.499 |
-| W2-equal | 1240 | 142.645 | 141.223 | 0.914 | 0.714 |
-| W2-centered | 1216 | 139.406 | 138.031 | 0.899 | 0.637 |
-| W2-offset | 1192 | 135.547 | 134.945 | 0.927 | 0.688 |
-
-Altı model ve iki kesimde 6.912 uç bileşeni tam spektrum karşılaştırmasından geçti. Son kesimde toplam %1 araştırma eşiğini karşılayan bileşen sayısı 168 olarak kaldı.
+Eşiğin gösterilememesi gerçek hatanın %1’i aştığı anlamına gelmez. Kapsam %5 sönüm ve 3 saniyeye kadar düşey spektrumla sınırlıdır. Fiziksel iOS, bağımsız eş model ve mevzuat teyidi açık. Aktif uygulama review sürümünde kaldı. Kesin tasarım ve birleşim aktarımı kapalı.

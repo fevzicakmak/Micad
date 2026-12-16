@@ -1,0 +1,12 @@
+0.5 1.2 R1 10 192 median ratio 0.32558688653923756 old within 1% 0 total within 1% 0
+0.5 1.2 R1 47 192 median ratio 0.34109355779890516 old within 1% 120 total within 1% 120
+0.5 1.2 L1 13 432 median ratio 0.3021172993782705 old within 1% 0 total within 1% 0
+0.5 1.2 L1 46 432 median ratio 0.3221846943584652 old within 1% 0 total within 1% 34
+0.5 1.2 R5 10 960 median ratio 0.414604937994152 old within 1% 0 total within 1% 0
+0.5 1.2 R5 47 960 median ratio 0.3378674460528369 old within 1% 0 total within 1% 0
+0.5 1.2 W2-equal 10 624 median ratio 0.35274121481579623 old within 1% 0 total within 1% 0
+0.5 1.2 W2-equal 47 624 median ratio 0.3493882772822463 old within 1% 0 total within 1% 0
+0.5 1.2 W2-centered 10 624 median ratio 0.306556237857701 old within 1% 0 total within 1% 0
+0.5 1.2 W2-centered 47 624 median ratio 0.33006073584786133 old within 1% 0 total within 1% 0
+0.5 1.2 W2-offset 10 624 median ratio 0.3237802812942479 old within 1% 0 total within 1% 0
+0.5 1.2 W2-offset 47 624 median ratio 0.3224380093087663 old within 1% 0 total within 1% 0

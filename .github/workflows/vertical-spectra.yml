@@ -1,0 +1,36 @@
+name: Vertical spectrum inputs
+on:
+  push:
+    branches: [development, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        spectrum: [0, 1, 2]
+    env:
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy scipy playwright
+      - name: Select browser
+        run: |
+          if command -v google-chrome >/dev/null; then
+            echo "CHROMIUM_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            python -m playwright install --with-deps chromium
+          fi
+      - working-directory: v69j-vertical-spectra
+        run: |
+          python -B invalid.py
+          python -B corners.py
+          python -B parity.py
+          python -B synthetic.py
+          python -B compare.py ${{ matrix.spectrum }}

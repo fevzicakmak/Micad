@@ -119,3 +119,6 @@ R5 en büyük geçiş değişimi %2,87. Küçük değişimle yeterlilik kararı 
 
 ## v0.69j-vertical-reuse
 Çevrimdışı ölçümler v69j-vertical-reuse altında. Analizler arası önbellek yok. Sırada farklı spektrumların sınanması var.
+
+## v0.69j-vertical-spectra
+Çevrimdışı doğrulama v69j-vertical-spectra altında. Sonraki aşamada model, spektrum ve istasyon kimliğini doğrula. CQC genliğinden işaret türetme.
