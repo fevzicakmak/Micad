@@ -292,6 +292,40 @@ const activeGravity69j=(()=>{
    ...Object.fromEntries(keys.map(k=>[k,n.dofs.map(d=>a[k][d-1])])),scope:'ALGEBRAIC_NODAL_EQUILIBRIUM_DIAGNOSTIC',
    designAllowed:false,physicalJointDesignVerified:false,constraintIndividualForcesVerified:false};
  }
+ // Selected raft: exact nodal spring records and Gauss stations, never
+ // extrapolate pressure or shell resultants into a continuous contour field.
+ function foundationView(r,selected,byNode,parts){
+  need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
+  const ids=new Set(selected.parts.flatMap(p=>p.nodeIds)),byDof=new Map([...ids].map(id=>[byNode.get(id).dofs[2],byNode.get(id)]));
+  const contacts=r.contacts.filter(c=>c.element===selected.id),seen=new Set();
+  need(contacts.length>0&&contacts.length<=5000,'Radye temas kapsamı');
+  const points=contacts.map(c=>{
+   const n=byDof.get(c.dof);need(n&&!seen.has(n.id),'Radye temas/düğüm kimliği');seen.add(n.id);
+   const uz=r.displacements[c.dof-1];
+   need(Number.isFinite(uz)&&Number.isFinite(c.downM)&&Math.abs(c.downM+uz)<1e-9,'Radye oturma kaydı');
+   return {id:n.id,dof:c.dof,xyzM:n.xyzM.slice(),uzM:uz,downM:c.downM,areaM2:c.area,
+    reactionKN:c.reactionKN,pressureKPa:c.pressureKPa,state:c.state};
+  });
+  const summary=r.globalAudit.foundation.find(f=>f.id===selected.id);
+  need(summary&&summary.nodeCount===points.length&&summary.openCount===points.filter(p=>p.state==='OPEN').length,'Radye temel özeti');
+  const area=points.reduce((a,p)=>a+p.areaM2,0),reaction=points.reduce((a,p)=>a+p.reactionKN,0),
+   peak=points.reduce((a,p)=>Math.max(a,p.pressureKPa),0);
+  const near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
+  need(near(area,summary.areaM2)&&near(reaction,summary.reactionKN)&&near(peak,summary.peakNodalPressureKPa),'Radye toplam kayıt');
+  const triangles=selected.parts.map(p=>({id:p.id,nodeIds:p.nodeIds.slice(),xyzM:p.nodeIds.map(id=>byNode.get(id).xyzM.slice())}));
+  const stations=parts.flatMap(p=>p.stations.map(v=>({partId:p.id,at:v.at,xyzM:v.xyzM,axes:p.axes,values:v.values})));
+  const extrema=Object.fromEntries(shellOrder.map((k,i)=>{
+   // Local axes may differ: report raw local extrema with axes, not common-direction design demand.
+   let min=stations[0],max=stations[0];
+   for(const st of stations){if(st.values[i]<min.values[i])min=st;if(st.values[i]>max.values[i])max=st}
+   return [k,{min:{...min,value:min.values[i]},max:{...max,value:max.values[i]}}];
+  }));
+  const maxDown=points.reduce((a,p)=>p.downM>a.downM?p:a,points[0]),minDown=points.reduce((a,p)=>p.downM<a.downM?p:a,points[0]);
+  return {scope:'RAFT_NODAL_CONTACT_AND_LOCAL_GAUSS_DIAGNOSTIC',element:selected.id,points,triangles,stations,summary,
+   nonContactMeshNodes:[...ids].filter(id=>!seen.has(id)),maxDown,minDown,localComponentExtrema:extrema,
+   order:shellOrder.slice(),units:shellUnits.slice(),designAllowed:false,geotechnicalCapacityVerified:false,
+   continuousPressureVerified:false,commonAxisShellDemandVerified:false};
+ }
  function inspectResult(doc,caseId=null,elementId=null){
   const locked=x=>x&&['designAllowed','realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed','combinationTransferAllowed'].every(k=>x[k]===false);
   need(locked(doc)&&doc.seismicInputsUsed===false,'Yalnız kilitli statik sonuç');
@@ -339,6 +373,8 @@ const activeGravity69j=(()=>{
      return {at:s.at,xyzM:s.xyzM,values:p.kind==='frame'?(i?v.J:v.I):v.stations[i].values};
     })};
   });
+  let foundation=null,foundationBlockedReason=null;
+  if(selected.cls==='raft'){try{foundation=foundationView(r,selected,byNode,parts)}catch(e){foundationBlockedReason=e.message}}
   let member=null,memberBlockedReason=null;
   if(selected.kind==='frame'){try{member=memberDiagram(parts)}catch(e){memberBlockedReason=e.message}}
   const selectedNodes=new Set(selected.parts.flatMap(p=>p.nodeIds)),edges=new Map();
@@ -359,7 +395,7 @@ const activeGravity69j=(()=>{
   const used=new Set([...edges.values()].flatMap(e=>[e.a,e.b]));
   const nodes=[...used].map(id=>{const n=byNode.get(id),u=n.dofs.slice(0,3).map(d=>r.displacements[d-1]);return {id,xyzM:n.xyzM,uM:u,selected:selectedNodes.has(id)}});
   return {scope:'STATIC_ELEMENT_INSPECTION_ONLY',modelHash:doc.modelHash,inputHash:doc.inputHash,cases,caseId:chosen.id,weights:r.weights,
-   elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,member,memberBlockedReason,globalAudit:r.globalAudit,nodalBalances:[...selectedNodes].map(id=>nodeBalance(r,byNode.get(id))),nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
+   elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,member,memberBlockedReason,foundation,foundationBlockedReason,globalAudit:r.globalAudit,nodalBalances:[...selectedNodes].map(id=>nodeBalance(r,byNode.get(id))),nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
  }
  function mountInspector(parent,getReceipt,getRequest){
   const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
@@ -633,7 +669,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,budgetPlan,accountBudget,request,receiptMatches,inspectResult,memberDiagram,nodeBalance,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,budgetPlan,accountBudget,request,receiptMatches,inspectResult,memberDiagram,nodeBalance,foundationView,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
