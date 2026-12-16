@@ -84,3 +84,9 @@ W2-equal/centered/offset özgün gerçek referans paketlerinde, fiziksel sınır
 
 ## v0.69j-live-active-gravity — doğrulama adayı
 Mevcut aktif proje verticalIntegration69j.assemble/prepare altyapısına doğrulanmış tarayıcı statik çözümü bağlandı. Açık G/Q, malzeme, temel ve etkin rijitlik beyanı; mevcut ortak montaj şablonu ayrıca DTS/spektrum ister (statik çözümde kullanılmaz). Üç düzenlenebilir geometri fikstüründe iki katsayı çifti, bağımsız Python KKT ve eleman sonuç karşılaştırması. Proje/girdi parmak izi, geçersizleşme, panel ve JSON indirme kilidi. Ayrı aday HTML oluşturulur, aktif uygulama/worker ofsetleri korunur. Yeni CI bekleniyor; gerçek kullanıcı projesi, fiziksel cihaz, genel ağ ve yönetmelik doğrulaması açık.
+
+## v0.69j-live-active-gravity — regresyon başarılı
+be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 49844947464, job 153588268085: R1/L1/R5 aktif geometri, 6 doğrudan çözüm; en büyük bağımsız Python deplasman farkı 8,442e-12 m (karma serbestlik bileşenleri için m/rad). Genel proje veya normatif tasarım doğrulaması değildir.
+
+## v0.69j-live-active-case-set — doğrulama adayı
+0d10234b–a2557e35: aktif proje ortak montajı ve hazırlığı tek defa, 1–8 açık kimlikli G/Q yük durumu; her biri ayrı tek yönlü temas çözümü. Tam işaretli vektörler özgün durum kimlikleriyle korunur, zarf veya normatif birleşim üretilmez. Proje/girdi/durum sırası parmak izi ve geçersizleşme, aday panelde açık JSON girdisi ve ayrı JSON indirme. R1/L1/R5 için dokuz yeni bağımsız karşılaştırma, geçersiz kimlik/katsayı/sayı, değişen proje ve girdi, gerçek indirme testleri eklendi. Yeni CI sonucu görülmeden doğrulanmış sayma. Aktif review HTML, worker ofsetleri ve tüm tasarım kilitleri korunur. Sonraki öncelik: CI, gerçek kullanıcı geometrisi ve statik şablonu spektrum beyanından güvenle ayırma; model doğrulama, fiziksel iOS, normatif birleşim ve RC aktarımı açık.
