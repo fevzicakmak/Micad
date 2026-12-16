@@ -260,3 +260,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-stress
 - Harici D etkili iç dikdörtgen gerilme adayı yayımlanmış örnekle karşılaştırıldı; tam fiziksel moment dengesi, gerçek yükler ve FEM yakınsaması doğrulanmadı. Donatı hesabı ve detayları, kenar/köşe ve mobil panel açık; CI bekliyor, RC aktarımı kapalı.
+
+
+## v0.69j-live-punching-reinforcement
+- Harici gerilme ile dört donatı seçeneğinin sayısal kontrolü mevcut. Gerçek yerleşim, ankraj, çakışma, donatı boyları/metrajı, dış çevre FEM gerilmesi ve CI doğrulanmadı. Tasarım aktarımı kapalı.
