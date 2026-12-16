@@ -13,7 +13,8 @@ from live_gravity_test import compare
 
 ROOT=Path(__file__).resolve().parents[1]; HERE=Path(__file__).resolve().parent
 CAPTURE="""id=>{
- M=validateProject(reference68a.project(id));fi=0;
+ const wall=id==='W2'||id.startsWith('W2-');
+ M=validateProject(id.startsWith('W2-')?reference68e.project(id):reference68a.project(id));fi=0;
  const input=staticGravityAssembly69j.template();
  input.static=reference68a.inputs();input.classes={};
  for(const e of input.static.elements){
@@ -23,7 +24,9 @@ CAPTURE="""id=>{
  }
  Object.assign(input,{confirm:true,source:'Synthetic active gravity regression'});
  if(['dts','SDS','SD1','modeCount'].some(k=>Object.hasOwn(input,k)))throw Error('Static template contains dynamic fields');
+ if(wall)Object.assign(input,{connectionProfile:'SOURCE_MATCHED_MONOLITHIC_DIAGNOSTIC',connectionConfirm:true,connectionSource:'Synthetic source-matched monolithic reference'});
  const a=staticGravityAssembly69j.assemble(input);
+ if(!wall){
  const dynamicInput={...input,dts:'1',SDS:1,SD1:.4,modeCount:10};
  const legacy=verticalIntegration69j.assemble(dynamicInput);
  const canonical=x=>center65a.canonical(x);
@@ -33,6 +36,7 @@ CAPTURE="""id=>{
  let rejected=false;
  try{verticalIntegration69j.assemble(input)}catch(e){rejected=true}
  if(!rejected)throw Error('Dynamic assembly accepted missing spectrum');
+ }else if(!a.r.connectionAudit||a.r.connectionAudit.wall.addedRows<=0||a.r.connectionAudit.designAllowed!==false)throw Error('Wall continuity audit absent');
  const p=verticalIntegration69j.prepare(a.r,a.raw,a.source);
  const {n,nodes,rows,upper,F}=p.m;
  const ops=p.els.filter(f=>f.kind==='shell').map(f=>{
@@ -93,10 +97,10 @@ def main(out):
     guard="need(['1','1a','2','2a','3','3a','4','4a'].includes(input.dts),'DTS gerekli');vertical69j.parameters(input.SDS,input.SD1);need(Number.isInteger(input.modeCount)&&input.modeCount>=2&&input.modeCount<=40,'Mod sayısı 2–40');"
     original=engine[start:end]
     assert original.count(guard)==1
-    expected=original.replace(guard,'')
+    expected=original.replace(guard,'').replace('function assemble(input){','function assembleLegacy(input){',1)
     assert expected in active, 'Static-only assembly drift: re-audit upstream changes'
     html=engine[:i]+'<script>'+ (HERE/'live_gravity.js').read_text()+'\n'+active+'\n</script>'+engine[i:]
-    reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]; budget_reports=[]; inspection_reports=[]; section_reports=[]; member_reports=[]; nodal_reports=[]; global_reports=[]; foundation_reports=[]; common_shell_reports=[]
+    reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]; budget_reports=[]; inspection_reports=[]; section_reports=[]; member_reports=[]; nodal_reports=[]; global_reports=[]; foundation_reports=[]; common_shell_reports=[]; wall_stability_reports=[]
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
         page=browser.new_page(viewport={'width':390,'height':844})
@@ -217,6 +221,38 @@ def main(out):
             rejects(()=>g.budgetPlan(inv,9,0))&&
             rejects(()=>g.accountBudget(a,'C',{work:1,peakFactorEntries:1,factorizations:1},1))&&
             rejects(()=>g.accountBudget(a,'D',{work:NaN,peakFactorEntries:1,factorizations:1},1));
+        }""")
+        # Active wall-profile regression, separate from unmodified dynamic assembly.
+        for name in ('W2','W2-centered','W2-offset'):
+            p=json.loads(page.evaluate(CAPTURE,name))
+            assert p['r']['connectionAudit']['wall']['addedRows']==30
+            assert p['r']['connectionAudit']['column']['addedRows']==24
+            a=page.evaluate("i=>activeGravity69j.solve(i,1,1)",p['input'])
+            b=reference(p,1.,1.)
+            delta=compare(a,b)
+            assert a['connectionAudit']['designAllowed'] is False
+            assert a['connectionAudit']['physicalJointCapacityVerified'] is False
+            assert a['globalAudit']['maxRelativeResidual']<1e-7
+            for owner in {x['element'] for x in a['meshInventory']['parts'] if x['cls']=='wall'}:
+                view=page.evaluate("([d,e])=>activeGravity69j.inspectResult(d,'single',e)",[a,owner])
+                assert view['shellCommon'] is not None,view['shellCommonBlockedReason']
+            wall_stability_reports.append(dict(model=name,maxDisplacementDelta=delta,
+                wallRows=a['connectionAudit']['wall']['addedRows'],columnRows=a['connectionAudit']['column']['addedRows'],
+                globalResidual=a['globalAudit']['maxRelativeResidual']))
+            assert page.evaluate("""i=>{
+              const bad={...i,connectionConfirm:false};
+              try{activeGravity69j.solve(bad,1,1);return false}catch(e){return /beyan/.test(e.message)}
+            }""",p['input'])
+        # Out-of-footprint wall is never repaired by an artificial support.
+        assert page.evaluate("""()=>{
+          M=validateProject(reference68e.project('W2-outside'));fi=0;
+          const input=staticGravityAssembly69j.template();input.static=reference68a.inputs();input.classes={};
+          for(const e of input.static.elements){
+            const key=e.key.split(':').slice(2).join(':'),el=M.floors.flatMap(f=>f.e).find(v=>v.id===key);
+            input.classes[e.key]=({Kolon:'column',Kiriş:'beam',Döşeme:'slab',Perde:'wall',Temel:'raft'})[el.type];
+          }
+          Object.assign(input,{confirm:true,source:'negative fixture',connectionProfile:'SOURCE_MATCHED_MONOLITHIC_DIAGNOSTIC',connectionConfirm:true,connectionSource:'synthetic'});
+          try{activeGravity69j.solve(input,1,1);return false}catch(e){return /Üst kesit alt kesit içinde değil/.test(e.message)&&!common68fEnabled&&!wallContinuity68eEnabled}
         }""")
         # Batch shares assembly, but each case has an independent contact solution.
         cases=[dict(id='G',G=1.,Q=0.),dict(id='GQ',G=1.,Q=1.),dict(id='TEST_SIGNED',G=1.,Q=-.25)]
@@ -506,6 +542,6 @@ def main(out):
         }""",p['input'])
         assert 'error' in bad and 'blob' not in bad
         browser.close()
-    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports,inspectionReports=inspection_reports,sectionReports=section_reports,memberReports=member_reports,nodalReports=nodal_reports,globalReports=global_reports,foundationReports=foundation_reports,commonShellReports=common_shell_reports),allow_nan=False))
+    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports,inspectionReports=inspection_reports,sectionReports=section_reports,memberReports=member_reports,nodalReports=nodal_reports,globalReports=global_reports,foundationReports=foundation_reports,commonShellReports=common_shell_reports,wallStabilityReports=wall_stability_reports),allow_nan=False))
     (HERE/'active-gravity-candidate.html').write_text(html[:html.rfind('</html>')]+'<script>liveGravity69j.mount(document.body);activeGravity69j.mount(document.body);</script></html>')
 if __name__=='__main__': main(sys.argv[1])
