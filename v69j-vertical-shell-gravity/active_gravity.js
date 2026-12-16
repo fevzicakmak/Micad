@@ -1819,6 +1819,94 @@ const activeGravity69j=(()=>{
   component.onchange=()=>{pageIndex=0;renderTable();drawDiagram();drawFoundation();renderCommonShell()};partSelect.onchange=()=>{draw();drawDiagram()};scale.onchange=draw;
   return {load,clear,check:()=>{if(mode&&!valid())clear()},dispose:clear};
  }
+ function mountPunchingReport(parent){
+  const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
+  const p=el('section','');p.id='punching-report-69j';p.style.cssText='padding:12px;border:1px solid #9aa4ae;border-radius:10px;margin:12px';
+  el('h3','Zımbalama · harici tasarım girdili inceleme adayı',p);
+  el('p','Canlı FEM tasarım aktarımı yok. Aynı yük durumu ve doğrulanmış harici girdiler gerekli. Kesin tasarım, imalat veya ruhsat raporu değildir.',p);
+  const input=el('textarea','',p);input.rows=12;input.style.width='100%';input.setAttribute('aria-label','Zımbalama rapor girdisi JSON');
+  const sample=el('button','Sentetik örnek yükle',p),run=el('button','Zımbalama aday raporu hesapla',p),
+   cancel=el('button','Zımbalama hesabını iptal et',p),download=el('button','Zımbalama aday raporu JSON indir',p);
+  const status=el('p','',p);status.setAttribute('role','status');
+  const select=el('select','',p);select.setAttribute('aria-label','Zımbalama çizim görünümü');
+  for(const [v,t] of [['plan','2D plan'],['3d','3D aksonometrik']])select.add(new Option(t,v));
+  const canvas=el('canvas','',p);canvas.width=720;canvas.height=540;canvas.style.cssText='width:100%;max-width:720px;border:1px solid #94a3b8';
+  canvas.setAttribute('aria-label','Zımbalama donatı ve çevre çizimi');
+  const table=el('div','',p),meta=el('pre','',p);meta.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';
+  let job=null,receipt=null;
+  const clear=msg=>{if(job){job.worker.terminate();URL.revokeObjectURL(job.url);clearTimeout(job.timeout);job=null}
+   receipt=null;run.disabled=false;cancel.disabled=download.disabled=true;table.replaceChildren();meta.textContent='';status.textContent=msg;
+   canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height)};
+  const current=()=>{need(input.value.length<=200000,'Zımbalama girdi boyutu');return JSON.parse(input.value)};
+  const identity=()=>inputHash(current());
+  function draw(){
+   if(!receipt)return;const a=receipt.plot,ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+   ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+   const iso=select.value==='3d',project=p=>iso?[(p[0]-p[1])*.866,(p[0]+p[1])*.5-p[2]]:[p[0],-p[1]];
+   const [x0,x1,y0,y1]=a.boundsM;
+   const corners=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].flatMap(([x,y])=>[-a.hM/2,a.hM/2].map(z=>project([x,y,z])));
+   const xs=corners.map(p=>p[0]),ys=corners.map(p=>p[1]),xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
+   const k=Math.min((W-64)/Math.max(1e-9,xmax-xmin),(H-64)/Math.max(1e-9,ymax-ymin));
+   const at=p=>{const q=project(p);return [W/2+k*(q[0]-(xmin+xmax)/2),H/2+k*(q[1]-(ymin+ymax)/2)]};
+   const path=(pts,color,close=false,fill=null,dash=[])=>{if(!pts.length)return;ctx.beginPath();pts.forEach((v,i)=>{const [x,y]=at(v);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});if(close)ctx.closePath();
+    ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.setLineDash(dash);if(fill){ctx.fillStyle=fill;ctx.fill()}ctx.stroke();ctx.setLineDash([])};
+   const lift=(poly,z=0)=>poly.map(([x,y])=>[x,y,z]);
+   if(iso){const base=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];path(lift(base,-a.hM/2),'#94a3b8',true,'#f1f5f9');
+    path(lift(base,a.hM/2),'#94a3b8',true);for(const p of base)path([[...p,-a.hM/2],[...p,a.hM/2]],'#94a3b8')}
+   path(lift(a.column),'#334155',true,'#94a3b8');path(lift(a.critical),'#d97706',true,null,[6,4]);
+   if(a.outer)path(lift(a.outer),'#dc2626',true,null,[6,4]);
+   if(!iso)for(const rail of a.rails)path([[...rail.startM,0],[...rail.endM,0]],'#64748b');
+   for(const stem of a.stems){
+    if(iso)path([stem.a,stem.b],'#2563eb');else{const [x,y]=at(stem.a);ctx.beginPath();ctx.arc(x,y,Math.max(1.6,Math.min(4,k*stem.diameterMM/2000)),0,2*Math.PI);ctx.fillStyle='#2563eb';ctx.fill()}
+   }
+   const values=[...a.cornerStresses.map(v=>({p:[v.xM,v.yM,0],v:v.tauKPa})),...a.outerStresses.map(v=>({p:[...v.pointM,0],v:v.tauKPa}))];
+   const peak=Math.max(1,...values.map(v=>Math.abs(v.v)));
+   for(const v of values){const [x,y]=at(v.p);ctx.beginPath();ctx.arc(x,y,5,0,2*Math.PI);ctx.fillStyle=v.v<0?'#2563eb':'#dc2626';ctx.globalAlpha=.35+.65*Math.abs(v.v)/peak;ctx.fill();ctx.globalAlpha=1;
+    if(!iso){ctx.font='11px sans-serif';ctx.fillStyle='#111827';ctx.fillText(v.v.toFixed(1),x+6,y-5)}}
+  }
+  function render(r,plot){
+   table.replaceChildren();const t=el('table','',table),num=v=>Number.isFinite(v)?v.toFixed(3):'—';
+   const row=(a,b)=>{const tr=el('tr','',t);el('th',a,tr);el('td',String(b),tr)};
+   row('Yük durumu',r.caseId);row('İç çevre tepe gerilmesi (kPa)',num(r.inner.peakAbsStressKPa));row('İç kapasite oranı',num(r.inner.ratio));
+   row('Donatı aday durumu',r.layout.status);row('Çap (mm)',num(r.layout.diameterMM));row('Düşey gövde adedi',r.layout.count??0);
+   row('Düz gövde boyu (m)',num(r.layout.straightStemLengthM));row('Düz gövde kütlesi (kg)',num(r.layout.straightStemMassKG));
+   row('Dış çevre (m)',num(r.contour?.lengthM));row('Dış tepe gerilmesi (kPa)',num(r.outer?.peakAbsKPa));row('Dış hesap',r.outer?'Harici bileşke ile aday':'Harici bileşke yok');
+   row('Tasarım izni','KAPALI');
+   meta.textContent=(r.contour?'Dış çevre kimliği: '+r.contour.geometryHash+'\n':'')+r.limits.join('\n');draw();
+  }
+  sample.onclick=()=>{
+   clear('Sentetik örnek; gerçek proje tasarımı değil.');
+   const caseId='SYNTHETIC_VISUAL',inner={scope:'EXTERNAL_TBDY7118_STRESS_INPUT',caseId,confirm:true,source:'Sentetik örnek',
+    fullInteriorPerimeterVerified:true,singleCriticalSection:true,uniformEffectiveDepth:true,noTorsionTransfer:true,netDesignShearVerified:true,
+    JConvention:'RECTANGULAR_STRIP_POLAR_PLUS_SECOND_MOMENT',columnWidthsM:[.4,.6],hM:.5,dM:.4,VdKN:2376,fctdMPa:1.2,
+    DAlreadyIncluded:true,simultaneousSignedMoments:true,section:'INTERIOR_RECTANGULAR',momentsKNm:[0,0]};
+   const layout={scope:'EXTERNAL_STRIP_PUNCHING_LAYOUT_INPUT',caseId,confirm:true,source:'Sentetik örnek',geometrySourceVerified:true,geometrySource:'Sentetik engelsiz radye',
+    externalDesignStressVerified:true,DAlreadyIncluded:true,type:'closed-stirrup-strips',columnWidthsM:[.4,.6],clearBoundsM:[-4,4,-4,4],obstacles:[],
+    hM:.5,dM:.4,extensionM:2,coverTopM:.04,coverBottomM:.04,minimumClearM:.025,tauPDMPa:1.65,fctdMPa:1.2,fydMPa:365,
+    diametersMM:[8,10,12,14,16],spacingsM:[.1,.15,.2],legsPerFace:[2,4,6,8]};
+   input.value=JSON.stringify({scope:'EXTERNAL_PUNCHING_VISUAL_REPORT_INPUT',confirm:true,caseId,inner,layout},null,2);
+  };
+  input.oninput=()=>clear('Girdi değişti; sonuç geçersiz.');select.onchange=draw;cancel.onclick=()=>clear('İptal edildi.');
+  run.onclick=()=>{clear('Hesap hazırlanıyor…');let url=null;
+   try{const data=current(),id=inputHash(data);url=URL.createObjectURL(activeGravityWorkerSource69j);
+    const worker=new Worker(url);job={worker,url,timeout:setTimeout(()=>clear('RED: Zımbalama süre sınırı'),30000)};
+    run.disabled=true;cancel.disabled=false;
+    worker.onerror=e=>{if(job?.worker===worker)clear('RED: '+(e.message||'İş parçacığı hatası'))};
+    worker.onmessageerror=()=>{if(job?.worker===worker)clear('RED: Rapor okunamadı')};
+    worker.onmessage=({data:m})=>{if(job?.worker!==worker)return;
+     try{need(p.isConnected&&identity()===id,'Girdi değişti');if(m.error)throw Error(m.error);
+      need(m.punchingReport?.inputHash===id&&m.punchingReport.designAllowed===false&&m.plot?.designAllowed===false,'Rapor kimliği');
+      clear('Aday rapor hazır · TASARIM KAPALI');receipt={report:m.punchingReport,plot:m.plot};render(receipt.report,receipt.plot);download.disabled=false;
+     }catch(e){clear('RED: '+e.message)}};
+    worker.postMessage({punchingVisual:true,input:data,inputHash:id});
+   }catch(e){if(url&&!job)URL.revokeObjectURL(url);clear('RED: '+e.message)}};
+  download.onclick=()=>{try{need(receipt&&receipt.report.inputHash===identity(),'Girdi değişti');
+   const blob=package69j(receipt.report,limits69j.outputBytes),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='minicad-punching-candidate.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+  }catch(e){clear('RED: '+e.message)}};
+  clear('Harici girdi veya sentetik örnek gerekli.');
+  const timer=setInterval(()=>{if(!p.isConnected){clear('Panel kapatıldı');clearInterval(timer)}},250);
+  return p;
+ }
  function mount(parent){
   const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
   const p=el('section');p.id='active-gravity-69j';p.style.cssText='padding:12px;border:1px solid #9aa4ae;border-radius:10px;margin:12px';
@@ -1927,6 +2015,7 @@ const activeGravity69j=(()=>{
     catch{clear(mode)}
    }
   },250);
+  mountPunchingReport(p);
   return p;
  }
 
@@ -1940,6 +2029,14 @@ const activeGravityWorkerSource69j=typeof document==='undefined'?null:
 if(typeof document==='undefined'&&typeof self!=='undefined'){
  self.onmessage=async ({data})=>{
   try{
+   if(data.punchingVisual===true){
+    if(JSON.stringify(data.input).length>200000)throw Error('Zımbalama girdi boyutu');
+    const r=activeGravity69j.punchingVisualReport(data.input);
+    if(r.inputHash!==data.inputHash)throw Error('Zımbalama rapor kimliği');
+    const plot=activeGravity69j.punchingPlotData(r);
+    if(JSON.stringify(r).length>limits69j.outputBytes)throw Error('Zımbalama rapor boyutu');
+    postMessage({punchingReport:r,plot});return;
+   }
    if(data.inspect===true){
     if(!(data.blob instanceof Blob)||data.blob.size>limits69j.outputBytes)throw Error('İnceleme paket sınırı');
     const doc=JSON.parse(await data.blob.text()),req=data.req;
