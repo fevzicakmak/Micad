@@ -168,6 +168,47 @@ def check_shell_cuts(page,view):
         result.append(dict(axis=axis,lengthM=length,segments=count,maxIntegralError=a['maxIntegralError']))
     return result
 
+def check_shell_perimeter(page,view):
+    """Interior rectangle, independently integrate affine fields by 3-point quadrature."""
+    c=view['shellCommon']; A=np.asarray(c['axes']); o=np.asarray(c['originM'])
+    nodes={n['id']:np.asarray(n['xyzM']) for n in view['nodes']}
+    # Place a small rectangle strictly inside one triangle. Other tests cover
+    # cross-triangle integration, external edges, and discrete contact reactions.
+    pts=np.array([nodes[n] for n in view['parts'][0]['nodeIds']])
+    xy=(pts-o)@A[:2].T; center=xy.mean(axis=0)
+    radius=min(abs(np.cross(b-a,center-a))/np.linalg.norm(b-a) for a,b in zip(xy,np.roll(xy,-1,axis=0)))
+    allxy=np.array([(n-o)@A[:2].T for n in nodes.values()])
+    for fraction in (.2,.17,.13,.11,.07):
+        half=radius*fraction
+        bounds=[float(center[0]-half),float(center[0]+half),float(center[1]-half),float(center[1]+half)]
+        if all(np.min(abs(allxy[:,d]-b))>1e-7 for d,b in ((0,bounds[0]),(0,bounds[1]),(1,bounds[2]),(1,bounds[3]))): break
+    else: raise AssertionError('No nondegenerate test perimeter')
+    a=page.evaluate("([v,b])=>activeGravity69j.shellPerimeter(v.shellCommon,v.parts,new Map(v.nodes.map(n=>[n.id,n])),b,v.foundation)",[view,bounds])
+    assert not a['designAllowed'] and not a['punchingTransferAllowed'] and not a['physicalFreebodyVerified']
+    assert len(a['sides'])==4
+    np.testing.assert_allclose(a['areaM2'],4*half**2,rtol=1e-7)
+    np.testing.assert_allclose(a['lengthM'],8*half,atol=1e-8)
+    st=sorted((x for x in c['stations'] if x['partId']==view['parts'][0]['id']),key=lambda x:x['at'])
+    xy_g=(np.array([x['xyzM'] for x in st])-o)@A[:2].T
+    coeff=np.linalg.solve(np.c_[np.ones(3),xy_g],np.array([x['values'] for x in st]))
+    F=np.zeros(3); M=np.zeros(3); origin=o+center@A[:2]
+    for d in (0,1):
+        for sign in (-1,1):
+            for q,w in zip(*np.polynomial.legendre.leggauss(3)):
+                p=center.copy(); p[d]+=sign*half; p[1-d]+=q*half
+                v=np.r_[1.,p]@coeff
+                N=np.array([[v[0],v[2]],[v[2],v[1]]])
+                B=np.array([[v[3],v[5]],[v[5],v[4]]])
+                force=sign*(A[:2].T@N[:,d]+A[2]*v[6+d])
+                couple=-sign*np.cross(A[2],A[:2].T@B[:,d])
+                F+=w*half*force
+                M+=w*half*(np.cross(o+p@A[:2]-origin,force)+couple)
+    np.testing.assert_allclose(a['Fglobal'],F,atol=1e-6,rtol=1e-7)
+    np.testing.assert_allclose(a['Mglobal'],M,atol=1e-6,rtol=1e-7)
+    if view['foundation']:
+        assert a['discreteContact']['nodeCount']==0
+    return dict(areaM2=a['areaM2'],lengthM=a['lengthM'])
+
 def main(out):
     engine=(ROOT/'v69j-vertical-review/index.html').read_text(); i=engine.rfind('</html>')
     active=(HERE/'active_gravity.js').read_text()
@@ -216,6 +257,29 @@ def main(out):
           return a.lengthM===1&&close(a.Fglobal,[11,3,4])&&close(a.Mglobal,[8,-5,-17/3])&&
             close(b.Mglobal,[6.8,-5,-71/30])&&a.segments.length===2&&
             reject(()=>activeGravity69j.shellCut(c,parts,nodes,'u',0))&&reject(()=>activeGravity69j.shellCut(c,parts,nodes,'u',3));
+        }""")
+        # Cross-triangle rectangle: divergence theorem for affine transverse shear.
+        assert page.evaluate("""()=>{
+          const xyz=[[0,0,0],[2,0,0],[2,1,0],[0,1,0]],nodes=new Map(xyz.map((p,i)=>[String(i),{xyzM:p}]));
+          const A=[[1,0,0],[0,1,0],[0,0,1]],values=(x,y)=>[10+2*y,2,3,5,7,6,4+2*x,8+3*y];
+          const parts=[[0,1,2],[0,2,3]].map((ids,i)=>{
+            const p=ids.map(j=>xyz[j]),ex=p[1].map((v,j)=>v-p[0][j]),L=Math.hypot(...ex),a=ex.map(v=>v/L),axes=[a,[-a[1],a[0],0],[0,0,1]];
+            return {id:String(i),nodeIds:ids.map(String),axes,stations:p.map((_,j)=>{
+              const q=p[0].map((v,k)=>p.reduce((z,w,l)=>z+w[k]*(j===l?2/3:1/6),0));
+              return {at:j+1,xyzM:q,values:activeGravity69j.rotateShell(values(q[0],q[1]),A,axes)};
+            })};
+          });
+          const c=activeGravity69j.shellCommonAxes(parts,nodes),b=[.3,1.7,.2,.8];
+          const foundation={scope:'RAFT_NODAL_CONTACT_AND_LOCAL_GAUSS_DIAGNOSTIC',designAllowed:false,points:[
+            {xyzM:[.5,.4,0],reactionKN:10,state:'COMPRESSION'},{xyzM:[1.5,.6,0],reactionKN:0,state:'OPEN'},
+            {xyzM:[1.9,.5,0],reactionKN:100,state:'COMPRESSION'}]};
+          const a=activeGravity69j.shellPerimeter(c,parts,nodes,b,foundation),close=(x,y)=>x.every((v,i)=>Math.abs(v-y[i])<1e-9);
+          const reject=f=>{try{f();return false}catch{return true}};
+          return Math.abs(a.areaM2-.84)<1e-9&&a.lengthM===4&&close(a.Fglobal,[0,0,4.2])&&close(a.Mglobal,[7.98,-5.04,0])&&
+            a.discreteContact.nodeCount===2&&a.discreteContact.openCount===1&&close(a.discreteContact.Fglobal,[0,0,10])&&close(a.discreteContact.Mglobal,[-1,5,0])&&
+            reject(()=>activeGravity69j.shellPerimeter(c,parts,nodes,[0,1,.2,.8]))&&
+            reject(()=>activeGravity69j.shellPerimeter(c,parts,nodes,[3,4,.2,.8]))&&
+            reject(()=>activeGravity69j.shellPerimeter(c,parts,nodes,b,{...foundation,points:[{xyzM:[.3,.5,0],reactionKN:1,state:'COMPRESSION'}]}));
         }""")
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
@@ -583,7 +647,7 @@ def main(out):
                         expected.extend(R@raw[6:])
                         np.testing.assert_allclose(st['values'],expected,rtol=1e-6,atol=1e-4)
                     common_shell_reports.append(dict(model=name,caseId=c['id'],element=element_id,
-                        stations=len(common['stations']),maxRoundTrip=common['maxRoundTrip'],cuts=check_shell_cuts(page,view)))
+                        stations=len(common['stations']),maxRoundTrip=common['maxRoundTrip'],cuts=check_shell_cuts(page,view),perimeter=check_shell_perimeter(page,view)))
                 for base in ga['foundation']:
                     view=page.evaluate("([d,c,e])=>activeGravity69j.inspectResult(d,c,e)",[batch,c['id'],base['id']])
                     f=view['foundation']
