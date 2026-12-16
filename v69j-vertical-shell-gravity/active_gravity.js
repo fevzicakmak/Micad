@@ -4,7 +4,24 @@
    both assemblies; no fabricated DTS/spectrum values. Original worker intact. */
 const staticGravityAssembly69j=(()=>{
  const need=(ok,msg)=>{if(!ok)throw Error(msg)},locks=vertical69j.locks;
- function assemble(input){need(input?.confirm===true&&typeof input.source==='string'&&input.source.trim(),'Etkin rijitlik ve kaynak beyanı gerekli');need(!common68fEnabled&&!wallContinuity68eEnabled&&!wallContinuity68bEnabled&&!wallContinuity68cEnabled,'İç içe referans deneyi');let s=live65d.input(input.static),before=center65a.canonical(M),raw=[],x=live65dMesh(s.h,s),v=x.b61,G=v.loads.loadVectors.G,Q=v.loads.loadVectors.Q,n=x.j62.trial.dofCount,F0=G.map((a,i)=>a+Q[i]);need(s.elements.every(e=>e.massG&&e.massQ),'Bu sürüm yalnız G ve Q kütle kapsamı açıkça dahil edilmiş modelleri çözer');let classes=input.classes;need(classes&&Object.keys(classes).length===s.elements.length&&s.elements.every(e=>Object.hasOwn(classes,e.key)&&classes[e.key]),'Tüm eleman sınıfları açıkça girilmeli');let a=effective68mBuild(x,{confirm:true,source:input.source,classes,psi:s.psi,excludeRaft:false},f=>raw.push(f));let k=gauge63z.clean(a.effective,v.loads.massDiagonalT,[F0]).k,continuity=column68h(k,x.d61,false);k=continuity.k;let nodes=[...k.stations,...k.shellNodes],mass=massAudit68i(nodes,v.loads),contact=contact61rSolve(k,F0,x.i62.vertical);need(contact.contacts.length===x.i62.vertical.length,'Temel temas kapsamı');need(center65a.canonical(M)===before,'Aktif proje değişti');let r={...locks,id:'active:'+s.modelHash,version:'0.69j-vertical-review',variant:'effective',classes,counts:a.counts,assemblyError:a.assemblyError,columnAudit:continuity.audit,repair:false,mass,geometry63f:modes63fGeometry(k),n,upper:k.upper,rows:k.constraints,nodes,vertical:x.i62.vertical,horizontal:k.springs,solutions:[{name:'G+Q',contacts:contact.contacts,F:F0,displacements:contact.displacements,equilibriumError:contact.equilibriumError}]};let source={G,Q,records:v.loads.records,materials:v.stiffness.material.byElement,stations:v.loads.stations,shellNodes:v.loads.shellNodes};return {r,raw,source,modelHash:s.modelHash,inputHash:hash65a(center65a.canonical(input))}}
+ function assembleLegacy(input){need(input?.confirm===true&&typeof input.source==='string'&&input.source.trim(),'Etkin rijitlik ve kaynak beyanı gerekli');need(!common68fEnabled&&!wallContinuity68eEnabled&&!wallContinuity68bEnabled&&!wallContinuity68cEnabled,'İç içe referans deneyi');let s=live65d.input(input.static),before=center65a.canonical(M),raw=[],x=live65dMesh(s.h,s),v=x.b61,G=v.loads.loadVectors.G,Q=v.loads.loadVectors.Q,n=x.j62.trial.dofCount,F0=G.map((a,i)=>a+Q[i]);need(s.elements.every(e=>e.massG&&e.massQ),'Bu sürüm yalnız G ve Q kütle kapsamı açıkça dahil edilmiş modelleri çözer');let classes=input.classes;need(classes&&Object.keys(classes).length===s.elements.length&&s.elements.every(e=>Object.hasOwn(classes,e.key)&&classes[e.key]),'Tüm eleman sınıfları açıkça girilmeli');let a=effective68mBuild(x,{confirm:true,source:input.source,classes,psi:s.psi,excludeRaft:false},f=>raw.push(f));let k=gauge63z.clean(a.effective,v.loads.massDiagonalT,[F0]).k,continuity=column68h(k,x.d61,false);k=continuity.k;let nodes=[...k.stations,...k.shellNodes],mass=massAudit68i(nodes,v.loads),contact=contact61rSolve(k,F0,x.i62.vertical);need(contact.contacts.length===x.i62.vertical.length,'Temel temas kapsamı');need(center65a.canonical(M)===before,'Aktif proje değişti');let r={...locks,id:'active:'+s.modelHash,version:'0.69j-vertical-review',variant:'effective',classes,counts:a.counts,assemblyError:a.assemblyError,columnAudit:continuity.audit,repair:false,mass,geometry63f:modes63fGeometry(k),n,upper:k.upper,rows:k.constraints,nodes,vertical:x.i62.vertical,horizontal:k.springs,solutions:[{name:'G+Q',contacts:contact.contacts,F:F0,displacements:contact.displacements,equilibriumError:contact.equilibriumError}]};let source={G,Q,records:v.loads.records,materials:v.stiffness.material.byElement,stations:v.loads.stations,shellNodes:v.loads.shellNodes};return {r,raw,source,modelHash:s.modelHash,inputHash:hash65a(center65a.canonical(input))}}
+ function assembleBase(input,profile){need(input?.confirm===true&&typeof input.source==='string'&&input.source.trim(),'Etkin rijitlik ve kaynak beyanı gerekli');let s=live65d.input(input.static),before=center65a.canonical(M),raw=[],x=live65dMesh(s.h,s),v=x.b61,G=v.loads.loadVectors.G,Q=v.loads.loadVectors.Q,n=x.j62.trial.dofCount,F0=G.map((a,i)=>a+Q[i]);need(s.elements.every(e=>e.massG&&e.massQ),'Bu sürüm yalnız G ve Q kütle kapsamı açıkça dahil edilmiş modelleri çözer');let classes=input.classes;need(classes&&Object.keys(classes).length===s.elements.length&&s.elements.every(e=>Object.hasOwn(classes,e.key)&&classes[e.key]),'Tüm eleman sınıfları açıkça girilmeli');let a=effective68mBuild(x,{confirm:true,source:input.source,classes,psi:s.psi,excludeRaft:false},f=>raw.push(f));let k=gauge63z.clean(a.effective,v.loads.massDiagonalT,[F0]).k,continuity=column68h(k,x.d61,profile);k=continuity.k;let nodes=[...k.stations,...k.shellNodes],mass=massAudit68i(nodes,v.loads),contact=contact61rSolve(k,F0,x.i62.vertical);need(contact.contacts.length===x.i62.vertical.length,'Temel temas kapsamı');need(center65a.canonical(M)===before,'Aktif proje değişti');let r={...locks,id:'active:'+s.modelHash,version:'0.69j-vertical-review',variant:'effective',classes,counts:a.counts,assemblyError:a.assemblyError,columnAudit:continuity.audit,repair:profile,mass,geometry63f:modes63fGeometry(k),n,upper:k.upper,rows:k.constraints,nodes,vertical:x.i62.vertical,horizontal:k.springs,solutions:[{name:'G+Q',contacts:contact.contacts,F:F0,displacements:contact.displacements,equilibriumError:contact.equilibriumError}]};let source={G,Q,records:v.loads.records,materials:v.stiffness.material.byElement,stations:v.loads.stations,shellNodes:v.loads.shellNodes};return {r,raw,source,modelHash:s.modelHash,inputHash:hash65a(center65a.canonical(input))}}
+ function assemble(input){
+  need(!common68fEnabled&&!wallContinuity68eEnabled&&!wallContinuity68bEnabled&&!wallContinuity68cEnabled,'İç içe referans deneyi');
+  if(input?.connectionProfile===undefined)return assembleLegacy(input);
+  need(input.connectionProfile==='SOURCE_MATCHED_MONOLITHIC_DIAGNOSTIC'&&input.connectionConfirm===true&&
+   typeof input.connectionSource==='string'&&input.connectionSource.trim().length>0&&input.connectionSource.trim().length<=300,'Açık monolitik süreklilik beyanı gerekli');
+  const oldAudit=wallContinuity68eAudit;
+  try{
+   wallContinuity68eEnabled=true;wallContinuity68eAudit=null;
+   const out=assembleBase(input,true),wall=wallContinuity68eAudit;
+   need(wall&&wall.addedRows>0&&wall.pairs.length>0&&wall.rankAfter-wall.rankBefore===wall.addedRows&&wall.rigidMotionMaxError<=1e-7,'Perde arayüz kapsamı');
+   out.r.connectionAudit={scope:'SOURCE_MATCHED_MONOLITHIC_DIAGNOSTIC',source:input.connectionSource.trim(),
+    wall:structuredClone(wall),column:out.r.columnAudit,designAllowed:false,physicalJointCapacityVerified:false};
+   return out;
+  }finally{wallContinuity68eEnabled=false;wallContinuity68eAudit=oldAudit}
+ }
+
  return {assemble,template:()=>template66b()};
 })();
 /* Active project gravity diagnostic, shares the validated assembly path.
@@ -188,14 +205,14 @@ const activeGravity69j=(()=>{
   });
   resourceAudit.elapsedMs=Math.max(0,now()-started);
   return {scope:'ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC',modelHash:before,inputHash:ih,
-   cases:selected,results,meshInventory,resourceAudit,seismicInputsUsed:false,designAllowed:false,realDesignAllowed:false,rcDesignAllowed:false,
+   cases:selected,results,meshInventory,resourceAudit,connectionAudit:a.r.connectionAudit??null,seismicInputsUsed:false,designAllowed:false,realDesignAllowed:false,rcDesignAllowed:false,
    dynamicDesignAllowed:false,normVerified:false,combinationTransferAllowed:false};
  }
  function solve(input,g,q){
   need(validWeights(g,q),'G/Q katsayı sınırı');
   const batch=solveCases(input,[{id:'single',G:g,Q:q}]);
   const {caseId,...result}=batch.results[0];
-  return {...result,meshInventory:batch.meshInventory,resourceAudit:batch.resourceAudit};
+  return {...result,meshInventory:batch.meshInventory,resourceAudit:batch.resourceAudit,connectionAudit:batch.connectionAudit};
  }
  function current(last,input,g,q){
   return !!last&&last.modelHash===hash()&&last.inputHash===inputHash(input)&&last.weights.G===g&&last.weights.Q===q;
@@ -829,7 +846,7 @@ if(typeof document==='undefined'&&typeof self!=='undefined'){
    emit(req.cases.length+4,'Sonuç paketi');
    let result=batch,summary;
    if(req.mode==='single'){
-    const {caseId,...single}=batch.results[0];result={...single,meshInventory:batch.meshInventory,resourceAudit:batch.resourceAudit};
+    const {caseId,...single}=batch.results[0];result={...single,meshInventory:batch.meshInventory,resourceAudit:batch.resourceAudit,connectionAudit:batch.connectionAudit};
     summary={model:result.model,modelHash:result.modelHash,weights:result.weights,
      frames:result.frames.length,shells:result.shells.length,
      maxAbsUZM:result.displacements.reduce((m,x,i)=>i%6===2?Math.max(m,Math.abs(x)):m,0),
