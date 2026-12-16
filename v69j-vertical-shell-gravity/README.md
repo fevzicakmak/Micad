@@ -30,3 +30,9 @@ Ortak eksen sonucu beklenirken bağımsız düğümsel üst bölge denetimi ekle
 
 ## v0.69j-vertical-cut-budget — doğrulama adayı
 Özgün ağ raporunun skaler özetinden KKT çarpan dizisi çıkarıldı (çözücü ve yeni kısıt defteri değişmedi); JSON sonluluk/serileştirme kontrolü eklendi. Fiziksel kesit artığı her elemanda kesilmiş gerçek yük eksi eşdeğer düğüm yükü ve fiziksel gerilme kesiti eksi ayrık kesit olarak ayrıştırılır. Eleman sınıfı ve her kuvvet/moment bileşeni için işaretli bütçe ve en büyük katkılar raporlanır. Global yük defteri ve artık kapanışı bağımsız denetlenir. Yapay denge düzeltmesi yapılmaz; yeni testler bekliyor. Aktif UI, tasarım kilitleri ve normatif kapsam değişmedi.
+
+## v0.69j-vertical-cut-budget — regresyon başarılı
+49819719379, 49819719179 ve 49819719421 (d402f77d) başarılı; 29/29 iş akışı başarılı. Fiziksel kesit bütçesi W2 modellerinde farkı perde kabuklarına ayırdı; örneğin W2-centered G+Q z=0,4 m Fz 20,799 kN, My -119,010 kNm; kolon yük/gerilme farkları birbirini dengeliyor. Fiziksel tasarım doğrulaması değil.
+
+## v0.69j-vertical-membrane-affine — doğrulama adayı
+Canlı bütünleşik analiz ara hedefi korunuyor. CST sabit membran alanına yerel div N + b = 0 sağlayan sıfır ortalamalı simetrik afin özel çözüm ayrı aday olarak eklenir. Ortalama ve CST sanal işi korunur; eleman kenar integrali ile yerel kuvvet/moment dengesi, analitik kesit ve ortak perde kenarı traksiyon sıçramaları denetlenir. Ham ve aday kesit artıkları yan yana raporlanır; adayın daha iyi olması varsayılmaz. Komşu üçgenler arası denge ve bağımsız ağ yakınsaması açık; sonuçlar tasarıma veya aktif UI'ya aktarılmadı. Yeni CI sonucu bekleniyor.

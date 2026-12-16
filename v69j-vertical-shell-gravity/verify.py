@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright
 from shell import recover,patch,require,ORDER,UNITS,operators
 from freebody import audit
 from physical import evaluate
+from membrane import compare
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('remesh',ROOT/'v69j-vertical-remesh-gravity/verify.py')
@@ -79,7 +80,10 @@ def check(obj,src,p):
         worst_cut=max(physical['cuts'],key=lambda c:c['scaledResidual'])
         print(r['id'],case,'worst cut',worst_cut['zM'],'residual',worst_cut['residual'],
               'budget by class',worst_cut['residualBudget']['byClass'],flush=True)
-        cases[case]=dict(shells=result,discreteFreeBody=body,physicalCuts=physical,assemblyResidual=error,maxVirtualWorkResidual=worst,maxEnergyBudgetRatio=energy_ratio,
+        candidate=compare(m['nodes'],p['parts'],src,case,prior['cases'][case]['frames'],result,body,r['classes'],physical)
+        print(r['id'],case,'affine membrane raw/candidate',candidate['rawMaxScaledResidual'],
+              candidate['candidateMaxScaledResidual'],'wall edge jumps',candidate['rawWallEdges'],candidate['candidateWallEdges'],flush=True)
+        cases[case]=dict(shells=result,discreteFreeBody=body,physicalCuts=physical,membraneCandidate=candidate,assemblyResidual=error,maxVirtualWorkResidual=worst,maxEnergyBudgetRatio=energy_ratio,
                          active=a['active'],open=a['open'])
     return dict(remesh.LOCKS,model=r['id'],mesh='v69c',cases=cases,
                 order=ORDER,units=UNITS,shellLocalAxesOnly=True,
