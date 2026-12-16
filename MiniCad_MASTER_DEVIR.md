@@ -101,3 +101,6 @@ R5 en büyük geçiş değişimi %2,87. Küçük değişimle yeterlilik kararı 
 
 ## v0.69j-vertical-projection
 Çevrimdışı doğrulama v69j-vertical-projection altında. Sonraki çalışma tam referanstan bağımsız spektral ayrım ve yanıt hatası.
+
+## v0.69j-vertical-inertia
+Çevrimdışı doğrulama v69j-vertical-inertia altında. Sonraki adım tutulan modların yanıt farkını tam referans olmadan sınırlamak.

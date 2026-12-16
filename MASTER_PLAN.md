@@ -128,3 +128,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-projection
 - [x] Kütlesiz yönleri ayırma, yaklaşık özuzayın tam referansla ölçümü, rank ve spektral ayrım kontrolleri.
 - [ ] Tam spektrum gerektirmeyen özdeğer sayımı ve ayrım sınırı, yaklaşık yanıt hatası ve mobil bellek ölçümü. İşaretli yatay ve düşey yük eşlemesi açık.
+
+## v0.69j-vertical-inertia
+- [x] Tam modal çözüm olmadan LDLᵀ sayımı, alt uzay sapma payı ve bloklu istasyon hesabının Python bellek ölçümü.
+- [ ] Tutulan modların CQC yanıt farkını referanssız sınırlama, seyrek matris ve fiziksel iOS ölçümü. İşaretli yatay ve düşey yük eşlemesi açık.

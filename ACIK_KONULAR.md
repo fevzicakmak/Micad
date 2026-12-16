@@ -93,3 +93,6 @@ Beş modelde son kesimde hiçbir bileşen için %1 koşulu gösterilemedi. Yakla
 
 ## v0.69j-vertical-projection
 Sınır daraldı ancak beş modelde %1 gösterilemedi. Çok küçük kütlelerin kaybı, tam spektruma bağımlılık ve bellekte yoğun matrisler açık.
+
+## v0.69j-vertical-inertia
+Yoğun ayrışım, fiziksel iOS ölçümü ve tutulan modların bağımsız hata sınırı açık. Beş modelde %1 gösterilemedi.
