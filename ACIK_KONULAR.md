@@ -236,3 +236,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-equilibrium
 - Kaynak yükü ve ayrık düğüm etkileriyle karma çevre denge tanısı eklendi. Yapay dengeli örnek geçti; fiziksel kolon bağlantısı ve gerçek proje dengesi henüz doğrulanmadı. Net kısıt tepkisi tekil kolon kuvveti değildir; sürekli zemin basıncı, ağ yakınsaması, kritik çevre geometrisi ve normatif dayanım açık. CI bekliyor.
+
+
+## v0.69j-live-punching-column
+- Radye kolon adayında 5 özgün alan bağı ve açık ofsetli otomatik çevre geometri testi geçti. Gerçek bina CI ve fiziksel kuvvet/bağlantı doğrulaması açık. Kullanıcı ofseti normatif kritik çevre değildir. Döşeme/kenar/köşe/dönük kolon, ağ yakınsaması ve RC aktarımı doğrulanmadı.
