@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 from playwright.sync_api import sync_playwright
 from shell import recover,patch,require,ORDER,UNITS,operators
+from freebody import audit
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('remesh',ROOT/'v69j-vertical-remesh-gravity/verify.py')
@@ -46,19 +47,21 @@ def check(obj,src,p):
     for case in ('G','Q','G+Q'):
         F=sum(np.asarray(m['F'][k]) for k in case.split('+'))
         a=remesh.solve(system,F); x=a['u']; assembled=np.zeros(m['n'])
-        result=[]
+        result=[]; internal={}; horizontal=np.zeros(m['n'])
         for f in p['parts']:
             idx=np.asarray(f['dofs'])-1
             if f['kind']=='shell':
                 row=recover(f,ops[f['id']],x[idx])
                 row['cls']=r['classes'][f['element']]
                 result.append(row)
-                assembled[idx]+=row['internalNodal']
+                internal[f['id']]=np.asarray(row['internalNodal'])
             else:
-                assembled[idx]+=np.asarray(f['Kglobal'])@x[idx]
+                internal[f['id']]=np.asarray(f['Kglobal'])@x[idx]
+            assembled[idx]+=internal[f['id']]
         for s in r['horizontal']:
             i=s['dof']-1; k=s.get('kKNperM',s.get('k'))
             assembled[i]+=k*x[i]
+            horizontal[i]-=k*x[i]
         ref=K@x
         error=float(np.max(abs(assembled-ref))/max(1,np.max(abs(ref))))
         require(error<1e-7,'Global elastic internal force assembly')
@@ -66,7 +69,10 @@ def check(obj,src,p):
         energy_ratio=max(t['energyError']/t['energyBudget'] for t in result)
         print(r['id'],case,len(result),'shells',len(result)*3,'Gauss stations',
               'assembly',error,'virtual work',worst,'energy budget ratio',energy_ratio,flush=True)
-        cases[case]=dict(shells=result,assemblyResidual=error,maxVirtualWorkResidual=worst,maxEnergyBudgetRatio=energy_ratio,
+        body=audit(m['nodes'],p['parts'],r['classes'],internal,F,a['reaction'],a['constraint'],horizontal)
+        print(r['id'],case,len(body['cuts']),'discrete free-body cuts',
+              'max residual',max(c['discreteResidual'] for c in body['cuts']),flush=True)
+        cases[case]=dict(shells=result,discreteFreeBody=body,assemblyResidual=error,maxVirtualWorkResidual=worst,maxEnergyBudgetRatio=energy_ratio,
                          active=a['active'],open=a['open'])
     return dict(remesh.LOCKS,model=r['id'],mesh='v69c',cases=cases,
                 order=ORDER,units=UNITS,shellLocalAxesOnly=True,
