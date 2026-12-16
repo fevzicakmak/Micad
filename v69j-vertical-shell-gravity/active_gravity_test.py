@@ -96,7 +96,7 @@ def main(out):
     expected=original.replace(guard,'')
     assert expected in active, 'Static-only assembly drift: re-audit upstream changes'
     html=engine[:i]+'<script>'+ (HERE/'live_gravity.js').read_text()+'\n'+active+'\n</script>'+engine[i:]
-    reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]; budget_reports=[]; inspection_reports=[]; section_reports=[]; member_reports=[]; nodal_reports=[]; global_reports=[]; foundation_reports=[]
+    reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]; budget_reports=[]; inspection_reports=[]; section_reports=[]; member_reports=[]; nodal_reports=[]; global_reports=[]; foundation_reports=[]; common_shell_reports=[]
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
         page=browser.new_page(viewport={'width':390,'height':844})
@@ -142,6 +142,21 @@ def main(out):
             x.joints[0].jump.every(v=>v===0)&&x.jointEquilibriumVerified===false&&
             jump.left.vector[2]===0&&jump.right.vector[2]===-5&&jump.jump[2]===-5&&
             reject(()=>m([p,{...r,nodeIds:['c','e']}]))&&reject(()=>m([p,q,kink]))&&reject(()=>m([p,kink]));
+        }""")
+        # Tensor rotation signs, vertical coplanar wall, invalid normal and connectivity.
+        assert page.evaluate("""()=>{
+          const g=activeGravity69j,A=[[1,0,0],[0,1,0],[0,0,1]],B=[[0,1,0],[-1,0,0],[0,0,1]],
+            C=[[1,0,0],[0,-1,0],[0,0,-1]],v=[10,20,3,4,8,2,5,7];
+          const reject=f=>{try{f();return false}catch{return true}};
+          const nodes=new Map([['a',{xyzM:[0,0,0]}],['b',{xyzM:[0,2,0]}],['c',{xyzM:[0,0,2]}],['d',{xyzM:[0,2,2]}]]);
+          const W=[[0,1,0],[0,0,1],[1,0,0]],V=[[0,0,1],[0,-1,0],[1,0,0]];
+          const p=(id,nodeIds,axes)=>({id,nodeIds,axes,stations:nodeIds.map((_,i)=>({
+            at:i+1,xyzM:[0,1,2].map(j=>nodeIds.reduce((z,k,h)=>z+nodes.get(k).xyzM[j]*(h===i?2/3:1/6),0)),values:v}))});
+          const p1=p('p1',['a','b','c'],W),p2=p('p2',['b','d','c'],V),r=g.shellCommonAxes([p2,p1],nodes);
+          return JSON.stringify(g.rotateShell(v,A,B))===JSON.stringify([20,10,-3,8,4,-2,7,-5])&&
+            reject(()=>g.rotateShell(v,A,C))&&r.stations.length===6&&r.axes[2][0]===1&&
+            r.maxRoundTrip<1e-8&&r.maxInvariantError<1e-8&&!r.designAllowed&&
+            reject(()=>g.shellCommonAxes([p1,{...p2,axes:[[0,0,-1],[0,-1,0],[-1,0,0]]}],nodes));
         }""")
         # Additional distinct geometries: two and three storeys, U and T plan.
         # Failures are visible test failures, not silently skipped fixtures.
@@ -295,6 +310,29 @@ def main(out):
                 np.testing.assert_allclose(sum(f['reactionKN'] for f in ga['foundation']),vertical[2],atol=1e-4)
                 global_reports.append(dict(model=name,caseId=c['id'],maxRelativeResidual=ga['maxRelativeResidual'],
                     maxSourceRelativeResidual=ga['maxSourceRelativeResidual'],verticalKN=ga['vertical'][2]))
+                # Common-axis values at original stations, independently rotated in NumPy.
+                for element_id in sorted({x['element'] for x in batch['meshInventory']['parts'] if x['kind']=='shell'}):
+                    view=page.evaluate("([d,c,e])=>activeGravity69j.inspectResult(d,c,e)",[batch,c['id'],element_id])
+                    common=view['shellCommon']
+                    assert common is not None,view['shellCommonBlockedReason']
+                    assert not common['designAllowed'] and not common['punchingTransferAllowed']
+                    assert common['maxRoundTrip']<1e-8 and common['maxInvariantError']<1e-8
+                    source={x['id']:x for x in b['shells']}
+                    inventory={x['id']:x for x in view['parts']}
+                    A=np.asarray(common['axes'])
+                    for st in common['stations']:
+                        part=inventory[st['partId']]
+                        raw=np.asarray(source[st['partId']]['stations'][st['at']-1]['values'])
+                        R=A[:2]@np.asarray(part['axes'])[:2].T
+                        expected=[]
+                        for j in (0,3):
+                            T=np.array([[raw[j],raw[j+2]],[raw[j+2],raw[j+1]]])
+                            U=R@T@R.T
+                            expected.extend([U[0,0],U[1,1],U[0,1]])
+                        expected.extend(R@raw[6:])
+                        np.testing.assert_allclose(st['values'],expected,rtol=1e-6,atol=1e-4)
+                    common_shell_reports.append(dict(model=name,caseId=c['id'],element=element_id,
+                        stations=len(common['stations']),maxRoundTrip=common['maxRoundTrip']))
                 for base in ga['foundation']:
                     view=page.evaluate("([d,c,e])=>activeGravity69j.inspectResult(d,c,e)",[batch,c['id'],base['id']])
                     f=view['foundation']
@@ -357,6 +395,7 @@ def main(out):
         fp=inspector.get_by_label('Radye temel sonuçları')
         expect(fp).to_be_visible(timeout=30000)
         expect(fp.get_by_label('Radye sonuç planı')).to_be_visible()
+        expect(inspector.get_by_label('Ortak kabuk ekseni sonuçları').get_by_label('Ortak kabuk Gauss planı')).to_be_visible()
         for result_type in ('settlement','state','shell','pressure'):
             fp.get_by_label('Radye sonuç türü').select_option(result_type)
         expect(fp).to_contain_text('Sürekli basınç alanı')
@@ -467,6 +506,6 @@ def main(out):
         }""",p['input'])
         assert 'error' in bad and 'blob' not in bad
         browser.close()
-    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports,inspectionReports=inspection_reports,sectionReports=section_reports,memberReports=member_reports,nodalReports=nodal_reports,globalReports=global_reports,foundationReports=foundation_reports),allow_nan=False))
+    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports,inspectionReports=inspection_reports,sectionReports=section_reports,memberReports=member_reports,nodalReports=nodal_reports,globalReports=global_reports,foundationReports=foundation_reports,commonShellReports=common_shell_reports),allow_nan=False))
     (HERE/'active-gravity-candidate.html').write_text(html[:html.rfind('</html>')]+'<script>liveGravity69j.mount(document.body);activeGravity69j.mount(document.body);</script></html>')
 if __name__=='__main__': main(sys.argv[1])
