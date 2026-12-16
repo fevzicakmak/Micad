@@ -11,15 +11,15 @@ const staticGravityAssembly69j=(()=>{
   if(input?.connectionProfile===undefined)return assembleLegacy(input);
   need(input.connectionProfile==='SOURCE_MATCHED_MONOLITHIC_DIAGNOSTIC'&&input.connectionConfirm===true&&
    typeof input.connectionSource==='string'&&input.connectionSource.trim().length>0&&input.connectionSource.trim().length<=300,'Açık monolitik süreklilik beyanı gerekli');
-  const oldAudit=wallContinuity68eAudit;
+  const oldAudit=wallContinuity68eAudit,oldCommon=common68fAudit;
   try{
-   wallContinuity68eEnabled=true;wallContinuity68eAudit=null;
+   wallContinuity68eEnabled=true;wallContinuity68eAudit=null;common68fEnabled=true;common68fAudit=[];
    const out=assembleBase(input,true),wall=wallContinuity68eAudit;
    need(wall&&wall.addedRows>0&&wall.pairs.length>0&&wall.rankAfter-wall.rankBefore===wall.addedRows&&wall.rigidMotionMaxError<=1e-7,'Perde arayüz kapsamı');
    out.r.connectionAudit={scope:'SOURCE_MATCHED_MONOLITHIC_DIAGNOSTIC',source:input.connectionSource.trim(),
-    wall:structuredClone(wall),column:out.r.columnAudit,designAllowed:false,physicalJointCapacityVerified:false};
+    wall:structuredClone(wall),commonNodes:structuredClone(common68fAudit),column:out.r.columnAudit,designAllowed:false,physicalJointCapacityVerified:false};
    return out;
-  }finally{wallContinuity68eEnabled=false;wallContinuity68eAudit=oldAudit}
+  }finally{wallContinuity68eEnabled=false;wallContinuity68eAudit=oldAudit;common68fEnabled=false;common68fAudit=oldCommon}
  }
 
  return {assemble,template:()=>template66b()};
@@ -713,6 +713,7 @@ const activeGravity69j=(()=>{
   const p=el('section');p.id='active-gravity-69j';p.style.cssText='padding:12px;border:1px solid #9aa4ae;border-radius:10px;margin:12px';
   el('h3','Aktif proje · canlı statik tanı',p);
   el('p','Açık proje, belgeli G/Q, malzeme, temel yayları ve etkin rijitlik girdileri. Kütle kapsamı ve psi açıkça beyan edilir; DTS, spektrum ve mod sayısı gerekmez. Deprem yükü uygulanmaz. Tasarım kilitli.',p);
+  el('p','Perdeli süreklilik adayı: JSON içinde connectionProfile=SOURCE_MATCHED_MONOLITHIC_DIAGNOSTIC, connectionConfirm=true ve connectionSource açık kaynak beyanı gerekir. Yalnız doğrulanabilir fiziksel bağlantı geometrisi; genel tasarım değil.',p);
   const ta=el('textarea','',p);ta.rows=12;ta.style.width='100%';ta.setAttribute('aria-label','Aktif proje analiz girdileri');
   const reset=el('button','Aktif proje girdi şablonu',p);
   const inputs=['G','Q'].map(k=>{const l=el('label',k+' katsayısı ',p),i=el('input','',l);i.type='number';i.step='any';i.value=1;i.setAttribute('aria-label','Aktif '+k+' katsayısı');return i});
