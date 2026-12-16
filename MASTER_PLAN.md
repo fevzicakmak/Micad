@@ -293,3 +293,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-convergence
 - [ ] Sabit fiziksel çevrede üç bağımsız çözüm ve altı bileşenli ağ hassasiyet API'si eklendi. Sentetik karşılaştırıcı ve negatif testler geçti; genişletilmiş R1 gerçek geometrili üç ağ regresyonu CI bekliyor. Sırada çalıştırma/CI hatalarını kapatma, sabit fiziksel çevre ve yük/bağlantı kapsamı, gerçek ağ yakınsaması ve ardından yönetmelik kritik çevre/dayanım. Mobil panel ve RC aktarımı henüz açık.
+
+
+## v0.69j-live-punching-design
+- [ ] Harici faktörlü yük ve fctd ile sınırlı TS 500 eksenel iç radye kontrolü, özgün kalınlık ve d/2 çevre, 5d kapsam reddi ve bağımsız birim karşılaştırması eklendi. Analitik örnek geçti; gerçek üç ağ/CI ve mobil panel açık. Sırada dışmerkezlik ve TBDY 7.11 deprem moment aktarımı için bağımsız doğrulama ve donatı koşulları; normatif yük aktarımı ve kesin tasarım kilitli.
