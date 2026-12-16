@@ -282,9 +282,38 @@ def main(out):
             assert a['connectionAudit']['designAllowed'] is False
             assert a['connectionAudit']['physicalJointCapacityVerified'] is False
             assert a['globalAudit']['maxRelativeResidual']<1e-7
+            ci=a['meshInventory']['constraintInventory']
+            assert ci['rowTerms']==sum(len(x['terms']) for x in p['mesh']['rows'])
+            assert len(ci['rows'])==len(p['mesh']['rows'])
+            for original,saved in zip(p['mesh']['rows'],ci['rows']):
+                assert original['terms']==saved['terms']
+                for key in ('kind','source','unit','rhs'):
+                    assert original.get(key)==saved.get(key)
             for owner in {x['element'] for x in a['meshInventory']['parts'] if x['cls']=='wall'}:
                 view=page.evaluate("([d,e])=>activeGravity69j.inspectResult(d,'single',e)",[a,owner])
                 assert view['shellCommon'] is not None,view['shellCommonBlockedReason']
+                assert view['mpc'] is None
+                mpc=page.evaluate("([d,e])=>activeGravity69j.inspectResult(d,'single',e,true)",[a,owner])
+                assert mpc['mpc'] is not None,mpc['mpcBlockedReason']
+                m=mpc['mpc']
+                assert m['designAllowed'] is False and m['physicalJointCapacityVerified'] is False
+                assert m['rank']==len(p['mesh']['rows']) and m['maxGlobalResultantResidual']<1e-7
+                assert m['shownRows']<=50 and m['shownRows']<=m['touchingRows']
+                assert sum(len(x['terms']) for x in m['rows'])<=4000
+                nodes={n['id']:n for n in a['meshInventory']['nodes']}
+                for row in m['rows']:
+                    resultant=np.zeros(6)
+                    for t in row['terms']:
+                        j=nodes[t['nodeId']]['dofs'].index(t['dof'])
+                        v=np.zeros(6);v[j]=t['reaction']
+                        v[3:]+=np.cross(t['xyzM'],v[:3])
+                        resultant+=v
+                    np.testing.assert_allclose(row['resultant'],resultant,atol=1e-8)
+                assert page.evaluate("""([d,e])=>{
+                    const x=structuredClone(d);x.meshInventory.constraintInventory.rows[0].terms[0].coef*=2;
+                    const v=activeGravity69j.inspectResult(x,'single',e,true);
+                    return !v.mpc&&!!v.mpcBlockedReason&&v.shellCommon!==null
+                }""",[a,owner])
             wall_stability_reports.append(dict(model=name,maxDisplacementDelta=delta,
                 wallRows=a['connectionAudit']['wall']['addedRows'],columnRows=a['connectionAudit']['column']['addedRows'],
                 globalResidual=a['globalAudit']['maxRelativeResidual'],
@@ -492,6 +521,11 @@ def main(out):
           const bad=structuredClone(d);bad.nodalAudit.shell[0]+=100;
           try{activeGravity69j.inspectResult(bad,'single',null);return false}catch{return true}
         }""",single)
+        mpc_button=inspector.get_by_role('button',name='MPC bağlantı tepkilerini incele (aday)')
+        expect(mpc_button).to_be_enabled(timeout=30000)
+        mpc_button.click()
+        expect(inspector.get_by_label('MPC bağlantı tepkileri')).to_contain_text('Özgün MPC satırları',timeout=30000)
+        expect(inspector.get_by_label('MPC bağlantı tepkileri')).to_contain_text('fiziksel birleşim dayanımı')
         assert inspector.get_by_label('Deformasyon büyütmesi').input_value()=='50'
         expected=single['meshInventory']['parts'][0]['element']
         assert inspector.get_by_label('İnceleme elemanı').input_value()==expected
