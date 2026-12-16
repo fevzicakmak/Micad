@@ -297,3 +297,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-design
 - [ ] Harici faktörlü yük ve fctd ile sınırlı TS 500 eksenel iç radye kontrolü, özgün kalınlık ve d/2 çevre, 5d kapsam reddi ve bağımsız birim karşılaştırması eklendi. Analitik örnek geçti; gerçek üç ağ/CI ve mobil panel açık. Sırada dışmerkezlik ve TBDY 7.11 deprem moment aktarımı için bağımsız doğrulama ve donatı koşulları; normatif yük aktarımı ve kesin tasarım kilitli.
+
+
+## v0.69j-live-punching-eccentric
+- [ ] TS500 dışmerkezlik ve ayrı TBDY 7.28 moment paylaşımı harici girdiyle eklendi. İzole analitik örnek geçti; CI ve gerçek FEM yakınsaması açık. Sırada TBDY kritik kesit J/iki eksenli kayma gerilmesi, bağımsız örnek doğrulaması ve 7.11.10–12 donatı koşulları. Canlı tasarım aktarımı kilitli.
