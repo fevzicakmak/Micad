@@ -168,3 +168,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-gravity
 - [x] Özgün ağda bağımsız G, Q ve G+Q temas çözümleri, işaretli çubuk uçları, yük ve denge kontrolleri.
 - [ ] Bölünmüş modal ağda statik yük dağılımı, ara istasyonlar ve kabuk iç kuvvetleri. A1, fiziksel iOS ve mevzuat teyidi açık.
+
+## v0.69j-vertical-remesh-gravity — MiniCad 9 doğrulama adayı
+- [ ] Bölünmüş v69c ağ için ayrı G/Q/G+Q temas çözümü, bağımsız indirgenmiş çözüm, imzalı I/J ve MPC ara düğüm dengesi test kodu eklendi. GitHub Actions sonucu doğrulanmadan tamamlanmış sayma.
+- [ ] Kabuk iç kuvvetleri, eşzamanlı birleşimler, bağımsız eş model, mevzuat ve fiziksel iOS açık. Üretim ve betonarme aktarımı kilitli; aktif review uygulaması değişmedi.

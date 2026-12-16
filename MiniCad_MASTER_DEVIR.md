@@ -131,3 +131,7 @@ R5 en büyük geçiş değişimi %2,87. Küçük değişimle yeterlilik kararı 
 
 ## v0.69j-vertical-gravity
 Özgün statik ağ çözümleri v69j-vertical-gravity altında. Sonraki adım statik yükleri bölünmüş ağ üzerinde doğrulamaktır.
+
+## v0.69j-vertical-remesh-gravity — MiniCad 9 doğrulama adayı
+- [ ] Bölünmüş v69c ağ için ayrı G/Q/G+Q temas çözümü, bağımsız indirgenmiş çözüm, imzalı I/J ve MPC ara düğüm dengesi test kodu eklendi. GitHub Actions sonucu doğrulanmadan tamamlanmış sayma.
+- [ ] Kabuk iç kuvvetleri, eşzamanlı birleşimler, bağımsız eş model, mevzuat ve fiziksel iOS açık. Üretim ve betonarme aktarımı kilitli; aktif review uygulaması değişmedi.

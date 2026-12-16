@@ -123,3 +123,7 @@ Arşivde ayrı G ve Q iç kuvvetleri yok. Temas durumları, A1 büyütmesi, yata
 
 ## v0.69j-vertical-gravity
 Özgün uç kuvvetleri bölünmüş modal ağda doğrudan kullanılamaz. Ara kesitler, kabuk iç kuvvetleri ve yük aktarımı açık.
+
+## v0.69j-vertical-remesh-gravity — MiniCad 9 doğrulama adayı
+- [ ] Bölünmüş v69c ağ için ayrı G/Q/G+Q temas çözümü, bağımsız indirgenmiş çözüm, imzalı I/J ve MPC ara düğüm dengesi test kodu eklendi. GitHub Actions sonucu doğrulanmadan tamamlanmış sayma.
+- [ ] Kabuk iç kuvvetleri, eşzamanlı birleşimler, bağımsız eş model, mevzuat ve fiziksel iOS açık. Üretim ve betonarme aktarımı kilitli; aktif review uygulaması değişmedi.
