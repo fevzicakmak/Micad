@@ -45,7 +45,7 @@ def refine(packet,classes):
                               source='Zero-energy rotation about local wall normal',
                               terms=[dict(dof=d[i+3],coef=float(c)) for i,c in enumerate(normal) if abs(c)>1e-12]))
         return tuple(d)
-    def xyz(d): return np.asarray(by[tuple(d)]['xyzM'])
+    def xyz(d): return np.asarray(by[tuple(d)]['xyzM'],dtype=float)
     for p in walls:
         ds=np.asarray(p['dofs']).reshape(3,6)
         x=np.array([xyz(d) for d in ds]); close(x,np.asarray(p['xyz'])/100,'Wall parent node coordinates')
