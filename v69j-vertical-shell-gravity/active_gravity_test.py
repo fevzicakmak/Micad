@@ -96,7 +96,7 @@ def main(out):
     expected=original.replace(guard,'')
     assert expected in active, 'Static-only assembly drift: re-audit upstream changes'
     html=engine[:i]+'<script>'+ (HERE/'live_gravity.js').read_text()+'\n'+active+'\n</script>'+engine[i:]
-    reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]; budget_reports=[]; inspection_reports=[]; section_reports=[]; member_reports=[]
+    reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]; budget_reports=[]; inspection_reports=[]; section_reports=[]; member_reports=[]; nodal_reports=[]
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
         page=browser.new_page(viewport={'width':390,'height':844})
@@ -247,6 +247,30 @@ def main(out):
                 b=reference(p,c['G'],c['Q']); delta=compare(a,b)
                 batch_reports.append(dict(model=name,caseId=c['id'],maxDisplacementDelta=delta))
                 section_reports.append(dict(model=name,caseId=c['id'],maxEndError=check_sections(page,p,a,c['G'],c['Q'])))
+                audit=a['nodalAudit']
+                n=p['mesh']['n']
+                # Independent Python recovery of frame nodal actions from signed cuts.
+                frames=np.zeros(n)
+                raw={f['id']:f for f in p['parts'] if f['kind']=='frame'}
+                for f in a['frames']:
+                    e=raw[f['id']]; A=np.asarray(e['axes'])
+                    v=np.r_[-A.T@np.asarray(f['I'][:3]),-A.T@np.asarray(f['I'][3:]),
+                            A.T@np.asarray(f['J'][:3]), A.T@np.asarray(f['J'][3:])]
+                    np.add.at(frames,np.asarray(e['dofs'])-1,v)
+                np.testing.assert_allclose(frames,audit['frame'],rtol=1e-7,atol=1e-7)
+                # Independent Python KKT reaction and unilateral contact comparison.
+                np.testing.assert_allclose(audit['constraint'],b['constraintReactions'],rtol=1e-6,atol=1e-4)
+                contact=np.zeros(n)
+                for x in a['contacts']:
+                    contact[x['dof']-1]=x['k']*max(0.,-b['displacements'][x['dof']-1])
+                np.testing.assert_allclose(contact,audit['contact'],rtol=1e-6,atol=1e-4)
+                arrays=[np.asarray(audit[k]) for k in ('frame','shell','point','horizontal','contact','constraint')]
+                res=arrays[0]+arrays[1]-arrays[2]+arrays[3]-arrays[4]-arrays[5]
+                rel=abs(res)/np.maximum(1.,sum(abs(x) for x in arrays))
+                np.testing.assert_allclose(res,audit['residual'],atol=1e-12)
+                np.testing.assert_allclose(rel,audit['relative'],atol=1e-12)
+                assert max(rel)<1e-7 and audit['physicalJointDesignVerified'] is False
+                nodal_reports.append(dict(model=name,caseId=c['id'],dofs=n,maxRelativeResidual=float(max(rel))))
                 print(name,c['id'],'active batch gravity delta',delta,flush=True)
             assert page.evaluate("([b,i,c])=>activeGravity69j.currentCases(b,i,c)",[batch,p['input'],cases])
             assert not page.evaluate("([b,i,c])=>activeGravity69j.currentCases(b,i,c)",[batch,p['input'],list(reversed(cases))])
@@ -280,8 +304,14 @@ def main(out):
         panel.get_by_role('button',name='Tekil statik sonucu incele').click()
         inspector=panel.locator('#active-static-inspector-69j')
         expect(inspector).to_be_visible()
-        expect(inspector.locator('table')).to_be_visible(timeout=30000)
+        expect(inspector.locator('table').first).to_be_visible(timeout=30000)
         assert inspector.get_by_label('İnceleme yük durumu').input_value()=='single'
+        expect(inspector.get_by_label('Düğüm denge noktası')).to_be_visible()
+        expect(inspector).to_contain_text('Net kısıt')
+        assert page.evaluate("""d=>{
+          const bad=structuredClone(d);bad.nodalAudit.shell[0]+=100;
+          try{activeGravity69j.inspectResult(bad,'single',null);return false}catch{return true}
+        }""",single)
         assert inspector.get_by_label('Deformasyon büyütmesi').input_value()=='50'
         expected=single['meshInventory']['parts'][0]['element']
         assert inspector.get_by_label('İnceleme elemanı').input_value()==expected
@@ -340,9 +370,9 @@ def main(out):
             delta=compare(a,reference(p,c['G'],c['Q']))
             worker_reports.append(dict(model='R5',mode='batch',caseId=c['id'],maxDisplacementDelta=delta))
         panel.get_by_role('button',name='Çoklu statik sonuçları incele').click()
-        expect(inspector.locator('table')).to_be_visible(timeout=30000)
+        expect(inspector.locator('table').first).to_be_visible(timeout=30000)
         inspector.get_by_label('İnceleme yük durumu').select_option('TEST_SIGNED')
-        expect(inspector.locator('table')).to_be_visible(timeout=30000)
+        expect(inspector.locator('table').first).to_be_visible(timeout=30000)
         assert inspector.get_by_label('İnceleme yük durumu').input_value()=='TEST_SIGNED'
         case_input.fill(json.dumps([cases[0],cases[0]]))
         expect(inspector).to_be_hidden()
@@ -382,6 +412,6 @@ def main(out):
         }""",p['input'])
         assert 'error' in bad and 'blob' not in bad
         browser.close()
-    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports,inspectionReports=inspection_reports,sectionReports=section_reports,memberReports=member_reports),allow_nan=False))
+    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports,inspectionReports=inspection_reports,sectionReports=section_reports,memberReports=member_reports,nodalReports=nodal_reports),allow_nan=False))
     (HERE/'active-gravity-candidate.html').write_text(html[:html.rfind('</html>')]+'<script>liveGravity69j.mount(document.body);activeGravity69j.mount(document.body);</script></html>')
 if __name__=='__main__': main(sys.argv[1])
