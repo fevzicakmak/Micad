@@ -1151,6 +1151,86 @@ const activeGravity69j=(()=>{
   }
   return best?{...best,examined,rejected}:{...base,status:'NO_FEASIBLE_GEOMETRIC_CANDIDATE',examined,rejected,positions:[]};
  }
+ // Orthogonal cross strips/rails, with actual stems ON the d/2 critical
+ // perimeter. Outside polygon is a geometric miter-offset candidate only.
+ function stripPunchingLayout(input){
+  need(input?.scope==='EXTERNAL_STRIP_PUNCHING_LAYOUT_INPUT'&&input.confirm===true&&
+   ['closed-stirrup-strips','stud-rails'].includes(input.type)&&input.geometrySourceVerified===true&&
+   typeof input.geometrySource==='string'&&input.geometrySource.trim()&&
+   vector(input.columnWidthsM,2)&&input.columnWidthsM.every(v=>v>=.15&&v<=3)&&
+   vector(input.clearBoundsM,4)&&Array.isArray(input.obstacles)&&input.obstacles.length<=1000&&
+   vector([input.hM,input.dM,input.extensionM,input.coverTopM,input.coverBottomM,input.minimumClearM],6)&&
+   input.hM>=.25&&input.hM<=1.5&&input.dM>input.hM/2&&input.dM<input.hM&&
+   input.extensionM>=4*input.hM&&input.extensionM<=8&&input.coverTopM>0&&input.coverBottomM>0&&
+   input.minimumClearM>=.02&&input.minimumClearM<=.2,'Şerit/ray geometrisi ve açık kaynak gerekli');
+  const [cx,cy]=input.columnWidthsM,h=input.hM,d=input.dM,E=input.extensionM,up=2*(cx+cy+2*d);
+  const bound=[-cx/2-E-d/2,cx/2+E+d/2,-cy/2-E-d/2,cy/2+E+d/2],box=input.clearBoundsM;
+  const validBox=b=>vector(b,4)&&b[0]<b[1]&&b[2]<b[3];
+  need(validBox(box)&&bound[0]>box[0]&&bound[1]<box[1]&&bound[2]>box[2]&&bound[3]<box[3],'Dış çevre belgeli engelsiz alan dışında');
+  for(const ob of input.obstacles){need(validBox(ob.boundsM)&&typeof ob.id==='string'&&ob.id,'Engel geometrisi');
+   const b=ob.boundsM;need(b[1]<bound[0]||b[0]>bound[1]||b[3]<bound[2]||b[2]>bound[3],'Dış çevre içinde engel: '+ob.id)}
+  const ds=input.diametersMM,ss=input.spacingsM,ns=input.legsPerFace;
+  need(Array.isArray(ds)&&ds.length>0&&ds.length<=12&&ds.every(v=>Number.isInteger(v)&&v>=8&&v<=32)&&
+   Array.isArray(ss)&&ss.length>0&&ss.length<=12&&ss.every(v=>Number.isFinite(v)&&v>=.05&&v<=d/2)&&
+   Array.isArray(ns)&&ns.length>0&&ns.length<=12&&ns.every(v=>Number.isInteger(v)&&v>=2&&v<=24&&v%2===0)&&
+   [ds,ss,ns].every(a=>new Set(a).size===a.length),'Çap/aralık/çift kol seçenekleri');
+  const check={...input,scope:'EXTERNAL_TBDY711_REINFORCEMENT_INPUT',perimeterM:up};
+  const initial=punchingReinforcement({...check,arrangement:{firstOffsetM:d/4,radialSpacingM:d/2,parallelSpacingM:2*d,extensionM:E,twoOrthogonalDirections:true,totalVerticalAreaPerPerimeterMM2:1}});
+  const base={scope:'ORTHOGONAL_PUNCHING_STRIP_LAYOUT_CANDIDATE',type:input.type,geometrySource:input.geometrySource,
+   columnWidthsM:[cx,cy],outerBoundsM:bound,outerOffsetM:E+d/2,designAllowed:false,codeCompliance:null,
+   anchorageVerified:false,physicalLayoutVerified:false,fullBarClashVerified:false,outerStressVerified:false,
+   metrageIncludesBendsHooksHeadsOrRails:false};
+  if(['CONCRETE_ONLY_STRESS_CHECK','CAPACITY_LIMIT_EXCEEDED','THICKNESS_BELOW_250_MM'].includes(initial.status))return {...base,status:initial.status,positions:[]};
+  let best=null,examined=0,rejected=0;
+  const ties=input.type==='closed-stirrup-strips';
+  for(const dia of ds)for(const target of ss)for(const nx of ns)for(const ny of ns){
+   examined++;
+   const radius=dia/2000,clear=dia/1000+input.minimumClearM,first=d/4,critical=d/2;
+   const n0=Math.ceil((critical-first)/target),n1=Math.ceil((E-critical)/target),
+    step0=(critical-first)/n0,step1=(E-critical)/n1;
+   if(first<radius+input.minimumClearM||Math.min(step0,step1)<clear){rejected++;continue}
+   const offsets=[...Array.from({length:n0},(_,i)=>first+i*step0),...Array.from({length:n1+1},(_,i)=>critical+i*step1)];
+   // Symmetric stems, paired at each cross-section for closed stirrup strips.
+   const tang=(w,n)=>Array.from({length:n},(_,i)=>-w/2+(i+.5)*w/n);
+   const X=tang(cx,nx),Y=tang(cy,ny),sx=cx/nx,sy=cy/ny,
+    // Include the gap around each corner of the critical rectangular contour.
+    cornerGap=d+(sx+sy)/2,parallel=Math.max(sx,sy,cornerGap),radial=Math.max(step0,step1);
+   if(Math.min(sx,sy)<clear||parallel>2*d+1e-12){rejected++;continue}
+   const area=Math.PI*dia*dia/4,criticalLegCount=2*(nx+ny),Awp=criticalLegCount*area,
+    z0=-h/2+input.coverBottomM+radius,z1=h/2-input.coverTopM-radius;
+   if(z1<=z0||offsets.length*criticalLegCount>12000){rejected++;continue}
+   const calc=punchingReinforcement({...check,arrangement:{firstOffsetM:first,radialSpacingM:radial,parallelSpacingM:parallel,
+    extensionM:E,twoOrthogonalDirections:true,totalVerticalAreaPerPerimeterMM2:Awp}});
+   if(!calc.checks||!['firstOffset','radial','parallel','minimumExtension','minimumSteel','stress'].every(k=>calc.checks[k])){rejected++;continue}
+   const positions=[],sections=[],rails=[];
+   for(const side of ['X-','X+','Y-','Y+']){
+    const isX=side[0]==='X',sign=side[1]==='-'?-1:1,ts=isX?Y:X,w=isX?cx:cy;
+    const point=(t,o)=>isX?[sign*(w/2+o),t]:[t,sign*(w/2+o)];
+    for(const [j,t] of ts.entries())rails.push({id:side+'-'+j,side,startM:point(t,first),endM:point(t,E)});
+    for(const [i,o] of offsets.entries()){
+     const ids=[];
+     for(const [j,t] of ts.entries()){
+      const [x,y]=point(t,o),id=side+'-'+i+'-'+j;
+      ids.push(id);positions.push({id,side,row:i,railId:side+'-'+j,xM:x,yM:y,z0M:z0,z1M:z1,diameterMM:dia});
+     }
+     if(ties)for(let j=0;j<ids.length;j+=2)sections.push({side,row:i,legIds:[ids[j],ids[j+1]],nominalCenterlineWidthM:ts[j+1]-ts[j],heightM:z1-z0});
+    }
+   }
+   // Within a face min gaps are radial/tangential; across orthogonal
+   // adjacent faces nearest stems are separated by at least sqrt(2)*first.
+   if(Math.min(step0,step1,sx,sy,Math.SQRT2*first)<clear){rejected++;continue}
+   const onCritical=positions.filter(p=>Math.abs(Math.max(Math.abs(p.xM)-cx/2,Math.abs(p.yM)-cy/2)-critical)<1e-10);
+   need(onCritical.length===criticalLegCount,'Kritik çevre gerçek kol sayısı');
+   const length=positions.length*(z1-z0),mass=length*area*.00785;
+   const result={...base,status:'GEOMETRIC_CANDIDATE_ONLY',diameterMM:dia,positions,sections,rails,
+    criticalLegCount,criticalAreaMM2:Awp,criticalLegIds:onCritical.map(p=>p.id),rowOffsetsM:offsets,
+    legsPerFace:{x:nx,y:ny},count:positions.length,actualRadialSpacingM:radial,actualParallelSpacingM:parallel,
+    straightStemLengthM:length,straightStemMassKG:mass,calculation:calc,requiresExternalOuterStress:true,
+    outerContourScope:'CONSERVATIVE_RECTANGULAR_ENVELOPE_ONLY_NOT_FIG716_DIAGONAL_CODE_PERIMETER'};
+   if(!best||mass<best.straightStemMassKG-1e-9||(Math.abs(mass-best.straightStemMassKG)<1e-9&&positions.length<best.count))best=result;
+  }
+  return best?{...best,examined,rejected}:{...base,status:'NO_FEASIBLE_GEOMETRIC_CANDIDATE',examined,rejected,positions:[]};
+ }
  function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
   const ids=new Set(selected.parts.flatMap(p=>p.nodeIds)),byDof=new Map([...ids].map(id=>[byNode.get(id).dofs[2],byNode.get(id)]));
@@ -1729,7 +1809,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
