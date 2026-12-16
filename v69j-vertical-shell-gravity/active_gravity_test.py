@@ -69,7 +69,7 @@ def main(out):
     expected=original.replace(guard,'')
     assert expected in active, 'Static-only assembly drift: re-audit upstream changes'
     html=engine[:i]+'<script>'+ (HERE/'live_gravity.js').read_text()+'\n'+active+'\n</script>'+engine[i:]
-    reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]
+    reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]; budget_reports=[]
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
         page=browser.new_page(viewport={'width':390,'height':844})
@@ -130,6 +130,21 @@ def main(out):
             {...i,static:{...i.static,elements:i.static.elements.map((e,j)=>j?e:{...e,massG:false})}}];
           return bad.every(x=>{try{activeGravity69j.solve(x,1,1);return false}catch(e){return true}});
         }""",p['input'])
+        # Explicit candidate resource policy. Numeric count is a model-size proxy,
+        # not device memory. The cumulative work counts requested contact solves only.
+        assert page.evaluate("""()=>{
+          const g=activeGravity69j, inv={dofCount:30000,parts:Array.from({length:10000},()=>({kind:'shell'}))};
+          const rejects=f=>{try{f();return false}catch{return true}};
+          const a=g.budgetPlan({dofCount:12,parts:[{kind:'frame'}]},2,1);
+          g.accountBudget(a,'A',{work:240000000,peakFactorEntries:5,factorizations:2},1);
+          g.accountBudget(a,'B',{work:240000000,peakFactorEntries:7,factorizations:3},1);
+          return a.requestedSolverWork===480000000&&a.peakFactorEntries===7&&
+            a.ledgerBuilds===0&&a.deviceMemoryMeasured===false&&
+            rejects(()=>g.budgetPlan(inv,8,5000))&&
+            rejects(()=>g.budgetPlan(inv,9,0))&&
+            rejects(()=>g.accountBudget(a,'C',{work:1,peakFactorEntries:1,factorizations:1},1))&&
+            rejects(()=>g.accountBudget(a,'D',{work:NaN,peakFactorEntries:1,factorizations:1},1));
+        }""")
         # Batch shares assembly, but each case has an independent contact solution.
         cases=[dict(id='G',G=1.,Q=0.),dict(id='GQ',G=1.,Q=1.),dict(id='TEST_SIGNED',G=1.,Q=-.25)]
         for name in ('R1','L1','R5'):
@@ -138,6 +153,17 @@ def main(out):
             assert batch['designAllowed'] is False and batch['combinationTransferAllowed'] is False
             assert batch['scope']=='ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC' and batch['seismicInputsUsed'] is False
             assert [r['caseId'] for r in batch['results']]==[c['id'] for c in cases]
+            audit=batch['resourceAudit']
+            assert audit['ledgerBuilds']==audit['elasticAuditBuilds']==1
+            assert audit['deviceMemoryMeasured'] is False
+            assert audit['caseCount']==len(cases)==len(audit['caseStats'])
+            assert audit['requestedSolverWork']==sum(r['solverStats']['work'] for r in batch['results'])
+            assert audit['peakFactorEntries']==max(r['solverStats']['peakFactorEntries'] for r in batch['results'])
+            assert [v['id'] for v in audit['caseStats']]==[c['id'] for c in cases]
+            assert audit['requestedNumericValues']==audit['valuesPerCase']*len(cases)
+            assert audit['requestedNumericValues']<=audit['limits']['resultNumericValues']
+            assert audit['requestedSolverWork']<=audit['limits']['requestedSolverWork']
+            budget_reports.append(dict(model=name,**audit))
             for c,a in zip(cases,batch['results']):
                 assert a['modelHash']==batch['modelHash'] and a['inputHash']==batch['inputHash']
                 assert a['weights']==dict(G=c['G'],Q=c['Q'])
@@ -230,6 +256,6 @@ def main(out):
         }""",p['input'])
         assert 'error' in bad and 'blob' not in bad
         browser.close()
-    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports),allow_nan=False))
+    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports),allow_nan=False))
     (HERE/'active-gravity-candidate.html').write_text(html[:html.rfind('</html>')]+'<script>liveGravity69j.mount(document.body);activeGravity69j.mount(document.body);</script></html>')
 if __name__=='__main__': main(sys.argv[1])
