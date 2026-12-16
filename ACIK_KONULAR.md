@@ -276,3 +276,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-outer
 - Eğik çevre açık konveks ofset varsayımıdır, normatif çevre değildir. Harici V/M ile üç bileşenli çizgisel gerilme dengesi sentetik testte geçti. Gerçek dış FEM bileşkeleri, normatif uygunluk, uzanım optimizasyonu, mobil panel ve CI açık.
+
+
+## v0.69j-live-punching-visual-report
+- Ortak aday raporu ve görsel ekran kaynakta mevcut; izole hesap geçti. Browser/CI, ana uygulama, normatif çevre/gerilme, gerçek FEM aktarımı, imalat ve PDF/nihai hesap raporu henüz doğrulanmadı. Kesin tasarım kapalı.
