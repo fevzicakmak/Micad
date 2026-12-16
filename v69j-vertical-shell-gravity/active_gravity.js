@@ -101,7 +101,7 @@ const activeGravity69j=(()=>{
    }
    const columnSection=r.classes[e.element]==='column'&&e.kind==='frame'?{widthM:e.section.widthM,depthM:e.section.depthM}:null;
    if(columnSection)need(vector([columnSection.widthM,columnSection.depthM],2)&&columnSection.widthM>0&&columnSection.depthM>0,'Kolon kesit boyutu');
-   return {id:e.id,parent:e.parent??e.id,element:e.element,cls:r.classes[e.element],kind:e.kind,columnSection,
+   return {id:e.id,parent:e.parent??e.id,element:e.element,cls:r.classes[e.element],kind:e.kind,columnSection,shellThicknessM:e.kind==='shell'?e.tCm/100:null,
     dofs:e.dofs.slice(),nodeIds:nodes.map(v=>v.id),axes:axes.map(v=>v.slice()),order:order.slice(),units:units.slice(),stations};
   });
   need(parts.length>0&&Object.keys(r.classes).every(k=>owners.has(k)),'Eksik fiziksel eleman');
@@ -867,6 +867,64 @@ const activeGravity69j=(()=>{
   try{return {...comparePunchingMeshes(rows,settings.tolerances),totalWork}}
   catch(e){return {scope:'FIXED_PHYSICAL_PERIMETER_MESH_SENSITIVITY_INCOMPLETE',rows,failedHCm:null,reason:e.message,totalWork,designAllowed:false,punchingTransferAllowed:false}}
  }
+ // TS 500 §8.3.1 restricted conditional check. External design inputs ONLY;
+ // no mesh sensitivity result, lumped reaction or experimental G/Q case
+ // can supply the design demand automatically.
+ function conditionalPunchingDesign(candidate,common,parts,byNode,input){
+  need(candidate?.scope==='SOURCE_FINITE_AREA_COLUMN_GEOMETRY_CANDIDATE'&&candidate.designAllowed===false&&
+   common?.scope==='COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC'&&Math.abs(Math.abs(common.axes[2][2])-1)<1e-8&&
+   Array.isArray(parts)&&parts.length>0&&parts.length<=12000,'İç radye kolon geometrisi gerekli');
+  need(input?.scope==='EXTERNAL_UNIFORM_AXIAL_DESIGN_INPUT'&&input.confirm===true&&
+   typeof input.source==='string'&&input.source.trim()&&input.source.length<=500&&
+   input.axialOnly===true&&input.uniformOpposingDesignPressure===true&&input.singleCriticalSection===true&&
+   input.noSeismicDesignClaim===true,'Harici eksenel tasarım yükü ve kapsam beyanı gerekli');
+  const [cx,cy]=candidate.widthsM,h=parts[0].shellThicknessM,d=input.dM;
+  need(vector([cx,cy,h,d,input.NkN,input.qKPa,input.fctdMPa],7)&&
+   cx>=.15&&cy>=.15&&cx<=3&&cy<=3&&Math.max(cx,cy)<=3*Math.min(cx,cy)&&
+   h>=.1&&h<=1.5&&d>h/2&&d<h&&input.NkN>0&&input.NkN<=100000&&
+   input.qKPa>=0&&input.qKPa<=3000&&input.fctdMPa>=.1&&input.fctdMPa<=4&&
+   parts.every(p=>Number.isFinite(p.shellThicknessM)&&Math.abs(p.shellThicknessM-h)<1e-9),'Kesit, faydalı yükseklik veya malzeme kapsamı');
+  const [u,v]=candidate.centerUV,A=common.axes,o=common.originM;
+  const uv=x=>A.slice(0,2).map(a=>dot(a,sub(x,o)));
+  const bounds=[u-cx/2-d/2,u+cx/2+d/2,v-cy/2-d/2,v+cy/2+d/2];
+  // Conservative restricted scope: no free edge or opening within a 5d
+  // rectangular clearance envelope about the loaded footprint.
+  const clearance=[u-cx/2-5*d,u+cx/2+5*d,v-cy/2-5*d,v+cy/2+5*d],edges=new Map(),tol=1e-8;
+  for(const p of parts)for(const [i,j] of [[0,1],[1,2],[2,0]]){
+   const ids=[p.nodeIds[i],p.nodeIds[j]].sort(),key=JSON.stringify(ids);
+   if(!edges.has(key))edges.set(key,{ids,count:0});edges.get(key).count++;
+  }
+  function intersects(a,b){
+   let lo=0,hi=1;
+   for(let j=0;j<2;j++){
+    const delta=b[j]-a[j],l=clearance[j*2]-tol,h=clearance[j*2+1]+tol;
+    if(Math.abs(delta)<1e-14){if(a[j]<l||a[j]>h)return false;continue}
+    const t=[(l-a[j])/delta,(h-a[j])/delta].sort((a,b)=>a-b);lo=Math.max(lo,t[0]);hi=Math.min(hi,t[1]);if(lo>hi)return false;
+   }return true;
+  }
+  for(const e of edges.values()){
+   need(e.count<=2,'Kabuk ağ bağlantısı');
+   if(e.count===1)need(!intersects(...e.ids.map(id=>uv(byNode.get(id).xyzM))),'5d güvenli kapsam içinde serbest kenar veya boşluk; özel hesap gerekli');
+  }
+  // Confirm footprint center belongs to a physical triangle, rather than
+  // allowing a rectangle outside a disconnected surface.
+  const inside=parts.some(p=>{
+   const a=p.nodeIds.map(id=>uv(byNode.get(id).xyzM)),sg=a.map((x,i)=>{const y=a[(i+1)%3];return (y[0]-x[0])*(v-x[1])-(y[1]-x[1])*(u-x[0])});
+   return sg.every(x=>x>=-tol)||sg.every(x=>x<=tol);
+  });
+  need(inside,'Kolon izdüşümü kabuk dışında');
+  const up=2*(cx+cy+2*d),area=(cx+d)*(cy+d),opposing=input.qKPa*area,Vpd=input.NkN-opposing;
+  need(Vpd>=0,'Ters yönlü zımbalama bu kapsam dışında');
+  const capacity=input.fctdMPa*1000*up*d,stress=Vpd/(1000*up*d),ratio=Vpd/capacity;
+  need([up,area,opposing,Vpd,capacity,stress,ratio].every(Number.isFinite),'Zımbalama sayısal sınırı');
+  // Cross-check the existing independent units path (mm, MPa, kN).
+  const legacy=rc57ePunch({cx:cx*1000,cy:cy*1000,h:h*1000,d:d*1000,N:input.NkN,q:input.qKPa,fctd:input.fctdMPa,gamma:1,position:'inner'});
+  need([[up,legacy.up/1000],[area,legacy.area],[Vpd,legacy.Vpd],[capacity,legacy.Vpr],[stress,legacy.stress]].every(([a,b])=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b))),'Bağımsız birim yolu uyuşmazlığı');
+  return {scope:'TS500_CONDITIONAL_EXTERNAL_AXIAL_INTERIOR_RAFT_CHECK',column:candidate.element,source:input.source,
+   hM:h,dM:d,boundsM:bounds,clearanceBoundsM:clearance,perimeterM:up,areaM2:area,opposingKN:opposing,VpdKN:Vpd,VprKN:capacity,
+   stressMPa:stress,ratio,axialCapacityExceeded:ratio>1,gamma:1,
+   designAllowed:false,codeCompliance:null,normativeCombinationVerified:false,seismicVerified:false,reinforcementDesignAllowed:false,punchingTransferAllowed:false};
+ }
  function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
   const ids=new Set(selected.parts.flatMap(p=>p.nodeIds)),byDof=new Map([...ids].map(id=>[byNode.get(id).dofs[2],byNode.get(id)]));
@@ -977,7 +1035,7 @@ const activeGravity69j=(()=>{
    need(p.order.join()===order.join()&&p.units.join()===units.join(),'Bileşen/birim şeması');axesCheck(p.axes);
    need(Array.isArray(p.stations)&&p.stations.length===(p.kind==='frame'?2:3),'İstasyon kapsamı');
    const diagram=p.kind==='frame'?liveGravity69j.sectionDiagram(v.I,v.J,v.sectionLoad.lengthM,v.sectionLoad.qLocalKNm):null;
-   return {id:p.id,parent:p.parent,nodeIds:p.nodeIds,axes:p.axes,order,units,sectionDiagram:diagram,
+   return {id:p.id,parent:p.parent,nodeIds:p.nodeIds,axes:p.axes,order,units,shellThicknessM:p.shellThicknessM,sectionDiagram:diagram,
     stations:p.stations.map((s,i)=>{
      need(vector(s.xyzM,3)&&s.at===(p.kind==='frame'?(i?'J':'I'):i+1),'İstasyon kimliği');
      return {at:s.at,xyzM:s.xyzM,values:p.kind==='frame'?(i?v.J:v.I):v.stations[i].values};
@@ -1445,7 +1503,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
