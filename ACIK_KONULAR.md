@@ -252,3 +252,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-design
 - Harici yük girdili iç radye eksenel dayanım adayı analitik testi geçti. Gerçek FEM kuvvetleri tasarıma aktarılmadı. Gerçek üç ağ ve CI, moment/deprem, yakın boşluk/kenar/köşe, donatı, yük birleşimleri ve mobil ekran açık; kesin RC tasarım kapalı.
+
+
+## v0.69j-live-punching-eccentric
+- TS500 iki eksenli dışmerkezlik ve TBDY moment paylaşımı adayları harici girdilerle test edildi. TBDY gerilme dağılımı/atalet, donatı, kenar/köşe, gerçek yük birleşimleri, mobil panel ve CI açık; kesin RC aktarımı kapalı.
