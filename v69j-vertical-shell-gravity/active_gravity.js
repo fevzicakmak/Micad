@@ -268,7 +268,9 @@ const activeGravity69j=(()=>{
   canvas.setAttribute('aria-label','Analitik model ve deformasyon');
   const status=el('div','',p);status.setAttribute('role','status');
   const component=field('İç kuvvet bileşeni','select'),table=el('div','',p);table.style.cssText='overflow:auto;max-height:360px';
-  let job=null,mode=null,data=null;
+  const pager=el('div','',p),prev=el('button','Önceki istasyonlar',pager),next=el('button','Sonraki istasyonlar',pager),pageLabel=el('span','',pager);
+  let job=null,mode=null,data=null,pageIndex=0;
+  prev.onclick=()=>{pageIndex--;renderTable()};next.onclick=()=>{pageIndex++;renderTable()};
   function stop(){if(job){clearTimeout(job.timer);job.worker.terminate();URL.revokeObjectURL(job.url);job=null}}
   function clear(){stop();data=null;mode=null;p.hidden=true;table.replaceChildren();status.textContent='';caseSelect.replaceChildren();element.replaceChildren();component.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height)}
   function valid(){try{return mode&&receiptMatches(getReceipt(mode),getRequest(mode))}catch{return false}}
@@ -293,10 +295,14 @@ const activeGravity69j=(()=>{
    const j=Number(component.value),t=el('table','',table);t.style.cssText='border-collapse:collapse;width:100%;font-size:12px';
    const row=arr=>{const tr=el('tr','',t);for(const text of arr){const td=el('td',String(text),tr);td.style.cssText='padding:4px;border-bottom:1px solid #cbd5e1;white-space:nowrap'}};
    row(['Parça','İstasyon','X/Y/Z (m)',data.parts[0].order[j]+' ('+data.parts[0].units[j]+')']);
-   for(const part of data.parts)for(const v of part.stations)row([part.id,v.at,v.xyzM.map(x=>x.toFixed(3)).join(' / '),fmt(v.values[j])]);
+   const rows=data.parts.flatMap(part=>part.stations.map(v=>({part,v}))),size=100;
+   pageIndex=Math.max(0,Math.min(pageIndex,Math.ceil(rows.length/size)-1));
+   for(const {part,v} of rows.slice(pageIndex*size,(pageIndex+1)*size))row([part.id,v.at,v.xyzM.map(x=>x.toFixed(3)).join(' / '),fmt(v.values[j])]);
+   prev.disabled=pageIndex===0;next.disabled=(pageIndex+1)*size>=rows.length;
+   pageLabel.textContent=' '+(pageIndex*size+1)+'–'+Math.min((pageIndex+1)*size,rows.length)+' / '+rows.length;
   }
   function show(result){
-   data=result;
+   data=result;pageIndex=0;
    const previous=component.value;
    caseSelect.replaceChildren();for(const c of data.cases)caseSelect.add(new Option(c.id+' · '+c.G+'G '+(c.Q>=0?'+':'')+c.Q+'Q',c.id));caseSelect.value=data.caseId;
    element.replaceChildren();for(const e of data.elements)element.add(new Option(e.cls+' · '+e.id,e.id));element.value=data.element;
@@ -329,7 +335,7 @@ const activeGravity69j=(()=>{
   }
   caseSelect.onchange=()=>load(mode,caseSelect.value,element.value);
   element.onchange=()=>load(mode,caseSelect.value,element.value);
-  component.onchange=renderTable;scale.onchange=draw;
+  component.onchange=()=>{pageIndex=0;renderTable()};scale.onchange=draw;
   return {load,clear,check:()=>{if(mode&&!valid())clear()},dispose:clear};
  }
  function mount(parent){
