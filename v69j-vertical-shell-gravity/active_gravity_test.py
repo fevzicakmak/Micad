@@ -6,7 +6,7 @@ browser displacements, frame ends, shell Gauss vectors and contact masks.
 import json,os,shutil,sys
 from pathlib import Path
 import numpy as np
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from signed_gravity import remesh,weighted_source
 from shell import recover
 from live_gravity_test import compare
@@ -69,7 +69,7 @@ def main(out):
     expected=original.replace(guard,'')
     assert expected in active, 'Static-only assembly drift: re-audit upstream changes'
     html=engine[:i]+'<script>'+ (HERE/'live_gravity.js').read_text()+'\n'+active+'\n</script>'+engine[i:]
-    reports=[]; batch_reports=[]; geometry_reports=[]
+    reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
         page=browser.new_page(viewport={'width':390,'height':844})
@@ -156,48 +156,80 @@ def main(out):
         page.evaluate("()=>activeGravity69j.mount(document.body)")
         panel=page.locator('#active-gravity-69j')
         panel.get_by_role('button',name='Aktif proje girdi şablonu').click()
-        template=json.loads(panel.get_by_label('Aktif proje analiz girdileri').input_value())
+        project=panel.get_by_label('Aktif proje analiz girdileri')
+        template=json.loads(project.input_value())
         assert not {'dts','SDS','SD1','modeCount'}.intersection(template)
         assert template['static']['psi'] is None and template['confirm'] is False
-        panel.get_by_label('Aktif proje analiz girdileri').fill(json.dumps(p['input']))
-        panel.get_by_role('button',name='Aktif projeyi statik çöz').click()
-        assert not panel.locator('pre').first.inner_text().startswith('RED:')
+        project.fill(json.dumps(p['input']))
+        single_btn=panel.get_by_role('button',name='Aktif projeyi statik çöz')
         dl=panel.get_by_role('button',name='Aktif statik tanı JSON indir')
-        assert dl.is_enabled()
+        cancel=panel.get_by_role('button',name='Statik hesabı iptal et')
+        single_btn.click()
+        expect(dl).to_be_enabled(timeout=180000)
+        with page.expect_download() as info:
+            dl.click()
+        single=json.loads(Path(info.value.path()).read_text())
+        delta=compare(single,reference(p,1.,1.))
+        assert single['meshInventory']['dofCount']==p['mesh']['n']
+        worker_reports.append(dict(model='R5',mode='single',maxDisplacementDelta=delta))
         panel.get_by_label('Aktif Q katsayısı').fill('0')
         assert dl.is_disabled()
-        panel.get_by_label('Aktif proje analiz girdileri').fill('{}')
-        panel.get_by_role('button',name='Aktif projeyi statik çöz').click()
-        assert panel.locator('pre').first.inner_text().startswith('RED:') and dl.is_disabled()
-        project=panel.get_by_label('Aktif proje analiz girdileri')
+        project.fill('{}')
+        single_btn.click()
+        page.wait_for_function("()=>document.querySelector('#active-gravity-69j pre').textContent.startsWith('RED:')",timeout=180000)
+        assert dl.is_disabled()
         case_input=panel.get_by_label('Aktif statik yük durumları JSON')
         batch_btn=panel.get_by_role('button',name='Yük durumlarını ayrı ayrı çöz')
         batch_dl=panel.get_by_role('button',name='Yük durumları tanı JSON indir')
         project.fill(json.dumps(p['input']))
         case_input.fill(json.dumps(cases))
         batch_btn.click()
-        assert batch_dl.is_enabled()
+        expect(batch_dl).to_be_enabled(timeout=180000)
         assert len(json.loads(panel.locator('pre').last.inner_text())['cases'])==3
         with page.expect_download() as info:
             batch_dl.click()
         downloaded=json.loads(Path(info.value.path()).read_text())
         assert [x['caseId'] for x in downloaded['results']]==[x['id'] for x in cases]
+        for c,a in zip(cases,downloaded['results']):
+            delta=compare(a,reference(p,c['G'],c['Q']))
+            worker_reports.append(dict(model='R5',mode='batch',caseId=c['id'],maxDisplacementDelta=delta))
         case_input.fill(json.dumps([cases[0],cases[0]]))
         assert batch_dl.is_disabled()
         batch_btn.click()
         assert panel.locator('pre').last.inner_text().startswith('RED:') and batch_dl.is_disabled()
         case_input.fill(json.dumps(cases))
-        batch_btn.click()
-        assert batch_dl.is_enabled()
-        project.fill('{}')
-        assert batch_dl.is_disabled()
+        # Start and cancel within one browser turn, before the worker can report.
+        page.evaluate("""()=>{const p=document.querySelector('#active-gravity-69j');
+          const btn=t=>[...p.querySelectorAll('button')].find(x=>x.textContent===t);
+          btn('Yük durumlarını ayrı ayrı çöz').click();
+          if(btn('Statik hesabı iptal et').disabled)throw Error('Worker not started');
+          btn('Statik hesabı iptal et').click()}""")
+        assert batch_dl.is_disabled() and cancel.is_disabled()
+        assert 'iptal' in panel.locator('pre').last.inner_text()
+        # An edit during a running calculation terminates the job, not just the export.
+        page.evaluate("""()=>{const p=document.querySelector('#active-gravity-69j');
+          [...p.querySelectorAll('button')].find(x=>x.textContent==='Yük durumlarını ayrı ayrı çöz').click();
+          const t=p.querySelector('textarea');t.value='{}';t.dispatchEvent(new Event('input'))}""")
+        assert batch_dl.is_disabled() and cancel.is_disabled()
         project.fill(json.dumps(p['input']))
         batch_btn.click()
-        assert batch_dl.is_enabled()
+        expect(batch_dl).to_be_enabled(timeout=180000)
         page.evaluate("()=>{M=validateProject(reference68a.project('R1'));fi=0}")
-        page.wait_for_function("()=>document.querySelector('#active-gravity-69j button:last-of-type').disabled")
-        assert batch_dl.is_disabled()
+        expect(batch_dl).to_be_disabled(timeout=3000)
+        # Direct worker transport: wrong model hash is rejected, no result blob.
+        bad=page.evaluate("""async i=>{
+          const req=activeGravity69j.request(i,[{id:'single',G:1,Q:1}],'single');
+          req.modelHash='wrong';
+          const url=URL.createObjectURL(activeGravityWorkerSource69j),w=new Worker(url);
+          try{return await new Promise((resolve,reject)=>{
+            const t=setTimeout(()=>reject(Error('worker timeout')),10000);
+            w.onmessage=e=>{clearTimeout(t);resolve(e.data)};
+            w.onerror=e=>{clearTimeout(t);reject(Error(e.message))};
+            w.postMessage({model:M,floor:fi,input:i,req});
+          })}finally{w.terminate();URL.revokeObjectURL(url)}
+        }""",p['input'])
+        assert 'error' in bad and 'blob' not in bad
         browser.close()
-    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports),allow_nan=False))
+    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports),allow_nan=False))
     (HERE/'active-gravity-candidate.html').write_text(html[:html.rfind('</html>')]+'<script>liveGravity69j.mount(document.body);activeGravity69j.mount(document.body);</script></html>')
 if __name__=='__main__': main(sys.argv[1])
