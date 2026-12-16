@@ -5,6 +5,7 @@ import numpy as np
 from playwright.sync_api import sync_playwright
 from shell import recover,patch,require,ORDER,UNITS,operators
 from freebody import audit
+from physical import evaluate
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('remesh',ROOT/'v69j-vertical-remesh-gravity/verify.py')
@@ -72,7 +73,9 @@ def check(obj,src,p):
         body=audit(m['nodes'],p['parts'],r['classes'],internal,F,a['reaction'],a['constraint'],horizontal)
         print(r['id'],case,len(body['cuts']),'discrete free-body cuts',
               'max residual',max(c['discreteResidual'] for c in body['cuts']),flush=True)
-        cases[case]=dict(shells=result,discreteFreeBody=body,assemblyResidual=error,maxVirtualWorkResidual=worst,maxEnergyBudgetRatio=energy_ratio,
+        physical=evaluate(m['nodes'],p['parts'],src,case,prior['cases'][case]['frames'],result,body,r['classes'])
+        print(r['id'],case,'physical cut max scaled residual',physical['maxScaledResidual'],flush=True)
+        cases[case]=dict(shells=result,discreteFreeBody=body,physicalCuts=physical,assemblyResidual=error,maxVirtualWorkResidual=worst,maxEnergyBudgetRatio=energy_ratio,
                          active=a['active'],open=a['open'])
     return dict(remesh.LOCKS,model=r['id'],mesh='v69c',cases=cases,
                 order=ORDER,units=UNITS,shellLocalAxesOnly=True,

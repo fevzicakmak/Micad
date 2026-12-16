@@ -28,6 +28,7 @@ jobs:
         run: |
           python -B energy_test.py
           python -B freebody_test.py
+          python -B physical_test.py
           python -B common_test.py
           python -B verify.py results.json
           python -B common.py results.json common-results.json
