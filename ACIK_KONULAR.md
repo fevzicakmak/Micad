@@ -120,3 +120,6 @@ Merkezî 10 mod dışındaki durumlar, ek dışmerkezlik ve işaretli statik yü
 
 ## v0.69j-vertical-offset
 Arşivde ayrı G ve Q iç kuvvetleri yok. Temas durumları, A1 büyütmesi, yatay ölçekler, iOS ve mevzuat teyidi açık.
+
+## v0.69j-vertical-gravity
+Özgün uç kuvvetleri bölünmüş modal ağda doğrudan kullanılamaz. Ara kesitler, kabuk iç kuvvetleri ve yük aktarımı açık.

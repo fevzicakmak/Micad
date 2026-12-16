@@ -164,3 +164,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-offset
 - [x] Ek dışmerkezlikli fiziksel istasyon eşlemesi, kat kütle kaymaları, G ve Q yük bileşkeleri, G+Q dengesi.
 - [ ] G ve Q için bağımsız temas çözümleri, işaretli istasyon iç kuvvetleri ve denge. A1, fiziksel iOS ve standart teyidi açık.
+
+## v0.69j-vertical-gravity
+- [x] Özgün ağda bağımsız G, Q ve G+Q temas çözümleri, işaretli çubuk uçları, yük ve denge kontrolleri.
+- [ ] Bölünmüş modal ağda statik yük dağılımı, ara istasyonlar ve kabuk iç kuvvetleri. A1, fiziksel iOS ve mevzuat teyidi açık.

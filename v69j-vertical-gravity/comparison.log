@@ -1,0 +1,6 @@
+R1 8 frames archive displacement delta 4.212777940078641e-11 constraint delta 1.0737788258552428e-06 open [0, 0, 0, 0, 0] gravity residual 6.806322005013374e-13
+L1 18 frames archive displacement delta 1.2341113520648525e-10 constraint delta 3.6915934398251693e-06 open [0, 0, 0, 0, 0] gravity residual 7.158826915728424e-13
+R5 40 frames archive displacement delta 1.3113183304310134e-12 constraint delta 4.5315736052486955e-08 open [0, 33, 33, 33, 33] gravity residual 2.4322886047598702e-12
+W2-equal 26 frames archive displacement delta 6.036440618195638e-11 constraint delta 2.194317419434988e-07 open [0, 0, 0, 0, 0] gravity residual 1.5143474494835994e-12
+W2-centered 26 frames archive displacement delta 6.3572703416607534e-12 constraint delta 2.406999357162931e-06 open [0, 0, 0, 0, 0] gravity residual 1.6946269077554564e-12
+W2-offset 26 frames archive displacement delta 2.90096731196416e-10 constraint delta 3.879121219085846e-05 open [0, 0, 0, 0, 0] gravity residual 1.393966510275887e-12

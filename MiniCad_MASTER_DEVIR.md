@@ -128,3 +128,6 @@ R5 en büyük geçiş değişimi %2,87. Küçük değişimle yeterlilik kararı 
 
 ## v0.69j-vertical-offset
 Çevrimdışı eşleştirme v69j-vertical-offset altında. Sırada ayrı G ve Q yük durumlarında temas ve iç kuvvet denetimi var. G+Q çözümünü oranlayarak ayırma.
+
+## v0.69j-vertical-gravity
+Özgün statik ağ çözümleri v69j-vertical-gravity altında. Sonraki adım statik yükleri bölünmüş ağ üzerinde doğrulamaktır.
