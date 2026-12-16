@@ -75,8 +75,33 @@ const activeGravity69j=(()=>{
     const url=URL.createObjectURL(new Blob([JSON.stringify(last)],{type:'application/json'}));
     const a=document.createElement('a');a.href=url;a.download='active-gravity-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
    }catch(e){clear();out.textContent='RED: '+e.message}};
+  el('h4','Aktif proje · ayrı statik yük durumları',p);
+  el('p','1–8 durum; her durumda temel teması yeniden çözülür. Katsayılar kullanıcı beyanıdır, yönetmelik birleşimi değildir.',p);
+  const batchInput=el('textarea','',p);batchInput.rows=5;batchInput.style.width='100%';
+  batchInput.setAttribute('aria-label','Aktif statik yük durumları JSON');
+  batchInput.placeholder='[{"id":"G","G":1,"Q":0},{"id":"GQ","G":1,"Q":1}]';
+  const batchButton=el('button','Yük durumlarını ayrı ayrı çöz',p),
+    batchDl=el('button','Yük durumları tanı JSON indir',p),batchOut=el('pre','',p);
+  batchOut.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';batchOut.setAttribute('role','status');
+  let lastBatch=null;
+  const clearBatch=()=>{lastBatch=null;batchDl.disabled=true;batchOut.textContent='Girdi veya proje değişti; yük durumu sonucu yok.'};
+  const batchArgs=()=>[JSON.parse(ta.value),JSON.parse(batchInput.value)];
+  clearBatch();
+  batchInput.oninput=clearBatch;ta.addEventListener('input',clearBatch);reset.addEventListener('click',clearBatch);
+  batchButton.onclick=()=>{clearBatch();try{
+   lastBatch=solveCases(...batchArgs());
+   batchOut.textContent=JSON.stringify({modelHash:lastBatch.modelHash,inputHash:lastBatch.inputHash,
+    cases:lastBatch.results.map(r=>({id:r.caseId,weights:r.weights,frames:r.frames.length,shells:r.shells.length,
+     open:r.open,equilibriumError:r.equilibriumError})),designAllowed:false},null,2);
+   batchDl.disabled=false;
+  }catch(e){clearBatch();batchOut.textContent='RED: '+e.message}};
+  batchDl.onclick=()=>{try{
+   need(currentCases(lastBatch,...batchArgs()),'Proje, girdi veya yük durumları değişti');
+   const url=URL.createObjectURL(new Blob([JSON.stringify(lastBatch)],{type:'application/json'}));
+   const a=document.createElement('a');a.href=url;a.download='active-gravity-case-set-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }catch(e){clearBatch();batchOut.textContent='RED: '+e.message}};
   // External model edits invalidate the display as well as the export.
-  const timer=setInterval(()=>{if(!p.isConnected){clearInterval(timer);return}if(last){try{if(!current(last,...args()))clear()}catch{clear()}}},500);
+  const timer=setInterval(()=>{if(!p.isConnected){clearInterval(timer);return}if(last){try{if(!current(last,...args()))clear()}catch{clear()}}if(lastBatch){try{if(!currentCases(lastBatch,...batchArgs()))clearBatch()}catch{clearBatch()}}},500);
   return p;
  }
  return {solve,current,solveCases,currentCases,mount};
