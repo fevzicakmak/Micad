@@ -106,6 +106,55 @@ const liveGravity69j=(()=>{
    maxRelativeResidual:Math.max(...relative),maxSourceRelativeResidual:Math.max(...sourceRelative),
    designAllowed:false,geotechnicalCapacityVerified:false,constraintIndividualForcesVerified:false};
  }
+ // Independent row-reaction candidate. The sign is R=C^T mu (not KKT lambda).
+ // No force allocation for dependent/ill-conditioned rows; no joint capacity.
+ function constraintRowsAudit(rows,u,reaction){
+  const n=u?.length,m=rows?.length;
+  need(Number.isSafeInteger(n)&&n>0&&n<=30000&&Number.isSafeInteger(m)&&m>0&&m<=12000&&
+   Array.isArray(u)&&u.every(Number.isFinite)&&Array.isArray(reaction)&&reaction.length===n&&reaction.every(Number.isFinite),'MPC tepki girdisi');
+  const rank=mpc58gTransform(n,rows);
+  need(rank.rank===m&&rank.redundant===0,'MPC tepki dağıtımı tekil değil: bağımlı satır');
+  const byDof=Array.from({length:n},()=>[]),scales=[],normalized=[],rhs=new Float64Array(m);
+  const uScale=Math.max(1e-12,max(u));let maxCompatibility=0;
+  for(let i=0;i<m;i++){
+   const row=rows[i],scale=Math.hypot(...row.terms.map(t=>t.coef));
+   need(Number.isFinite(scale)&&scale>0,'MPC satır ölçeği');scales.push(scale);
+   const terms=row.terms.map(t=>[t.dof-1,t.coef/scale]);normalized.push(terms);
+   let cu=0,den=0;
+   for(const [d,c] of terms){byDof[d].push([i,c]);rhs[i]+=c*reaction[d];cu+=c*u[d];den+=Math.abs(c*u[d])}
+   maxCompatibility=Math.max(maxCompatibility,Math.abs(cu)/Math.max(1e-12,den,1e-6*uScale));
+  }
+  need(maxCompatibility<1e-7,'MPC yer değiştirme uyumu');
+  const gram=Array.from({length:m},()=>new Map()),budget={work:0,limit:20000000,stored:0,factors:0,peak:0};
+  let entries=0;
+  for(const group of byDof){
+   budget.work+=group.length**2;need(budget.work<=budget.limit,'MPC tepki işlem bütçesi');
+   for(const [i,a] of group)for(const [j,b] of group){
+    if(!gram[i].has(j))need(++entries<=1000000,'MPC tepki matris sınırı');
+    gram[i].set(j,(gram[i].get(j)||0)+a*b);
+   }
+  }
+  const factor=contact61rFactor(gram,0,budget);
+  need(factor&&factor.min>1e-10,'MPC tepki rank/koşulluluk belirsiz');
+  const y=contact61rBack(factor,rhs);need(y&&y.every(Number.isFinite),'MPC tepki çözümü');
+  const reconstructed=Array(n).fill(0),den=Array(n).fill(0);
+  const records=rows.map((row,i)=>{
+   const multiplier=y[i]/scales[i];
+   need(Number.isFinite(multiplier),'MPC çarpan sonluluğu');
+   const terms=row.terms.map(t=>{
+    const value=t.coef*multiplier;need(Number.isFinite(value),'MPC kuvvet sonluluğu');
+    reconstructed[t.dof-1]+=value;den[t.dof-1]+=Math.abs(value);
+    return {dof:t.dof,coef:t.coef,reaction:value};
+   });
+   return {rowIndex:i,kind:row.kind??null,source:row.source??null,unit:row.unit??null,multiplier,terms};
+  });
+  const residual=reconstructed.map((v,i)=>v-reaction[i]),scale=Math.max(1,max(reaction));
+  const maxRelativeResidual=Math.max(...residual.map((v,i)=>Math.abs(v)/Math.max(1,den[i],Math.abs(reaction[i]),1e-6*scale)));
+  const maxGlobalResidual=max(residual)/scale;
+  need(Number.isFinite(maxRelativeResidual)&&maxRelativeResidual<1e-7&&maxGlobalResidual<1e-7,'MPC özgün tepki yeniden montajı');
+  return {scope:'ORIGINAL_MPC_ROW_REACTION_DIAGNOSTIC',rowCount:m,rank:rank.rank,minNormalizedGramPivot:factor.min,
+   maxCompatibility,maxRelativeResidual,maxGlobalResidual,rows:records,designAllowed:false,physicalJointCapacityVerified:false};
+ }
  function run(r,raw,source,g,q){
   need([g,q].every(Number.isFinite)&&g>0&&g<=10&&Math.abs(q)<=10,'G/Q katsayı sınırı');
   need(['realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed'].every(k=>r[k]===false),'Yalnız kilitli referans model');
@@ -200,5 +249,5 @@ const liveGravity69j=(()=>{
    const a=document.createElement('a');a.href=url;a.download='live-gravity-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};
   return p;
  }
- return {run,prepared,prepareBatch,sectionDiagram,auditNodal,globalBalance,mount};
+ return {run,prepared,prepareBatch,sectionDiagram,auditNodal,globalBalance,constraintRowsAudit,mount};
 })();
