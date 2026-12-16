@@ -488,11 +488,14 @@ const activeGravity69j=(()=>{
   foundationCanvas.setAttribute('aria-label','Radye sonuç planı');
   const foundationLegend=el('p','',foundationPanel),foundationPoint=el('select','',foundationPanel);foundationPoint.setAttribute('aria-label','Radye temas düğümü');
   const foundationDetail=el('div','',foundationPanel);
+  const commonPanel=el('section','',p);commonPanel.hidden=true;commonPanel.setAttribute('aria-label','Ortak kabuk ekseni sonuçları');
+  const commonCanvas=el('canvas','',commonPanel);commonCanvas.width=720;commonCanvas.height=420;commonCanvas.style.cssText='width:100%;max-width:720px;background:#f8fafc;border:1px solid #94a3b8';commonCanvas.setAttribute('aria-label','Ortak kabuk Gauss planı');
+  const commonInfo=el('div','',commonPanel);
   const pager=el('div','',p),prev=el('button','Önceki istasyonlar',pager),next=el('button','Sonraki istasyonlar',pager),pageLabel=el('span','',pager);
   let job=null,mode=null,data=null,pageIndex=0;
   prev.onclick=()=>{pageIndex--;renderTable()};next.onclick=()=>{pageIndex++;renderTable()};
   function stop(){if(job){clearTimeout(job.timer);job.worker.terminate();URL.revokeObjectURL(job.url);job=null}}
-  function clear(){stop();data=null;mode=null;p.hidden=true;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();globalTable.replaceChildren();clearFoundation();jointSelect.replaceChildren();partSelect.replaceChildren();status.textContent='';caseSelect.replaceChildren();element.replaceChildren();component.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height)}
+  function clear(){stop();data=null;mode=null;p.hidden=true;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();globalTable.replaceChildren();clearFoundation();clearCommonShell();jointSelect.replaceChildren();partSelect.replaceChildren();status.textContent='';caseSelect.replaceChildren();element.replaceChildren();component.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height)}
   function valid(){try{return mode&&receiptMatches(getReceipt(mode),getRequest(mode))}catch{return false}}
   function draw(){
    if(!data||!valid())return clear();
@@ -627,6 +630,28 @@ const activeGravity69j=(()=>{
    el('p','Maksimum aşağı oturma '+(f.maxDown.downM*1000).toFixed(4)+' mm · en küçük '+(f.minDown.downM*1000).toFixed(4)+' mm. Sürekli basınç alanı, zımbalama, donatı veya geoteknik yeterlilik hesabı değil.',foundationDetail);
   }
   foundationMode.onchange=drawFoundation;foundationPoint.onchange=drawFoundation;
+  function clearCommonShell(){
+   commonPanel.hidden=true;commonInfo.replaceChildren();commonCanvas.getContext('2d')?.clearRect(0,0,commonCanvas.width,commonCanvas.height);
+  }
+  function renderCommonShell(){
+   clearCommonShell();if(!data||!valid()||data.kind!=='shell')return;
+   commonPanel.hidden=false;const c=data.shellCommon;
+   if(!c){el('p','RED: '+data.shellCommonBlockedReason,commonInfo);return}
+   const j=Number(component.value),key=c.order[j],e=c.extrema[key],lo=e.min.value,hi=e.max.value,ctx=commonCanvas.getContext('2d');
+   const project=v=>c.axes.slice(0,2).map(a=>dot(a,sub(v,c.originM)));
+   const nodes=new Map(data.nodes.filter(n=>n.selected).map(n=>[n.id,project(n.xyzM)]));
+   const points=[...nodes.values()],bounds=points.reduce((b,v)=>[Math.min(b[0],v[0]),Math.max(b[1],v[0]),Math.min(b[2],v[1]),Math.max(b[3],v[1])],[Infinity,-Infinity,Infinity,-Infinity]);
+   const [xmin,xmax,ymin,ymax]=bounds,k=Math.min((commonCanvas.width-44)/Math.max(xmax-xmin,1e-6),(commonCanvas.height-44)/Math.max(ymax-ymin,1e-6));
+   const xy=v=>[commonCanvas.width/2+k*(v[0]-(xmin+xmax)/2),commonCanvas.height/2-k*(v[1]-(ymin+ymax)/2)];
+   if(ctx){
+    for(const p of data.parts){const v=p.nodeIds.map(id=>nodes.get(id));if(v.some(x=>!x))continue;ctx.beginPath();ctx.moveTo(...xy(v[0]));ctx.lineTo(...xy(v[1]));ctx.lineTo(...xy(v[2]));ctx.closePath();ctx.strokeStyle='#cbd5e1';ctx.lineWidth=.8;ctx.stroke()}
+    for(const st of c.stations){const [x,y]=xy(st.uvM),t=hi===lo?.5:(st.values[j]-lo)/(hi-lo);ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fillStyle='hsl('+Math.round(220*(1-t))+',75%,45%)';ctx.fill()}
+   }
+   el('h4','Ortak fiziksel eleman ekseni · '+key+' ('+c.units[j]+')',commonInfo);
+   el('p','X: '+c.axes[0].map(v=>v.toFixed(3)).join(' / ')+' · Y: '+c.axes[1].map(v=>v.toFixed(3)).join(' / ')+' · normal: '+c.axes[2].map(v=>v.toFixed(3)).join(' / '),commonInfo);
+   for(const [label,x] of [['Min',e.min],['Maks',e.max]])el('p',label+' '+fmt(x.value)+' · '+x.partId+' / Gauss '+x.at+' · XYZ (m) '+x.xyzM.map(v=>v.toFixed(3)).join(' / ')+' · eşzamanlı vektör '+x.values.map(fmt).join(' / '),commonInfo);
+   el('p','Yalnız özgün Gauss noktalarında dönüşüm; sürekli alan, kesit integrali veya tasarım zarfı değildir. Ters normal/düzlem/bağlantı hatasında ortak sonuç reddedilir.',commonInfo);
+  }
   function show(result){
    data=result;pageIndex=0;foundationPoint.replaceChildren();if(data.foundation)for(const p of data.foundation.points)foundationPoint.add(new Option(p.id,p.id));jointSelect.replaceChildren();for(const n of data.nodalBalances)jointSelect.add(new Option(n.nodeId,n.nodeId));partSelect.replaceChildren();partSelect.disabled=data.kind!=='frame';
    if(data.member)partSelect.add(new Option('Bütün fiziksel eleman','__member__'));
@@ -638,7 +663,7 @@ const activeGravity69j=(()=>{
    component.value=Number(previous)<data.parts[0].order.length?previous:'0';if(component.value==='')component.value='0';
    const maxUZ=data.nodes.filter(n=>n.selected).reduce((v,n)=>Math.max(v,Math.abs(n.uM[2])),0);
    status.textContent=data.parts.length+' analitik parça · seçili eleman max |Uz| '+(maxUZ*1000).toFixed(4)+' mm'+(data.contextOmitted?' · çizim sınırı nedeniyle yalnız seçili eleman':'')+(data.memberBlockedReason?' · '+data.memberBlockedReason:'');
-   draw();renderTable();drawDiagram();renderJoint();renderGlobal();drawFoundation();
+   draw();renderTable();drawDiagram();renderJoint();renderGlobal();drawFoundation();renderCommonShell();
   }
   function load(which,caseId=null,elementId=null){
    stop();data=null;mode=which;p.hidden=false;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();globalTable.replaceChildren();jointSelect.replaceChildren();partSelect.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);status.textContent='Sonuç inceleniyor…';
@@ -663,7 +688,7 @@ const activeGravity69j=(()=>{
   }
   caseSelect.onchange=()=>load(mode,caseSelect.value,element.value);
   element.onchange=()=>load(mode,caseSelect.value,element.value);
-  component.onchange=()=>{pageIndex=0;renderTable();drawDiagram();drawFoundation()};partSelect.onchange=()=>{draw();drawDiagram()};scale.onchange=draw;
+  component.onchange=()=>{pageIndex=0;renderTable();drawDiagram();drawFoundation();renderCommonShell()};partSelect.onchange=()=>{draw();drawDiagram()};scale.onchange=draw;
   return {load,clear,check:()=>{if(mode&&!valid())clear()},dispose:clear};
  }
  function mount(parent){
