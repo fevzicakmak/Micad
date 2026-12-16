@@ -1231,6 +1231,76 @@ const activeGravity69j=(()=>{
   }
   return best?{...best,examined,rejected}:{...base,status:'NO_FEASIBLE_GEOMETRIC_CANDIDATE',examined,rejected,positions:[]};
  }
+ // Figure 7.16(d)-inspired symmetric convex outer contour candidate.
+ // Explicit convention: hull of stem centers, offset every face d/2
+ // by intersecting its offset support lines. Not a normative perimeter claim.
+ function outerPunchingContour(input){
+  const layout=stripPunchingLayout(input);
+  need(layout.status==='GEOMETRIC_CANDIDATE_ONLY','Geçerli şerit/ray yerleşim adayı gerekli');
+  const pts=layout.positions.map(p=>[p.xM,p.yM]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),eps=1e-10;
+  const turn=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const chain=ps=>{const q=[];for(const p of ps){while(q.length>1&&turn(q.at(-2),q.at(-1),p)<=eps)q.pop();q.push(p)}return q};
+  const hull=[...chain(pts).slice(0,-1),...chain(pts.slice().reverse()).slice(0,-1)];
+  need(hull.length===8,'Simetrik sekiz kenarlı şerit dış sınırı gerekli');
+  const rho=input.dM/2,normals=hull.map((p,i)=>{const q=hull[(i+1)%hull.length],dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy);need(L>eps,'Dış kenar');return [dy/L,-dx/L]});
+  const polygon=hull.map((p,i)=>{const a=normals[(i+hull.length-1)%hull.length],b=normals[i],den=1+dot(a,b);need(den>eps,'Dış çevre köşe ofseti');return p.map((v,j)=>v+rho*(a[j]+b[j])/den)});
+  const supports=hull.map((p,i)=>dot(p,normals[i])+rho);
+  const [x0,x1,y0,y1]=layout.outerBoundsM;
+  need(polygon.every(p=>p[0]>=x0-eps&&p[0]<=x1+eps&&p[1]>=y0-eps&&p[1]<=y1+eps&&normals.every((n,i)=>dot(n,p)<=supports[i]+eps)),
+   'Eğik çevre dış engel zarfı veya konvekslik');
+  // Every generated stem must lie at least d/2 behind all outer supports.
+  need(pts.every(p=>normals.every((n,i)=>supports[i]-dot(n,p)>=rho-eps)),'Donatı gövdeleri dış çevreye fazla yakın');
+  const edges=polygon.map((p,i)=>{const q=polygon[(i+1)%polygon.length],L=Math.hypot(q[0]-p[0],q[1]-p[1]);
+   need(L>eps&&Math.abs(dot(p,normals[i])-supports[i])<eps&&Math.abs(dot(q,normals[i])-supports[i])<eps,'Dış çevre ofset denetimi');
+   return {fromM:p,toM:q,lengthM:L,normal:normals[i]}});
+  const length=edges.reduce((v,e)=>v+e.lengthM,0),area=polygon.reduce((v,p,i)=>{const q=polygon[(i+1)%polygon.length];return v+(p[0]*q[1]-p[1]*q[0])/2},0);
+  const hullLength=hull.reduce((v,p,i)=>v+norm(sub(hull[(i+1)%hull.length],p)),0),
+   hullArea=hull.reduce((v,p,i)=>{const q=hull[(i+1)%hull.length];return v+(p[0]*q[1]-p[1]*q[0])/2},0);
+  const tanHalf=normals.reduce((v,n,i)=>{const m=normals[(i+1)%normals.length];return v+Math.abs(n[0]*m[1]-n[1]*m[0])/(1+dot(n,m))},0);
+  need(area>0&&Math.abs(length-(hullLength+2*rho*tanHalf))<=1e-8*Math.max(1,length)&&
+   Math.abs(area-(hullArea+rho*hullLength+rho*rho*tanHalf))<=1e-8*Math.max(1,area),'Bağımsız ofset alan/çevre denetimi');
+  const geometry={columnWidthsM:layout.columnWidthsM,dM:input.dM,hM:input.hM,extensionM:input.extensionM,polygon};
+  return {scope:'FIG716_CONVEX_OFFSET_OUTER_CONTOUR_CANDIDATE',geometryHash:inputHash(geometry),geometry,polygon,edges,
+   lengthM:length,areaM2:area,stemHullM:hull,offsetM:rho,layout,
+   designAllowed:false,codePerimeterVerified:false,outerStressVerified:false};
+ }
+ // Equilibrated linear scalar shear on a polygonal line section. Uses
+ // line inertia, not the rectangular strip-polar J model. All loads
+ // must be external, signed, simultaneous, at this very contour.
+ function outerPunchingStress(input,external){
+  const c=outerPunchingContour(input),d=input.dM;
+  need(external?.scope==='EXTERNAL_OUTER_CONTOUR_SIGNED_RESULTANTS'&&external.confirm===true&&
+   external.geometryHash===c.geometryHash&&external.DAlreadyIncluded===true&&external.sameDesignCase===true&&
+   external.netResultantsVerified===true&&typeof external.source==='string'&&external.source.trim()&&
+   typeof external.caseId==='string'&&external.caseId.trim()&&
+   external.momentConvention==='SIGNED_SHEAR_MOMENTS_AT_CONTOUR_LINE_CENTROID'&&
+   vector(external.resultants,3)&&external.resultants.every(v=>Math.abs(v)<=1000000),
+   'Aynı dış çevre ve yük durumuna ait harici işaretli bileşkeler gerekli');
+  const A=c.lengthM*d,center=[0,1].map(j=>c.edges.reduce((v,e)=>v+d*e.lengthM*(e.fromM[j]+e.toM[j])/2,0)/A);
+  let Ix=0,Iy=0,Ixy=0;
+  for(const e of c.edges){
+   const a=sub(e.fromM,center),b=sub(e.toM,center),k=d*e.lengthM/3;
+   Ix+=k*(a[1]**2+a[1]*b[1]+b[1]**2);Iy+=k*(a[0]**2+a[0]*b[0]+b[0]**2);
+   Ixy+=k*(a[0]*a[1]+b[0]*b[1]+(a[0]*b[1]+b[0]*a[1])/2);
+  }
+  const det=Ix*Iy-Ixy**2;need(Ix>0&&Iy>0&&det>1e-12*Ix*Iy,'Dış çevre atalet matrisi');
+  const [V,Mx,My]=external.resultants,ky=(Iy*Mx+Ixy*My)/det,kx=(-Ixy*Mx-Ix*My)/det;
+  const tau=p=>V/A+kx*(p[0]-center[0])+ky*(p[1]-center[1]);
+  // Independent two-point Gauss integration: exact for linear field
+  // and moment arms; compare all signed resultants, not only V.
+  const recovered=[0,0,0];
+  for(const e of c.edges)for(const t of [(1-1/Math.sqrt(3))/2,(1+1/Math.sqrt(3))/2]){
+   const p=e.fromM.map((v,i)=>v+t*(e.toM[i]-v)),F=tau(p)*d*e.lengthM/2;
+   recovered[0]+=F;recovered[1]+=(p[1]-center[1])*F;recovered[2]-=(p[0]-center[0])*F;
+  }
+  need(recovered.every((v,i)=>Math.abs(v-external.resultants[i])<=1e-8*Math.max(1,Math.abs(v),Math.abs(external.resultants[i]))),'Dış çevre işaretli denge');
+  const vertices=c.polygon.map(p=>({pointM:p,tauKPa:tau(p)})),peak=Math.max(...vertices.map(p=>Math.abs(p.tauKPa))),limit=500*input.fctdMPa;
+  return {scope:'OUTER_CONTOUR_EQUILIBRATED_LINE_STRESS_DIAGNOSTIC',geometryHash:c.geometryHash,caseId:external.caseId,
+   source:external.source,perimeterM:c.lengthM,shearAreaM2:A,centroidM:center,IxM4:Ix,IyM4:Iy,IxyM4:Ixy,
+   vertices,peakAbsKPa:peak,limitKPa:limit,ratio:peak/limit,withinDeclaredLineStressLimit:peak<=limit+1e-9,
+   recovered,resultants:external.resultants.slice(),designAllowed:false,codePerimeterVerified:false,
+   normativeStressVerified:false,physicalFEMVerified:false,punchingTransferAllowed:false};
+ }
  function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
   const ids=new Set(selected.parts.flatMap(p=>p.nodeIds)),byDof=new Map([...ids].map(id=>[byNode.get(id).dofs[2],byNode.get(id)]));
@@ -1809,7 +1879,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
