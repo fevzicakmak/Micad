@@ -790,6 +790,83 @@ const activeGravity69j=(()=>{
    maxRelativeResidual:Math.max(...residual.map((v,i)=>Math.abs(v)/Math.max(1,sideAbs[i]))),
    designAllowed:false,physicalJointCapacityVerified:false,punchingTransferAllowed:false};
  }
+ // Compare signed resultants at identical physical points, never at matching
+ // triangle IDs. These are numerical sensitivity indicators, not design gates.
+ function comparePunchingMeshes(rows,tolerances){
+  need(Array.isArray(rows)&&rows.length===3&&tolerances&&
+   Number.isFinite(tolerances.relative)&&tolerances.relative>0&&tolerances.relative<=.2&&
+   Number.isFinite(tolerances.forceFloorKN)&&tolerances.forceFloorKN>0&&
+   Number.isFinite(tolerances.momentFloorKNm)&&tolerances.momentFloorKNm>0,'Üç ağ ve açık toleranslar gerekli');
+  const first=rows[0],keys=['column','cut','surface','contact','balance'];
+  const equal=(a,b,n)=>vector(a,n)&&vector(b,n)&&a.every((v,i)=>Math.abs(v-b[i])<=1e-8*Math.max(1,Math.abs(v),Math.abs(b[i])));
+  for(const [i,r] of rows.entries()){
+   need(r.scope==='FIXED_COLUMN_PERIMETER_MESH_SAMPLE'&&r.designAllowed===false&&
+    typeof r.modelHash==='string'&&typeof r.physicalInputHash==='string'&&typeof r.raft==='string'&&typeof r.columnId==='string'&&
+    r.modelHash===first.modelHash&&r.physicalInputHash===first.physicalInputHash&&r.raft===first.raft&&r.columnId===first.columnId&&
+    equal(r.weights,first.weights,2)&&equal(r.widthsM,first.widthsM,2)&&equal(r.originM,first.originM,3)&&
+    equal(r.normal,first.normal,3)&&equal(r.cornersGlobalM,first.cornersGlobalM,12)&&equal(r.applied,first.applied,6)&&
+    Number.isFinite(r.areaM2)&&r.areaM2>0&&Math.abs(r.areaM2-first.areaM2)<=1e-8*Math.max(1,first.areaM2)&&
+    Number.isFinite(r.hCm)&&r.hCm>=60&&r.hCm<=200&&Number.isSafeInteger(r.triangles)&&r.triangles>0&&
+    keys.every(k=>vector(r[k],6)),'Ağlar arası fiziksel kapsam veya yük değişti');
+   if(i)need(r.hCm<rows[i-1].hCm&&r.triangles>rows[i-1].triangles,'İstenen sıklaştırma gerçek radye ağında artmadı');
+  }
+  const pairs=[];
+  for(let i=1;i<rows.length;i++){
+   const a=rows[i-1],b=rows[i],components={};
+   for(const k of keys)components[k]=a[k].map((v,j)=>{
+    const delta=b[k][j]-v,den=Math.max(j<3?tolerances.forceFloorKN:tolerances.momentFloorKNm,Math.abs(v),Math.abs(b[k][j]));
+    return {delta,relative:Math.abs(delta)/den};
+   });
+   const maxRelative=Math.max(...Object.values(components).flatMap(v=>v.map(x=>x.relative)));
+   pairs.push({fromHCm:a.hCm,toHCm:b.hCm,components,maxRelative,withinTolerance:maxRelative<=tolerances.relative});
+  }
+  return {scope:'FIXED_PHYSICAL_PERIMETER_MESH_SENSITIVITY_DIAGNOSTIC',rows,pairs,tolerances:{...tolerances},
+   lastPairWithinTolerance:pairs[1].withinTolerance,allPairsWithinTolerance:pairs.every(p=>p.withinTolerance),
+   designAllowed:false,meshConvergenceProven:false,physicalFreebodyVerified:false,punchingTransferAllowed:false};
+ }
+ function punchingMeshSample(input,hCm,raft,columnId,offsetM,g,q){
+  const trial=JSON.parse(JSON.stringify(input));trial.static.h=hCm;
+  const doc=solve(trial,g,q),view=inspectResult(doc,'single',raft,true);
+  need(view.foundation&&view.shellCommon&&view.columnCandidates&&view.columnTransfers,'Radye kaynak kolon incelemesi yok');
+  const matches=view.columnCandidates.candidates.filter(c=>c.element===columnId);
+  need(matches.length===1,'Tek fiziksel kolon adayı gerekli');
+  const c=matches[0],t=view.columnTransfers.results.find(t=>t.id===c.id);
+  need(t,'Kolon kuvveti aidiyeti doğrulanamadı: '+(view.columnTransfers.held.find(x=>x.id===c.id)?.reason??'kayıt yok'));
+  const b=columnPerimeterBounds(c,view.shellCommon,offsetM),nodes=new Map(view.nodes.map(n=>[n.id,n]));
+  const p=shellPerimeter(view.shellCommon,view.parts,nodes,b,view.foundation),a=perimeterBalance(p,view.shellCommon,view.loadContext);
+  // Shift all moment vectors to the physical column projection (same point on every mesh).
+  const shift=(v,old)=>[...v.slice(0,3),...v.slice(3).map((x,i)=>x+cross(sub(old,c.projectedM),v.slice(0,3))[i])];
+  const [u0,u1,v0,v1]=b,A=view.shellCommon.axes,o=view.shellCommon.originM;
+  const corners=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(([u,v])=>o.map((x,i)=>x+u*A[0][i]+v*A[1][i]));
+  corners.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);
+  const physical=JSON.parse(JSON.stringify(trial));delete physical.static.h;
+  return {scope:'FIXED_COLUMN_PERIMETER_MESH_SAMPLE',modelHash:doc.modelHash,physicalInputHash:inputHash(physical),
+   raft,columnId,hCm,weights:[g,q],widthsM:c.widthsM,originM:c.projectedM,normal:A[2],cornersGlobalM:corners.flat(),
+   areaM2:p.areaM2,triangles:view.parts.length,dofs:doc.meshInventory.dofCount,applied:doc.globalAudit.applied,
+   column:t.raftAction,cut:shift(a.groups.shellCut,p.centerM),surface:shift(a.groups.surface,p.centerM),
+   contact:shift(a.groups.contact,p.centerM),balance:shift(a.residual,p.centerM),interiorNodeCount:a.interiorNodes.length,
+   contactNodeCount:p.discreteContact.nodeCount,solverWork:doc.resourceAudit.requestedSolverWork,designAllowed:false};
+ }
+ function punchingConvergence(input,settings,progress=()=>{}){
+  need(input?.static&&settings&&Array.isArray(settings.meshCm)&&settings.meshCm.length===3&&
+   settings.meshCm.every((v,i)=>Number.isFinite(v)&&v>=60&&v<=200&&(!i||v<settings.meshCm[i-1]))&&
+   typeof settings.raft==='string'&&settings.raft&&typeof settings.column==='string'&&settings.column&&
+   Number.isFinite(settings.offsetM)&&settings.offsetM>0&&settings.offsetM<=5&&validWeights(settings.G,settings.Q),'Ağ deneyi girdisi');
+  const before=hash(),original=inputHash(input),rows=[];let totalWork=0;
+  // Only bounded summary records retained; each mesh is independently solved.
+  for(const h of settings.meshCm){
+   try{
+    need(hash()===before&&inputHash(input)===original,'Proje/girdi değişti');
+    need(totalWork<budgetLimits.requestedSolverWork,'Toplam ağ deneyi işlem bütçesi');
+    progress(rows.length+1,'Ağ: '+h+' cm');
+    const row=punchingMeshSample(input,h,settings.raft,settings.column,settings.offsetM,settings.G,settings.Q);
+    totalWork+=row.solverWork;need(totalWork<=budgetLimits.requestedSolverWork,'Toplam ağ deneyi işlem bütçesi');
+    need(hash()===before&&inputHash(input)===original,'Proje/girdi değişti');rows.push(row);
+   }catch(e){return {scope:'FIXED_PHYSICAL_PERIMETER_MESH_SENSITIVITY_INCOMPLETE',rows,failedHCm:h,reason:e.message,totalWork,designAllowed:false,punchingTransferAllowed:false}}
+  }
+  try{return {...comparePunchingMeshes(rows,settings.tolerances),totalWork}}
+  catch(e){return {scope:'FIXED_PHYSICAL_PERIMETER_MESH_SENSITIVITY_INCOMPLETE',rows,failedHCm:null,reason:e.message,totalWork,designAllowed:false,punchingTransferAllowed:false}}
+ }
  function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
   const ids=new Set(selected.parts.flatMap(p=>p.nodeIds)),byDof=new Map([...ids].map(id=>[byNode.get(id).dofs[2],byNode.get(id)]));
@@ -1368,7 +1445,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
