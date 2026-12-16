@@ -207,6 +207,14 @@ def check_shell_perimeter(page,view):
     np.testing.assert_allclose(a['Mglobal'],M,atol=1e-6,rtol=1e-7)
     if view['foundation']:
         assert a['discreteContact']['nodeCount']==0
+    if view['cls'] in ('raft','slab'):
+        b=page.evaluate("([a,v])=>activeGravity69j.perimeterBalance(a,v.shellCommon,v.loadContext)",[a,view])
+        # Small rectangle inside one triangle, no interior mesh nodes.
+        assert not b['interiorNodes'] and not b['physicalFreebodyVerified']
+        l=next(x for x in view['loadContext']['surfaceLoads'] if x['id']==view['parts'][0]['id'])
+        q=view['weights']['G']*np.asarray(l['qG'])+view['weights']['Q']*np.asarray(l['qQ'])
+        np.testing.assert_allclose(b['groups']['surface'],np.r_[q*4*half**2,np.zeros(3)],atol=1e-7)
+        np.testing.assert_allclose(b['residual'],np.r_[F,M]+np.r_[q*4*half**2,np.zeros(3)],atol=1e-6)
     return dict(areaM2=a['areaM2'],lengthM=a['lengthM'])
 
 def main(out):
@@ -280,6 +288,24 @@ def main(out):
             reject(()=>activeGravity69j.shellPerimeter(c,parts,nodes,[0,1,.2,.8]))&&
             reject(()=>activeGravity69j.shellPerimeter(c,parts,nodes,[3,4,.2,.8]))&&
             reject(()=>activeGravity69j.shellPerimeter(c,parts,nodes,b,{...foundation,points:[{xyzM:[.3,.5,0],reactionKN:1,state:'COMPRESSION'}]}));
+        }""")
+        # Manufactured algebraic balance, not a physical column solution.
+        assert page.evaluate("""()=>{
+          const common={axes:[[1,0,0],[0,1,0],[0,0,1]],originM:[0,0,0]};
+          const p={scope:'INTERIOR_RECTANGULAR_SHELL_PERIMETER_DIAGNOSTIC',boundsM:[.3,1.7,.2,.8],centerM:[1,.5,0],
+            Fglobal:[0,0,4.2],Mglobal:[7.98,-5.04,0],clipped:[{partId:'a',areaM2:.84,centroidM:[1,.5,0]}],
+            discreteContact:{Fglobal:[0,0,10],Mglobal:[-1,5,0]}};
+          const z=()=>[0,0,0,0,0,0],n=(id,xyz)=>({nodeId:id,xyzM:xyz,frame:z(),point:z(),horizontal:z(),contact:z(),constraint:z()});
+          const x=n('a',[.5,.4,0]),y=n('b',[1,.5,0]),out=n('outside',[1.9,.5,0]);
+          x.contact[2]=10;y.frame[2]=6;y.point[2]=-2;y.constraint[2]=-2;y.constraint[3]=-6.98;y.constraint[4]=.04;out.contact[2]=100;
+          const ctx={scope:'SELECTED_SHELL_LOAD_CONTEXT',designAllowed:false,cls:'raft',weights:{G:1,Q:1},
+            surfaceLoads:[{id:'a',qG:[0,0,-4],qQ:[0,0,-1]}],nodalBalances:[x,y,out],sharedShellNodes:[]};
+          const a=activeGravity69j.perimeterBalance(p,common,ctx),reject=f=>{try{f();return false}catch{return true}};
+          return a.maxRelativeResidual<1e-12&&a.interiorNodes.join()==='a,b'&&a.groups.contact[2]===10&&
+            a.groups.frame[2]===-6&&!a.physicalFreebodyVerified&&!a.punchingTransferAllowed&&
+            reject(()=>activeGravity69j.perimeterBalance(p,common,{...ctx,sharedShellNodes:['a']}))&&
+            reject(()=>activeGravity69j.perimeterBalance({...p,discreteContact:{Fglobal:[0,0,11],Mglobal:[-1,5,0]}},common,ctx))&&
+            reject(()=>activeGravity69j.perimeterBalance(p,common,{...ctx,surfaceLoads:[]}));
         }""")
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
@@ -695,6 +721,23 @@ def main(out):
         single=json.loads(Path(info.value.path()).read_text())
         delta=compare(single,reference(p,1.,1.))
         assert single['meshInventory']['dofCount']==p['mesh']['n']
+        inv=single['meshInventory']
+        materials={x['element']:x for x in p['source']['materials']}
+        raw={x['id']:x for x in p['parts']}
+        for l in inv['surfaceLoads']:
+            part=raw[l['id']]
+            qG=np.array([0.,0.,-materials[l['element']]['gammaKNm3']*part['tCm']/100])
+            qQ=np.zeros(3)
+            for rec in p['source']['records']:
+                if rec['element']==l['element'] and rec['kind']=='surface':
+                    if rec['case']=='G': qG+=np.asarray(rec['q'])
+                    if rec['case']=='Q': qQ+=np.asarray(rec['q'])
+            np.testing.assert_allclose(l['qG'],qG,atol=1e-10)
+            np.testing.assert_allclose(l['qQ'],qQ,atol=1e-10)
+        assert page.evaluate("""d=>{
+          const b=structuredClone(d);b.meshInventory.surfaceLoads[0].qG[2]+=1;
+          try{activeGravity69j.inspectResult(b,'single');return false}catch{return true}
+        }""",single)
         worker_reports.append(dict(model='R5',mode='single',maxDisplacementDelta=delta))
         # Read-only worker inspection preserves original signed station values.
         panel.get_by_role('button',name='Tekil statik sonucu incele').click()
