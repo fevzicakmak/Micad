@@ -96,7 +96,7 @@ def main(out):
     expected=original.replace(guard,'')
     assert expected in active, 'Static-only assembly drift: re-audit upstream changes'
     html=engine[:i]+'<script>'+ (HERE/'live_gravity.js').read_text()+'\n'+active+'\n</script>'+engine[i:]
-    reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]; budget_reports=[]; inspection_reports=[]; section_reports=[]; member_reports=[]; nodal_reports=[]; global_reports=[]
+    reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]; budget_reports=[]; inspection_reports=[]; section_reports=[]; member_reports=[]; nodal_reports=[]; global_reports=[]; foundation_reports=[]
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
         page=browser.new_page(viewport={'width':390,'height':844})
@@ -295,6 +295,25 @@ def main(out):
                 np.testing.assert_allclose(sum(f['reactionKN'] for f in ga['foundation']),vertical[2],atol=1e-4)
                 global_reports.append(dict(model=name,caseId=c['id'],maxRelativeResidual=ga['maxRelativeResidual'],
                     maxSourceRelativeResidual=ga['maxSourceRelativeResidual'],verticalKN=ga['vertical'][2]))
+                for base in ga['foundation']:
+                    view=page.evaluate("([d,c,e])=>activeGravity69j.inspectResult(d,c,e)",[batch,c['id'],base['id']])
+                    f=view['foundation']
+                    assert f is not None,view['foundationBlockedReason']
+                    assert f['designAllowed'] is False and f['continuousPressureVerified'] is False
+                    assert f['commonAxisShellDemandVerified'] is False
+                    source={x['dof']:x for x in a['contacts'] if x['element']==base['id']}
+                    assert {x['dof'] for x in f['points']}==set(source)
+                    for x in f['points']:
+                        orig=source[x['dof']]
+                        np.testing.assert_allclose(x['pressureKPa'],orig['pressureKPa'],atol=1e-12)
+                        np.testing.assert_allclose(x['downM'],-b['displacements'][x['dof']-1],rtol=1e-6,atol=1e-8)
+                        assert x['state']==orig['state']
+                    assert len(f['stations'])==3*len(f['triangles'])
+                    src={x['id']:x for x in a['shells']}
+                    for st in f['stations']:
+                        assert st['values']==src[st['partId']]['stations'][st['at']-1]['values']
+                    foundation_reports.append(dict(model=name,caseId=c['id'],element=base['id'],nodes=len(f['points']),
+                        open=base['openCount'],peakKPa=base['peakNodalPressureKPa'],maxDownM=f['maxDown']['downM']))
                 print(name,c['id'],'active batch gravity delta',delta,flush=True)
             assert page.evaluate("([b,i,c])=>activeGravity69j.currentCases(b,i,c)",[batch,p['input'],cases])
             assert not page.evaluate("([b,i,c])=>activeGravity69j.currentCases(b,i,c)",[batch,p['input'],list(reversed(cases))])
@@ -333,6 +352,16 @@ def main(out):
         expect(inspector.get_by_label('Düğüm denge noktası')).to_be_visible()
         expect(inspector).to_contain_text('Net kısıt')
         expect(inspector.get_by_label('Global denge ve temel sonuçları')).to_contain_text('Bütün model')
+        raft=next(x['element'] for x in single['meshInventory']['parts'] if x['cls']=='raft')
+        inspector.get_by_label('İnceleme elemanı').select_option(raft)
+        fp=inspector.get_by_label('Radye temel sonuçları')
+        expect(fp).to_be_visible(timeout=30000)
+        expect(fp.get_by_label('Radye sonuç planı')).to_be_visible()
+        for result_type in ('settlement','state','shell','pressure'):
+            fp.get_by_label('Radye sonuç türü').select_option(result_type)
+        expect(fp).to_contain_text('Sürekli basınç alanı')
+        inspector.get_by_label('İnceleme elemanı').select_option(single['meshInventory']['parts'][0]['element'])
+        expect(inspector.locator('table').first).to_be_visible(timeout=30000)
         assert page.evaluate("""d=>{const b=structuredClone(d);b.globalAudit.foundation[0].reactionKN+=1;try{activeGravity69j.inspectResult(b,'single',null);return false}catch{return true}}""",single)
         assert page.evaluate("""d=>{
           const bad=structuredClone(d);bad.nodalAudit.shell[0]+=100;
@@ -438,6 +467,6 @@ def main(out):
         }""",p['input'])
         assert 'error' in bad and 'blob' not in bad
         browser.close()
-    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports,inspectionReports=inspection_reports,sectionReports=section_reports,memberReports=member_reports,nodalReports=nodal_reports,globalReports=global_reports),allow_nan=False))
+    Path(out).write_text(json.dumps(dict(scope='ACTIVE_GEOMETRY_FIXTURE_DIAGNOSTIC',designAllowed=False,reports=reports,batchReports=batch_reports,geometryReports=geometry_reports,workerReports=worker_reports,budgetReports=budget_reports,inspectionReports=inspection_reports,sectionReports=section_reports,memberReports=member_reports,nodalReports=nodal_reports,globalReports=global_reports,foundationReports=foundation_reports),allow_nan=False))
     (HERE/'active-gravity-candidate.html').write_text(html[:html.rfind('</html>')]+'<script>liveGravity69j.mount(document.body);activeGravity69j.mount(document.body);</script></html>')
 if __name__=='__main__': main(sys.argv[1])
