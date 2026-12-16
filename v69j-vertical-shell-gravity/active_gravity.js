@@ -110,6 +110,20 @@ const activeGravity69j=(()=>{
    else need(Array.isArray(v.stations)&&v.stations.length===3&&
     v.stations.every((s,i)=>s.at===p.stations[i].at&&vector(s.values,8)),'Kabuk Gauss vektörü');
   }
+  const a=result.nodalAudit;
+  need(a?.scope==='ALGEBRAIC_NODAL_EQUILIBRIUM_DIAGNOSTIC'&&a.designAllowed===false&&a.constraintIndividualForcesVerified===false&&a.physicalJointDesignVerified===false,'Düğüm denge kapsamı');
+  const checked=liveGravity69j.auditNodal(Object.fromEntries(['frame','shell','point','horizontal','contact','constraint'].map(k=>[k,a[k]])));
+  need(vector(a.residual,inv.dofCount)&&vector(a.relative,inv.dofCount)&&a.residual.every((v,i)=>v===checked.residual[i])&&
+   a.relative.every((v,i)=>v===checked.relative[i])&&a.maxRelativeResidual===checked.maxRelativeResidual&&a.worstDof===checked.worstDof&&
+   a.constraint.every((v,i)=>v===result.constraintReactions[i]),'Düğüm denge kayıt uyuşmazlığı');
+  const expectedContact=Array(inv.dofCount).fill(0),contactIds=new Set();
+  need(Array.isArray(result.contacts)&&result.contacts.every(c=>Number.isSafeInteger(c.dof)&&c.dof>=1&&c.dof<=inv.dofCount&&!contactIds.has(c.dof)&&
+   (contactIds.add(c.dof),true)&&Number.isFinite(c.reactionKN)&&c.reactionKN>=0&&Number.isFinite(c.k)&&c.k>0&&
+   Number.isFinite(c.area)&&c.area>0&&Math.abs(c.downM+result.displacements[c.dof-1])<1e-9&&
+   Math.abs(c.reactionKN-c.k*Math.max(0,c.downM))<1e-8*Math.max(1,c.reactionKN)&&
+   Math.abs(c.pressureKPa-c.reactionKN/c.area)<1e-8*Math.max(1,c.pressureKPa)&&c.state===(c.downM>0?'COMPRESSION':'OPEN')),'Temas tepki kaydı');
+  for(const c of result.contacts)expectedContact[c.dof-1]=c.reactionKN;
+  need(expectedContact.every((v,i)=>v===a.contact[i]),'Düğüm temas tepkisi');
   const mask=result.contactActiveDofs;
   need(Array.isArray(mask)&&mask.every((d,i)=>Number.isSafeInteger(d)&&d>=1&&d<=inv.dofCount&&(!i||mask[i-1]<d)),'Temas maskesi');
   need(Number.isFinite(result.assemblyResidual)&&result.assemblyResidual>=0&&result.assemblyResidual<1e-7&&
@@ -124,7 +138,7 @@ const activeGravity69j=(()=>{
    Number.isSafeInteger(inv.dofCount)&&inv.dofCount>0&&inv.dofCount<=30000&&Array.isArray(inv.parts),'Statik kaynak bütçesi girdisi');
   let frames=0,shells=0;
   for(const p of inv.parts){need(p.kind==='frame'||p.kind==='shell','Parça türü');if(p.kind==='frame')frames++;else shells++}
-  const valuesPerCase=2*inv.dofCount+17*frames+24*shells+8*contacts;
+  const valuesPerCase=10*inv.dofCount+17*frames+24*shells+8*contacts;
   const requestedNumericValues=count*valuesPerCase;
   need(Number.isSafeInteger(requestedNumericValues)&&requestedNumericValues<=budgetLimits.resultNumericValues,
    'Statik sonuç sayısal değer bütçesi; daha az yük durumu seçin');
@@ -265,6 +279,13 @@ const activeGravity69j=(()=>{
    order:frameOrder.slice(),units:frameUnits.slice(),segments,joints,extrema,designAllowed:false,
    combinationTransferAllowed:false,jointEquilibriumVerified:false};
  }
+ function nodeBalance(r,n){
+  const a=r.nodalAudit,keys=['frame','shell','point','horizontal','contact','constraint','residual','relative'];
+  need(n&&Array.isArray(n.dofs)&&n.dofs.length===6,'Düğüm denge kimliği');
+  return {nodeId:n.id,xyzM:n.xyzM,dofs:n.dofs.slice(),order:['Fx','Fy','Fz','Mx','My','Mz'],units:['kN','kN','kN','kNm','kNm','kNm'],
+   ...Object.fromEntries(keys.map(k=>[k,n.dofs.map(d=>a[k][d-1])])),scope:'ALGEBRAIC_NODAL_EQUILIBRIUM_DIAGNOSTIC',
+   designAllowed:false,physicalJointDesignVerified:false,constraintIndividualForcesVerified:false};
+ }
  function inspectResult(doc,caseId=null,elementId=null){
   const locked=x=>x&&['designAllowed','realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed','combinationTransferAllowed'].every(k=>x[k]===false);
   need(locked(doc)&&doc.seismicInputsUsed===false,'Yalnız kilitli statik sonuç');
@@ -332,7 +353,7 @@ const activeGravity69j=(()=>{
   const used=new Set([...edges.values()].flatMap(e=>[e.a,e.b]));
   const nodes=[...used].map(id=>{const n=byNode.get(id),u=n.dofs.slice(0,3).map(d=>r.displacements[d-1]);return {id,xyzM:n.xyzM,uM:u,selected:selectedNodes.has(id)}});
   return {scope:'STATIC_ELEMENT_INSPECTION_ONLY',modelHash:doc.modelHash,inputHash:doc.inputHash,cases,caseId:chosen.id,weights:r.weights,
-   elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,member,memberBlockedReason,nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
+   elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,member,memberBlockedReason,nodalBalances:[...selectedNodes].map(id=>nodeBalance(r,byNode.get(id))),nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
  }
  function mountInspector(parent,getReceipt,getRequest){
   const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
@@ -348,11 +369,12 @@ const activeGravity69j=(()=>{
   const component=field('İç kuvvet bileşeni','select'),table=el('div','',p);table.style.cssText='overflow:auto;max-height:360px';
   const plot=el('div','',p);plot.setAttribute('aria-label','Kesit kuvvet diyagramı');
   const partSelect=field('Diyagram analitik parçası','select');
+  const jointSelect=field('Düğüm denge noktası','select'),jointTable=el('div','',p);jointTable.style.cssText='overflow:auto';
   const pager=el('div','',p),prev=el('button','Önceki istasyonlar',pager),next=el('button','Sonraki istasyonlar',pager),pageLabel=el('span','',pager);
   let job=null,mode=null,data=null,pageIndex=0;
   prev.onclick=()=>{pageIndex--;renderTable()};next.onclick=()=>{pageIndex++;renderTable()};
   function stop(){if(job){clearTimeout(job.timer);job.worker.terminate();URL.revokeObjectURL(job.url);job=null}}
-  function clear(){stop();data=null;mode=null;p.hidden=true;table.replaceChildren();plot.replaceChildren();partSelect.replaceChildren();status.textContent='';caseSelect.replaceChildren();element.replaceChildren();component.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height)}
+  function clear(){stop();data=null;mode=null;p.hidden=true;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();jointSelect.replaceChildren();partSelect.replaceChildren();status.textContent='';caseSelect.replaceChildren();element.replaceChildren();component.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height)}
   function valid(){try{return mode&&receiptMatches(getReceipt(mode),getRequest(mode))}catch{return false}}
   function draw(){
    if(!data||!valid())return clear();
@@ -428,8 +450,19 @@ const activeGravity69j=(()=>{
    prev.disabled=pageIndex===0;next.disabled=(pageIndex+1)*size>=rows.length;
    pageLabel.textContent=' '+(pageIndex*size+1)+'–'+Math.min((pageIndex+1)*size,rows.length)+' / '+rows.length;
   }
+  function renderJoint(){
+   jointTable.replaceChildren();if(!data||!valid())return;
+   const n=data.nodalBalances.find(v=>v.nodeId===jointSelect.value);if(!n)return;
+   el('p','Analitik düğüm: çubuk + kabuk − nokta yükü + yatay yay − düşey temas − net kısıt tepkisi = artık. Kısıt tepkisi tekil mesnet kuvveti değildir.',jointTable);
+   const t=el('table','',jointTable);t.style.cssText='font-size:11px;border-collapse:collapse';
+   const row=xs=>{const tr=el('tr','',t);for(const x of xs){const td=el('td',String(x),tr);td.style.cssText='padding:4px;border-bottom:1px solid #cbd5e1;white-space:nowrap'}};
+   row(['Katkı',...n.order.map((v,i)=>v+' '+n.units[i])]);
+   for(const [k,label] of [['frame','Çubuk'],['shell','Kabuk'],['point','Nokta yükü (−)'],['horizontal','Yatay yay'],['contact','Temas (−)'],['constraint','Net kısıt (−)'],['residual','Artık']])row([label,...n[k].map(fmt)]);
+   el('p','Maks. normalize düğüm artığı: '+fmt(Math.max(...n.relative))+' · Fiziksel birleşim tasarımı doğrulanmadı.',jointTable);
+  }
+  jointSelect.onchange=renderJoint;
   function show(result){
-   data=result;pageIndex=0;partSelect.replaceChildren();partSelect.disabled=data.kind!=='frame';
+   data=result;pageIndex=0;jointSelect.replaceChildren();for(const n of data.nodalBalances)jointSelect.add(new Option(n.nodeId,n.nodeId));partSelect.replaceChildren();partSelect.disabled=data.kind!=='frame';
    if(data.member)partSelect.add(new Option('Bütün fiziksel eleman','__member__'));
    for(const part of data.parts)if(part.sectionDiagram)partSelect.add(new Option(part.id,part.id));
    const previous=component.value;
@@ -439,10 +472,10 @@ const activeGravity69j=(()=>{
    component.value=Number(previous)<data.parts[0].order.length?previous:'0';if(component.value==='')component.value='0';
    const maxUZ=data.nodes.filter(n=>n.selected).reduce((v,n)=>Math.max(v,Math.abs(n.uM[2])),0);
    status.textContent=data.parts.length+' analitik parça · seçili eleman max |Uz| '+(maxUZ*1000).toFixed(4)+' mm'+(data.contextOmitted?' · çizim sınırı nedeniyle yalnız seçili eleman':'')+(data.memberBlockedReason?' · '+data.memberBlockedReason:'');
-   draw();renderTable();drawDiagram();
+   draw();renderTable();drawDiagram();renderJoint();
   }
   function load(which,caseId=null,elementId=null){
-   stop();data=null;mode=which;p.hidden=false;table.replaceChildren();plot.replaceChildren();partSelect.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);status.textContent='Sonuç inceleniyor…';
+   stop();data=null;mode=which;p.hidden=false;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();jointSelect.replaceChildren();partSelect.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);status.textContent='Sonuç inceleniyor…';
    let url=null;
    try{
     need(valid(),'Proje veya girdi değişti');
@@ -577,7 +610,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,budgetPlan,accountBudget,request,receiptMatches,inspectResult,memberDiagram,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,budgetPlan,accountBudget,request,receiptMatches,inspectResult,memberDiagram,nodeBalance,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
