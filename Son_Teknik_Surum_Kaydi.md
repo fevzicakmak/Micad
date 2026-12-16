@@ -72,3 +72,9 @@ W2-equal/centered/offset özgün gerçek referans paketlerinde, fiziksel sınır
 
 ## v0.69j-vertical-wall-refine-transport — regresyon düzeltmesi adayı
 49841172187 (32410df2): düğüm bileşke ve sınır kontrolleri geçti, W2-equal özgün G/Q/G+Q çözümleri geçti; yeni ağın Playwright aktarımında numpy.int64 DOF serileştirme hatası ([280].dofs[0]). Çocuk DOF'ları yerel Python int olarak üretilir. Tarayıcı sınırında kimlik/DOF kapsamı, geometri sonluluğu ve gerçek JSON roundtrip doğrulanır; NumPy tamsayısı, kesirli, boolean, NaN ve sınır dışı DOF reddi ile gerçek Chromium aktarım testi eklendi. Yeni ağın fiziksel çözümü henüz doğrulanmadı. Eşzamanlı vektör CI sonucu bekleniyor. UI ve tasarım kilitleri korunuyor.
+
+## v0.69j-vertical-signed-vectors — regresyon başarılı
+49842506781 (83c2ec15): 6 model, 5940 istasyon, 23760 eşzamanlı statik vektör; negatif ve köken kontrolleri geçti. Normatif veya dinamik birleşim değildir.
+
+## v0.69j-live-reference-gravity — doğrulama adayı
+İlk canlı analiz ara hedefi için özgün JavaScript contact61rSolve, response69i.prepare ve sections68tc.ledger üzerinden G/Q ağırlıklı doğrudan tarayıcı çözümü, çubuk uçları ve CST/DKMT kabuk istasyonları eklenir. Altı model/dört durum mevcut bağımsız Python çözümüyle karşılaştırılır; kısıt tepkileri, temas kimliği, kuvvet ve montaj denetimi. Ayrı referans paneli ve JSON tanı çıktısı; hatalı girdide çıktı yok. Aktif HTML ve worker kaynak ofsetleri korunur, ayrı aday HTML CI artefaktı üretilir. Gerçek kullanıcı projesi, fiziksel cihaz ve normatif birleşim henüz açık. Perde ağ testi henüz tamamlanmadı; yeni CI bekleniyor.
