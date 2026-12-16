@@ -188,6 +188,74 @@ const activeGravity69j=(()=>{
  function receiptMatches(receipt,req){
   return !!receipt&&['modelHash','inputHash','caseHash','mode'].every(k=>receipt[k]===req[k]);
  }
+ // Read-only result inspection. No interpolation between I/J or Gauss points,
+ // no averaging across local axes, and no new design or combination permission.
+ function inspectResult(doc,caseId=null,elementId=null){
+  const locked=x=>x&&['designAllowed','realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed','combinationTransferAllowed'].every(k=>x[k]===false);
+  need(locked(doc)&&doc.seismicInputsUsed===false,'Yalnız kilitli statik sonuç');
+  const batch=doc.scope==='ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC';
+  need(batch||doc.scope==='ACTIVE_PROJECT_STATIC_DIAGNOSTIC','Sonuç kapsamı');
+  const cases=batch?validateCases(doc.cases):[{id:'single',G:doc.weights.G,Q:doc.weights.Q}];
+  const chosen=cases.find(c=>c.id===(caseId??cases[0].id));need(chosen,'Yük durumu kimliği');
+  if(batch)need(Array.isArray(doc.results)&&doc.results.length===cases.length&&doc.results.every((r,i)=>r.caseId===cases[i].id),'Durum kapsamı');
+  const r=batch?doc.results[cases.indexOf(chosen)]:doc,inv=doc.meshInventory;
+  need(locked(r)&&r.scope==='ACTIVE_PROJECT_STATIC_DIAGNOSTIC'&&r.modelHash===doc.modelHash&&r.inputHash===doc.inputHash&&
+   r.weights.G===chosen.G&&r.weights.Q===chosen.Q&&r.normativeCombinationVerified===false,'Durum kökeni');
+  need(inv&&inv.designAllowed===false&&inv.scope==='ANALYTICAL_IDENTITY_CHECK_ONLY'&&
+   Number.isSafeInteger(inv.dofCount)&&inv.dofCount>0&&inv.dofCount<=30000&&Array.isArray(inv.parts)&&Array.isArray(inv.nodes),'Ağ kapsamı');
+  resultCoverage(r,inv);
+  const byNode=new Map(),dofs=new Set();
+  for(const n of inv.nodes){
+   need(typeof n.id==='string'&&!byNode.has(n.id)&&vector(n.xyzM,3)&&Array.isArray(n.dofs)&&n.dofs.length===6,'Düğüm kimliği');
+   for(const d of n.dofs){need(Number.isSafeInteger(d)&&d>=1&&d<=inv.dofCount&&!dofs.has(d),'Düğüm DOF');dofs.add(d)}
+   byNode.set(n.id,n);
+  }
+  need(dofs.size===inv.dofCount,'Düğüm kapsamı');
+  const groups=new Map(),ids=new Set();
+  for(const p of inv.parts){
+   need(typeof p.id==='string'&&!ids.has(p.id)&&typeof p.element==='string'&&['frame','shell'].includes(p.kind),'Parça kimliği');
+   ids.add(p.id);const count=p.kind==='frame'?2:3;
+   need(Array.isArray(p.nodeIds)&&p.nodeIds.length===count&&new Set(p.nodeIds).size===count&&
+    p.nodeIds.every(id=>byNode.has(id))&&p.dofs.join()===p.nodeIds.flatMap(id=>byNode.get(id).dofs).join(),'Parça düğümleri');
+   if(!groups.has(p.element))groups.set(p.element,{id:p.element,cls:p.cls,kind:p.kind,parts:[]});
+   const group=groups.get(p.element);need(group.kind===p.kind&&group.cls===p.cls,'Eleman sınıfı');
+   group.parts.push(p);
+  }
+  const elements=[...groups.values()].map(g=>({id:g.id,cls:g.cls,kind:g.kind,partCount:g.parts.length}));
+  need(elements.length>0&&elements.length===inv.physicalElementCount,'Eleman kapsamı');
+  const selected=groups.get(elementId??elements[0].id);need(selected,'Fiziksel eleman kimliği');
+  const frame=new Map(r.frames.map(x=>[x.id,x])),shell=new Map(r.shells.map(x=>[x.id,x]));
+  const parts=selected.parts.map(p=>{
+   const v=(p.kind==='frame'?frame:shell).get(p.id);
+   const order=p.kind==='frame'?frameOrder:shellOrder,units=p.kind==='frame'?frameUnits:shellUnits;
+   need(p.order.join()===order.join()&&p.units.join()===units.join(),'Bileşen/birim şeması');axesCheck(p.axes);
+   need(Array.isArray(p.stations)&&p.stations.length===(p.kind==='frame'?2:3),'İstasyon kapsamı');
+   return {id:p.id,parent:p.parent,nodeIds:p.nodeIds,axes:p.axes,order,units,
+    stations:p.stations.map((s,i)=>{
+     need(vector(s.xyzM,3)&&s.at===(p.kind==='frame'?(i?'J':'I'):i+1),'İstasyon kimliği');
+     return {at:s.at,xyzM:s.xyzM,values:p.kind==='frame'?(i?v.J:v.I):v.stations[i].values};
+    })};
+  });
+  const selectedNodes=new Set(selected.parts.flatMap(p=>p.nodeIds)),edges=new Map();
+  let contextOmitted=false;
+  for(const p of inv.parts){
+   const ns=p.nodeIds;for(const [a,b] of (p.kind==='frame'?[[ns[0],ns[1]]]:[[ns[0],ns[1]],[ns[1],ns[2]],[ns[2],ns[0]]])){
+    const key=JSON.stringify([a,b].sort());const selectedEdge=p.element===selected.id,prior=edges.get(key);
+    if(!prior||selectedEdge)edges.set(key,{a,b,selected:selectedEdge});
+   }
+   if(edges.size>12000){contextOmitted=true;break}
+  }
+  if(contextOmitted){
+   edges.clear();for(const p of selected.parts){const ns=p.nodeIds;
+    for(const [a,b] of (selected.kind==='frame'?[[ns[0],ns[1]]]:[[ns[0],ns[1]],[ns[1],ns[2]],[ns[2],ns[0]]]))
+     edges.set(JSON.stringify([a,b].sort()),{a,b,selected:true})}
+   need(edges.size<=12000,'Seçili eleman çizim sınırı');
+  }
+  const used=new Set([...edges.values()].flatMap(e=>[e.a,e.b]));
+  const nodes=[...used].map(id=>{const n=byNode.get(id),u=n.dofs.slice(0,3).map(d=>r.displacements[d-1]);return {id,xyzM:n.xyzM,uM:u,selected:selectedNodes.has(id)}});
+  return {scope:'STATIC_ELEMENT_INSPECTION_ONLY',modelHash:doc.modelHash,inputHash:doc.inputHash,cases,caseId:chosen.id,weights:r.weights,
+   elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
+ }
  function mount(parent){
   const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
   const p=el('section');p.id='active-gravity-69j';p.style.cssText='padding:12px;border:1px solid #9aa4ae;border-radius:10px;margin:12px';
@@ -294,7 +362,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,budgetPlan,accountBudget,request,receiptMatches,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,budgetPlan,accountBudget,request,receiptMatches,inspectResult,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
