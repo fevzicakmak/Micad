@@ -500,6 +500,35 @@ def main(out):
             else:
                 assert not layout['sections']
             assert not layout['designAllowed'] and not layout['anchorageVerified'] and not layout['outerStressVerified']
+        # Figure 7.16-inspired geometry, separate from normative certification.
+        outer=page.evaluate("""()=>{
+          const p={scope:'EXTERNAL_STRIP_PUNCHING_LAYOUT_INPUT',confirm:true,source:'Synthetic',geometrySourceVerified:true,geometrySource:'Independent rectangular geometry',externalDesignStressVerified:true,DAlreadyIncluded:true,type:'closed-stirrup-strips',columnWidthsM:[.4,.6],clearBoundsM:[-4,4,-4,4],obstacles:[],hM:.5,dM:.4,extensionM:2,coverTopM:.04,coverBottomM:.04,minimumClearM:.025,tauPDMPa:1.65,fctdMPa:1.2,fydMPa:365,diametersMM:[8,10,12,14,16],spacingsM:[.1,.15,.2],legsPerFace:[2,4,6,8]};
+          const c=activeGravity69j.outerPunchingContour(p),e={scope:'EXTERNAL_OUTER_CONTOUR_SIGNED_RESULTANTS',confirm:true,geometryHash:c.geometryHash,DAlreadyIncluded:true,sameDesignCase:true,netResultantsVerified:true,source:'Manufactured independent loads',caseId:'T1',momentConvention:'SIGNED_SHEAR_MOMENTS_AT_CONTOUR_LINE_CENTROID',resultants:[1000,100,-80]};
+          const a=activeGravity69j.outerPunchingStress(p,e),b=activeGravity69j.outerPunchingStress(p,{...e,resultants:[-1000,-100,80]}),z=activeGravity69j.outerPunchingStress(p,{...e,resultants:[1000,0,0]}),fail=activeGravity69j.outerPunchingStress(p,{...e,resultants:[4000,0,0]});
+          const reject=f=>{try{f();return false}catch{return true}};
+          if(Math.abs(a.peakAbsKPa-b.peakAbsKPa)>1e-9||Math.abs(z.peakAbsKPa-1000/z.shearAreaM2)>1e-9||fail.withinDeclaredLineStressLimit||
+             !reject(()=>activeGravity69j.outerPunchingStress(p,{...e,geometryHash:'wrong'}))||
+             !reject(()=>activeGravity69j.outerPunchingStress(p,{...e,DAlreadyIncluded:false})))throw Error('Outer scope');
+          return {c,a};
+        }""")
+        contour,stress=outer['c'],outer['a']; xy=np.asarray(contour['polygon'])
+        assert len(xy)==8
+        L=np.linalg.norm(np.roll(xy,-1,axis=0)-xy,axis=1)
+        np.testing.assert_allclose(sum(L),contour['lengthM'],atol=1e-10)
+        np.testing.assert_allclose(contour['lengthM'],14.536736962684614,atol=1e-10)
+        np.testing.assert_allclose(contour['areaM2'],14.661048689510974,atol=1e-10)
+        # Independently integrate the reported linear stress on every edge.
+        q,w=np.polynomial.legendre.leggauss(4); rec=np.zeros(3)
+        tau=np.array([v['tauKPa'] for v in stress['vertices']]); center=np.asarray(stress['centroidM'])
+        for i,l in enumerate(L):
+            j=(i+1)%len(xy)
+            for t,weight in zip((q+1)/2,w/2):
+                p=(1-t)*xy[i]+t*xy[j]-center
+                F=l*.4*weight*((1-t)*tau[i]+t*tau[j])
+                rec+=F*np.array([1.,p[1],-p[0]])
+        np.testing.assert_allclose(rec,[1000,100,-80],atol=1e-8)
+        np.testing.assert_allclose(stress['peakAbsKPa'],191.03198668405184,atol=1e-9)
+        assert not stress['normativeStressVerified'] and not stress['codePerimeterVerified'] and not stress['designAllowed']
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
