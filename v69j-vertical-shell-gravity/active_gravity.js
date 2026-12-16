@@ -256,6 +256,82 @@ const activeGravity69j=(()=>{
   return {scope:'STATIC_ELEMENT_INSPECTION_ONLY',modelHash:doc.modelHash,inputHash:doc.inputHash,cases,caseId:chosen.id,weights:r.weights,
    elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
  }
+ function mountInspector(parent,getReceipt,getRequest){
+  const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
+  const p=el('section');p.id='active-static-inspector-69j';p.hidden=true;
+  el('h4','Statik sonuç inceleme · tasarım kilitli',p);
+  el('p','Gri: özgün ağ. Mavi: büyütülmüş deplasman. Turuncu: seçili fiziksel eleman. Yalnız hesaplanan I/J ve Gauss istasyonları; sürekli diyagram veya gerilme interpolasyonu değildir.',p);
+  const field=(label,tag)=>{const l=el('label',label+' ',p),e=el(tag,'',l);e.setAttribute('aria-label',label);return e};
+  const caseSelect=field('İnceleme yük durumu','select'),element=field('İnceleme elemanı','select'),scale=field('Deformasyon büyütmesi','select');
+  for(const v of [0,1,10,50,100,500])scale.add(new Option(String(v)+'×',String(v)));scale.value='50';
+  const canvas=el('canvas','',p);canvas.width=720;canvas.height=480;canvas.style.cssText='width:100%;max-width:720px;background:#f8fafc;border:1px solid #94a3b8';
+  canvas.setAttribute('aria-label','Analitik model ve deformasyon');
+  const status=el('div','',p);status.setAttribute('role','status');
+  const component=field('İç kuvvet bileşeni','select'),table=el('div','',p);table.style.cssText='overflow:auto;max-height:360px';
+  let job=null,mode=null,data=null;
+  function stop(){if(job){clearTimeout(job.timer);job.worker.terminate();URL.revokeObjectURL(job.url);job=null}}
+  function clear(){stop();data=null;mode=null;p.hidden=true;table.replaceChildren();status.textContent='';caseSelect.replaceChildren();element.replaceChildren();component.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height)}
+  function valid(){try{return mode&&receiptMatches(getReceipt(mode),getRequest(mode))}catch{return false}}
+  function draw(){
+   if(!data||!valid())return clear();
+   const ctx=canvas.getContext('2d');if(!ctx)return;
+   const factor=Number(scale.value),project=v=>[(v[0]-v[1])*.866,(v[0]+v[1])*.5-v[2]];
+   const points=new Map(data.nodes.map(n=>[n.id,{a:project(n.xyzM),b:project(n.xyzM.map((v,i)=>v+factor*n.uM[i]))}]));
+   let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+   for(const n of points.values())for(const a of [n.a,n.b]){xmin=Math.min(xmin,a[0]);xmax=Math.max(xmax,a[0]);ymin=Math.min(ymin,a[1]);ymax=Math.max(ymax,a[1])}
+   const k=Math.min((canvas.width-40)/Math.max(xmax-xmin,1e-6),(canvas.height-40)/Math.max(ymax-ymin,1e-6));
+   const xy=a=>[canvas.width/2+(a[0]-(xmin+xmax)/2)*k,canvas.height/2+(a[1]-(ymin+ymax)/2)*k];
+   ctx.clearRect(0,0,canvas.width,canvas.height);
+   const line=(e,key,color,w)=>{const a=xy(points.get(e.a)[key]),b=xy(points.get(e.b)[key]);ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=w;ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()};
+   for(const e of data.edges)line(e,'a','#a3aab4',.8);
+   if(factor>0)for(const e of data.edges)line(e,'b','#2563eb',.8);
+   for(const e of data.edges)if(e.selected)line(e,factor>0?'b':'a','#d97706',2.8);
+  }
+  const fmt=v=>Number(v).toExponential(5);
+  function renderTable(){
+   if(!data||!valid())return clear();table.replaceChildren();
+   const j=Number(component.value),t=el('table','',table);t.style.cssText='border-collapse:collapse;width:100%;font-size:12px';
+   const row=arr=>{const tr=el('tr','',t);for(const text of arr){const td=el('td',String(text),tr);td.style.cssText='padding:4px;border-bottom:1px solid #cbd5e1;white-space:nowrap'}};
+   row(['Parça','İstasyon','X/Y/Z (m)',data.parts[0].order[j]+' ('+data.parts[0].units[j]+')']);
+   for(const part of data.parts)for(const v of part.stations)row([part.id,v.at,v.xyzM.map(x=>x.toFixed(3)).join(' / '),fmt(v.values[j])]);
+  }
+  function show(result){
+   data=result;
+   const previous=component.value;
+   caseSelect.replaceChildren();for(const c of data.cases)caseSelect.add(new Option(c.id+' · '+c.G+'G '+(c.Q>=0?'+':'')+c.Q+'Q',c.id));caseSelect.value=data.caseId;
+   element.replaceChildren();for(const e of data.elements)element.add(new Option(e.cls+' · '+e.id,e.id));element.value=data.element;
+   component.replaceChildren();data.parts[0].order.forEach((v,i)=>component.add(new Option(v+' ('+data.parts[0].units[i]+')',String(i))));
+   component.value=Number(previous)<data.parts[0].order.length?previous:'0';if(component.value==='')component.value='0';
+   const maxUZ=data.nodes.filter(n=>n.selected).reduce((v,n)=>Math.max(v,Math.abs(n.uM[2])),0);
+   status.textContent=data.parts.length+' analitik parça · seçili eleman max |Uz| '+(maxUZ*1000).toFixed(4)+' mm'+(data.contextOmitted?' · çizim sınırı nedeniyle yalnız seçili eleman':'');
+   draw();renderTable();
+  }
+  function load(which,caseId=null,elementId=null){
+   stop();data=null;mode=which;p.hidden=false;table.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);status.textContent='Sonuç inceleniyor…';
+   let url=null;
+   try{
+    need(valid(),'Proje veya girdi değişti');
+    const receipt=getReceipt(mode),req=getRequest(mode);
+    need(receipt.blob instanceof Blob&&receipt.blob.size<=limits69j.outputBytes,'Sonuç paketi');
+    url=URL.createObjectURL(activeGravityWorkerSource69j);const worker=new Worker(url);
+    const fail=msg=>{if(job?.worker!==worker)return;stop();status.textContent='RED: '+msg};
+    job={worker,url,timer:setTimeout(()=>fail('İnceleme süre sınırı'),30000)};
+    worker.onerror=e=>fail(e.message||'İnceleme iş parçacığı');
+    worker.onmessageerror=()=>fail('İnceleme sonucu okunamadı');
+    worker.onmessage=({data:msg})=>{
+     if(job?.worker!==worker)return;if(!valid())return clear();
+     if(msg.error)return fail(msg.error);
+     if(!receiptMatches(msg,req)||msg.inspection?.scope!=='STATIC_ELEMENT_INSPECTION_ONLY')return fail('İnceleme kimliği');
+     stop();try{show(msg.inspection)}catch(e){status.textContent='RED: '+e.message;data=null}
+    };
+    worker.postMessage({inspect:true,blob:receipt.blob,req,caseId,elementId});
+   }catch(e){if(job)stop();else if(url)URL.revokeObjectURL(url);status.textContent='RED: '+e.message}
+  }
+  caseSelect.onchange=()=>load(mode,caseSelect.value,element.value);
+  element.onchange=()=>load(mode,caseSelect.value,element.value);
+  component.onchange=renderTable;scale.onchange=draw;
+  return {load,clear,check:()=>{if(mode&&!valid())clear()},dispose:clear};
+ }
  function mount(parent){
   const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
   const p=el('section');p.id='active-gravity-69j';p.style.cssText='padding:12px;border:1px solid #9aa4ae;border-radius:10px;margin:12px';
@@ -277,13 +353,17 @@ const activeGravity69j=(()=>{
   const progress=el('progress','',p),cancel=el('button','Statik hesabı iptal et',p),stats=el('small','',p);
   progress.setAttribute('aria-label','Statik hesap aşaması');stats.style.display='block';
   const panels={single:{run:b,download:dl,out,receipt:null},batch:{run:batchButton,download:batchDl,out:batchOut,receipt:null}};
+  const singleInspect=el('button','Tekil statik sonucu incele',p),batchInspect=el('button','Çoklu statik sonuçları incele',p);
+  panels.single.inspect=singleInspect;panels.batch.inspect=batchInspect;
+  const inspector=mountInspector(p,mode=>panels[mode].receipt,mode=>currentRequest(mode));
+  singleInspect.onclick=()=>inspector.load('single');batchInspect.onclick=()=>inspector.load('batch');
   let job=null;
   function stop(){
    if(job){job.worker.terminate();URL.revokeObjectURL(job.url);job=null}
    b.disabled=batchButton.disabled=false;cancel.disabled=true;progress.hidden=true;
   }
   function clear(mode,message='Girdi veya proje değişti; sonuç yok.'){
-   const a=panels[mode];a.receipt=null;a.download.disabled=true;a.out.textContent=message;
+   const a=panels[mode];a.receipt=null;a.download.disabled=true;a.inspect.disabled=true;a.out.textContent=message;inspector.check();
   }
   function invalidate(message){
    stop();stats.textContent='';clear('single',message);clear('batch',message);
@@ -331,7 +411,7 @@ const activeGravity69j=(()=>{
      if(!(data.blob instanceof Blob)||data.blob.size>limits69j.outputBytes||typeof data.summary!=='string')
       return fail('Eksik veya büyük sonuç paketi');
      const seconds=(performance.now()-started)/1000;
-     stop();a.receipt=data;a.out.textContent=data.summary;a.download.disabled=false;
+     stop();a.receipt=data;a.out.textContent=data.summary;a.download.disabled=false;a.inspect.disabled=false;
      stats.textContent=seconds.toFixed(1)+' sn · JSON '+(data.blob.size/1048576).toFixed(2)+' MiB';
     };
     worker.postMessage({model:M,floor:fi,input,req});
@@ -347,7 +427,7 @@ const activeGravity69j=(()=>{
    }catch(e){clear(mode,'RED: '+e.message)}};
   }
   const timer=setInterval(()=>{
-   if(!p.isConnected){stop();clearInterval(timer);return}
+   if(!p.isConnected){stop();inspector.dispose();clearInterval(timer);return}
    if(job){
     try{need(receiptMatches(job.req,currentRequest(job.mode)),'Proje veya girdi değişti');
      need(performance.now()-job.started<limits69j.timeMs,'Hesap süresi sınırı aşıldı');
@@ -370,8 +450,17 @@ const activeGravity69j=(()=>{
 const activeGravityWorkerSource69j=typeof document==='undefined'?null:
  new Blob([verticalWorkerSource69j,'\n',document.currentScript.textContent],{type:'text/javascript'});
 if(typeof document==='undefined'&&typeof self!=='undefined'){
- self.onmessage=({data})=>{
+ self.onmessage=async ({data})=>{
   try{
+   if(data.inspect===true){
+    if(!(data.blob instanceof Blob)||data.blob.size>limits69j.outputBytes)throw Error('İnceleme paket sınırı');
+    const doc=JSON.parse(await data.blob.text()),req=data.req;
+    const cases=doc.scope==='ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC'?doc.cases:[{id:'single',G:doc.weights.G,Q:doc.weights.Q}];
+    const expected={modelHash:doc.modelHash,inputHash:doc.inputHash,caseHash:hash65a(center65a.canonical(cases)),mode:doc.scope==='ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC'?'batch':'single'};
+    if(!activeGravity69j.receiptMatches(expected,req))throw Error('İnceleme paket kökeni');
+    const inspection=activeGravity69j.inspectResult(doc,data.caseId,data.elementId);
+    postMessage({...expected,inspection});return;
+   }
    M=data.model;fi=data.floor;
    const req=activeGravity69j.request(data.input,data.req.cases,data.req.mode);
    if(!activeGravity69j.receiptMatches(req,data.req))throw Error('İş kimliği uyuşmadı');
