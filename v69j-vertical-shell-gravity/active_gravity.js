@@ -1,5 +1,14 @@
+/* Static-only assembly candidate derived from verticalIntegration69j.assemble.
+   Only the three dynamic-input guards are removed. Keep all physical, mass,
+   load, effective stiffness, contact and model checks. Regression must compare
+   both assemblies; no fabricated DTS/spectrum values. Original worker intact. */
+const staticGravityAssembly69j=(()=>{
+ const need=(ok,msg)=>{if(!ok)throw Error(msg)},locks=vertical69j.locks;
+ function assemble(input){need(input?.confirm===true&&typeof input.source==='string'&&input.source.trim(),'Etkin rijitlik ve kaynak beyanı gerekli');need(!common68fEnabled&&!wallContinuity68eEnabled&&!wallContinuity68bEnabled&&!wallContinuity68cEnabled,'İç içe referans deneyi');let s=live65d.input(input.static),before=center65a.canonical(M),raw=[],x=live65dMesh(s.h,s),v=x.b61,G=v.loads.loadVectors.G,Q=v.loads.loadVectors.Q,n=x.j62.trial.dofCount,F0=G.map((a,i)=>a+Q[i]);need(s.elements.every(e=>e.massG&&e.massQ),'Bu sürüm yalnız G ve Q kütle kapsamı açıkça dahil edilmiş modelleri çözer');let classes=input.classes;need(classes&&Object.keys(classes).length===s.elements.length&&s.elements.every(e=>Object.hasOwn(classes,e.key)&&classes[e.key]),'Tüm eleman sınıfları açıkça girilmeli');let a=effective68mBuild(x,{confirm:true,source:input.source,classes,psi:s.psi,excludeRaft:false},f=>raw.push(f));let k=gauge63z.clean(a.effective,v.loads.massDiagonalT,[F0]).k,continuity=column68h(k,x.d61,false);k=continuity.k;let nodes=[...k.stations,...k.shellNodes],mass=massAudit68i(nodes,v.loads),contact=contact61rSolve(k,F0,x.i62.vertical);need(contact.contacts.length===x.i62.vertical.length,'Temel temas kapsamı');need(center65a.canonical(M)===before,'Aktif proje değişti');let r={...locks,id:'active:'+s.modelHash,version:'0.69j-vertical-review',variant:'effective',classes,counts:a.counts,assemblyError:a.assemblyError,columnAudit:continuity.audit,repair:false,mass,geometry63f:modes63fGeometry(k),n,upper:k.upper,rows:k.constraints,nodes,vertical:x.i62.vertical,horizontal:k.springs,solutions:[{name:'G+Q',contacts:contact.contacts,F:F0,displacements:contact.displacements,equilibriumError:contact.equilibriumError}]};let source={G,Q,records:v.loads.records,materials:v.stiffness.material.byElement,stations:v.loads.stations,shellNodes:v.loads.shellNodes};return {r,raw,source,modelHash:s.modelHash,inputHash:hash65a(center65a.canonical(input))}}
+ return {assemble,template:()=>template66b()};
+})();
 /* Active project gravity diagnostic, shares the validated assembly path.
-   Existing explicit static/material/spring/vertical profile inputs are retained.
+   Existing explicit static/material/spring and mass inputs are retained.
    No production design approval, no silent defaults. */
 const activeGravity69j=(()=>{
  const need=(ok,msg)=>{if(!ok)throw Error(msg)};
@@ -19,7 +28,7 @@ const activeGravity69j=(()=>{
  }
  function solveCases(input,cases){
   const selected=validateCases(cases),before=hash(),ih=inputHash(input);
-  const a=verticalIntegration69j.assemble(input);
+  const a=staticGravityAssembly69j.assemble(input);
   need(a.modelHash===before&&a.inputHash===ih,'Proje/girdi kimliği');
   const p=verticalIntegration69j.prepare(a.r,a.raw,a.source);
   const results=selected.map(c=>{
@@ -28,11 +37,11 @@ const activeGravity69j=(()=>{
    const result=liveGravity69j.prepared(a.r,a.source,p,c.G,c.Q);
    need(hash()===before&&inputHash(input)===ih,'Proje veya girdi değişti');
    return {...result,caseId:c.id,modelHash:before,inputHash:ih,
-    scope:'ACTIVE_PROJECT_STATIC_DIAGNOSTIC',designAllowed:false,
+    scope:'ACTIVE_PROJECT_STATIC_DIAGNOSTIC',seismicInputsUsed:false,designAllowed:false,
     normVerified:false,combinationTransferAllowed:false};
   });
   return {scope:'ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC',modelHash:before,inputHash:ih,
-   cases:selected,results,designAllowed:false,realDesignAllowed:false,rcDesignAllowed:false,
+   cases:selected,results,seismicInputsUsed:false,designAllowed:false,realDesignAllowed:false,rcDesignAllowed:false,
    dynamicDesignAllowed:false,normVerified:false,combinationTransferAllowed:false};
  }
  function solve(input,g,q){
@@ -52,7 +61,7 @@ const activeGravity69j=(()=>{
   const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
   const p=el('section');p.id='active-gravity-69j';p.style.cssText='padding:12px;border:1px solid #9aa4ae;border-radius:10px;margin:12px';
   el('h3','Aktif proje · canlı statik tanı',p);
-  el('p','Açık proje, belgeli G/Q, malzeme, temel yayları ve etkin rijitlik girdileri. Mevcut montaj şablonu DTS ve spektrum beyanı da ister; bu çözümde deprem yükü uygulanmaz. Tasarım kilitli.',p);
+  el('p','Açık proje, belgeli G/Q, malzeme, temel yayları ve etkin rijitlik girdileri. Kütle kapsamı ve psi açıkça beyan edilir; DTS, spektrum ve mod sayısı gerekmez. Deprem yükü uygulanmaz. Tasarım kilitli.',p);
   const ta=el('textarea','',p);ta.rows=12;ta.style.width='100%';ta.setAttribute('aria-label','Aktif proje analiz girdileri');
   const reset=el('button','Aktif proje girdi şablonu',p);
   const inputs=['G','Q'].map(k=>{const l=el('label',k+' katsayısı ',p),i=el('input','',l);i.type='number';i.step='any';i.value=1;i.setAttribute('aria-label','Aktif '+k+' katsayısı');return i});
@@ -62,7 +71,7 @@ const activeGravity69j=(()=>{
   const clear=()=>{last=null;dl.disabled=true;out.textContent='Girdi veya proje değişti; sonuç yok.'};
   const args=()=>{need(inputs.every(e=>e.value.trim()),'Katsayı gerekli');return [JSON.parse(ta.value),...inputs.map(e=>Number(e.value))]};
   clear();ta.oninput=clear;for(const i of inputs)i.oninput=clear;
-  reset.onclick=()=>{clear();try{ta.value=JSON.stringify(verticalIntegration69j.template(),null,2)}catch(e){out.textContent='RED: '+e.message}};
+  reset.onclick=()=>{clear();try{ta.value=JSON.stringify(staticGravityAssembly69j.template(),null,2)}catch(e){out.textContent='RED: '+e.message}};
   b.onclick=()=>{clear();try{
     last=solve(...args());
     out.textContent=JSON.stringify({model:last.model,modelHash:last.modelHash,weights:last.weights,
