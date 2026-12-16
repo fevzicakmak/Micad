@@ -2015,7 +2015,7 @@ const activeGravity69j=(()=>{
     catch{clear(mode)}
    }
   },250);
-  mountPunchingReport(p);
+  mountPunchingReport(parent);
   return p;
  }
 
