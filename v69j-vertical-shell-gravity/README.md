@@ -1,0 +1,5 @@
+# v0.69j-vertical-shell-gravity — doğrulama adayı
+
+Aynı v69c ağdaki G/Q/G+Q ayrı temas çözümlerinden CST membran Nxx/Nyy/Nxy ve DKMT Gauss Mxx/Myy/Mxy/Qx/Qy değerlerini işaretli üretir. Birimler kN/m ve kNm/m. Yerel sağ el eksenleri, kalınlık, malzeme, Gauss koordinatları ve düğüm kimliği korunur. CST türevleri ve malzeme bağıntısı bağımsız NumPy hesabıyla yeniden oluşturulur. DKMT B operatörleri mevcut motorla ortaktır; bağımsız DKMT formülasyonu değildir. Sanal iş ile düğüm iç kuvveti, eleman rijitliği, enerji ve bütün ağ elastik kuvvet montajı sınanır. Rijit hareket ve sabit membran şekil değiştirme testleri her üçgende çalışır. Kesit gerilmelerinden harici düğüm yükü çıkarılmaz. Ortak eksende zarf, perde kesit toplamı, ağ yakınsaması, bağımsız eş model ve kesin tasarım kapsam dışı.
+
+Python 3.11, NumPy, SciPy, Playwright, Chromium. `python -B verify.py results.json`. GitHub Actions sonucu teyit edilmeden doğrulanmış sayılmaz. Aktif review HTML değişmedi; tüm üretim kilitleri korunur.
