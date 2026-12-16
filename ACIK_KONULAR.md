@@ -256,3 +256,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-eccentric
 - TS500 iki eksenli dışmerkezlik ve TBDY moment paylaşımı adayları harici girdilerle test edildi. TBDY gerilme dağılımı/atalet, donatı, kenar/köşe, gerçek yük birleşimleri, mobil panel ve CI açık; kesin RC aktarımı kapalı.
+
+
+## v0.69j-live-punching-stress
+- Harici D etkili iç dikdörtgen gerilme adayı yayımlanmış örnekle karşılaştırıldı; tam fiziksel moment dengesi, gerçek yükler ve FEM yakınsaması doğrulanmadı. Donatı hesabı ve detayları, kenar/köşe ve mobil panel açık; CI bekliyor, RC aktarımı kapalı.
