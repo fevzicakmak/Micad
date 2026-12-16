@@ -87,6 +87,42 @@ def check_sections(page,p,a,g,q):
         max_error=max(max_error,load['endError'])
     return max_error
 
+def check_constraint_rows(page,p,a):
+    """Independent pivoted QR of the normalized original constraint transpose."""
+    from scipy.linalg import lstsq
+    rows=p['mesh']['rows']; n=p['mesh']['n']
+    C=np.zeros((len(rows),n))
+    for i,row in enumerate(rows):
+        for term in row['terms']:
+            C[i,term['dof']-1]=term['coef']
+    scales=np.linalg.norm(C,axis=1)
+    assert np.all(scales>0)
+    R=np.asarray(a['constraintReactions'])
+    u=np.asarray(a['displacements'])
+    normalized=C/scales[:,None]
+    y,_,rank,_=lstsq(normalized.T,R,cond=1e-10,lapack_driver='gelsy')
+    assert rank==len(rows)
+    audit=page.evaluate("([rows,u,r])=>liveGravity69j.constraintRowsAudit(rows,u,r)",
+                        [rows,a['displacements'],a['constraintReactions']])
+    assert audit['rank']==rank and audit['rowCount']==len(rows)
+    assert audit['designAllowed'] is False and audit['physicalJointCapacityVerified'] is False
+    assert audit['maxCompatibility']<1e-7 and audit['maxRelativeResidual']<1e-7
+    mu=np.array([x['multiplier'] for x in audit['rows']])
+    np.testing.assert_allclose(mu*scales,y,rtol=2e-6,atol=2e-6)
+    np.testing.assert_allclose(C.T@mu,R,rtol=1e-7,atol=2e-6)
+    assert np.max(np.abs(normalized@u))<1e-8
+    for i,(original,record) in enumerate(zip(rows,audit['rows'])):
+        assert record['rowIndex']==i
+        for k in ('kind','unit','source'):
+            assert record[k]==original.get(k)
+        assert len(record['terms'])==len(original['terms'])
+        for t,v in zip(original['terms'],record['terms']):
+            assert t['dof']==v['dof'] and t['coef']==v['coef']
+            np.testing.assert_allclose(v['reaction'],t['coef']*mu[i],atol=1e-10)
+    return dict(rowCount=len(rows),rank=int(rank),minNormalizedGramPivot=audit['minNormalizedGramPivot'],
+                maxCompatibility=audit['maxCompatibility'],maxRelativeResidual=audit['maxRelativeResidual'],
+                maxQRDelta=float(np.max(np.abs(mu*scales-y))))
+
 def main(out):
     engine=(ROOT/'v69j-vertical-review/index.html').read_text(); i=engine.rfind('</html>')
     active=(HERE/'active_gravity.js').read_text()
@@ -222,6 +258,19 @@ def main(out):
             rejects(()=>g.accountBudget(a,'C',{work:1,peakFactorEntries:1,factorizations:1},1))&&
             rejects(()=>g.accountBudget(a,'D',{work:NaN,peakFactorEntries:1,factorizations:1},1));
         }""")
+        # Original-row reaction signs, scaling and ambiguity rejection.
+        assert page.evaluate("""()=>{
+          const audit=liveGravity69j.constraintRowsAudit;
+          const row=(terms)=>({rhs:0,kind:'synthetic',unit:'m',terms:terms.map(([dof,coef])=>({dof,coef}))});
+          const rows=[row([[1,1],[2,-1]]),row([[2,1],[3,-1]])],u=[.1,.1,.1],r=[4,3,-7];
+          const a=audit(rows,u,r),b=audit([row([[1,-2],[2,2]]),rows[1]],u,r);
+          const reject=f=>{try{f();return false}catch{return true}};
+          return Math.abs(a.rows[0].multiplier-4)<1e-10&&Math.abs(a.rows[1].multiplier-7)<1e-10&&
+            Math.abs(b.rows[0].multiplier+2)<1e-10&&Math.abs(b.rows[0].terms[0].reaction-4)<1e-10&&
+            reject(()=>audit([...rows,rows[0]],u,r))&&
+            reject(()=>audit(rows,[.1,.2,.1],r))&&reject(()=>audit(rows,u,[4,3,-6]))&&
+            reject(()=>audit([row([[1,1],[1,2]])],u,r));
+        }""")
         # Active wall-profile regression, separate from unmodified dynamic assembly.
         for name in ('W2','W2-centered','W2-offset'):
             p=json.loads(page.evaluate(CAPTURE,name))
@@ -238,7 +287,8 @@ def main(out):
                 assert view['shellCommon'] is not None,view['shellCommonBlockedReason']
             wall_stability_reports.append(dict(model=name,maxDisplacementDelta=delta,
                 wallRows=a['connectionAudit']['wall']['addedRows'],columnRows=a['connectionAudit']['column']['addedRows'],
-                globalResidual=a['globalAudit']['maxRelativeResidual']))
+                globalResidual=a['globalAudit']['maxRelativeResidual'],
+                constraintRows=check_constraint_rows(page,p,a)))
             assert page.evaluate("""i=>{
               const bad={...i,connectionConfirm:false};
               try{activeGravity69j.solve(bad,1,1);return false}catch(e){return /beyan/.test(e.message)}
