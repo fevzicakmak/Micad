@@ -144,3 +144,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-sparse
 - [x] Kaydırılmış üç sistem için seyrek LU, artık denetimi, yoğun sonuç ve faktör depolama karşılaştırması.
 - [ ] Süreç tepe belleği, süre ve fiziksel iOS maliyeti, farklı spektrumlar, işaretli yatay ve düşey yük eşlemesi.
+
+## v0.69j-vertical-profile
+- [x] Altı modelin yoğun ve seyrek çözümlerini 36 ayrı Linux sürecinde süre ve tepe bellek açısından karşılaştırma.
+- [ ] Tekrarlanan yoğun ayrışımları azaltma, fiziksel iOS maliyeti, farklı spektrumlar ve işaretli yatay ve düşey yük eşlemesi.

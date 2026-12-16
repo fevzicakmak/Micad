@@ -105,3 +105,6 @@ Toplam %1 koşulu 168 bileşende gösterildi. Dört modelde hiçbir bileşen eş
 
 ## v0.69j-vertical-sparse
 Faktör alanı azaldı. Toplam süreç belleği, cihaz ölçümleri ve yoğun temel modal denetimlerin maliyeti açık.
+
+## v0.69j-vertical-profile
+Seyrek yöntem altı modelde daha yavaş ölçüldü. Bellek farkı %1 altında. Gerçek cihaz ve tarayıcı maliyeti açık.

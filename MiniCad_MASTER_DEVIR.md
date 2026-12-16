@@ -113,3 +113,6 @@ R5 en büyük geçiş değişimi %2,87. Küçük değişimle yeterlilik kararı 
 
 ## v0.69j-vertical-sparse
 Çevrimdışı doğrulama v69j-vertical-sparse altında. Sonraki adım yoğun ve seyrek yöntemlerin toplam bellek ve süre ölçümü.
+
+## v0.69j-vertical-profile
+Ölçümler v69j-vertical-profile altında. Otomatik seyrek seçim etkin değil. Sonraki adım tekrarlanan yoğun ayrışımların azaltılması.
