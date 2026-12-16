@@ -321,6 +321,28 @@ def main(out):
           let reject=false;try{activeGravity69j.columnPerimeterBounds({...c,masterNodes:[{id:'far',xyzM:[1.8,1,0]}]},common,.2)}catch{reject=true}
           return a.candidates.length===1&&c.rowIndices.length===5&&b.every((v,i)=>Math.abs(v-[.6,1.4,.5,1.5][i])<1e-9)&&reject&&!c.designAllowed;
         }""")
+        # Recover a manufactured C^T mu from the original area rows, then
+        # compare both interface sides and independently specified column end.
+        assert page.evaluate("""()=>{
+          const nodes=[['c',[1,1,.25]],['t',[1,1,3]],['s1',[.8,.8,0]],['s2',[1.2,.8,0]],['s3',[1.2,1.2,0]],['s4',[.8,1.2,0]]].map(([id,xyzM],i)=>({id,xyzM,dofs:Array.from({length:6},(_,j)=>6*i+j+1)}));
+          const rows=Array.from({length:5},(_,j)=>({kind:j<3?'finite-area-column-translation':'finite-area-column-tangent-rotation',rhs:0,terms:[{dof:nodes[0].dofs[j],coef:1},...nodes.slice(2).map(n=>({dof:n.dofs[j],coef:-.25})),...(j===0?[{dof:5,coef:-.25}]:j===1?[{dof:4,coef:.25}]:[])]}));
+          const inv={nodes,parts:[{id:'P',element:'C1',cls:'column',kind:'frame',nodeIds:['c','t'],axes:[[0,0,1],[1,0,0],[0,1,0]],columnSection:{widthM:.4,depthM:.6}}],constraintInventory:{rows,hash:hash65a(center65a.canonical(rows))}};
+          const selected={cls:'raft',parts:[{nodeIds:['s1','s2','s3']},{nodeIds:['s1','s3','s4']}]},common={axes:[[1,0,0],[0,1,0],[0,0,1]],originM:[0,0,0]};
+          const c=activeGravity69j.columnPerimeterCandidates(inv,selected,common).candidates[0];
+          const z=()=>Array(36).fill(0),R=z(),u=z(),mu=[3,4,100,7,8];
+          rows.forEach((row,i)=>row.terms.forEach(t=>R[t.dof-1]+=t.coef*mu[i]));
+          const frame=z();R.slice(0,6).forEach((v,i)=>frame[i]=v);
+          const r={frames:[{id:'P',element:'C1',I:[-100,-3,-4,0,-8,-7.25],J:[0,0,0,0,0,0]}],nodalAudit:{frame,shell:z(),point:z(),horizontal:z(),contact:z(),constraint:R,residual:z(),relative:z()}};
+          const a=liveGravity69j.constraintRowsAudit(rows,u,R),b=activeGravity69j.columnTransfer(r,inv,c,a);
+          const close=(x,y)=>x.every((v,i)=>Math.abs(v-y[i])<1e-9),reject=f=>{try{f();return false}catch{return true}};
+          const bad=structuredClone(r);bad.frames[0].I[0]=-101;
+          const point=structuredClone(r);point.nodalAudit.point[2]=1;
+          return close(a.rows.map(x=>x.multiplier),mu)&&close(b.columnEndAction,[3,4,100,8,7.25,0])&&
+            close(b.columnAtProjection,[3,4,100,7,8,0])&&close(b.raftAction,[-3,-4,-100,-7,-8,0])&&
+            b.maxRelativeResidual<1e-10&&!b.punchingTransferAllowed&&
+            reject(()=>activeGravity69j.columnTransfer(bad,inv,c,a))&&reject(()=>activeGravity69j.columnTransfer(point,inv,c,a))&&
+            reject(()=>activeGravity69j.columnTransfer(r,{...inv,parts:[...inv.parts,{id:'other',nodeIds:['c','t']}]},c,a));
+        }""")
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
@@ -736,6 +758,34 @@ def main(out):
         delta=compare(single,reference(p,1.,1.))
         assert single['meshInventory']['dofCount']==p['mesh']['n']
         inv=single['meshInventory']
+        # Actual solved R5 foundation: independently reconstruct each accepted
+        # source-column transfer from original row coefficients (pivoted QR).
+        raft_id=next(x['element'] for x in inv['parts'] if x['cls']=='raft')
+        view=page.evaluate("([d,e])=>activeGravity69j.inspectResult(d,'single',e,true)",[single,raft_id])
+        assert view['columnCandidates'] is not None,view['columnCandidatesBlockedReason']
+        assert view['columnTransfers'] is not None,view['mpcBlockedReason']
+        assert view['columnCandidates']['candidates'],view['columnCandidates']['held']
+        assert view['columnTransfers']['results'],view['columnTransfers']['held']
+        ci=inv['constraintInventory']['rows']; n=inv['dofCount']
+        C=np.zeros((len(ci),n))
+        for i,row in enumerate(ci):
+            for t in row['terms']: C[i,t['dof']-1]=t['coef']
+        scales=np.linalg.norm(C,axis=1)
+        from scipy.linalg import lstsq
+        y,_,rank,_=lstsq((C/scales[:,None]).T,np.asarray(single['constraintReactions']),cond=1e-10,lapack_driver='gelsy')
+        assert rank==len(ci)
+        mu=y/scales
+        for t in view['columnTransfers']['results']:
+            expected=np.sum(C[t['rowIndices']]*mu[t['rowIndices'],None],axis=0)
+            origin=np.asarray(t['originM']); raft_action=np.zeros(6)
+            for node in t['masterActions']:
+                nd=next(x for x in inv['nodes'] if x['id']==node['nodeId'])
+                v=expected[np.asarray(nd['dofs'])-1]
+                np.testing.assert_allclose(node['action'],v,atol=1e-6,rtol=1e-7)
+                raft_action+=np.r_[v[:3],v[3:]+np.cross(np.asarray(nd['xyzM'])-origin,v[:3])]
+            np.testing.assert_allclose(t['raftAction'],raft_action,atol=1e-6,rtol=1e-7)
+            np.testing.assert_allclose(t['columnAtProjection'],-raft_action,atol=1e-6,rtol=1e-7)
+            assert not t['punchingTransferAllowed']
         raw_columns={x['id']:x for x in p['parts'] if x['kind']=='frame'}
         for part in inv['parts']:
             if part['cls']=='column':
