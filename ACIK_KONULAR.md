@@ -90,3 +90,6 @@ Eksik mod sınırı, işaretli yatay ve düşey istasyon eşlemesi, fiziksel iOS
 
 ## v0.69j-vertical-bound
 Beş modelde son kesimde hiçbir bileşen için %1 koşulu gösterilemedi. Yaklaşık mod hatasını kapsayan ve mobil belleğe uygun bir sınır gerekli.
+
+## v0.69j-vertical-projection
+Sınır daraldı ancak beş modelde %1 gösterilemedi. Çok küçük kütlelerin kaybı, tam spektruma bağımlılık ve bellekte yoğun matrisler açık.

@@ -98,3 +98,6 @@ R5 en büyük geçiş değişimi %2,87. Küçük değişimle yeterlilik kararı 
 
 ## v0.69j-vertical-bound
 Çevrimdışı sınır hesabı v69j-vertical-bound altında. Aktif arayüz review sürümünde. Sırada kütlesiz yönler ve yaklaşık özuzay hatası var.
+
+## v0.69j-vertical-projection
+Çevrimdışı doğrulama v69j-vertical-projection altında. Sonraki çalışma tam referanstan bağımsız spektral ayrım ve yanıt hatası.

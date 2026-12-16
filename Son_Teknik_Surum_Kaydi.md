@@ -1,9 +1,7 @@
-## MiniCad 8 · v0.69j-vertical-bound
+## MiniCad 8 · v0.69j-vertical-projection
 
-Çevrimdışı doğrulama modülüne düşey CQC kesme hatası için koşullu üst sınır eklendi. Tarayıcı uygulaması v0.69j-vertical-review sürümünde kaldı.
+Çevrimdışı CQC hata sınırından kütlesiz yönler ayrıldı. Tarayıcının yaklaşık modal uzayı tam referansla iki kesimde karşılaştırıldı. Altı modelde 6.912 bileşen karşılaştırması ve 644 sentetik durum sayısal tolerans içinde geçti. Sentetik deneyde en büyük mutlak sınır farkı yaklaşık 3,05×10⁻¹⁰ oldu.
 
-Altı modelde 3.456 uç bileşeni iki kesimde tam spektrumla karşılaştırıldı. 6.912 karşılaştırmada sayısal toleransı aşan ihlal görülmedi. 600 sentetik durum geçti. Sınıra ulaşan sentetik örnekte yaklaşık 10⁻¹⁰ bağıl yuvarlama farkı gözlendi.
+Son kesimde model bazında medyan sınır daralması %22,2 ile %38,7 arasında kaldı. En büyük özuzay sapması 6,85×10⁻⁷ altında ölçüldü. %1 araştırma koşulunu yine yalnız R1’deki 120 bileşen karşıladı.
 
-Sınır genellikle geniş kaldı. Son kesimde yalnız R1 modelinde 120 bileşen %1 araştırma ölçütünü karşıladı. Diğer beş modelde bu ölçütle yeterlilik gösterilemedi. Bu bulgu gerçek hatanın %1’i aştığı anlamına gelmez.
-
-Yöntem tam özuzay ve geçerli spektral tavan varsayıyor. Yaklaşık özuzay hatası, fiziksel iOS ölçümü, bağımsız eş model ve yönetmelik teyidi açık. Birleşim ve kesin tasarım aktarımı kilitli.
+Tam özçözümden bağımsız spektral ayrım ve yaklaşık çözüm hata payı henüz doğrulanmadı. Fiziksel iOS, ideCAD eş modeli ve mevzuat teyidi açık. Aktif uygulama review sürümünde korundu. Birleşim ve kesin tasarım aktarımı kilitli.

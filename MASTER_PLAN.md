@@ -124,3 +124,7 @@ Aktif proje global Z modal tanı ve fiziksel eleman/ağ/istasyon eşleştirmesi 
 ## v0.69j-vertical-bound
 - [x] Tam özuzay varsayımıyla düşey CQC kesme sınırı, 600 sentetik durum ve altı modelde iki kesim.
 - [ ] Sınırı daraltmak için kütlesiz yönleri ayır, yaklaşık özuzay ve sayısal hata payını denetle. İşaretli yatay ve düşey yük eşlemesi bekliyor.
+
+## v0.69j-vertical-projection
+- [x] Kütlesiz yönleri ayırma, yaklaşık özuzayın tam referansla ölçümü, rank ve spektral ayrım kontrolleri.
+- [ ] Tam spektrum gerektirmeyen özdeğer sayımı ve ayrım sınırı, yaklaşık yanıt hatası ve mobil bellek ölçümü. İşaretli yatay ve düşey yük eşlemesi açık.
