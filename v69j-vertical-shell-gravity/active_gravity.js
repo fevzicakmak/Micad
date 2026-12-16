@@ -110,17 +110,21 @@ const activeGravity69j=(()=>{
    Number.isFinite(result.equilibriumError),'Sonuç denge/sonluluk');
   return true;
  }
- function solveCases(input,cases){
+ function solveCases(input,cases,progress=()=>{}){
   const selected=validateCases(cases),before=hash(),ih=inputHash(input);
+  progress(1,'Analitik montaj');
   const a=staticGravityAssembly69j.assemble(input);
   need(a.modelHash===before&&a.inputHash===ih,'Proje/girdi kimliği');
+  progress(2,'Analitik ağ hazırlanıyor');
   const p=verticalIntegration69j.prepare(a.r,a.raw,a.source);
+  progress(3,'Eleman ve sonuç kapsamı');
   const meshInventory=inventory(a.r,p);
-  const results=selected.map(c=>{
+  const results=selected.map((c,i)=>{
    need(hash()===before&&inputHash(input)===ih,'Proje veya girdi değişti');
    // Each case re-solves unilateral contact; no superposition or synthetic vector.
    const result=liveGravity69j.prepared(a.r,a.source,p,c.G,c.Q);
    resultCoverage(result,meshInventory);
+   progress(4+i,'Tamamlanan yük durumu: '+c.id);
    need(hash()===before&&inputHash(input)===ih,'Proje veya girdi değişti');
    return {...result,caseId:c.id,modelHash:before,inputHash:ih,
     scope:'ACTIVE_PROJECT_STATIC_DIAGNOSTIC',seismicInputsUsed:false,designAllowed:false,
@@ -144,6 +148,15 @@ const activeGravity69j=(()=>{
    last.modelHash===hash()&&last.inputHash===inputHash(input)&&
    inputHash(last.cases)===inputHash(validateCases(cases));}catch{return false}
  }
+ function request(input,cases,mode){
+  const selected=validateCases(cases);
+  need(mode==='single'||mode==='batch','İşlem türü');
+  need(mode!=='single'||(selected.length===1&&selected[0].id==='single'),'Tekil durum kimliği');
+  return {modelHash:hash(),inputHash:inputHash(input),caseHash:inputHash(selected),mode,cases:selected};
+ }
+ function receiptMatches(receipt,req){
+  return !!receipt&&['modelHash','inputHash','caseHash','mode'].every(k=>receipt[k]===req[k]);
+ }
  function mount(parent){
   const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
   const p=el('section');p.id='active-gravity-69j';p.style.cssText='padding:12px;border:1px solid #9aa4ae;border-radius:10px;margin:12px';
@@ -154,23 +167,6 @@ const activeGravity69j=(()=>{
   const inputs=['G','Q'].map(k=>{const l=el('label',k+' katsayısı ',p),i=el('input','',l);i.type='number';i.step='any';i.value=1;i.setAttribute('aria-label','Aktif '+k+' katsayısı');return i});
   const b=el('button','Aktif projeyi statik çöz',p),dl=el('button','Aktif statik tanı JSON indir',p),out=el('pre','',p);
   out.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';out.setAttribute('role','status');
-  let last=null;
-  const clear=()=>{last=null;dl.disabled=true;out.textContent='Girdi veya proje değişti; sonuç yok.'};
-  const args=()=>{need(inputs.every(e=>e.value.trim()),'Katsayı gerekli');return [JSON.parse(ta.value),...inputs.map(e=>Number(e.value))]};
-  clear();ta.oninput=clear;for(const i of inputs)i.oninput=clear;
-  reset.onclick=()=>{clear();try{ta.value=JSON.stringify(staticGravityAssembly69j.template(),null,2)}catch(e){out.textContent='RED: '+e.message}};
-  b.onclick=()=>{clear();try{
-    last=solve(...args());
-    out.textContent=JSON.stringify({model:last.model,modelHash:last.modelHash,weights:last.weights,
-      frames:last.frames.length,shells:last.shells.length,maxAbsUZM:last.displacements.filter((_,i)=>i%6===2).reduce((m,x)=>Math.max(m,Math.abs(x)),0),
-      open:last.open,equilibriumError:last.equilibriumError,designAllowed:false},null,2);
-    dl.disabled=false;
-   }catch(e){clear();out.textContent='RED: '+e.message}};
-  dl.onclick=()=>{try{
-    need(current(last,...args()),'Proje veya girdi değişti');
-    const url=URL.createObjectURL(new Blob([JSON.stringify(last)],{type:'application/json'}));
-    const a=document.createElement('a');a.href=url;a.download='active-gravity-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
-   }catch(e){clear();out.textContent='RED: '+e.message}};
   el('h4','Aktif proje · ayrı statik yük durumları',p);
   el('p','1–8 durum; her durumda temel teması yeniden çözülür. Katsayılar kullanıcı beyanıdır, yönetmelik birleşimi değildir.',p);
   const batchInput=el('textarea','',p);batchInput.rows=5;batchInput.style.width='100%';
@@ -179,26 +175,123 @@ const activeGravity69j=(()=>{
   const batchButton=el('button','Yük durumlarını ayrı ayrı çöz',p),
     batchDl=el('button','Yük durumları tanı JSON indir',p),batchOut=el('pre','',p);
   batchOut.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';batchOut.setAttribute('role','status');
-  let lastBatch=null;
-  const clearBatch=()=>{lastBatch=null;batchDl.disabled=true;batchOut.textContent='Girdi veya proje değişti; yük durumu sonucu yok.'};
-  const batchArgs=()=>[JSON.parse(ta.value),JSON.parse(batchInput.value)];
-  clearBatch();
-  batchInput.oninput=clearBatch;ta.addEventListener('input',clearBatch);reset.addEventListener('click',clearBatch);
-  batchButton.onclick=()=>{clearBatch();try{
-   lastBatch=solveCases(...batchArgs());
-   batchOut.textContent=JSON.stringify({modelHash:lastBatch.modelHash,inputHash:lastBatch.inputHash,
-    cases:lastBatch.results.map(r=>({id:r.caseId,weights:r.weights,frames:r.frames.length,shells:r.shells.length,
-     open:r.open,equilibriumError:r.equilibriumError})),designAllowed:false},null,2);
-   batchDl.disabled=false;
-  }catch(e){clearBatch();batchOut.textContent='RED: '+e.message}};
-  batchDl.onclick=()=>{try{
-   need(currentCases(lastBatch,...batchArgs()),'Proje, girdi veya yük durumları değişti');
-   const url=URL.createObjectURL(new Blob([JSON.stringify(lastBatch)],{type:'application/json'}));
-   const a=document.createElement('a');a.href=url;a.download='active-gravity-case-set-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
-  }catch(e){clearBatch();batchOut.textContent='RED: '+e.message}};
-  // External model edits invalidate the display as well as the export.
-  const timer=setInterval(()=>{if(!p.isConnected){clearInterval(timer);return}if(last){try{if(!current(last,...args()))clear()}catch{clear()}}if(lastBatch){try{if(!currentCases(lastBatch,...batchArgs()))clearBatch()}catch{clearBatch()}}},500);
+  const progress=el('progress','',p),cancel=el('button','Statik hesabı iptal et',p),stats=el('small','',p);
+  progress.setAttribute('aria-label','Statik hesap aşaması');stats.style.display='block';
+  const panels={single:{run:b,download:dl,out,receipt:null},batch:{run:batchButton,download:batchDl,out:batchOut,receipt:null}};
+  let job=null;
+  function stop(){
+   if(job){job.worker.terminate();URL.revokeObjectURL(job.url);job=null}
+   b.disabled=batchButton.disabled=false;cancel.disabled=true;progress.hidden=true;
+  }
+  function clear(mode,message='Girdi veya proje değişti; sonuç yok.'){
+   const a=panels[mode];a.receipt=null;a.download.disabled=true;a.out.textContent=message;
+  }
+  function invalidate(message){
+   stop();stats.textContent='';clear('single',message);clear('batch',message);
+  }
+  function args(mode){
+   const input=JSON.parse(ta.value);
+   if(mode==='batch')return [input,JSON.parse(batchInput.value)];
+   need(inputs.every(e=>e.value.trim()),'Katsayı gerekli');
+   return [input,[{id:'single',G:Number(inputs[0].value),Q:Number(inputs[1].value)}]];
+  }
+  function currentRequest(mode){return request(...args(mode),mode)}
+  invalidate();
+  ta.oninput=()=>invalidate();
+  reset.onclick=()=>{invalidate();try{ta.value=JSON.stringify(staticGravityAssembly69j.template(),null,2)}catch(e){out.textContent='RED: '+e.message}};
+  for(const i of inputs)i.oninput=()=>{if(job?.mode==='single')stop();clear('single')};
+  batchInput.oninput=()=>{if(job?.mode==='batch')stop();clear('batch')};
+  cancel.onclick=()=>{const mode=job?.mode;stop();stats.textContent='';if(mode)clear(mode,'Hesap iptal edildi; sonuç yok.')};
+  function launch(mode){
+   stop();clear(mode);stats.textContent='';
+   const a=panels[mode];let url=null;
+   try{
+    need(typeof Worker==='function'&&activeGravityWorkerSource69j instanceof Blob,'Web Worker desteği gerekli');
+    const [input,cases]=args(mode),req=request(input,cases,mode);
+    need(new Blob([JSON.stringify({model:M,input,cases})]).size<=8*1024*1024,'Girdi boyut sınırı (8 MiB)');
+    url=URL.createObjectURL(activeGravityWorkerSource69j);const worker=new Worker(url);
+    const started=performance.now();job={worker,url,req,mode,started};
+    b.disabled=batchButton.disabled=true;cancel.disabled=false;progress.hidden=false;
+    progress.max=req.cases.length+4;progress.value=0;a.out.textContent='Statik hesap hazırlanıyor…';
+    const fail=msg=>{if(job?.worker!==worker)return;stop();clear(mode,'RED: '+msg);stats.textContent=''};
+    const guard=()=>{
+     if(job?.worker!==worker)return false;
+     if(!p.isConnected){fail('Panel kapatıldı');return false}
+     if(performance.now()-started>=limits69j.timeMs){fail('Hesap süresi sınırı aşıldı');return false}
+     try{need(receiptMatches(req,currentRequest(mode)),'Proje veya girdi değişti')}
+     catch(e){fail(e.message);return false}
+     return true;
+    };
+    worker.onerror=e=>fail(e.message||'Statik iş parçacığı hatası');
+    worker.onmessageerror=()=>fail('Sonuç okunamadı');
+    worker.onmessage=({data})=>{
+     if(!guard())return;
+     if(data.error)return fail(data.error);
+     if(!receiptMatches(data,req))return fail('İş kimliği uyuşmadı');
+     if(data.stage){progress.value=Math.min(progress.max,Math.max(progress.value,data.stage));a.out.textContent=data.label;return}
+     if(!(data.blob instanceof Blob)||data.blob.size>limits69j.outputBytes||typeof data.summary!=='string')
+      return fail('Eksik veya büyük sonuç paketi');
+     const seconds=(performance.now()-started)/1000;
+     stop();a.receipt=data;a.out.textContent=data.summary;a.download.disabled=false;
+     stats.textContent=seconds.toFixed(1)+' sn · JSON '+(data.blob.size/1048576).toFixed(2)+' MiB';
+    };
+    worker.postMessage({model:M,floor:fi,input,req});
+   }catch(e){if(job)stop();else if(url)URL.revokeObjectURL(url);clear(mode,'RED: '+e.message)}
+  }
+  for(const mode of ['single','batch']){
+   const a=panels[mode];a.run.onclick=()=>launch(mode);
+   a.download.onclick=()=>{try{
+    need(receiptMatches(a.receipt,currentRequest(mode)),'Proje veya girdi değişti');
+    const url=URL.createObjectURL(a.receipt.blob),link=document.createElement('a');link.href=url;
+    link.download=mode==='single'?'active-gravity-diagnostic.json':'active-gravity-case-set-diagnostic.json';
+    link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+   }catch(e){clear(mode,'RED: '+e.message)}};
+  }
+  const timer=setInterval(()=>{
+   if(!p.isConnected){stop();clearInterval(timer);return}
+   if(job){
+    try{need(receiptMatches(job.req,currentRequest(job.mode)),'Proje veya girdi değişti');
+     need(performance.now()-job.started<limits69j.timeMs,'Hesap süresi sınırı aşıldı');
+     stats.textContent=((performance.now()-job.started)/1000).toFixed(1)+' sn';
+    }catch(e){const mode=job.mode;stop();clear(mode,'RED: '+e.message);stats.textContent=''}
+   }
+   for(const mode of ['single','batch'])if(panels[mode].receipt){
+    try{if(!receiptMatches(panels[mode].receipt,currentRequest(mode)))clear(mode)}
+    catch{clear(mode)}
+   }
+  },250);
   return p;
  }
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,mount};
+
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,request,receiptMatches,mount};
 })();
+
+/* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
+   The appended script installs its own static-only message handler. */
+const activeGravityWorkerSource69j=typeof document==='undefined'?null:
+ new Blob([verticalWorkerSource69j,'\n',document.currentScript.textContent],{type:'text/javascript'});
+if(typeof document==='undefined'&&typeof self!=='undefined'){
+ self.onmessage=({data})=>{
+  try{
+   M=data.model;fi=data.floor;
+   const req=activeGravity69j.request(data.input,data.req.cases,data.req.mode);
+   if(!activeGravity69j.receiptMatches(req,data.req))throw Error('İş kimliği uyuşmadı');
+   const receipt={modelHash:req.modelHash,inputHash:req.inputHash,caseHash:req.caseHash,mode:req.mode};
+   const emit=(stage,label)=>postMessage({...receipt,stage,label});
+   const batch=activeGravity69j.solveCases(data.input,req.cases,emit);
+   emit(req.cases.length+4,'Sonuç paketi');
+   let result=batch,summary;
+   if(req.mode==='single'){
+    const {caseId,...single}=batch.results[0];result={...single,meshInventory:batch.meshInventory};
+    summary={model:result.model,modelHash:result.modelHash,weights:result.weights,
+     frames:result.frames.length,shells:result.shells.length,
+     maxAbsUZM:result.displacements.reduce((m,x,i)=>i%6===2?Math.max(m,Math.abs(x)):m,0),
+     open:result.open,equilibriumError:result.equilibriumError,designAllowed:false};
+   }else summary={modelHash:batch.modelHash,inputHash:batch.inputHash,
+    cases:batch.results.map(r=>({id:r.caseId,weights:r.weights,frames:r.frames.length,shells:r.shells.length,
+     open:r.open,equilibriumError:r.equilibriumError})),designAllowed:false};
+   const blob=package69j(result,limits69j.outputBytes);
+   postMessage({...receipt,summary:JSON.stringify(summary,null,2),blob});
+  }catch(e){postMessage({error:e.message||String(e)})}
+ };
+}
