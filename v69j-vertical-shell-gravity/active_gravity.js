@@ -196,6 +196,75 @@ const activeGravity69j=(()=>{
  }
  // Read-only result inspection. No interpolation between I/J or Gauss points,
  // no averaging across local axes, and no new design or combination permission.
+ // A physical member is a single connected, straight chain. Do not
+ // join separate nodes by proximity, smooth nodal jumps or average local axes.
+ // The canonical start is the lexicographically smaller terminal (x,y,z);
+ // it is not claimed to be the user's original member I end.
+ function memberDiagram(parts){
+  const needChain=(ok,msg)=>need(ok,'Bütün eleman: '+msg);
+  needChain(Array.isArray(parts)&&parts.length>0&&parts.length<=4000,'parça sınırı');
+  const graph=new Map(),points=new Map(),ids=new Set();
+  for(const p of parts){
+   needChain(typeof p.id==='string'&&!ids.has(p.id)&&Array.isArray(p.nodeIds)&&p.nodeIds.length===2&&p.nodeIds[0]!==p.nodeIds[1]&&
+    Array.isArray(p.stations)&&p.stations.length===2&&p.stations[0].at==='I'&&p.stations[1].at==='J','parça kimliği');
+   ids.add(p.id);axesCheck(p.axes);
+   for(let i=0;i<2;i++){
+    const id=p.nodeIds[i],v=p.stations[i].xyzM;
+    needChain(typeof id==='string'&&vector(v,3)&&(!points.has(id)||samePoint(points.get(id),v)),'düğüm konumu');
+    points.set(id,v);if(!graph.has(id))graph.set(id,[]);graph.get(id).push(p);
+   }
+   const chord=sub(p.stations[1].xyzM,p.stations[0].xyzM),L=norm(chord);
+   needChain(L>1e-9&&norm(sub(p.axes[0],chord.map(x=>x/L)))<1e-8,'I-J yönü');
+   needChain(p.sectionDiagram&&Math.abs(p.sectionDiagram.lengthM-L)<=1e-8*Math.max(1,L),'kesit uzunluğu');
+  }
+  const terminals=[...graph.keys()].filter(id=>graph.get(id).length===1);
+  needChain(terminals.length===2&&[...graph.values()].every(a=>a.length===1||a.length===2),'açık, dalsız zincir gerekli');
+  const cmp=(a,b)=>{const x=points.get(a),y=points.get(b);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return a.localeCompare(b)};
+  terminals.sort(cmp);
+  const start=terminals[0],end=terminals[1],origin=points.get(start),target=points.get(end),
+   chord=sub(target,origin),lengthM=norm(chord);
+  needChain(lengthM>1e-9,'uç mesafesi');
+  const ex=chord.map(x=>x/lengthM),first=graph.get(start)[0],ey0=first.axes[1];
+  needChain(Math.abs(dot(ex,ey0))<1e-8,'doğrusal eksen gerekli');
+  const ey=sub(ey0,ex.map(x=>x*dot(ex,ey0))),eyLen=norm(ey),eyUnit=ey.map(x=>x/eyLen),
+   axes=[ex,eyUnit,cross(ex,eyUnit)];
+  axesCheck(axes);
+  const visited=new Set(),segments=[],joints=[],extrema={};let cursor=start,offset=0;
+  const tol=1e-8*Math.max(1,lengthM);
+  function transform(v,A,sign=1){
+   const R=axes.map(a=>A.map(b=>dot(a,b)));
+   return Array.from({length:v.length/3},(_,i)=>R.map(a=>sign*dot(a,v.slice(i*3,i*3+3)))).flat();
+  }
+  while(cursor!==end){
+   const choices=graph.get(cursor).filter(p=>!visited.has(p.id));needChain(choices.length===1,'kopuk veya döngülü zincir');
+   const p=choices[0],reverse=p.nodeIds[1]===cursor,next=p.nodeIds[reverse?0:1],L=p.sectionDiagram.lengthM;
+   const a=points.get(cursor),b=points.get(next),pa=dot(sub(a,origin),ex),pb=dot(sub(b,origin),ex);
+   needChain(Math.abs(pa-offset)<=tol&&Math.abs(pb-offset-L)<=tol&&
+    norm(sub(sub(a,origin),ex.map(x=>x*pa)))<=tol&&norm(sub(sub(b,origin),ex.map(x=>x*pb)))<=tol,'doğrusal ve artan istasyon gerekli');
+   const sign=reverse?-1:1,I=transform(p.stations[reverse?1:0].values,p.axes,sign),
+    J=transform(p.stations[reverse?0:1].values,p.axes,sign),q=transform(p.sectionDiagram.qLocalKNm,p.axes);
+   const d=liveGravity69j.sectionDiagram(I,J,L,q);
+   if(segments.length){
+    const prev=segments[segments.length-1],left=prev.J,right=I;
+    joints.push({nodeId:cursor,xM:offset,left:{partId:prev.partId,vector:left},right:{partId:p.id,vector:right},
+     jump:right.map((v,i)=>v-left[i]),scope:'UNAVERAGED_NODAL_JUMP_NOT_LOAD_AUDIT'});
+   }
+   segments.push({partId:p.id,reverse,nodeIds:[cursor,next],x0M:offset,x1M:offset+L,I,J,diagram:d});
+   for(const k of frameOrder){
+    const e=d.extrema[k];for(const side of ['min','max']){
+     const v=e[side],candidate={partId:p.id,partSM:reverse?1-v.s:v.s,memberXM:offset+v.xM,value:v.value,
+      vector:v.vector,xyzM:origin.map((x,i)=>x+ex[i]*(offset+v.xM)),sideAtJoint:v.s===0?'RIGHT':v.s===1?'LEFT':'INTERIOR'};
+     if(!extrema[k])extrema[k]={};
+     const old=extrema[k][side];if(!old||(side==='min'?candidate.value<old.value:candidate.value>old.value))extrema[k][side]=candidate;
+    }
+   }
+   visited.add(p.id);cursor=next;offset+=L;
+  }
+  needChain(visited.size===parts.length&&Math.abs(offset-lengthM)<=tol,'tam parça kapsamı');
+  return {scope:'STRAIGHT_MEMBER_PIECEWISE_DIAGNOSTIC',startNode:start,endNode:end,originM:origin,endM:target,axes,lengthM,
+   order:frameOrder.slice(),units:frameUnits.slice(),segments,joints,extrema,designAllowed:false,
+   combinationTransferAllowed:false,jointEquilibriumVerified:false};
+ }
  function inspectResult(doc,caseId=null,elementId=null){
   const locked=x=>x&&['designAllowed','realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed','combinationTransferAllowed'].every(k=>x[k]===false);
   need(locked(doc)&&doc.seismicInputsUsed===false,'Yalnız kilitli statik sonuç');
@@ -243,6 +312,8 @@ const activeGravity69j=(()=>{
      return {at:s.at,xyzM:s.xyzM,values:p.kind==='frame'?(i?v.J:v.I):v.stations[i].values};
     })};
   });
+  let member=null,memberBlockedReason=null;
+  if(selected.kind==='frame'){try{member=memberDiagram(parts)}catch(e){memberBlockedReason=e.message}}
   const selectedNodes=new Set(selected.parts.flatMap(p=>p.nodeIds)),edges=new Map();
   let contextOmitted=false;
   for(const p of inv.parts){
@@ -261,7 +332,7 @@ const activeGravity69j=(()=>{
   const used=new Set([...edges.values()].flatMap(e=>[e.a,e.b]));
   const nodes=[...used].map(id=>{const n=byNode.get(id),u=n.dofs.slice(0,3).map(d=>r.displacements[d-1]);return {id,xyzM:n.xyzM,uM:u,selected:selectedNodes.has(id)}});
   return {scope:'STATIC_ELEMENT_INSPECTION_ONLY',modelHash:doc.modelHash,inputHash:doc.inputHash,cases,caseId:chosen.id,weights:r.weights,
-   elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
+   elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,member,memberBlockedReason,nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
  }
  function mountInspector(parent,getReceipt,getRequest){
   const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
@@ -475,7 +546,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,budgetPlan,accountBudget,request,receiptMatches,inspectResult,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,budgetPlan,accountBudget,request,receiptMatches,inspectResult,memberDiagram,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
