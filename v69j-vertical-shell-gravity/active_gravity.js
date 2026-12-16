@@ -105,7 +105,14 @@ const activeGravity69j=(()=>{
   need(parts.length>0&&Object.keys(r.classes).every(k=>owners.has(k)),'Eksik fiziksel eleman');
   need(Array.isArray(m.rows)&&m.rows.every(row=>Array.isArray(row.terms)&&row.terms.length&&
    row.terms.every(t=>byDof.has(t.dof)&&Number.isFinite(t.coef))),'MPC bağı kapsamı');
-  return {dofCount:n,nodeCount:nodeIds.size,partCount:parts.length,physicalElementCount:owners.size,
+  // Keep one bounded original row inventory per result package, not per case.
+  const rowTerms=m.rows.reduce((v,row)=>v+row.terms.length,0);
+  const constraintRows=m.rows.length<=12000&&rowTerms<=100000?m.rows.map(row=>({
+   rhs:row.rhs,kind:row.kind??null,source:row.source??null,unit:row.unit??null,
+   terms:row.terms.map(t=>({dof:t.dof,coef:t.coef}))
+  })):null;
+  const constraintInventory=constraintRows?{rows:constraintRows,rowTerms,hash:inputHash(constraintRows)}:null;
+  return {constraintInventory,dofCount:n,nodeCount:nodeIds.size,partCount:parts.length,physicalElementCount:owners.size,
    nodes:m.nodes.map(v=>({id:v.id,xyzM:v.xyzM.slice(),dofs:v.dofs.slice()})),parts,
    scope:'ANALYTICAL_IDENTITY_CHECK_ONLY',designAllowed:false};
  }
@@ -408,7 +415,42 @@ const activeGravity69j=(()=>{
    order:shellOrder.slice(),units:shellUnits.slice(),designAllowed:false,geotechnicalCapacityVerified:false,
    continuousPressureVerified:false,commonAxisShellDemandVerified:false};
  }
- function inspectResult(doc,caseId=null,elementId=null){
+ // On-demand, read-only candidate. Do not allocate forces to dependent
+ // rows, or identify a row as a physical support from its type label.
+ function constraintInspection(r,inv,selectedNodes){
+  const ci=inv.constraintInventory;
+  need(ci&&Array.isArray(ci.rows)&&ci.rows.length<=12000&&ci.rowTerms<=100000&&
+   ci.rows.reduce((v,row)=>v+row.terms.length,0)===ci.rowTerms&&inputHash(ci.rows)===ci.hash,'MPC özgün satır kaydı yok veya değişti');
+  const audit=liveGravity69j.constraintRowsAudit(ci.rows,r.displacements,r.constraintReactions);
+  const byDof=new Map();for(const n of inv.nodes)n.dofs.forEach((d,i)=>byDof.set(d,{nodeId:n.id,xyzM:n.xyzM,i}));
+  const picked=[],totals=new Map(),total=Array(6).fill(0),abs=Array(6).fill(0);
+  let touchingRows=0,shownTerms=0;
+  const order=['Fx','Fy','Fz','Mx','My','Mz'],units=['kN','kN','kN','kNm','kNm','kNm'];
+  for(const row of audit.rows){
+   const resultant=Array(6).fill(0);
+   const terms=row.terms.map(t=>{
+    const n=byDof.get(t.dof);need(n,'MPC düğüm aidiyeti');
+    const v=Array(6).fill(0);v[n.i]=t.reaction;
+    const moment=cross(n.xyzM,v.slice(0,3));for(let i=0;i<3;i++)v[i+3]+=moment[i];
+    v.forEach((x,i)=>{resultant[i]+=x;abs[i]+=Math.abs(x)});
+    return {...t,nodeId:n.nodeId,xyzM:n.xyzM,component:order[n.i],unit:units[n.i]};
+   });
+   const kind=row.kind??'UNLABELED';
+   if(!totals.has(kind))totals.set(kind,{kind,rowCount:0,resultant:Array(6).fill(0)});
+   const g=totals.get(kind);g.rowCount++;resultant.forEach((v,i)=>{g.resultant[i]+=v;total[i]+=v});
+   if(terms.some(t=>selectedNodes.has(t.nodeId))){
+    touchingRows++;
+    if(picked.length<50&&shownTerms+terms.length<=4000){picked.push({...row,terms,resultant});shownTerms+=terms.length}
+   }
+  }
+  const expected=r.globalAudit.constraint;
+  const error=Math.max(...total.map((v,i)=>Math.abs(v-expected[i])/Math.max(1,abs[i],Math.abs(expected[i]))));
+  need(Number.isFinite(error)&&error<1e-7,'MPC global kuvvet/moment bileşkesi');
+  return {scope:'MPC_ROW_INSPECTION_CANDIDATE',originM:[0,0,0],order,units,rowCount:audit.rowCount,rank:audit.rank,
+   maxRelativeResidual:audit.maxRelativeResidual,maxGlobalResultantResidual:error,groups:[...totals.values()],
+   touchingRows,shownRows:picked.length,rows:picked,designAllowed:false,physicalJointCapacityVerified:false};
+ }
+ function inspectResult(doc,caseId=null,elementId=null,includeMpc=false){
   const locked=x=>x&&['designAllowed','realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed','combinationTransferAllowed'].every(k=>x[k]===false);
   need(locked(doc)&&doc.seismicInputsUsed===false,'Yalnız kilitli statik sonuç');
   const batch=doc.scope==='ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC';
@@ -476,10 +518,12 @@ const activeGravity69j=(()=>{
      edges.set(JSON.stringify([a,b].sort()),{a,b,selected:true})}
    need(edges.size<=12000,'Seçili eleman çizim sınırı');
   }
+  let mpc=null,mpcBlockedReason=null;
+  if(includeMpc===true){try{mpc=constraintInspection(r,inv,selectedNodes)}catch(e){mpcBlockedReason=e.message}}
   const used=new Set([...edges.values()].flatMap(e=>[e.a,e.b]));
   const nodes=[...used].map(id=>{const n=byNode.get(id),u=n.dofs.slice(0,3).map(d=>r.displacements[d-1]);return {id,xyzM:n.xyzM,uM:u,selected:selectedNodes.has(id)}});
   return {scope:'STATIC_ELEMENT_INSPECTION_ONLY',modelHash:doc.modelHash,inputHash:doc.inputHash,cases,caseId:chosen.id,weights:r.weights,
-   elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,member,memberBlockedReason,shellCommon,shellCommonBlockedReason,foundation,foundationBlockedReason,globalAudit:r.globalAudit,nodalBalances:[...selectedNodes].map(id=>nodeBalance(r,byNode.get(id))),nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
+   elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,member,memberBlockedReason,shellCommon,shellCommonBlockedReason,foundation,foundationBlockedReason,mpc,mpcBlockedReason,globalAudit:r.globalAudit,nodalBalances:[...selectedNodes].map(id=>nodeBalance(r,byNode.get(id))),nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
  }
  function mountInspector(parent,getReceipt,getRequest){
   const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
@@ -497,6 +541,9 @@ const activeGravity69j=(()=>{
   const partSelect=field('Diyagram analitik parçası','select');
   const jointSelect=field('Düğüm denge noktası','select'),jointTable=el('div','',p);jointTable.style.cssText='overflow:auto';
   const globalTable=el('div','',p);globalTable.style.cssText='overflow:auto';globalTable.setAttribute('aria-label','Global denge ve temel sonuçları');
+  const mpcButton=el('button','MPC bağlantı tepkilerini incele (aday)',p),mpcPanel=el('div','',p);
+  mpcButton.disabled=true;mpcPanel.setAttribute('aria-label','MPC bağlantı tepkileri');
+  mpcPanel.style.cssText='overflow:auto;max-height:480px';
   const foundationPanel=el('section','',p);foundationPanel.hidden=true;foundationPanel.setAttribute('aria-label','Radye temel sonuçları');
   el('h4','Radye · temas ve oturma',foundationPanel);
   const foundationMode=el('select','',foundationPanel);foundationMode.setAttribute('aria-label','Radye sonuç türü');
@@ -512,7 +559,7 @@ const activeGravity69j=(()=>{
   let job=null,mode=null,data=null,pageIndex=0;
   prev.onclick=()=>{pageIndex--;renderTable()};next.onclick=()=>{pageIndex++;renderTable()};
   function stop(){if(job){clearTimeout(job.timer);job.worker.terminate();URL.revokeObjectURL(job.url);job=null}}
-  function clear(){stop();data=null;mode=null;p.hidden=true;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();globalTable.replaceChildren();clearFoundation();clearCommonShell();jointSelect.replaceChildren();partSelect.replaceChildren();status.textContent='';caseSelect.replaceChildren();element.replaceChildren();component.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height)}
+  function clear(){stop();data=null;mode=null;p.hidden=true;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();globalTable.replaceChildren();mpcPanel.replaceChildren();mpcButton.disabled=true;clearFoundation();clearCommonShell();jointSelect.replaceChildren();partSelect.replaceChildren();status.textContent='';caseSelect.replaceChildren();element.replaceChildren();component.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height)}
   function valid(){try{return mode&&receiptMatches(getReceipt(mode),getRequest(mode))}catch{return false}}
   function draw(){
    if(!data||!valid())return clear();
@@ -669,6 +716,19 @@ const activeGravity69j=(()=>{
    for(const [label,x] of [['Min',e.min],['Maks',e.max]])el('p',label+' '+fmt(x.value)+' · '+x.partId+' / Gauss '+x.at+' · XYZ (m) '+x.xyzM.map(v=>v.toFixed(3)).join(' / ')+' · eşzamanlı vektör '+x.values.map(fmt).join(' / '),commonInfo);
    el('p','Yalnız özgün Gauss noktalarında dönüşüm; sürekli alan, kesit integrali veya tasarım zarfı değildir. Ters normal/düzlem/bağlantı hatasında ortak sonuç reddedilir.',commonInfo);
   }
+  function renderMpc(){
+   mpcPanel.replaceChildren();if(!data||!valid())return;
+   if(data.mpcBlockedReason){el('p','RED: '+data.mpcBlockedReason,mpcPanel);return}
+   const a=data.mpc;if(!a)return;
+   el('h4','Özgün MPC satırları · doğrulama adayı',mpcPanel);
+   el('p','Satır '+a.rowCount+' · rank '+a.rank+' · normalize artık '+fmt(a.maxRelativeResidual)+
+    ' · global bileşke artığı '+fmt(a.maxGlobalResultantResidual),mpcPanel);
+   el('p','Seçili elemanla kesişen '+a.touchingRows+' satırdan '+a.shownRows+' gösteriliyor. Satır katkısı fiziksel birleşim dayanımı veya ayrı mesnet kuvveti değildir.',mpcPanel);
+   const t=el('table','',mpcPanel),row=xs=>{const tr=el('tr','',t);for(const x of xs)el('td',String(x),tr)};
+   row(['Satır','Tür','Düğüm','DOF','Bileşen','Katkı']);
+   for(const c of a.rows)for(const v of c.terms)row([c.rowIndex,c.kind??'—',v.nodeId,v.dof,v.component,fmt(v.reaction)+' '+v.unit]);
+  }
+  mpcButton.onclick=()=>{if(data&&valid())load(mode,data.caseId,data.element,true)};
   function show(result){
    data=result;pageIndex=0;foundationPoint.replaceChildren();if(data.foundation)for(const p of data.foundation.points)foundationPoint.add(new Option(p.id,p.id));jointSelect.replaceChildren();for(const n of data.nodalBalances)jointSelect.add(new Option(n.nodeId,n.nodeId));partSelect.replaceChildren();partSelect.disabled=data.kind!=='frame';
    if(data.member)partSelect.add(new Option('Bütün fiziksel eleman','__member__'));
@@ -680,10 +740,10 @@ const activeGravity69j=(()=>{
    component.value=Number(previous)<data.parts[0].order.length?previous:'0';if(component.value==='')component.value='0';
    const maxUZ=data.nodes.filter(n=>n.selected).reduce((v,n)=>Math.max(v,Math.abs(n.uM[2])),0);
    status.textContent=data.parts.length+' analitik parça · seçili eleman max |Uz| '+(maxUZ*1000).toFixed(4)+' mm'+(data.contextOmitted?' · çizim sınırı nedeniyle yalnız seçili eleman':'')+(data.memberBlockedReason?' · '+data.memberBlockedReason:'');
-   draw();renderTable();drawDiagram();renderJoint();renderGlobal();drawFoundation();renderCommonShell();
+   mpcButton.disabled=false;draw();renderTable();drawDiagram();renderJoint();renderGlobal();drawFoundation();renderCommonShell();renderMpc();
   }
-  function load(which,caseId=null,elementId=null){
-   stop();data=null;mode=which;p.hidden=false;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();globalTable.replaceChildren();jointSelect.replaceChildren();partSelect.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);status.textContent='Sonuç inceleniyor…';
+  function load(which,caseId=null,elementId=null,includeMpc=false){
+   stop();data=null;mode=which;p.hidden=false;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();globalTable.replaceChildren();mpcPanel.replaceChildren();mpcButton.disabled=true;jointSelect.replaceChildren();partSelect.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);status.textContent='Sonuç inceleniyor…';
    let url=null;
    try{
     need(valid(),'Proje veya girdi değişti');
@@ -700,7 +760,7 @@ const activeGravity69j=(()=>{
      if(!receiptMatches(msg,req)||msg.inspection?.scope!=='STATIC_ELEMENT_INSPECTION_ONLY')return fail('İnceleme kimliği');
      stop();try{show(msg.inspection)}catch(e){status.textContent='RED: '+e.message;data=null}
     };
-    worker.postMessage({inspect:true,blob:receipt.blob,req,caseId,elementId});
+    worker.postMessage({inspect:true,blob:receipt.blob,req,caseId,elementId,includeMpc:includeMpc===true});
    }catch(e){if(job)stop();else if(url)URL.revokeObjectURL(url);status.textContent='RED: '+e.message}
   }
   caseSelect.onchange=()=>load(mode,caseSelect.value,element.value);
@@ -819,7 +879,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,budgetPlan,accountBudget,request,receiptMatches,inspectResult,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
@@ -835,7 +895,7 @@ if(typeof document==='undefined'&&typeof self!=='undefined'){
     const cases=doc.scope==='ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC'?doc.cases:[{id:'single',G:doc.weights.G,Q:doc.weights.Q}];
     const expected={modelHash:doc.modelHash,inputHash:doc.inputHash,caseHash:hash65a(center65a.canonical(cases)),mode:doc.scope==='ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC'?'batch':'single'};
     if(!activeGravity69j.receiptMatches(expected,req))throw Error('İnceleme paket kökeni');
-    const inspection=activeGravity69j.inspectResult(doc,data.caseId,data.elementId);
+    const inspection=activeGravity69j.inspectResult(doc,data.caseId,data.elementId,data.includeMpc===true);
     postMessage({...expected,inspection});return;
    }
    M=data.model;fi=data.floor;
