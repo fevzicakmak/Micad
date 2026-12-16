@@ -212,3 +212,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-active-case-set — doğrulama adayı
 0d10234b–a2557e35: aktif proje ortak montajı ve hazırlığı tek defa, 1–8 açık kimlikli G/Q yük durumu; her biri ayrı tek yönlü temas çözümü. Tam işaretli vektörler özgün durum kimlikleriyle korunur, zarf veya normatif birleşim üretilmez. Proje/girdi/durum sırası parmak izi ve geçersizleşme, aday panelde açık JSON girdisi ve ayrı JSON indirme. R1/L1/R5 için dokuz yeni bağımsız karşılaştırma, geçersiz kimlik/katsayı/sayı, değişen proje ve girdi, gerçek indirme testleri eklendi. Yeni CI sonucu görülmeden doğrulanmış sayma. Aktif review HTML, worker ofsetleri ve tüm tasarım kilitleri korunur. Sonraki öncelik: CI, gerçek kullanıcı geometrisi ve statik şablonu spektrum beyanından güvenle ayırma; model doğrulama, fiziksel iOS, normatif birleşim ve RC aktarımı açık.
+
+
+## v0.69j-live-mpc-reactions
+- Özgün MPC satırlarına tepki ayrıştırması aday API ve QR testleri mevcut; gerçek tarayıcı CI henüz teyit edilmedi. Normal çözüm/panel entegrasyonu, fiziksel bağlantı kuvveti ve kapasitesi, gruplu serbest cisim dengesi, açık zemin teması ve fiziksel iOS açık. Kesin tasarım aktarımı yok.
