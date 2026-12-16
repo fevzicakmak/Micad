@@ -112,9 +112,44 @@ const activeGravity69j=(()=>{
    terms:row.terms.map(t=>({dof:t.dof,coef:t.coef}))
   })):null;
   const constraintInventory=constraintRows?{rows:constraintRows,rowTerms,hash:inputHash(constraintRows)}:null;
-  return {constraintInventory,dofCount:n,nodeCount:nodeIds.size,partCount:parts.length,physicalElementCount:owners.size,
+  const springIds=new Set(),contactInventory=r.vertical.map(c=>{
+   const node=byDof.get(c.dof);
+   need(node&&node.dofs[2]===c.dof&&!springIds.has(c.dof)&&Number.isFinite(c.k)&&c.k>0&&
+    Number.isFinite(c.area)&&c.area>0&&typeof c.element==='string'&&r.classes[c.element]==='raft','Özgün düşey yay kimliği');
+   springIds.add(c.dof);return {dof:c.dof,k:c.k,area:c.area,element:c.element};
+  });
+  return {constraintInventory,contactInventory,dofCount:n,nodeCount:nodeIds.size,partCount:parts.length,physicalElementCount:owners.size,
    nodes:m.nodes.map(v=>({id:v.id,xyzM:v.xyzM.slice(),dofs:v.dofs.slice()})),parts,
    scope:'ANALYTICAL_IDENTITY_CHECK_ONLY',designAllowed:false};
+ }
+ // Original zero-gap Winkler law, exact discrete contact masks; never infer
+ // a continuous separation boundary from nodal tributary areas.
+ function contactAudit(result,inv){
+  const expected=inv.contactInventory;
+  need(Array.isArray(expected)&&expected.length>0&&Array.isArray(result.contacts)&&
+   expected.length===result.contacts.length&&vector(result.displacements,inv.dofCount),'Özgün temas yay kapsamı');
+  const byDof=new Map(expected.map(c=>[c.dof,c])),seen=new Set(),active=[],groups=new Map();
+  need(byDof.size===expected.length,'Tekrarlı özgün yay');
+  for(const c of result.contacts){
+   const e=byDof.get(c.dof);
+   need(e&&!seen.has(c.dof)&&Number.isSafeInteger(c.dof)&&c.dof>=1&&c.dof<=inv.dofCount&&
+    Number.isFinite(e.k)&&e.k>0&&Number.isFinite(e.area)&&e.area>0&&
+    c.k===e.k&&c.area===e.area&&c.element===e.element,'Temas yay kaynak uyuşmazlığı');seen.add(c.dof);
+   const uz=result.displacements[c.dof-1],down=Math.max(0,-uz),gap=Math.max(0,uz),R=e.k*down,
+    state=uz<0?'COMPRESSION':'OPEN',near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-10*Math.max(1,Math.abs(b));
+   need(c.state===state&&near(c.downM,-uz)&&near(c.reactionKN,R)&&near(c.pressureKPa,R/e.area)&&
+    (state!=='OPEN'||(c.reactionKN===0&&c.pressureKPa===0)),'Tek yönlü temas yasası');
+   if(state==='COMPRESSION')active.push(c.dof);
+   if(!groups.has(c.element))groups.set(c.element,{element:c.element,nodeCount:0,openCount:0,positiveGapCount:0,areaM2:0,openTributaryAreaM2:0,maxGapM:0,springWorkKNm:0});
+   const g=groups.get(c.element);g.nodeCount++;g.openCount+=state==='OPEN'?1:0;g.positiveGapCount+=gap>0?1:0;
+   g.areaM2+=e.area;g.openTributaryAreaM2+=state==='OPEN'?e.area:0;g.maxGapM=Math.max(g.maxGapM,gap);g.springWorkKNm+=R*down;
+  }
+  active.sort((a,b)=>a-b);
+  need(Array.isArray(result.contactActiveDofs)&&active.length===result.contactActiveDofs.length&&
+   active.every((d,i)=>d===result.contactActiveDofs[i])&&result.open===expected.length-active.length,'Temas maskesi ve açık düğüm sayısı');
+  return {scope:'DISCRETE_ZERO_GAP_CONTACT_DIAGNOSTIC',activeCount:active.length,openCount:result.open,
+   groups:[...groups.values()].map(g=>({...g,openTributaryFraction:g.openTributaryAreaM2/g.areaM2})),
+   designAllowed:false,continuousContactAreaVerified:false,geotechnicalCapacityVerified:false};
  }
  function resultCoverage(result,inv){
   need(vector(result.displacements,inv.dofCount)&&vector(result.constraintReactions,inv.dofCount),'Sonuç DOF boyutu/sonluluk');
@@ -154,6 +189,7 @@ const activeGravity69j=(()=>{
    ga.geotechnicalCapacityVerified===false&&ga.constraintIndividualForcesVerified===false,'Global denge kapsamı');
   const globalChecked=liveGravity69j.globalBalance(inv.nodes,result.appliedLoadVector,a,result.contacts,ga.source);
   need(center65a.canonical(ga)===center65a.canonical(globalChecked),'Global denge kayıt uyuşmazlığı');
+  contactAudit(result,inv);
   const mask=result.contactActiveDofs;
   need(Array.isArray(mask)&&mask.every((d,i)=>Number.isSafeInteger(d)&&d>=1&&d<=inv.dofCount&&(!i||mask[i-1]<d)),'Temas maskesi');
   need(Number.isFinite(result.assemblyResidual)&&result.assemblyResidual>=0&&result.assemblyResidual<1e-7&&
@@ -383,7 +419,7 @@ const activeGravity69j=(()=>{
    order:shellOrder.slice(),units:shellUnits.slice(),partCount:parts.length,maxRoundTrip,maxInvariantError,
    designAllowed:false,commonAxisShellDemandVerified:false,continuousFieldVerified:false,punchingTransferAllowed:false};
  }
- function foundationView(r,selected,byNode,parts){
+ function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
   const ids=new Set(selected.parts.flatMap(p=>p.nodeIds)),byDof=new Map([...ids].map(id=>[byNode.get(id).dofs[2],byNode.get(id)]));
   const contacts=r.contacts.filter(c=>c.element===selected.id),seen=new Set();
@@ -410,7 +446,9 @@ const activeGravity69j=(()=>{
    return [k,{min:{...min,value:min.values[i]},max:{...max,value:max.values[i]}}];
   }));
   const maxDown=points.reduce((a,p)=>p.downM>a.downM?p:a,points[0]),minDown=points.reduce((a,p)=>p.downM<a.downM?p:a,points[0]);
-  return {scope:'RAFT_NODAL_CONTACT_AND_LOCAL_GAUSS_DIAGNOSTIC',element:selected.id,points,triangles,stations,summary,
+  const uplift=contactAudit(r,inv).groups.find(g=>g.element===selected.id);
+  need(uplift,'Radye ayrılma kaydı');
+  return {scope:'RAFT_NODAL_CONTACT_AND_LOCAL_GAUSS_DIAGNOSTIC',element:selected.id,points,triangles,stations,summary,uplift,
    nonContactMeshNodes:[...ids].filter(id=>!seen.has(id)),maxDown,minDown,localComponentExtrema:extrema,
    order:shellOrder.slice(),units:shellUnits.slice(),designAllowed:false,geotechnicalCapacityVerified:false,
    continuousPressureVerified:false,commonAxisShellDemandVerified:false};
@@ -500,7 +538,7 @@ const activeGravity69j=(()=>{
   let shellCommon=null,shellCommonBlockedReason=null;
   if(selected.kind==='shell'){try{shellCommon=shellCommonAxes(parts,byNode)}catch(e){shellCommonBlockedReason=e.message}}
   let foundation=null,foundationBlockedReason=null;
-  if(selected.cls==='raft'){try{foundation=foundationView(r,selected,byNode,parts)}catch(e){foundationBlockedReason=e.message}}
+  if(selected.cls==='raft'){try{foundation=foundationView(r,selected,byNode,parts,inv)}catch(e){foundationBlockedReason=e.message}}
   let member=null,memberBlockedReason=null;
   if(selected.kind==='frame'){try{member=memberDiagram(parts)}catch(e){memberBlockedReason=e.message}}
   const selectedNodes=new Set(selected.parts.flatMap(p=>p.nodeIds)),edges=new Map();
@@ -547,7 +585,7 @@ const activeGravity69j=(()=>{
   const foundationPanel=el('section','',p);foundationPanel.hidden=true;foundationPanel.setAttribute('aria-label','Radye temel sonuçları');
   el('h4','Radye · temas ve oturma',foundationPanel);
   const foundationMode=el('select','',foundationPanel);foundationMode.setAttribute('aria-label','Radye sonuç türü');
-  for(const [v,t] of [['pressure','Düğüm basıncı (kPa)'],['settlement','Aşağı oturma (mm)'],['state','Temas durumu'],['shell','Yerel kabuk Gauss sonucu']])foundationMode.add(new Option(t,v));
+  for(const [v,t] of [['pressure','Düğüm basıncı (kPa)'],['settlement','Aşağı oturma (mm)'],['gap','Yukarı ayrılma (mm)'],['state','Temas durumu'],['shell','Yerel kabuk Gauss sonucu']])foundationMode.add(new Option(t,v));
   const foundationCanvas=el('canvas','',foundationPanel);foundationCanvas.width=720;foundationCanvas.height=480;foundationCanvas.style.cssText='width:100%;max-width:720px;background:#f8fafc;border:1px solid #94a3b8';
   foundationCanvas.setAttribute('aria-label','Radye sonuç planı');
   const foundationLegend=el('p','',foundationPanel),foundationPoint=el('select','',foundationPanel);foundationPoint.setAttribute('aria-label','Radye temas düğümü');
@@ -677,20 +715,21 @@ const activeGravity69j=(()=>{
    ctx.clearRect(0,0,foundationCanvas.width,foundationCanvas.height);
    for(const t of f.triangles){ctx.beginPath();ctx.moveTo(...xy(t.xyzM[0]));for(const v of t.xyzM.slice(1))ctx.lineTo(...xy(v));ctx.closePath();ctx.strokeStyle='#cbd5e1';ctx.lineWidth=.8;ctx.stroke()}
    const mode=foundationMode.value,j=Number(component.value),isShell=mode==='shell',
-    records=isShell?f.stations:f.points,read=v=>isShell?v.values[j]:mode==='settlement'?1000*v.downM:mode==='state'?(v.state==='COMPRESSION'?1:0):v.pressureKPa;
+    records=isShell?f.stations:f.points,read=v=>isShell?v.values[j]:mode==='settlement'?1000*v.downM:mode==='gap'?1000*Math.max(0,v.uzM):mode==='state'?(v.state==='COMPRESSION'?1:0):v.pressureKPa;
    const values=records.map(read),lo=mode==='state'?0:Math.min(...values),hi=mode==='state'?1:Math.max(...values);
    const color=v=>{const t=hi===lo?.5:(v-lo)/(hi-lo);return 'hsl('+Math.round(220*(1-t))+',75%,45%)'};
    for(const v of records){
     const [x,y]=xy(v.xyzM);ctx.beginPath();ctx.arc(x,y,isShell?2.8:4,0,Math.PI*2);
-    ctx.fillStyle=!isShell&&v.state==='OPEN'?'#94a3b8':mode==='state'?'#2563eb':color(read(v));ctx.fill();
+    ctx.fillStyle=!isShell&&mode!=='gap'&&v.state==='OPEN'?'#94a3b8':mode==='state'?'#2563eb':color(read(v));ctx.fill();
     if(!isShell&&v.id===foundationPoint.value){ctx.strokeStyle='#111827';ctx.lineWidth=2;ctx.stroke()}
    }
-   const label=isShell?f.order[j]+' ('+f.units[j]+')':mode==='pressure'?'kPa':mode==='settlement'?'mm':'';
-   foundationLegend.textContent=mode==='state'?'Mavi: basınç; gri: açık düğüm.':('Mavi düşük, kırmızı yüksek · min '+fmt(lo)+' / maks '+fmt(hi)+' '+label+(isShell?' · her üçgenin kendi yerel ekseni; ortak yön zarfı değil.':' · gri: açık temas; yalnız hesap noktaları.'));
+   const label=isShell?f.order[j]+' ('+f.units[j]+')':mode==='pressure'?'kPa':(mode==='settlement'||mode==='gap')?'mm':'';
+   foundationLegend.textContent=mode==='state'?'Mavi: basınç; gri: açık düğüm.':('Mavi düşük, kırmızı yüksek · min '+fmt(lo)+' / maks '+fmt(hi)+' '+label+(isShell?' · her üçgenin kendi yerel ekseni; ortak yön zarfı değil.':' · yalnız hesap noktaları; sürekli alan değil.'));
    if(f.nonContactMeshNodes.length)foundationLegend.textContent+=' Temas kaydı olmayan ağ düğümleri: '+f.nonContactMeshNodes.length+'.';
    foundationDetail.replaceChildren();
    const p=f.points.find(p=>p.id===foundationPoint.value);
    if(p)el('p',p.id+' · XYZ (m) '+p.xyzM.map(v=>v.toFixed(3)).join(' / ')+' · '+(p.state==='OPEN'?'Açık':'Basınç')+' · '+p.pressureKPa.toFixed(4)+' kPa · tepki '+p.reactionKN.toFixed(4)+' kN · aşağı oturma '+(p.downM*1000).toFixed(4)+' mm · katkı alanı '+p.areaM2.toFixed(5)+' m²',foundationDetail);
+   el('p','Açık düğüm '+f.uplift.openCount+'/'+f.uplift.nodeCount+' · pozitif ayrılma '+f.uplift.positiveGapCount+' · en büyük ayrılma '+(1000*f.uplift.maxGapM).toFixed(4)+' mm · açık düğüm katkı alanı '+(100*f.uplift.openTributaryFraction).toFixed(2)+'% (geometrik açık alan değildir).',foundationDetail);
    el('p','Maksimum aşağı oturma '+(f.maxDown.downM*1000).toFixed(4)+' mm · en küçük '+(f.minDown.downM*1000).toFixed(4)+' mm. Sürekli basınç alanı, zımbalama, donatı veya geoteknik yeterlilik hesabı değil.',foundationDetail);
   }
   foundationMode.onchange=drawFoundation;foundationPoint.onchange=drawFoundation;
@@ -879,7 +918,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
