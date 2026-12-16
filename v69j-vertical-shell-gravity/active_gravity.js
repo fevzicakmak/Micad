@@ -962,6 +962,53 @@ const activeGravity69j=(()=>{
   return {scope:'TBDY7119_EXTERNAL_MOMENT_PARTITION_DIAGNOSTIC',source:input.source,order:['Mx','My'],gammaF,gammaV,flexureKNm:flexure,shearKNm:shear,
    designAllowed:false,stressDistributionVerified:false,normativeCombinationVerified:false,seismicVerified:false,punchingTransferAllowed:false};
  }
+ // Interior rectangular critical perimeter, ideCAD documented J convention:
+ // parallel-axis + in-plane strip polar inertia. J is NOT simply the
+ // second moment of a scalar line traction; the d^3 term is retained.
+ function seismicPunchingStress(input){
+  need(input?.scope==='EXTERNAL_TBDY7118_STRESS_INPUT'&&input.confirm===true&&
+   input.fullInteriorPerimeterVerified===true&&input.singleCriticalSection===true&&input.uniformEffectiveDepth===true&&
+   input.noTorsionTransfer===true&&input.netDesignShearVerified===true&&
+   input.JConvention==='RECTANGULAR_STRIP_POLAR_PLUS_SECOND_MOMENT'&&
+   vector(input.columnWidthsM,2)&&input.columnWidthsM.every(v=>v>=.15&&v<=3)&&
+   vector([input.hM,input.dM,input.VdKN,input.fctdMPa],4)&&input.hM>=.1&&input.hM<=1.5&&
+   input.dM>input.hM/2&&input.dM<input.hM&&Math.abs(input.VdKN)<=100000&&
+   input.fctdMPa>=.1&&input.fctdMPa<=4,'Harici kritik kesit, net tasarım kesmesi ve J kapsamı');
+  const d=input.dM,[bx,by]=input.columnWidthsM.map(v=>v+d);
+  const partition=seismicMomentPartition({...input,scope:'EXTERNAL_TBDY7118_MOMENT_INPUT',criticalWidthsM:[bx,by]});
+  const up=2*(bx+by),Az=up*d;
+  // Mx varies along y; My varies along x.
+  const J=(b1,b2)=>2*(b1*d**3/12+b1**3*d/12)+2*b2*d*(b1/2)**2;
+  const Jx=J(by,bx),Jy=J(bx,by);
+  // Independent sum of individual rectangle inertias and offsets.
+  const faces=[{L:bx,x:0,y:-by/2,alongX:true},{L:bx,x:0,y:by/2,alongX:true},
+   {L:by,x:-bx/2,y:0,alongX:false},{L:by,x:bx/2,y:0,alongX:false}];
+  const audit=[0,0];for(const f of faces){
+   const own=f.L*d*(f.L*f.L+d*d)/12;
+   audit[0]+=(f.alongX?0:own)+f.L*d*f.y*f.y;
+   audit[1]+=(f.alongX?own:0)+f.L*d*f.x*f.x;
+  }
+  need([Jx,Jy].every((v,i)=>Number.isFinite(v)&&v>0&&Math.abs(v-audit[i])<1e-10*Math.max(1,v)),'J kesit özellikleri denetimi');
+  const base=input.VdKN/Az,[Mx,My]=partition.shearKNm;
+  // Signed vertical traction +z: Mx = integral y*tau, My = -integral x*tau.
+  const tau=(x,y)=>base+Mx*y/Jx-My*x/Jy;
+  const corners=[[-bx/2,-by/2],[bx/2,-by/2],[bx/2,by/2],[-bx/2,by/2]].map(([x,y])=>({xM:x,yM:y,tauKPa:tau(x,y)}));
+  const values=corners.map(c=>c.tauKPa),min=Math.min(...values),max=Math.max(...values),peak=Math.max(Math.abs(min),Math.abs(max));
+  // Exact scalar vertical resultant by midpoint integration over each face.
+  // Polar additions are NOT represented by a scalar vertical traction alone:
+  // do not claim full physical moment equilibrium from this audit.
+  const integrated=faces.reduce((v,f)=>v+f.L*d*tau(f.x,f.y),0);
+  need(Math.abs(integrated-input.VdKN)<=1e-9*Math.max(1,Math.abs(input.VdKN))&&
+   Math.abs(peak-(Math.abs(base)+Math.abs(Mx)*by/(2*Jx)+Math.abs(My)*bx/(2*Jy)))<=1e-9*Math.max(1,peak),'Gerilme zarfı/eksenel denge');
+  const ratio=peak/(1000*input.fctdMPa);
+  return {scope:'TBDY7118_EXTERNAL_RECTANGULAR_PUNCHING_STRESS_DIAGNOSTIC',source:input.source,
+   hM:input.hM,dM:d,criticalWidthsM:[bx,by],perimeterM:up,shearAreaM2:Az,JxM4:Jx,JyM4:Jy,partition,
+   uniformStressKPa:base,corners,minStressKPa:min,maxStressKPa:max,peakAbsStressKPa:peak,
+   VdKN:input.VdKN,integratedVerticalKN:integrated,fctdMPa:input.fctdMPa,ratio,concreteStressExceeded:ratio>1,
+   reinforcementThicknessEligible:input.hM>.25,reinforcementDesignAllowed:false,
+   designAllowed:false,physicalMomentEquilibriumVerified:false,codeCompliance:null,
+   normativeCombinationVerified:false,seismicVerified:false,punchingTransferAllowed:false};
+ }
  function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
   const ids=new Set(selected.parts.flatMap(p=>p.nodeIds)),byDof=new Map([...ids].map(id=>[byNode.get(id).dofs[2],byNode.get(id)]));
@@ -1540,7 +1587,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
