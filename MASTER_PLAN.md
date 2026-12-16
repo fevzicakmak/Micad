@@ -269,3 +269,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-foundation-uplift
 - [ ] Özgün yay kayıt denetimi, ayrılma ve kısmi temas nokta incelemesi eklendi. Üç yaylı analitik test geçti; R1 eksantrik Q ve bağımsız KKT/Chromium regresyonları bekliyor. Ardından kabuk kesit/zımbalama, gerçek temas sınırı ve fiziksel cihaz doğrulaması. Tasarım kilitleri korunur.
+
+
+## v0.69j-live-shell-cut
+- [ ] Ortak eksende açık doğrusal kabuk kesit integrali ve aday inceleme ekranı eklendi. İki üçgenli analitik test geçti; bina modelleri/NumPy/Chromium CI açık. Ardından kapalı çevre, yük/temas/MPC katkıları ve fiziksel serbest cisim dengesi, zımbalama kapsamı; kesin tasarım kilitli.
