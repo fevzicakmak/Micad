@@ -232,3 +232,7 @@ P1 eşdeğer çizgi sınır yükü ve iç alan yükü ayrımı, 12 perde ağı; 
 
 ## v0.69j-live-affine-shell-tensor-compatibility — doğrulama adayı
 Afin simetrik N/M ve Q kenar bileşkesi uyumluluğu, 6 FEM/3392 hücre, rank17 ve analitik Simpson testi izole V8 geçti. Ofset ince ağ 58 hücre uyumsuz; diferansiyel denge artıkları mevcut. Fiziksel gerilme, Node CLI/CI ve kesin tasarım doğrulanmadı.
+
+
+## v0.69j-live-polynomial-shell-pde-edge-fit — doğrulama adayı
+P2 N/Q ve P3 M simetrik alan, PDE önce ve kenar bileşkesi null uzayında çözüm. 6 FEM/3392 hücrede cebirsel PDE ve kenar uyumu, analitik Simpson testi izole V8 geçti. Noktasal kenar sürekliliği, fiziksel gerilme, Node CLI/CI ve kesin tasarım doğrulanmadı.
