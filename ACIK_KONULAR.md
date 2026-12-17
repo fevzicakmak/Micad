@@ -396,3 +396,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-affine-shell-tensor-compatibility
 - Afin simetrik N/M ve Q için 24 katsayı, 18 kenar bileşkesi denkleminde rank 17. W2 tüm hücreler kenar bileşkesi toleransında, ofset en ince ağ 1150/1208; kalan 58 uyumsuz. Kenar uyumu noktasal çekme sürekliliği veya fiziksel diferansiyel denge değildir. En ince W2 max moment PDE artığı 4.430041 kN/m, W2-offset max kuvvet 18.876919 kN/m², moment 11.844330 kN/m. Yerel katsayı düzeltmeleri büyük olabilir (W2 max 426.551%); kaynak ham/yama sonuçları saklanır. Bağımsız CI/Node CLI, fiziksel yük dağılımı ve kesin RC açık değil.
+
+
+## v0.69j-live-polynomial-shell-pde-edge-fit
+- Yüksek derece alanı 3392 hücrede mevcut cebirsel yük defteri ile PDE ve entegre kenar bileşkesi uyumunu sağladı. Noktasal kenar sürekliliği, gerçek fiziksel sınır yükleri, constitutive ve gerilme doğruluğu henüz kanıtlanmadı. Simetrik kabuk düzlem normaline drilling yük çifti temsil edilemez; açık artık ve temsil kilidi korunur. Bağımsız Node CLI/CI, gerçek proje ve yönetmelik doğrulaması açık; kesin RC kapalı.
