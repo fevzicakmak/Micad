@@ -312,3 +312,7 @@ Sürekli çözümün sabit kolon çevresinde gerçek basınç ve özgün kaynakl
 
 ## v0.69j-live-conservative-shell-edge-network — aday
 `conservativeShellEdgeNetwork`, `wallEdgeNetworkAudit`, `wall_shell_refinement_test.mjs W2|W2-offset`: 12 perde ağı cebirsel 6 bileşenli hücre dengesi, analitik -2 kNm iç kenar testi. İnce ağ max düzeltme %27.13/%27.83; afin yük yayma ve sıfır dış akı model tercihidir. Sırada fiziksel sınır ayrımı ve simetrik tensör/çift alanı; CI ve kesin RC kapalı.
+
+
+## v0.69j-live-shell-boundary-load-split — aday
+`splitShellBoundaryLoads`, `conservativeShellEdgeNetwork` açık sınır girdisi, `wall_shell_refinement_test.mjs W2|W2-offset`: 12 perde ağı, ince ağ max düzeltme %7.96/%12.01 (önce %27.13/%27.83). P1 sanal iş ve bileşke korunur, analitik sınır testi geçti. Fiziksel sınır gerilmesi ve simetrik tensör, CI açık; kesin RC kapalı.
