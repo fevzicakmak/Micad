@@ -260,3 +260,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-consistent-contact-newton — aday
 `active_gravity.js`: `consistentContactSolve(a,F,cells)` ve `solveContinuousRaft(input,G,Q)` ayrı deneysel sürekli temas çözümü. Özgün elastik matris ve MPC korunur, düşey yay çift sayılmaz. İki ters eksantrik R1 kısmi temas dört Newton iterasyonunda yakınsadı; 40.604744 kN önceki integral farkı 2.964e-6 kN yeni düşey denge farkına indi. `headless_local_balance_test.mjs` izole gövdesi geçti; bağımsız KKT, iç kuvvet geri kazanımı ve CI açık. Kesin tasarım kilitli.
+
+
+## v0.69j-live-continuous-action-recovery — aday
+`live_gravity.js` ortak `recoverElasticActions`, ayrı `recoverContinuous`; `solveContinuousRaft` yeni iç kuvvet paketi ve ağ envanteri. MPC satır projeksiyonu net kısıt artığını ayırır. R1 dört durum, L1/R5/W2/W2-offset özgün motor testleri geçti; bağımsız KKT/Gauss ve ağ yakınsaması sonraki iş. Ayrık şema ve kesin tasarım kilidi korunur.
