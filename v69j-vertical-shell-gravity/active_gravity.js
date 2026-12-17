@@ -2429,6 +2429,49 @@ const activeGravity69j=(()=>{
  }
  // Continuous solution mesh sensitivity at identical physical geometry.
  // A fixed interior contour is optional: it is not a code punching contour.
+ // Local free-body audit of the continuous solution. Exact clipped
+ // pressure replaces ALL equivalent vertical nodal contact forces.
+ // Remaining discrete sources are attributed only to unshared nodes
+ // strictly inside the fixed contour; no residual correction.
+ function continuousLocalBalance(sol,common,parts,nodes,cut,patchCut,pressure,column){
+  need(sol?.scope==='ACTIVE_PROJECT_CONTINUOUS_CONTACT_DIAGNOSTIC'&&sol.designAllowed===false&&sol.continuousContactSolved===true&&
+   sol.actions?.scope==='CONTINUOUS_CONTACT_ELASTIC_ACTIONS_DIAGNOSTIC'&&vector(pressure,6)&&
+   column?.scope==='SOURCE_COLUMN_MPC_TRANSFER_DIAGNOSTIC'&&samePoint(column.originM,cut.centerM)&&samePoint(cut.centerM,patchCut.centerM),
+   'Sürekli yerel denge kaynak kapsamı');
+  const ac=sol.actions,inv=sol.meshInventory,A=common.axes,o=common.originM,center=cut.centerM,[u0,u1,v0,v1]=cut.boundsM,
+   tol=1e-7*Math.max(1,u1-u0,v1-v0),zero=()=>Array(6).fill(0),add=(a,b)=>a.map((v,i)=>v+b[i]),
+   ids=new Set(parts.flatMap(p=>p.nodeIds)),shared=new Set(inv.parts.filter(p=>p.kind==='shell'&&p.element!==sol.raft).flatMap(p=>p.nodeIds)),
+   loads=new Map(ac.surfaceLoads.map(l=>[l.id,l])),groups=Object.fromEntries(['surface','frame','point','horizontal','constraint','column','otherConstraint','contact'].map(k=>[k,zero()]));
+  need(loads.size===ac.surfaceLoads.length,'Sürekli yüzey yük kimliği');
+  function accumulate(k,pos,v,sign=1){
+   need(vector(pos,3)&&vector(v,6),'Sürekli yerel yük vektörü');
+   const moment=cross(sub(pos,center),v.slice(0,3));
+   for(let i=0;i<6;i++)groups[k][i]+=sign*(v[i]+(i>=3?moment[i-3]:0));
+  }
+  for(const p of cut.clipped){
+   const l=loads.get(p.partId);need(l&&l.element===sol.raft&&vector(l.qG,3)&&vector(l.qQ,3),'Sürekli yerel yüzey yük aidiyeti');
+   accumulate('surface',p.centroidM,[...l.qG.map((v,i)=>p.areaM2*(sol.weights.G*v+sol.weights.Q*l.qQ[i])),0,0,0]);
+  }
+  const inside=new Set();
+  for(const id of ids){
+   const n=nodes.get(id),[u,v]=A.slice(0,2).map(a=>dot(a,sub(n.xyzM,o)));
+   if(u<u0-tol||u>u1+tol||v<v0-tol||v>v1+tol)continue;
+   need(Math.min(u-u0,u1-u,v-v0,v1-v)>tol&&!shared.has(id),'Sürekli yerel düğüm sınırı/ortak kabuk');
+   inside.add(id);const b=nodeBalance(ac,n);
+   for(const [k,sign] of [['frame',-1],['point',1],['horizontal',-1],['constraint',1]])accumulate(k,n.xyzM,b[k],sign);
+  }
+  need(column.masterActions.every(t=>inside.has(t.nodeId)),'Kolon etkisinin tamamı çevre içinde değil');
+  groups.column=column.raftAction.slice();groups.otherConstraint=groups.constraint.map((v,i)=>v-groups.column[i]);groups.contact=pressure.slice();
+  const external=['surface','frame','point','horizontal','column','otherConstraint','contact'].reduce((v,k)=>add(v,groups[k]),zero()),
+   requiredCut=external.map(v=>-v),raw=[...cut.Fglobal,...cut.Mglobal],patch=[...patchCut.Fglobal,...patchCut.Mglobal],
+   rawResidual=add(raw,external),patchResidual=add(patch,external);
+  const rawIdentity=localShellBalance(common,parts,nodes,cut.boundsM),
+   rel=(v,b)=>v.map((x,i)=>Math.abs(x)/Math.max(1,Math.abs(b[i])+Math.abs(external[i])));
+  return {scope:'CONTINUOUS_CONTACT_LOCAL_FREEBODY_DIAGNOSTIC',originM:center,groups,external,requiredCut,rawResidual,patchResidual,
+   rawRelative:rel(rawResidual,raw),patchRelative:rel(patchResidual,patch),rawIdentityError:rawIdentity.maxIdentityError,
+   rawInternalJump:rawIdentity.internalJump,insideNodeCount:inside.size,designAllowed:false,
+   physicalFreebodyVerified:false,punchingTransferAllowed:false};
+ }
  function continuousMeshSample(input,hCm,g,q,probe=null){
   need(Number.isFinite(hCm)&&hCm>=60&&hCm<=200,'Sürekli temas ağ boyutu');
   const trial=JSON.parse(JSON.stringify(input));trial.static.h=hCm;
@@ -2459,6 +2502,7 @@ const activeGravity69j=(()=>{
     column:t.raftAction,rawCut:shift([...cut.Fglobal,...cut.Mglobal],cut.centerM,c.projectedM),
     patchCut:shift([...pc.Fglobal,...pc.Mglobal],pc.centerM,c.projectedM),
     pressure:shift(inner.inside.pressureResultant,inner.originM,c.projectedM)};
+   local.freebody=continuousLocalBalance(sol,common,parts,nodes,cut,pc,local.pressure,t);
   }
   const physical=JSON.parse(JSON.stringify(trial));delete physical.static.h;
   return {scope:'CONTINUOUS_CONTACT_MESH_SAMPLE_DIAGNOSTIC',modelHash:sol.modelHash,physicalInputHash:inputHash(physical),raft:sol.raft,
