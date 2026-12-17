@@ -156,3 +156,7 @@ Dikdörtgen kolon ayak izi, bağımsız şekil fonksiyonu integrali ve özgün M
 
 ## v0.69j-live-shell-local-balance — doğrulama adayı
 Sabit fiziksel çevrede yerel kuvvet/moment diverjansı ve iki taraflı iç kenar sıçraması integrali. Sürekli ve süreksiz analitik JS testleri geçti; gerçek ağ CI ve fiziksel yük dengesi açık. Ana uygulama ve tasarım kilitleri korunur.
+
+
+## v0.69j-live-local-column-source-balance — doğrulama adayı
+Dört yerel kaynak temsili, özgün kolon MPC ayrımı ve ham/yama kesitleri aynı fiziksel çevrede karşılaştırılır. İzole analitik ve negatif aidiyet testi geçti; gerçek ağ CI ve fiziksel denge açık. Ana uygulama ve tasarım kilitleri korunur.
