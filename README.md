@@ -188,3 +188,7 @@ Bağımsız KKT ve kapalı form temas integrali R1 üç yük durumunda özgün �
 
 ## v0.69j-live-continuous-local-freebody — doğrulama adayı
 Sürekli zemin basıncı ve özgün kolon/yüzey yükleriyle sabit çevre serbest cisim denetimi. Altı özgün FEM çözümü tekrar geçti; yerel yakınsama ve fiziksel denge açık. 60 cm altı ağ denenmedi, kaynak sınırı korunur. CI teyit edilmedi, kesin tasarım kilitli.
+
+
+## v0.69j-live-local-refinement — doğrulama adayı
+Açık kolon ayak izi yerel ağ profili, 0/1 kademe özgün FEM testleri geçti; 2 kademe kaynak bütçesinde durdu. `node v69j-vertical-shell-gravity/local_refinement_test.mjs`. İzole V8 gövdesi geçti, Node CLI ve CI teyidi yok. Otomatik adaptivite/perde ve kesin tasarım açık değildir.
