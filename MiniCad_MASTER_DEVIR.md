@@ -228,3 +228,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-equilibrated-flux — aday
 `v69j-vertical-shell-gravity/active_gravity.js`: `equilibratedShearFlux(common,parts,byNode,input)` açık sabit enine yük ve dış kenar akısıyla RT0 tanı alanı döndürür. Üç sentetik ağ özgün JS ile geçti. `active_gravity_test.py` bağımsız NumPy yoğun çözüm karşılaştırması eklendi; CI bekleniyor. Gerçek radye yük/sınır aidiyeti ve moment dengesi sonraki iş, kesin tasarım kilitli.
+
+
+## v0.69j-live-shell-affine-load-ledger — aday
+`v69j-vertical-shell-gravity/active_gravity.js` içindeki `shellAffineLoadLedger` özgün düğüm etkilerini kaynaklarına göre P1 afin yoğunluğa dönüştürür; sabit yük moment kaybı ve negatif temas yoğunluğu görünür. İzole JS 1/2/24/96 üçgen geçti; `active_gravity_test.py` gerçek ağ ve NumPy regresyonu bekliyor. RT0/RC otomatik aktarım kapalı; fiziksel temas ve kolon ayak izi sonraki iş.
