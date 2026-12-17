@@ -276,3 +276,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-continuous-local-freebody — aday
 Sürekli çözümün sabit kolon çevresinde gerçek basınç ve özgün kaynaklar ile ham/yama iç kuvvet artığı ayrı. Altı FEM tekrar geçti; 60 cm yama Mx artığı .263039 kNm, ham 3.197756 kNm. 60 cm altı mevcut mesh sınırı nedeniyle çalıştırılmadı. Sırada kontrollü yerel inceltme ve dengeli moment akısı; CI/RC kilitleri korunur.
+
+
+## v0.69j-live-local-refinement — aday
+`meshRefinement` açık deney profili ve `local_refinement_test.mjs`: kolon ayak izi uyumlu yerel 0/1 kademe 576/1616 üçgen, max yerel kenar 46.67 cm. İki kademe ön ayrık temas bütçesinde reddedildi; sırada ayrı sürekli montajda gereksiz ön çözümden kaçınma ve kaynak sınırı denetimi. Perdeye özel inceltme, yakınsama ve CI açık; kesin tasarım kapalı.
