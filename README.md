@@ -184,3 +184,7 @@ Bağımsız KKT ve kapalı form temas integrali R1 üç yük durumunda özgün �
 
 ## v0.69j-live-continuous-mesh-sensitivity — doğrulama adayı
 İki fiziksel modelde toplam altı sürekli temas FEM çözümü. Kısmi temas global ağ duyarlılığı son çift %0.163; sabit kolon çevresi yerel iç kuvvetlerinde %5 tarama başarısız. `node v69j-vertical-shell-gravity/continuous_mesh_sensitivity_test.mjs`. İzole V8 testi çalıştı; Node CLI/Chromium CI ve kesin tasarım açık değildir.
+
+
+## v0.69j-live-continuous-local-freebody — doğrulama adayı
+Sürekli zemin basıncı ve özgün kolon/yüzey yükleriyle sabit çevre serbest cisim denetimi. Altı özgün FEM çözümü tekrar geçti; yerel yakınsama ve fiziksel denge açık. 60 cm altı ağ denenmedi, kaynak sınırı korunur. CI teyit edilmedi, kesin tasarım kilitli.
