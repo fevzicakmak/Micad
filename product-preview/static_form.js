@@ -57,14 +57,23 @@ const miniCadStaticProduct=(()=>{
      let wall=null,wallSrc=null;if(s.elements.some(x=>x.type==='Perde')){wall=check(form,'Kaynak eşleşmeli monolitik bağlantı beyanı','connectionConfirm');wallSrc=field(form,'Bağlantı kaynağı','connectionSource','text');}
      const confirm=check(form,'Girdileri kontrol ettim; yalnız deneysel analiz','confirm'),prepare=el('button','Analiz girdilerini hazırla',form);
      const resultArea=el('div','',inner),panel=activeGravity69j.mount(resultArea),ta=panel.querySelector('textarea[aria-label="Aktif proje analiz girdileri"]');
-     need(ta,'Analiz paneli girdi alanı bulunamadı');panel.hidden=true;const resultWrap=panel.parentElement;
-     function invalidate(){ta.value='';ta.dispatchEvent(new Event('input'));panel.hidden=true;status.textContent='Girdi değişti. Yeniden hazırlayın.'}
+     // The product form is the sole input authority. The raw expert panel stays in the engine.
+     const reset=Array.from(panel.querySelectorAll('button')).find(b=>b.textContent==='Aktif proje girdi şablonu');
+     const batch=panel.querySelector('textarea[aria-label="Aktif statik yük durumları JSON"]');
+     need(reset&&batch,'Analiz paneli yük durumu alanı bulunamadı');
+     ta.hidden=true;reset.hidden=true;ta.style.display=reset.style.display='none';
+     const presets=el('button','G / Q / G+Q deney durumlarını hazırla',panel);
+     panel.insertBefore(presets,batch);
+     presets.onclick=()=>{batch.value=JSON.stringify([{id:'G',G:1,Q:0},{id:'Q',G:0,Q:1},{id:'GQ',G:1,Q:1}],null,2);batch.dispatchEvent(new Event('input'));};
+     el('p','G, Q ve G+Q ayrı elastik deneylerdir; yönetmelik tasarım birleşimi değildir.',form);
+     need(ta,'Analiz paneli girdi alanı bulunamadı');panel.hidden=true;resultArea.hidden=true;
+     function invalidate(){ta.value='';ta.dispatchEvent(new Event('input'));panel.hidden=true;resultArea.hidden=true;status.textContent='Girdi değişti. Yeniden hazırlayın.'}
      form.addEventListener('input',invalidate);form.addEventListener('change',invalidate);
      prepare.onclick=()=>{invalidate();try{
       const v=input({modelHash:s.modelHash,source:src.value,h:h.value,psi:psi.value,confirm:confirm.checked,connectionConfirm:wall?.checked,connectionSource:wallSrc?.value,
        elements:cards.map(({x,cl,fields})=>({key:x.key,cls:cl.value,...Object.fromEntries(Object.entries(fields).map(([k,i])=>[k,i.value])),massG:mass.checked,massQ:mass.checked})),
        foundations:foundations.map(({x,ks,kx,ky,source})=>({key:x.key,ks:ks.value,kx:kx.value,ky:ky.value,source:source.value}))});
-      ta.value=JSON.stringify(v,null,2);ta.dispatchEvent(new Event('input'));panel.hidden=false;status.textContent=s.elements.length+' eleman hazır. G/Q katsayılarını seçip statik çözümü başlatın.';panel.scrollIntoView({block:'start'});
+      ta.value=JSON.stringify(v,null,2);ta.dispatchEvent(new Event('input'));panel.hidden=false;resultArea.hidden=false;status.textContent=s.elements.length+' eleman hazır. G/Q katsayılarını seçip statik çözümü başlatın.';panel.scrollIntoView({block:'start'});
      }catch(e){status.textContent='Eksik/geçersiz girdi: '+e.message;}};
     }catch(e){status.textContent=e.message}
    };refresh.onclick=renderForm;renderForm();

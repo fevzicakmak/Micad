@@ -12,6 +12,7 @@ def main():
         page.locator('#miniProductStaticOpen').click()
         form=page.locator('#miniStaticInputForm')
         expect(form).to_be_visible()
+        expect(page.locator('#active-gravity-69j')).to_be_hidden()
         page.get_by_role('button',name='Analiz girdilerini hazırla',exact=True).click()
         expect(page.locator('#miniProductStatic [role=status]').first).to_contain_text('Eksik/geçersiz')
         for key,val in {'source':'Sentetik tarayıcı kabul testi','h':'200','psi':'.3','bulkE':'30000','bulkNu':'.2','bulkGamma':'25','bulkLineG':'0','bulkLineQ':'0','bulkSurfaceG':'1','bulkSurfaceQ':'2'}.items():
@@ -24,6 +25,11 @@ def main():
         form.get_by_role('button',name='Analiz girdilerini hazırla').click()
         p=page.locator('#active-gravity-69j')
         expect(p).to_be_visible()
+        expect(p.get_by_role('textbox',name='Aktif proje analiz girdileri',exact=True)).to_be_hidden()
+        expect(p.get_by_role('button',name='Aktif proje girdi şablonu',exact=True,include_hidden=True)).to_be_hidden()
+        p.get_by_role('button',name='G / Q / G+Q deney durumlarını hazırla',exact=True).click()
+        cases=json.loads(p.get_by_role('textbox',name='Aktif statik yük durumları JSON').input_value())
+        assert cases==[{'id':'G','G':1,'Q':0},{'id':'Q','G':0,'Q':1},{'id':'GQ','G':1,'Q':1}]
         p.get_by_role('button',name='Aktif projeyi statik çöz',exact=True).click()
         download=p.get_by_role('button',name='Aktif statik tanı JSON indir',exact=True)
         expect(download).to_be_enabled(timeout=120000)
@@ -37,6 +43,7 @@ def main():
         form.locator('input[data-field="psi"]').fill('.4')
         expect(p).to_be_hidden()
         expect(download).to_be_disabled()
+        expect(p.locator('..')).to_be_hidden()
         page.get_by_role('button',name='Modele dön',exact=True).click()
         expect(page.locator('#miniProductStatic')).to_be_hidden()
         browser.close()
