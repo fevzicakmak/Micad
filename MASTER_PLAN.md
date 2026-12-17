@@ -357,3 +357,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-raft-contact-front
 - [ ] İşaretli düğüm oturmasından doğrusal sıfır sınırı ve pozitif Winkler basınç integrali adayı eklendi. 2/8/70 üçgen izole JS analitik testleri geçti. Gerçek radye ve CI doğrulaması açık. Sırada kolon oturum geometrisi ve moment dengesi, sürekli temas çözümü ile bağımsız karşılaştırma; tasarım kilitli.
+
+
+## v0.69j-live-column-footprint
+- [ ] Dikdörtgen kolon oturumunun kabuk üçgenleri ile kırpılması, P1 şekil fonksiyonu integrali ve özgün MPC ağırlık/kuvvet karşılaştırması eklendi. Tam/kısmi ayak izi ve eşit bileşkeli farklı dağılım izole JS testleri geçti. Gerçek üç ağ ve CI açık. Sırada moment akısı ve yerel kolon-radye bölgesi denge denetimi; kesin tasarım kilitli.
