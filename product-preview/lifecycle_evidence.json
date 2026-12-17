@@ -1,0 +1,44 @@
+{
+  "sourceCommit": "33a85898e5fb9c934213d869b032b44274ac85eb",
+  "environment": "Isolated V8 with UTF-8 TextEncoder, Blob size and JSON clone adapters; not browser or Node CLI",
+  "syntaxPassed": true,
+  "generatedMatchesBuild": true,
+  "models": [
+    {
+      "name": "R1",
+      "elements": 10,
+      "frames": 16,
+      "shells": 160,
+      "errors": [
+        9.40258268095715e-14,
+        6.109868135519918e-14
+      ],
+      "negativeFormChecks": 5,
+      "inspections": 4,
+      "qOnlyRejected": true,
+      "staleRejected": true
+    },
+    {
+      "name": "W2-offset",
+      "elements": 35,
+      "frames": 52,
+      "shells": 344,
+      "errors": [
+        2.239006003502197e-13,
+        2.0698021800836676e-13
+      ],
+      "negativeFormChecks": 5,
+      "inspections": 4,
+      "qOnlyRejected": true,
+      "staleRejected": true
+    }
+  ],
+  "summaryChecks": {
+    "positive": 2,
+    "negative": 6
+  },
+  "femRuns": 4,
+  "designAllowed": false,
+  "browserLifecycle": "not executed; CI queued",
+  "ciRun": 50127566331
+}
