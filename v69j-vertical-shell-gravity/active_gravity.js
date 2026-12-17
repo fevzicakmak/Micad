@@ -854,6 +854,17 @@ const activeGravity69j=(()=>{
   const pressure=recoveredRaftPressure(view.foundation,view.shellCommon,b);
   const patch=recoverShellPatch(view.shellCommon,view.parts,nodes),patchCut=shellPerimeter(patch.common,view.parts,nodes,b,view.foundation);
   const patchVector=shift([...patchCut.Fglobal,...patchCut.Mglobal],patchCut.centerM);
+  const rawEdge=shellEdgeEquilibrium(view.shellCommon,view.parts,nodes),patchEdge=shellEdgeEquilibrium(patch.common,view.parts,nodes);
+  const edgeSummary=e=>({internalCount:e.internalCount,boundaryCount:e.boundaryCount,forceJumpRmsKNm:e.forceJumpRmsKNm,
+   coupleJumpRmsKNmPerM:e.coupleJumpRmsKNmPerM,relativeForceJump:e.relativeForceJump,relativeCoupleJump:e.relativeCoupleJump,
+   boundaryResultant:shift(e.boundaryResultant,e.originM),internalJumpResultant:shift(e.internalJumpResultant,e.originM),
+   maxElementIntegrationError:e.maxElementIntegrationError,maxIdentityError:e.maxIdentityError,designAllowed:false});
+  // Do not subtract the imbalance or redistribute it into the cut.
+  // The two alternative reconstructions are tested against the SAME
+  // remaining interface/load terms, and each residual stays visible.
+  const rawCutVector=shift(a.groups.shellCut,p.centerM),lumpedBalance=shift(a.residual,p.centerM),
+   pressureDelta=shift(pressure.insideDifference,pressure.centerM);
+  const reconstructedResidual=lumpedBalance.map((v,i)=>v+pressureDelta[i]+patchVector[i]-rawCutVector[i]);
   const physical=JSON.parse(JSON.stringify(trial));delete physical.static.h;
   return {scope:'FIXED_COLUMN_PERIMETER_MESH_SAMPLE',modelHash:doc.modelHash,physicalInputHash:inputHash(physical),
    raft,columnId,hCm,weights:[g,q],widthsM:c.widthsM,originM:c.projectedM,normal:A[2],cornersGlobalM:corners.flat(),
@@ -862,6 +873,8 @@ const activeGravity69j=(()=>{
    contact:shift(a.groups.contact,p.centerM),balance:shift(a.residual,p.centerM),
    recoveredContact:shift(pressure.insideRecovered,pressure.centerM),pressureRecovery:pressure,
    recoveredCut:patchVector,patchRecovery:{nodeCount:patch.nodeCount,maxNormalResidual:patch.maxNormalResidual,maxPatchRms:patch.maxPatchRms,designAllowed:false},
+   edgeEquilibrium:{raw:edgeSummary(rawEdge),patch:edgeSummary(patchEdge),externalLoadsBalanced:false,physicalEquilibriumVerified:false},
+   reconstructedResidual,
    interiorNodeCount:a.interiorNodes.length,
    contactNodeCount:p.discreteContact.nodeCount,solverWork:doc.resourceAudit.requestedSolverWork,designAllowed:false};
  }
