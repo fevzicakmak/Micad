@@ -304,3 +304,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-equilibrated-flux
 - Yalnız açıkça beyan edilmiş dış kenar normal akısı ve üçgen başına sabit enine yayılı yük. Gerçek radye serbest kenar koşulu, nokta/MPC/temas yükü dağıtımı ve eğilme momenti dengesi çıkarılmaz. RT0 sonucu orijinal Gauss kayıtlarından ayrı; fiziksel tasarım, zımbalama ve RC aktarımı kapalı. Bağımsız tarayıcı regresyonu açık.
+
+
+## v0.69j-live-shell-affine-load-ledger
+- Düğüm başına paylaştırılan afin yükler yalnız eşdeğer sanal iş temsilidir; negatif temas yoğunluğu oluşabilir ve fiziksel zemin çekmesi olarak kabul edilmez. Sabit yük projeksiyonu kuvveti korur, momenti korumayabilir. Gerçek kolon/temas dağılımı ve sınır koşulu, moment dengesi ve CI açık; RT0 otomatik aktarım ve kesin RC kapalı.
