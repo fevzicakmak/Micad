@@ -284,3 +284,7 @@ Sürekli çözümün sabit kolon çevresinde gerçek basınç ve özgün kaynakl
 
 ## v0.69j-live-local-refinement-two-level — aday
 `assembleContinuous` ön ayrık çözüm yapmaz, tam temas teğeti yeniden kullanılır. `local_refinement_test.mjs` 0/1/2 kademe ve montaj eşliği: 4320 üçgen/13548 DOF, yerel kenar 23.33 cm, bütçenin %27.6'sı; son çift yerel tarama %2.6553. Bağımsız KKT ve farklı geometri headless regresyonu tekrar geçti. Kısmi temaslı yerel inceltme, perde, fiziksel denge/CI açık; kesin tasarım kapalı.
+
+
+## v0.69j-live-refinement-diverse-contact — aday
+`compareContinuousRefinements`, `local_refinement_sensitivity_test.mjs R1|L1|W2|W2-offset`: 9 FEM ayrı izole V8 çağrılarında geçti. R1 kısmi temasta 2056 üçgen/6900 DOF, 22.5 cm yerel kenar, son çift global %0.050586. Diğer modeller iki ağ, kolon bölgesi. Perde ayak izi özel sıklaştırması, yerel moment ve CI açık; kesin tasarım kapalı.
