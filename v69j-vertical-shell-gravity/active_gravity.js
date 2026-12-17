@@ -2495,6 +2495,70 @@ const activeGravity69j=(()=>{
  // pressure replaces ALL equivalent vertical nodal contact forces.
  // Remaining discrete sources are attributed only to unshared nodes
  // strictly inside the fixed contour; no residual correction.
+ // Isolate actual wall-to-raft MPC rows; compare their wall-side
+ // actions with the independently assembled shell nodal forces, with
+ // every other constraint on the same node explicitly retained.
+ function wallFoundationTransfer(sol){
+  need(sol?.scope==='ACTIVE_PROJECT_CONTINUOUS_CONTACT_DIAGNOSTIC'&&sol.continuousContactSolved===true&&sol.designAllowed===false&&
+   sol.actions?.scope==='CONTINUOUS_CONTACT_ELASTIC_ACTIONS_DIAGNOSTIC','Perde temel kuvvet kaynak kapsamı');
+  const inv=sol.meshInventory,ac=sol.actions,rows=inv.constraintInventory.rows,
+   audit=liveGravity69j.constraintRowsAudit(rows,sol.displacements,sol.constraintReaction),zero=()=>Array(6).fill(0),
+   owners=new Map(),cls=new Map(),byDof=new Map(),nodes=new Map(inv.nodes.map(n=>[n.id,n]));
+  for(const p of inv.parts){cls.set(p.element,p.cls);for(const id of p.nodeIds){if(!owners.has(id))owners.set(id,new Set());owners.get(id).add(p.element)}}
+  for(const n of inv.nodes){const own=owners.get(n.id);need(own?.size===1,'Perde kuvvetinde ortak/belirsiz düğüm');n.dofs.forEach((d,i)=>byDof.set(d,{n,i,owner:[...own][0]}))}
+  const groups=new Map();
+  for(const row of audit.rows){
+   const terms=row.terms.map(t=>({...t,...byDof.get(t.dof)})),els=[...new Set(terms.map(t=>t.owner))],walls=els.filter(e=>cls.get(e)==='wall');
+   if(!els.includes(sol.raft)||!walls.length)continue;
+   need(els.length===2&&walls.length===1&&['continuity-wall-foundation','documented-rotation-continuity'].includes(row.kind),'Belirsiz perde-temel kısıtı');
+   const wall=walls[0],w=terms.filter(t=>t.owner===wall),f=terms.filter(t=>t.owner===sol.raft);
+   need(w.length===1&&f.length>0&&Math.abs(Math.abs(w[0].coef)-1)<1e-8&&
+    (row.kind==='continuity-wall-foundation'?w[0].i<3:w[0].i>=3),'Perde tekil uç DOF');
+   if(!groups.has(wall))groups.set(wall,[]);groups.get(wall).push({row,w:w[0],f});
+  }
+  need(groups.size>0,'Perde temel arayüzü bulunamadı');
+  const out=[];
+  for(const [wall,rs] of groups){
+   const wn=[...nodes.values()].filter(n=>owners.get(n.id).has(wall)),z=Math.min(...wn.map(n=>n.xyzM[2])),
+    base=wn.filter(n=>Math.abs(n.xyzM[2]-z)<1e-8).sort((a,b)=>a.xyzM[0]-b.xyzM[0]||a.xyzM[1]-b.xyzM[1]),
+    start=base[0]?.xyzM,end=base.at(-1)?.xyzM;
+   need(base.length>=2&&norm(sub(end,start))>1e-8,'Perde taban çizgisi');
+   const origin=start.map((v,i)=>(v+end[i])/2),axis=sub(end,start).map(v=>v/norm(sub(end,start))),vertical=[0,0,1],transverse=cross(vertical,axis);
+   need(Math.abs(axis[2])<1e-8&&base.every(n=>norm(cross(sub(n.xyzM,origin),axis))<1e-8),'Düz perde taban kapsamı');
+   const local=x=>[...([axis,transverse,vertical].map(a=>dot(a,x.slice(0,3)))),...([axis,transverse,vertical].map(a=>dot(a,x.slice(3))) )];
+   const shift=(x,n)=>[...x.slice(0,3),...x.slice(3).map((v,i)=>v+cross(sub(n.xyzM,origin),x.slice(0,3))[i])],
+    add=(a,b)=>a.map((v,i)=>v+b[i]),termVector=(t,v)=>{const x=zero();x[t.i]=v;return shift(x,t.n)};
+   const ids=new Set(rs.map(r=>r.row.rowIndex)),baseIds=new Set(base.map(n=>n.id)),ownActions=new Map(base.map(n=>[n.id,zero()])),
+    otherActions=new Map(base.map(n=>[n.id,zero()])),raftActions=new Map(),covered=new Map(base.map(n=>[n.id,new Set()])),
+    wallResult=zero(),raftResult=zero(),translation=zero(),rotation=zero();let rowError=0,coefError=0;
+   for(const {row,w,f} of rs){
+    need(baseIds.has(w.n.id)&&!covered.get(w.n.id).has(w.i),'Perde taban DOF kapsamı');covered.get(w.n.id).add(w.i);
+    ownActions.get(w.n.id)[w.i]+=w.reaction;
+    const wc=termVector(w,w.coef),fc=f.reduce((a,t)=>add(a,termVector(t,t.coef)),zero()),
+     wr=termVector(w,w.reaction),fr=f.reduce((a,t)=>add(a,termVector(t,t.reaction)),zero());
+    for(let j=0;j<6;j++){coefError=Math.max(coefError,Math.abs(wc[j]+fc[j])/Math.max(1,Math.abs(wc[j])+Math.abs(fc[j])));
+     rowError=Math.max(rowError,Math.abs(wr[j]+fr[j])/Math.max(1,Math.abs(wr[j])+Math.abs(fr[j])));
+     wallResult[j]+=wr[j];raftResult[j]+=fr[j];(row.kind==='continuity-wall-foundation'?translation:rotation)[j]+=wr[j]}
+    for(const t of f){if(!raftActions.has(t.n.id))raftActions.set(t.n.id,zero());raftActions.get(t.n.id)[t.i]+=t.reaction}
+   }
+   need([...covered.values()].every(s=>[0,1,2].every(i=>s.has(i))&&s.size>=4)&&coefError<1e-7&&rowError<1e-7,'Perde arayüz satırı rijit hareket/etki-tepki');
+   for(const row of audit.rows)if(!ids.has(row.rowIndex))for(const t of row.terms){const d=byDof.get(t.dof);if(baseIds.has(d.n.id))otherActions.get(d.n.id)[d.i]+=t.reaction}
+   let nodalError=0;const expected=zero(),other=zero();
+   for(const n of base){
+    const b=nodeBalance(ac,n),w=ownActions.get(n.id),o=otherActions.get(n.id),req=b.shell.map((v,i)=>v+b.frame[i]+b.horizontal[i]-b.point[i]-b.contact[i]-o[i]);
+    for(let i=0;i<6;i++){nodalError=Math.max(nodalError,Math.abs(w[i]-req[i])/Math.max(1,Math.abs(w[i]),Math.abs(req[i]),Math.abs(o[i])),
+     Math.abs(w[i]+o[i]-b.constraint[i])/Math.max(1,Math.abs(w[i])+Math.abs(o[i]),Math.abs(b.constraint[i])))}
+    shift(req,n).forEach((v,i)=>expected[i]+=v);shift(o,n).forEach((v,i)=>other[i]+=v);
+   }
+   need(nodalError<1e-7,'Perde taban kabuk/düğüm kuvvet dengesi');
+   out.push({wall,raft:sol.raft,originM:origin,axes:[axis,transverse,vertical],baseNodeCount:base.length,raftNodeCount:raftActions.size,
+    translationRows:rs.filter(r=>r.row.kind==='continuity-wall-foundation').length,rotationRows:rs.filter(r=>r.row.kind==='documented-rotation-continuity').length,
+    rowIndices:[...ids],wallAction:wallResult,raftAction:raftResult,wallLocal:local(wallResult),translationAction:translation,rotationAction:rotation,
+    otherConstraintAction:other,expectedFromNodal:expected,residual:add(wallResult,raftResult),maxRowError:rowError,maxRigidMotionError:coefError,maxNodalError:nodalError,
+    designAllowed:false,physicalJointCapacityVerified:false});
+  }
+  return {scope:'SOURCE_WALL_RAFT_MPC_TRANSFER_DIAGNOSTIC',walls:out,designAllowed:false,physicalJointCapacityVerified:false,rcTransferAllowed:false};
+ }
  function continuousLocalBalance(sol,common,parts,nodes,cut,patchCut,pressure,column){
   need(sol?.scope==='ACTIVE_PROJECT_CONTINUOUS_CONTACT_DIAGNOSTIC'&&sol.designAllowed===false&&sol.continuousContactSolved===true&&
    sol.actions?.scope==='CONTINUOUS_CONTACT_ELASTIC_ACTIONS_DIAGNOSTIC'&&vector(pressure,6)&&
@@ -3302,7 +3366,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,continuousContactTriangle,continuousRaftContactOperator,consistentContactSolve,solveContinuousRaft,continuousMeshSample,compareContinuousRefinements,continuousMeshSensitivity,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,continuousContactTriangle,continuousRaftContactOperator,consistentContactSolve,solveContinuousRaft,wallFoundationTransfer,continuousMeshSample,compareContinuousRefinements,continuousMeshSensitivity,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
