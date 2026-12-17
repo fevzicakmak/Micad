@@ -328,3 +328,6 @@ Sürekli çözümün sabit kolon çevresinde gerçek basınç ve özgün kaynakl
 
 ## v0.69j-live-polynomial-trace-reduction — aday
 `reducePolynomialTraceJumps`, `wall_shell_refinement_test.mjs W2|W2-offset`: PDE ve kenar integral null uzayında 8 adım, 12 perde ağı/4928 iç kenar; ince ağ max iz oranı %3.94 -> %2.02 ve %4.88 -> %2.26. Her iki son izole V8 gövdesi, sabit alan ve tek hücre testi geçti. Dış kenar iz değişimi ölçülür, fiziksel sınır/tam süreklilik ve CI açık; kesin RC kapalı.
+
+## Ürün odaklı devir — 17.12.2026
+Yeni aday `product-preview/index.html`; `python product-preview/build.py` ile güncel iki eş ana HTML ve live/active kaynaklardan üret; `node product-preview/form_engine_test.mjs R1` ve `W2-offset`; `python product-preview/browser_test.py` (Playwright/Chromium). `MiniCad product preview acceptance` CI. Form-motor 4 FEM izole V8 geçti, tarayıcı teyidi bekleniyor. Öncelik ürün kabul kapıları; araştırma yalnız zorunlu engel olduğunda. Tasarım kilitleri korunur.
