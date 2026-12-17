@@ -296,3 +296,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-equilibrium-recovery
 - İki taraflı kenar akısı ve üçgen integral özdeşliği doğrulandı; yama sıçramasız olması fiziksel denge kanıtı değil. İnce ağ geri kazanılmış Fz artığı -1.55255 kN, Mx +.26953 kNm; bütünsel %5 test geçmedi. Dış yük/kenar dengesi, temas sınırı, tam CI ve normatif aktarım açık.
+
+
+## v0.69j-live-shell-external-balance
+- Tüm kabuk sınır yük bütçesi yalnız aynı düzlem ve başka fiziksel kabukla ortak düğümü olmayan kapsamda; eksik kayıt reddedilir. Ham/yama dış sınır artığı ve iç sıçrama ayrıdır. Global artık sıfır olsa dahi yerel dış kenar koşulu veya fiziksel denge kanıtı değildir. Sürekli temas, üç ağ gerçek regresyonu, normatif ve kesin RC aktarımı açık.
