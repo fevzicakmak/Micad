@@ -603,6 +603,28 @@ def main(out):
         np.testing.assert_allclose(b['internalJumpResultant'],np.zeros(6),atol=1e-10)
         np.testing.assert_allclose(b['boundaryResultant'],[5,0,0,0,-2,-2.5],atol=1e-10)
         assert not b['externalLoadsBalanced'] and not b['physicalEquilibriumVerified']
+        # Manufactured affine membrane stress Nx=-3x with uniform +3 kN/m2
+        # source load. Independently integrate the force and moment for a
+        # 2-by-1 right triangle; continuity alone is not a balance proof.
+        ext=page.evaluate("""()=>{
+          const xyz=[[0,0,0],[2,0,0],[0,1,0]],nodes=new Map(xyz.map((p,i)=>[String(i),{xyzM:p}]));
+          const A=[[1,0,0],[0,1,0],[0,0,1]],zero=Array(6).fill(0),g=activeGravity69j;
+          const parts=[{id:'p',nodeIds:['0','1','2'],shellThicknessM:.5,axes:A,
+            stations:xyz.map((_,i)=>{const p=xyz[0].map((_,j)=>xyz.reduce((s,x,k)=>s+x[j]*(i===k?2/3:1/6),0));
+              return {at:i+1,xyzM:p,values:[-3*p[0],0,0,0,0,0,0,0]}})}];
+          const c=g.shellCommonAxes(parts,nodes),ctx={scope:'SELECTED_SHELL_LOAD_CONTEXT',designAllowed:false,
+            weights:{G:1,Q:0},sharedShellNodes:[],surfaceLoads:[{id:'p',qG:[3,0,0],qQ:[0,0,0]}],
+            nodalBalances:[...nodes].map(([nodeId,n])=>({nodeId,xyzM:n.xyzM,frame:zero,point:zero,horizontal:zero,contact:zero,constraint:zero}))};
+          const a=g.shellExternalBalance(c,parts,nodes,ctx),b=g.shellExternalBalance(c,parts,nodes,{...ctx,weights:{G:2,Q:0}});
+          const reject=f=>{try{f();return false}catch{return true}};
+          return {a,b,rejected:reject(()=>g.shellExternalBalance(c,parts,nodes,{...ctx,sharedShellNodes:['0']}))&&
+            reject(()=>g.shellExternalBalance(c,parts,nodes,{...ctx,surfaceLoads:[]}))&&
+            reject(()=>g.shellExternalBalance(c,parts,nodes,{...ctx,nodalBalances:ctx.nodalBalances.slice(1)}))};
+        }""")
+        np.testing.assert_allclose(ext['a']['external'],[3,0,0,0,0,-1],atol=1e-10)
+        np.testing.assert_allclose(ext['a']['boundaryResidual'],np.zeros(6),atol=1e-10)
+        np.testing.assert_allclose(ext['b']['boundaryResidual'],[3,0,0,0,0,-1],atol=1e-10)
+        assert ext['rejected'] and not ext['a']['physicalEquilibriumVerified'] and not ext['a']['edgeBoundaryConditionsVerified']
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
@@ -1037,6 +1059,17 @@ def main(out):
                 np.asarray(row['balance'])+np.asarray(row['recoveredContact'])-np.asarray(row['contact'])+
                 np.asarray(row['recoveredCut'])-np.asarray(row['cut']),atol=1e-7)
             assert not e['physicalEquilibriumVerified']
+            # Real selected raft: independently check each six-component
+            # external load budget and compare raw/patch on identical loads.
+            assert row['externalBalanceBlockedReason'] is None, row['externalBalanceBlockedReason']
+            a,b=row['externalBalance']['raw'],row['externalBalance']['patch']
+            np.testing.assert_allclose(a['external'],b['external'],atol=1e-8)
+            for audit in (a,b):
+                np.testing.assert_allclose(audit['external'],np.sum(list(audit['groups'].values()),axis=0),atol=1e-8)
+                np.testing.assert_allclose(audit['boundaryResidual'],np.asarray(audit['external'])+audit['boundaryResultant'],atol=1e-8)
+                np.testing.assert_allclose(audit['elementSumResidual'],np.asarray(audit['boundaryResidual'])+audit['internalJumpResultant'],atol=1e-7)
+                assert not audit['physicalEquilibriumVerified'] and not audit['punchingTransferAllowed']
+
         np.testing.assert_allclose([row['edgeEquilibrium']['raw']['forceJumpRmsKNm'] for row in conv['rows']],
                                    [4.9822988049,4.1561966056,3.4223739886],rtol=1e-6)
         raw_cut=np.asarray([row['cut'] for row in conv['rows']])
