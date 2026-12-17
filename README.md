@@ -136,3 +136,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-external-balance — doğrulama adayı
 Tüm kabuk dış yük ve sınır bileşkesi bütçesi, ham/yama ayrımı; izole özgün JS analitik ve üç negatif kontrol geçti. Gerçek üç ağ/Chromium CI bekleniyor. Yerel fiziksel sınır koşulları ve tasarım aktarımı kapalı.
+
+
+## v0.69j-live-shell-equilibrated-flux — doğrulama adayı
+Açık dış kenar ve yayılı yük ile RT0 enine akı geri kazanımı; 2/24/96 üçgen sentetik test geçti. Bağımsız NumPy/Chromium CI bekliyor. Gerçek yük aktarımı ve moment dengesi açık; ana HTML ve tasarım kilitleri korunur.
