@@ -227,7 +227,16 @@ def main(out):
     guard="need(['1','1a','2','2a','3','3a','4','4a'].includes(input.dts),'DTS gerekli');vertical69j.parameters(input.SDS,input.SD1);need(Number.isInteger(input.modeCount)&&input.modeCount>=2&&input.modeCount<=40,'Mod sayısı 2–40');"
     original=engine[start:end]
     assert original.count(guard)==1
-    expected=original.replace(guard,'').replace('function assemble(input){','function assembleLegacy(input){',1)
+    # Explicitly audited differences: source refinement profile and optional
+    # omission of the unused preliminary discrete solve in continuous assembly.
+    expected=original.replace(guard,'')
+    for old,new in [["function assemble(input){","function assembleLegacy(input,preSolve=true){"],
+                    ["let s=live65d.input(input.static),before=","let s=refinement(input,live65d.input(input.static)),before="],
+                    ["contact=contact61rSolve(k,F0,x.i62.vertical);need(contact.contacts.length===x.i62.vertical.length","contact=preSolve?contact61rSolve(k,F0,x.i62.vertical):null;need(!preSolve||contact.contacts.length===x.i62.vertical.length"],
+                    ["solutions:[{name:'G+Q',contacts:contact.contacts,F:F0,displacements:contact.displacements,equilibriumError:contact.equilibriumError}]","solutions:preSolve?[{name:'G+Q',contacts:contact.contacts,F:F0,displacements:contact.displacements,equilibriumError:contact.equilibriumError}]:[]"],
+                    ["return {r,raw,source,modelHash:s.modelHash,inputHash:hash65a(center65a.canonical(input))}","if(!preSolve)r.assemblyOnlyContinuous=true;if(input.meshRefinement!==undefined)r.refinementAudit=refinementAudit(input,x);return {r,raw,source,modelHash:s.modelHash,inputHash:hash65a(center65a.canonical(input))}"]]:
+        assert expected.count(old)==1, 'Unexpected upstream assembly text'
+        expected=expected.replace(old,new,1)
     assert expected in active, 'Static-only assembly drift: re-audit upstream changes'
     html=engine[:i]+'<script>'+ (HERE/'live_gravity.js').read_text()+'\n'+active+'\n</script>'+engine[i:]
     reports=[]; batch_reports=[]; geometry_reports=[]; worker_reports=[]; budget_reports=[]; inspection_reports=[]; section_reports=[]; member_reports=[]; nodal_reports=[]; global_reports=[]; foundation_reports=[]; common_shell_reports=[]; wall_stability_reports=[]
