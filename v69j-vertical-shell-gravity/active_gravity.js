@@ -857,6 +857,8 @@ const activeGravity69j=(()=>{
   const rawEdge=shellEdgeEquilibrium(view.shellCommon,view.parts,nodes),patchEdge=shellEdgeEquilibrium(patch.common,view.parts,nodes);
   let externalBalance=null,externalBalanceBlockedReason=null;
   try{externalBalance={raw:shellExternalBalance(view.shellCommon,view.parts,nodes,view.loadContext,rawEdge),patch:shellExternalBalance(patch.common,view.parts,nodes,view.loadContext,patchEdge)}}catch(e){externalBalanceBlockedReason=e.message}
+  let affineLoadLedger=null,affineLoadBlockedReason=null;
+  try{const {rows,...summary}=shellAffineLoadLedger(view.shellCommon,view.parts,nodes,view.loadContext);affineLoadLedger=summary}catch(e){affineLoadBlockedReason=e.message}
   const edgeSummary=e=>({internalCount:e.internalCount,boundaryCount:e.boundaryCount,forceJumpRmsKNm:e.forceJumpRmsKNm,
    coupleJumpRmsKNmPerM:e.coupleJumpRmsKNmPerM,relativeForceJump:e.relativeForceJump,relativeCoupleJump:e.relativeCoupleJump,
    boundaryResultant:shift(e.boundaryResultant,e.originM),internalJumpResultant:shift(e.internalJumpResultant,e.originM),
@@ -876,7 +878,7 @@ const activeGravity69j=(()=>{
    recoveredContact:shift(pressure.insideRecovered,pressure.centerM),pressureRecovery:pressure,
    recoveredCut:patchVector,patchRecovery:{nodeCount:patch.nodeCount,maxNormalResidual:patch.maxNormalResidual,maxPatchRms:patch.maxPatchRms,designAllowed:false},
    edgeEquilibrium:{raw:edgeSummary(rawEdge),patch:edgeSummary(patchEdge),externalLoadsBalanced:false,physicalEquilibriumVerified:false},
-   externalBalance,externalBalanceBlockedReason,reconstructedResidual,
+   externalBalance,externalBalanceBlockedReason,affineLoadLedger,affineLoadBlockedReason,reconstructedResidual,
    interiorNodeCount:a.interiorNodes.length,
    contactNodeCount:p.discreteContact.nodeCount,solverWork:doc.resourceAudit.requestedSolverWork,designAllowed:false};
  }
@@ -1648,6 +1650,91 @@ const activeGravity69j=(()=>{
    groups,external,boundaryResultant:e.boundaryResultant,internalJumpResultant:e.internalJumpResultant,
    boundaryResidual,elementSumResidual,relative,maxRelativeResidual:Math.max(...relative),
    designAllowed:false,physicalEquilibriumVerified:false,edgeBoundaryConditionsVerified:false,punchingTransferAllowed:false};
+ }
+ // Algebraic load representation only: distribute each nodal action to
+ // incident triangles by area, then invert the exact P1 consistent mass
+ // matrix to retain nodal virtual work and first moments. NOT a physical
+ // pressure/column footprint. A constant RT0 load loses first moments.
+ function shellAffineLoadLedger(common,parts,byNode,ctx){
+  need(common?.scope==='COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC'&&common.designAllowed===false&&
+   ctx?.scope==='SELECTED_SHELL_LOAD_CONTEXT'&&ctx.designAllowed===false&&
+   Array.isArray(ctx.sharedShellNodes)&&ctx.sharedShellNodes.length===0&&
+   vector([ctx.weights?.G,ctx.weights?.Q],2)&&Array.isArray(ctx.nodalBalances)&&Array.isArray(ctx.surfaceLoads)&&
+   Array.isArray(parts)&&parts.length>0&&parts.length<=5000,'Afin yük defteri kapsamı/ortak düğüm');
+  const A=common.axes,o=common.originM;axesCheck(A);need(vector(o,3),'Afin yük başlangıcı');
+  const signs={frame:-1,point:1,horizontal:-1,contact:1,constraint:1},names=['surface',...Object.keys(signs)],
+   zero=()=>Array(6).fill(0),make=()=>Object.fromEntries(names.map(k=>[k,zero()])),
+   byId=new Map(),areaAt=new Map(),ids=new Set(),cells=[],loads=new Map(ctx.surfaceLoads.map(l=>[l.id,l]));
+  need(loads.size===ctx.surfaceLoads.length&&loads.size===parts.length,'Afin yüzey yükü kapsamı');
+  for(const p of parts){
+   const l=loads.get(p.id);
+   need(typeof p.id==='string'&&!ids.has(p.id)&&l&&vector(l.qG,3)&&vector(l.qQ,3)&&
+    Array.isArray(p.nodeIds)&&p.nodeIds.length===3&&new Set(p.nodeIds).size===3,'Afin yük parça kimliği');
+   ids.add(p.id);const xyz=p.nodeIds.map(id=>byNode.get(id)?.xyzM);
+   need(xyz.every(v=>vector(v,3)&&Math.abs(dot(sub(v,o),A[2]))<1e-7),'Afin yük geometrisi');
+   const area=dot(cross(sub(xyz[1],xyz[0]),sub(xyz[2],xyz[0])),A[2])/2;
+   need(Number.isFinite(area)&&area>1e-12,'Afin üçgen alanı/yönü');
+   p.nodeIds.forEach(id=>areaAt.set(id,(areaAt.get(id)||0)+area));
+   cells.push({id:p.id,nodeIds:p.nodeIds,xyz,area,load:[...l.qG.map((v,j)=>ctx.weights.G*v+ctx.weights.Q*l.qQ[j]),0,0,0]});
+  }
+  const original=make(),affine=make(),constant=make(),abs=make(),reassembled=new Map([...areaAt.keys()].map(id=>[id,make()]));
+  const add=(out,p,v,weight=1,absolute=null)=>{
+   const m=cross(sub(p,o),v.slice(0,3));
+   for(let j=0;j<6;j++){const x=weight*(v[j]+(j>=3?m[j-3]:0));out[j]+=x;if(absolute)absolute[j]+=Math.abs(x)}
+  };
+  for(const n of ctx.nodalBalances){
+   need(areaAt.has(n.nodeId)&&!byId.has(n.nodeId)&&samePoint(n.xyzM,byNode.get(n.nodeId).xyzM)&&
+    Object.keys(signs).every(k=>vector(n[k],6)),'Afin düğüm yükü kimliği');
+   byId.set(n.nodeId,n);
+   for(const k of Object.keys(signs))add(original[k],n.xyzM,n[k],signs[k],abs[k]);
+  }
+  need(byId.size===areaAt.size,'Afin düğüm yükü kapsamı');
+  const rows=[];let maxLocalRelative=0,negativeContactDensityCount=0,maxContactDensity=0,minContactDensity=Infinity;
+  for(const c of cells){
+   const center=c.xyz[0].map((_,j)=>c.xyz.reduce((s,p)=>s+p[j]/3,0)),fields={},mean={};
+   add(original.surface,center,c.load,c.area,abs.surface);
+   for(const k of names){
+    const f=c.nodeIds.map(id=>k==='surface'?c.load.map(v=>v*c.area/3):
+     byId.get(id)[k].map(v=>v*signs[k]*c.area/areaAt.get(id)));
+    const sum=zero().map((_,j)=>f.reduce((s,v)=>s+v[j],0));
+    const density=f.map(v=>v.map((x,j)=>(12*x-3*sum[j])/c.area));
+    const avg=sum.map(v=>v/c.area);fields[k]=density;mean[k]=avg;
+    // Three-point quadrature is exact for affine density times affine
+    // shape functions and moment arm; no force/moment correction.
+    for(let i=0;i<3;i++){
+     const bary=[0,1,2].map(j=>j===i?2/3:1/6),pos=c.xyz[0].map((_,j)=>c.xyz.reduce((s,p,h)=>s+bary[h]*p[j],0)),
+      val=zero().map((_,j)=>density.reduce((s,v,h)=>s+bary[h]*v[j],0));
+     add(affine[k],pos,val,c.area/3);
+    }
+    add(constant[k],center,avg,c.area);
+    for(let i=0;i<3;i++)for(let j=0;j<6;j++){
+     const recovered=c.area/12*(density[i][j]+density.reduce((s,v)=>s+v[j],0));
+     maxLocalRelative=Math.max(maxLocalRelative,Math.abs(recovered-f[i][j])/Math.max(1,Math.abs(f[i][j]),Math.abs(recovered)));
+     reassembled.get(c.nodeIds[i])[k][j]+=recovered;
+    }
+    if(k==='contact')for(const v of density){
+     const z=dot(v.slice(0,3),A[2]);minContactDensity=Math.min(minContactDensity,z);maxContactDensity=Math.max(maxContactDensity,Math.abs(z));
+     if(dot(v.slice(0,3),[0,0,1])< -1e-9)negativeContactDensityCount++;
+    }
+   }
+   const normalMean=names.reduce((s,k)=>s+dot(mean[k].slice(0,3),A[2]),0);
+   rows.push({partId:c.id,areaM2:c.area,vertexDensityBySource:fields,constantDensityBySource:mean,constantNormalLoadKNm2:normalMean});
+  }
+  let maxNodalRelative=0,maxResultantRelative=0;
+  for(const [id,n] of byId)for(const [k,sign] of Object.entries(signs))for(let j=0;j<6;j++){
+   const v=n[k][j]*sign,w=reassembled.get(id)[k][j];
+   maxNodalRelative=Math.max(maxNodalRelative,Math.abs(v-w)/Math.max(1,Math.abs(v),Math.abs(w)));
+  }
+  for(const k of names)for(let j=0;j<6;j++)maxResultantRelative=Math.max(maxResultantRelative,
+   Math.abs(affine[k][j]-original[k][j])/Math.max(1,abs[k][j],Math.abs(affine[k][j])));
+  need([maxLocalRelative,maxNodalRelative,maxResultantRelative,minContactDensity,maxContactDensity].every(Number.isFinite)&&
+   maxLocalRelative<1e-8&&maxNodalRelative<1e-8&&maxResultantRelative<1e-8&&
+   rows.every(r=>Number.isFinite(r.constantNormalLoadKNm2)&&names.every(k=>vector(r.constantDensityBySource[k],6)&&r.vertexDensityBySource[k].every(v=>vector(v,6)))),'Afin yük sanal iş/bileşke denetimi');
+  const total=v=>zero().map((_,j)=>names.reduce((s,k)=>s+v[k][j],0)),originalTotal=total(original),affineTotal=total(affine),constantTotal=total(constant);
+  return {scope:'ALGEBRAIC_SHELL_AFFINE_LOAD_LEDGER',originM:o,elementCount:rows.length,nodeCount:byId.size,
+   original,affine,constant,originalTotal,affineTotal,constantTotal,constantDifference:constantTotal.map((v,j)=>v-originalTotal[j]),
+   maxLocalRelative,maxNodalRelative,maxResultantRelative,negativeContactDensityCount,minContactDensityNormal:minContactDensity,maxContactDensityAbsNormal:maxContactDensity,
+   rows,designAllowed:false,physicalLoadDistributionVerified:false,continuousContactVerified:false,automaticFluxTransferAllowed:false,punchingTransferAllowed:false};
  }
  // Restricted RT0 transverse shear flux recovery. External distributed
  // normal loads and boundary fluxes MUST be provided explicitly; never infer
@@ -2464,7 +2551,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,equilibratedShearFlux,recoveredRaftPressure,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
