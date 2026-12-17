@@ -288,3 +288,7 @@ Sürekli çözümün sabit kolon çevresinde gerçek basınç ve özgün kaynakl
 
 ## v0.69j-live-refinement-diverse-contact — aday
 `compareContinuousRefinements`, `local_refinement_sensitivity_test.mjs R1|L1|W2|W2-offset`: 9 FEM ayrı izole V8 çağrılarında geçti. R1 kısmi temasta 2056 üçgen/6900 DOF, 22.5 cm yerel kenar, son çift global %0.050586. Diğer modeller iki ağ, kolon bölgesi. Perde ayak izi özel sıklaştırması, yerel moment ve CI açık; kesin tasarım kapalı.
+
+
+## v0.69j-live-wall-region-refinement — aday
+`COLUMN_WALL_REGION_LOCAL_REFINEMENT_DIAGNOSTIC`, `wall_refinement_test.mjs W2|W2-offset`: gerçek perde kaynak ayak izi yalnız bölge işaretlemesine eklenir, kolon uyumlu grid korunur. 416/1166 üçgen, 90/45 cm yerel kenar, dört özgün FEM geçti. Tam perde uyumlu grid MPC dolgu sınırında reddedildi. İki kademe, perde arayüz kuvvet/moment ayrıştırması ve CI açık; kesin tasarım kapalı.
