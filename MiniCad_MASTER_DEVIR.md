@@ -256,3 +256,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-consistent-contact-operator — aday
 `active_gravity.js`: `continuousContactTriangle` ve `continuousRaftContactOperator` pozitif P1 temas enerjisi, tutarlı kuvvet ve teğet matrisini oluşturur. `headless_local_balance_test.mjs` özgün motorla 7 FEM çözümü, analitik ve sonlu fark kontrolü izole ortamda geçti. Sırada ayrık yaylardan ayrı kısıtlı Newton çözümü ve enerji yakınsaması; otomatik aktarım ve tasarım kapalı.
+
+
+## v0.69j-live-consistent-contact-newton — aday
+`active_gravity.js`: `consistentContactSolve(a,F,cells)` ve `solveContinuousRaft(input,G,Q)` ayrı deneysel sürekli temas çözümü. Özgün elastik matris ve MPC korunur, düşey yay çift sayılmaz. İki ters eksantrik R1 kısmi temas dört Newton iterasyonunda yakınsadı; 40.604744 kN önceki integral farkı 2.964e-6 kN yeni düşey denge farkına indi. `headless_local_balance_test.mjs` izole gövdesi geçti; bağımsız KKT, iç kuvvet geri kazanımı ve CI açık. Kesin tasarım kilitli.
