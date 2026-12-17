@@ -90,8 +90,15 @@ def main():
         expect(batch_download).to_be_disabled()
         form.locator('input[data-field="psi"]').fill('.4')
         expect(p).to_be_hidden()
-        expect(download).to_be_disabled()
+        # Role queries exclude hidden ancestors by default; verify actual DOM state.
+        for name in ['Aktif statik tanı JSON indir','Yük durumları tanı JSON indir','Tekil statik sonucu incele','Çoklu statik sonuçları incele']:
+            hidden_button=p.get_by_role('button',name=name,exact=True,include_hidden=True)
+            expect(hidden_button).to_have_count(1)
+            expect(hidden_button).to_be_disabled()
+            expect(hidden_button).to_be_hidden()
         expect(summary).to_be_hidden()
+        expect(batch_summary).to_be_hidden()
+        expect(inspector).to_be_hidden()
         expect(p.locator('..')).to_be_hidden()
         # Launch and leave in the same event turn, so a pending Worker must be terminated synchronously.
         for action in ['Güncel projeden form oluştur','Modele dön']:
