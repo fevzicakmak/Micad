@@ -244,3 +244,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-local-balance — aday
 `active_gravity.js` içindeki `localShellBalance` yerel çevre için kuvvet ve moment diverjansını, iç kenar sıçramalarını ve moment kolu etkisini ayrı hesaplar. İki analitik JS örneği geçti; gerçek ağ CI ve fiziksel yük/moment akısı doğrulaması açık. Kesin tasarım kapalı.
+
+
+## v0.69j-live-local-column-source-balance — aday
+`active_gravity.js` içindeki `localColumnLoadBalance` dört alternatif kaynak bütçesini iki kabuk kesit alanıyla aynı çevrede karşılaştırır; özgün kolon MPC ayrılır, artık düzeltilmez. İzole analitik test geçti, gerçek üç ağ/CI açık. Sırada birikmiş regresyonları kapatma, moment akısı ve fiziksel temas çözümü; kesin tasarım kapalı.
