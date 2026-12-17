@@ -252,3 +252,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-system-regression
 `node v69j-vertical-shell-gravity/headless_local_balance_test.mjs` (Node >=18) özgün worker kaynaklarından 7 FEM çözümü için tekrar kullanılabilir denetimdir. Test gövdesi izole V8 ortamında geçti; Node CLI ve bağımsız Chromium/NumPy CI teyidi yok. Altı yeni tanı üç ağda çalıştı, ters eksantrik yüklerde temas farkı açık. Sırada sürekli temas denge çözümü, moment akısı ve yakınsama; kesin tasarım kapalı.
+
+
+## v0.69j-live-consistent-contact-operator — aday
+`active_gravity.js`: `continuousContactTriangle` ve `continuousRaftContactOperator` pozitif P1 temas enerjisi, tutarlı kuvvet ve teğet matrisini oluşturur. `headless_local_balance_test.mjs` özgün motorla 7 FEM çözümü, analitik ve sonlu fark kontrolü izole ortamda geçti. Sırada ayrık yaylardan ayrı kısıtlı Newton çözümü ve enerji yakınsaması; otomatik aktarım ve tasarım kapalı.
