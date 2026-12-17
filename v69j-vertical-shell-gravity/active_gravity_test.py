@@ -236,6 +236,13 @@ def main(out):
         page=browser.new_page(viewport={'width':390,'height':844})
         page.evaluate("()=>Object.defineProperty(window,'localStorage',{value:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}})")
         page.set_content(html)
+        # This harness replaces M directly with synthetic projects, without
+        # activating them in the user's project library. The production 30 s
+        # autosave would otherwise revise M.engineering.revision in the middle
+        # of a fixture, invalidating the explicit model fingerprint. Disable
+        # persistence only in this isolated harness; preserve real stale checks.
+        page.evaluate("()=>{activeId=null}")
+        assert page.evaluate("()=>{const before=hash65a(center65a.canonical(M));return saveProject('auto')===false&&hash65a(center65a.canonical(M))===before}")
         for name in ('R1','L1','R5'):
             p=json.loads(page.evaluate(CAPTURE,name))
             for g,q in ((1.,1.),(1.2,.8)):
