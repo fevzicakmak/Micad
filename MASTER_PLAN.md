@@ -425,3 +425,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-wall-shell-refinement
 - [x] Mevcut perde bölgesel ağ çekirdeği ayrı sürekli temas profiline bağlandı. W2/W2-offset iki taban perdesi alt %45 bölgesi 0/1/2 kademe, diğer yüzeyler sabit, altı FEM ve 24 kesit çifti. Sırada denge koruyan akı geri kazanımı ve fiziksel yakınsama; kesin tasarım kapalı.
+
+
+## v0.69j-live-balanced-wall-line
+- [x] Tam genişlik yatay perde çizgisinde kaynak serbest cisim hedefiyle en küçük ağırlıklı L2 düzeltmesi; ham/yama sonuçlar korunur. W2/W2-offset üçer ağ, 24 çizgi; analitik sabit/afin ve bölünme değişmezliği testleri geçti. Sırada iki boyutlu hücre ve ortak kenar akısı, bağımsız yerel denge; kesin tasarım kapalı.
