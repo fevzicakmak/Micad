@@ -181,7 +181,19 @@ const liveGravity69j=(()=>{
   const F=add(scale(ledger.G,g),scale(ledger.Q,q));
   const sol=contact61rSolve({dofCount:m.n,upper:m.upper,constraints:m.rows},F,r.vertical);
   need(sol.realDesignAllowed===false&&sol.solveAllowed===false,'Temas kapsamı');
-  const u=sol.displacements,frames=[],shells=[],assembled=Array(m.n).fill(0);
+  const contactReaction=Array(m.n).fill(0);for(const c of sol.contacts)contactReaction[c.dof-1]+=c.reactionKN;
+  const {frames,shells,nodalAudit,assemblyResidual:err,source}=recoverElasticActions(r,m,els,ledger,elasticRows,fl,g,q,sol.displacements,contactReaction,sol.constraintReaction);
+  const u=sol.displacements,globalAudit=globalBalance(m.nodes,F,nodalAudit,sol.contacts,source);
+  const {work,limit,peak,factors,baseEntries}=sol.stats;
+  need([work,limit,peak,factors,baseEntries,sol.reducedDofs,sol.iterations].every(v=>Number.isSafeInteger(v)&&v>=0)&&work<=limit,'Çözücü kaynak sayaçları');
+  return {...locks,model:r.id,weights:{G:g,Q:q},displacements:u,constraintReactions:sol.constraintReaction,
+    solverStats:{work,limit,peakFactorEntries:peak,factorizations:factors,baseEntries,reducedDofs:sol.reducedDofs,iterations:sol.iterations},
+    contactActiveDofs:sol.contacts.filter(c=>c.state==='COMPRESSION').map(c=>c.dof).sort((a,b)=>a-b),
+    contacts:sol.contacts,open:sol.openNodeCount,assemblyResidual:err,frames,shells,nodalAudit,globalAudit,appliedLoadVector:F,
+    equilibriumError:sol.equilibriumError,normativeCombinationVerified:false,scope:'LIVE_REFERENCE_GRAVITY_DIAGNOSTIC'};
+ }
+ function recoverElasticActions(r,m,els,ledger,elasticRows,fl,g,q,displacements,contactReaction,constraintReaction){
+  const u=displacements,frames=[],shells=[],assembled=Array(m.n).fill(0);
   const nodal=Object.fromEntries(['frame','shell','point','horizontal','contact'].map(k=>[k,Array(m.n).fill(0)]));
   const scatter=(dest,dofs,v)=>{need(dofs.length===v.length&&v.every(Number.isFinite),'Düğüm katkısı');dofs.forEach((d,i)=>{need(Number.isSafeInteger(d)&&d>=1&&d<=m.n,'Düğüm katkı DOF');dest[d-1]+=v[i]})};
   for(const f of els){
@@ -212,19 +224,36 @@ const liveGravity69j=(()=>{
   }
   for(const p of ledger.points)scatter(nodal.point,p.dofs,scale(p.v,p.case==='G'?g:q));
   for(const s of r.horizontal){const v=(s.kKNperM??s.k)*u[s.dof-1];scatter(nodal.horizontal,[s.dof],[v]);scatter(assembled,[s.dof],[v])}
-  for(const c of sol.contacts)scatter(nodal.contact,[c.dof],[c.reactionKN]);
-  const nodalAudit=auditNodal({...nodal,constraint:sol.constraintReaction.slice()});
-  const globalAudit=globalBalance(m.nodes,F,nodalAudit,sol.contacts,sourceResultants(m.nodes,els,ledger,g,q));
+  need(Array.isArray(contactReaction)&&contactReaction.length===m.n&&contactReaction.every(Number.isFinite),'Temas kuvvet vektörü');
+  nodal.contact=contactReaction.slice();
+  const nodalAudit=auditNodal({...nodal,constraint:constraintReaction.slice()});
   const ku=Array.from(sparse63eMV(elasticRows,u));
   const err=max(assembled.map((v,i)=>v-ku[i]))/Math.max(1,max(ku));
   need(err<1e-7,'Eleman montaj dengesi');
-  const {work,limit,peak,factors,baseEntries}=sol.stats;
-  need([work,limit,peak,factors,baseEntries,sol.reducedDofs,sol.iterations].every(v=>Number.isSafeInteger(v)&&v>=0)&&work<=limit,'Çözücü kaynak sayaçları');
-  return {...locks,model:r.id,weights:{G:g,Q:q},displacements:u,constraintReactions:sol.constraintReaction,
-    solverStats:{work,limit,peakFactorEntries:peak,factorizations:factors,baseEntries,reducedDofs:sol.reducedDofs,iterations:sol.iterations},
-    contactActiveDofs:sol.contacts.filter(c=>c.state==='COMPRESSION').map(c=>c.dof).sort((a,b)=>a-b),
-    contacts:sol.contacts,open:sol.openNodeCount,assemblyResidual:err,frames,shells,nodalAudit,globalAudit,appliedLoadVector:F,
-    equilibriumError:sol.equilibriumError,normativeCombinationVerified:false,scope:'LIVE_REFERENCE_GRAVITY_DIAGNOSTIC'};
+  return {frames,shells,nodalAudit,assemblyResidual:err,source:sourceResultants(m.nodes,els,ledger,g,q)};
+ }
+ // Continuous contact has consistent nodal forces, not discrete pressure
+ // springs. Keep the two result schemas disjoint and project the net
+ // reaction onto the actual MPC row space before auditing equilibrium.
+ function recoverContinuous(r,source,a,g,q,sol){
+  const {m,els}=a;
+  need(sol?.scope==='CONSISTENT_P1_CONTACT_SOLUTION_DIAGNOSTIC'&&sol.continuousContactSolved===true&&sol.designAllowed===false&&
+   ['realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed'].every(k=>r[k]===false&&m[k]===false),'Sürekli çözüm kapsamı');
+  const ledger=sections68tc.ledger({...r,n:m.n},els,{...source,G:m.F.G,Q:m.F.Q}),elasticRows=sparse63eRows(m.upper,m.n),
+   fl=new Map([...ledger.frames,...ledger.shells].map(f=>[f.id,f])),F=add(scale(ledger.G,g),scale(ledger.Q,q));
+  const projection=constraintRowsAudit(m.rows,sol.displacements,sol.constraintReaction),constraint=Array(m.n).fill(0);
+  for(const row of projection.rows)for(const t of row.terms)constraint[t.dof-1]+=t.reaction;
+  const out=recoverElasticActions(r,m,els,ledger,elasticRows,fl,g,q,sol.displacements,sol.contactReaction,constraint);
+  const applied=resultants(m.nodes,F),integrated=add(add(out.source.line,out.source.surface),out.source.point),
+   vertical=resultants(m.nodes,sol.contactReaction),horizontal=scale(resultants(m.nodes,out.nodalAudit.horizontal),-1),support=resultants(m.nodes,constraint),
+   residual=add(add(add(applied,vertical),horizontal),support),sourceResidual=minus(applied,integrated),
+   rel=(v,terms)=>Math.max(...v.map((x,i)=>Math.abs(x)/Math.max(1,terms.reduce((s,t)=>s+Math.abs(t[i]),0)))),
+   maxRelativeResidual=rel(residual,[applied,vertical,horizontal,support]),maxSourceRelativeResidual=rel(sourceResidual,[applied,out.source.line,out.source.surface,out.source.point]);
+  need(maxRelativeResidual<1e-7&&maxSourceRelativeResidual<1e-7,'Sürekli kaynak/global denge');
+  return {...locks,scope:'CONTINUOUS_CONTACT_ELASTIC_ACTIONS_DIAGNOSTIC',...out,constraintReactions:constraint,
+   constraintProjection:{rowCount:projection.rowCount,rank:projection.rank,maxRelativeResidual:projection.maxRelativeResidual,maxGlobalResidual:projection.maxGlobalResidual},
+   globalAudit:{applied,vertical,horizontal,constraint:support,residual,sourceResidual,maxRelativeResidual,maxSourceRelativeResidual},
+   appliedLoadVector:F,discreteContactLawUsed:false,normativeCombinationVerified:false,punchingTransferAllowed:false};
  }
  function mount(parent){
   const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
@@ -251,5 +280,5 @@ const liveGravity69j=(()=>{
    const a=document.createElement('a');a.href=url;a.download='live-gravity-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};
   return p;
  }
- return {run,prepared,prepareBatch,sectionDiagram,auditNodal,globalBalance,constraintRowsAudit,mount};
+ return {run,prepared,prepareBatch,recoverContinuous,sectionDiagram,auditNodal,globalBalance,constraintRowsAudit,mount};
 })();
