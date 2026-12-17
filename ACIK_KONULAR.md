@@ -384,3 +384,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-balanced-wall-line
 - Çizgi düzeltmesi altı bileşen dengeyi tanım gereği sağlar; fiziksel gerilme veya 2B dengeli kabuk alanı değildir. Kuvvet/çift norm ölçeği perde kalınlığıdır (deneysel tercih). Son kademe max ağırlıklı düzeltme W2 %0.150853, W2-offset %0.173870. Hücre/kenar moment akısı, bağımsız fiziksel doğrulama, tam perde ayak izi uyumu, Node CLI/CI ve kesin RC aktarımı açık; kesin tasarım kapalı.
+
+
+## v0.69j-live-conservative-shell-edge-network
+- Kenar ağı hücre kuvvet/moment toplamını cebirsel olarak sağlar; tüm kaynak düğüm kuvvetleri afin alan yüküne yayılır, dış akı sıfır varsayılır. Fiziksel sınır gerilmesi, simetrik kabuk tensörü ve constitutive uyum doğrulanmadı. İnce ağda bile ağırlıklı kenar düzeltmesi W2 %27.1268, W2-offset %27.8316; çizgi düzeltmesi ile aynı norm değildir. Fiziksel alan/akı, bağımsız CI/Node CLI ve kesin RC aktarımı açık; kesin tasarım kapalı.
