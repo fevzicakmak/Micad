@@ -2828,7 +2828,7 @@ const activeGravity69j=(()=>{
  // for affine force and in-plane couple densities; then fit integrated
  // edge targets in its null space. A drilling couple is NOT representable
  // by this symmetric shell model and is explicitly reported.
- function polynomialShellCellFit(xy,raw,targets,src,ell){
+ function polynomialShellCellFit(xy,raw,targets,src,ell,capture=null){
   need(xy.length===3&&xy.every(p=>vector(p,2))&&raw.length===3&&raw.every(v=>vector(v,8))&&targets.length===3&&targets.every(v=>vector(v,6))&&src.length===3&&src.every(v=>vector(v,6))&&Number.isFinite(ell)&&ell>0,'Polinom kabuk girdisi');
   const c=xy[0].map((_,j)=>xy.reduce((s,p)=>s+p[j]/3,0)),p=xy.map(v=>sub(v,c)),a=sub(p[1],p[0]),b=sub(p[2],p[0]),D=a[0]*b[1]-a[1]*b[0],h=Math.max(norm(a),norm(b),norm(sub(a,b))),area=D/2;
   need(h>1e-10&&area/h**2>1e-8,'Polinom kabuk alanı');
@@ -2880,11 +2880,68 @@ const activeGravity69j=(()=>{
   }
   const forceScale=Math.max(1,...src.map(v=>norm(v.slice(0,3)))),momentScale=Math.max(1,...src.map(v=>norm(v.slice(3))));
   need(normalError<1e-8&&maxForce<1e-7*forceScale&&maxInPlaneMoment<1e-7*momentScale&&[relativeEdgeResidual,maxDrilling].every(Number.isFinite),'Polinom kabuk denge denetimi');
+  if(capture)capture({x,basis,constraints:[...qP,...qE],P,pr,E,er});
   return {scope:'POLYNOMIAL_SHELL_PDE_EDGE_FIT_DIAGNOSTIC',pRank,edgeRank:rank,relativeEdgeResidual,normalError,
    maxForcePDE:maxForce,maxMomentPDE:maxMoment,maxInPlaneMomentPDE:maxInPlaneMoment,maxDrillingPDE:maxDrilling,
    edgeCompatible:relativeEdgeResidual<=1e-8,sourceRepresentable:maxDrilling<=1e-8*momentScale,
    coefficients:basis.map((q,i)=>({component:q.k,exponents:q.e,value:x[i]*q.w})),
    physicalEquilibriumVerified:false,pointwiseEdgeContinuityVerified:false,designAllowed:false};
+ }
+ // Minimize the L2 jump of the five representable traction components
+ // on shared edges. Fixed PDE and integrated edge constraints are
+ // preserved through orthogonal null-space steps. Boundary traction is
+ // measured separately, not optimized in this internal-edge experiment.
+ function reducePolynomialTraceJumps(common,parts,byNode,fitData,ell){
+  need(parts.length>0&&parts.length<=1500&&fitData.size===parts.length&&Number.isFinite(ell)&&ell>0,'Polinom iz ağı kapsamı');
+  const A=common.axes,local=p=>A.slice(0,2).map(a=>dot(a,sub(p,common.originM))),
+   edges=new Map(),cells=parts.map(p=>{const f=fitData.get(p.id);need(f&&f.x.length===60&&f.basis.length===60,'Polinom iz katsayı kapsamı');return {...f,id:p.id,xy:p.nodeIds.map(id=>local(byNode.get(id).xyzM)),ids:p.nodeIds,x:f.x.slice(),initial:f.x.slice()}}),
+   dotv=(a,b)=>{let v=0;for(let i=0;i<a.length;i++)v+=a[i]*b[i];return v},axpy=(a,b,k)=>{for(let i=0;i<a.length;i++)a[i]+=k*b[i]},
+   fact=[1,1,2,6],quad=[[.06943184420297371,.17392742256872693],[.33000947820757187,.32607257743127307],[.6699905217924281,.32607257743127307],[.9305681557970262,.17392742256872693]];
+  for(const [ci,c] of cells.entries())for(const [i,j] of [[0,1],[1,2],[2,0]]){
+   const ids=[c.ids[i],c.ids[j]],key=JSON.stringify(ids.slice().sort()),d=sub(c.xy[j],c.xy[i]),L=norm(d),n=[d[1]/L,-d[0]/L];
+   need(L>1e-10,'Polinom iz kenar boyu');
+   if(!edges.has(key))edges.set(key,{L,sides:[]});const e=edges.get(key);
+   need(e.sides.length<2&&Math.abs(e.L-L)<1e-8,'Polinom iz topolojisi');
+   const rows=quad.flatMap(([u,w])=>{
+    const t=[0,0,0];const q=ids[0]<ids[1]?u:1-u;t[i]=1-q;t[j]=q;
+    const r=Array.from({length:5},()=>new Float64Array(60)),s=Math.sqrt(L*w);
+    c.basis.forEach((b,k)=>{const v=b.factor*b.w*s*b.e.reduce((v,e,i)=>v*t[i]**e,1),[nx,ny]=n;
+     switch(b.k){case 0:r[0][k]=nx*v;break;case 1:r[1][k]=ny*v;break;case 2:r[0][k]=ny*v;r[1][k]=nx*v;break;case 3:r[4][k]=-nx*v/ell;break;case 4:r[3][k]=ny*v/ell;break;case 5:r[3][k]=nx*v/ell;r[4][k]=-ny*v/ell;break;case 6:r[2][k]=nx*v;break;case 7:r[2][k]=ny*v;break}
+    });return r;
+   });e.sides.push({ci,rows,n});
+  }
+  const inner=[...edges.values()].filter(e=>e.sides.length===2),length=inner.reduce((s,e)=>s+e.L,0);
+  need(inner.length>0&&inner.every(e=>norm(e.sides[0].n.map((v,i)=>v+e.sides[1].n[i]))<1e-8),'Polinom iz ortak kenar yönü');
+  const response=(e,vs,k)=>e.sides.reduce((s,v)=>s+dotv(v.rows[k],vs[v.ci]),0),
+   obj=vs=>inner.reduce((s,e)=>{for(let k=0;k<20;k++)s+=response(e,vs,k)**2;return s},0),
+   reference=inner.reduce((s,e)=>s+e.sides.reduce((u,v)=>u+v.rows.reduce((w,r)=>w+dotv(r,cells[v.ci].initial)**2,0),0),0),
+   xs=cells.map(c=>c.x),initial=obj(xs),history=[initial];let work=0,iterations=0;
+  // Eight bounded steepest-descent steps with exact quadratic line search.
+  // The null-space projection protects BOTH previous constraint families.
+  for(let it=0;it<8;it++){
+   const g=cells.map(()=>new Float64Array(60));
+   for(const e of inner)for(let k=0;k<20;k++){const v=response(e,xs,k);for(const s of e.sides)axpy(g[s.ci],s.rows[k],v)}
+   for(const [i,c] of cells.entries())for(let pass=0;pass<2;pass++)for(const q of c.constraints)axpy(g[i],q,-dotv(g[i],q));
+   work+=inner.length*20*60*6+cells.length*60*66*4;need(work<=250000000,'Polinom iz işlem bütçesi');
+   let den=0,num=0;
+   for(const e of inner)for(let k=0;k<20;k++){const ag=response(e,g,k);den+=ag*ag;num+=response(e,xs,k)*ag}
+   if(den<=1e-24||num<=1e-24)break;
+   const alpha=num/den;need(Number.isFinite(alpha)&&alpha>0,'Polinom iz adım koşulu');
+   xs.forEach((v,i)=>axpy(v,g[i],-alpha));const next=obj(xs);need(next<=history.at(-1)+1e-10*Math.max(1,initial),'Polinom iz amaç artışı');history.push(next);iterations++;
+  }
+  let maxPdeDrift=0,maxEdgeDrift=0,maxCoefficientChange=0;
+  for(const c of cells){
+   const d=Float64Array.from(c.x,(v,i)=>v-c.initial[i]);
+   for(const [i,p] of c.P.entries())maxPdeDrift=Math.max(maxPdeDrift,Math.abs(dotv(p,d))/Math.max(1,Math.abs(c.pr[i])));
+   for(const [i,e] of c.E.entries())maxEdgeDrift=Math.max(maxEdgeDrift,Math.abs(dotv(e,d))/Math.max(1,Math.abs(c.er[i])));
+   maxCoefficientChange=Math.max(maxCoefficientChange,Math.sqrt(dotv(d,d))/Math.max(1,Math.sqrt(dotv(c.initial,c.initial))));
+  }
+  need(maxPdeDrift<1e-8&&maxEdgeDrift<1e-8,'Polinom iz değişmez denklem denetimi');
+  const final=history.at(-1),relativeBefore=Math.sqrt(initial/Math.max(1e-24,reference)),relativeAfter=Math.sqrt(final/Math.max(1e-24,reference));
+  return {scope:'POLYNOMIAL_INTERNAL_TRACE_REDUCTION_DIAGNOSTIC',internalCount:inner.length,lengthM:length,iterations,work,relativeBefore,relativeAfter,
+   rmsBefore:Math.sqrt(initial/length),rmsAfter:Math.sqrt(final/length),history,maxPdeDrift,maxEdgeDrift,maxCoefficientChange,
+   cells:cells.map(c=>({partId:c.id,coefficients:c.basis.map((q,i)=>({component:q.k,exponents:q.e,value:c.x[i]*q.w}))})),
+   pointwiseEdgeContinuityVerified:false,physicalEquilibriumVerified:false,designAllowed:false};
  }
  function shellTensorCompatibility(common,parts,byNode,network,ledger,ell){
   need(network?.scope==='CONSERVATIVE_SHELL_EDGE_RESULTANT_NETWORK_DIAGNOSTIC'&&network.designAllowed===false&&samePoint(network.originM,common.originM)&&
@@ -2892,7 +2949,7 @@ const activeGravity69j=(()=>{
   const A=common.axes,o=common.originM,local=v=>A.map(a=>dot(a,v)),add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,k)=>a.map(v=>v*k),
    st=new Map(),ed=new Map(network.edges.map(e=>[JSON.stringify(e.nodeIds.slice().sort()),e])),loads=new Map(ledger.rows.map(r=>[r.partId,r]));
   for(const s of common.stations){if(!st.has(s.partId))st.set(s.partId,[]);st.get(s.partId).push(s)}
-  let compatible=0,maxResidual=0,maxCorrection=0,maxNormal=0,maxIntegral=0,maxForcePDE=0,maxMomentPDE=0,ranks={};
+  const traceData=new Map();let compatible=0,maxResidual=0,maxCorrection=0,maxNormal=0,maxIntegral=0,maxForcePDE=0,maxMomentPDE=0,ranks={};
   const cells=parts.map(p=>{
    const xyz=p.nodeIds.map(id=>byNode.get(id).xyzM),xy=xyz.map(v=>local(sub(v,o)).slice(0,2)),c=mul(xyz.reduce(add,[0,0,0]),1/3),
     stations=st.get(p.id).slice().sort((a,b)=>a.at-b.at),mean=stations[0].values.map((_,j)=>stations.reduce((s,v)=>s+v.values[j]/3,0)),
@@ -2909,12 +2966,13 @@ const activeGravity69j=(()=>{
    // plus e_u x traction_u + e_v x traction_v + applied couple.
    const residual=src.map((v,i)=>[du[0]+dv[2]+v[0],du[2]+dv[1]+v[1],du[6]+dv[7]+v[2],
     du[5]+dv[4]+f[i][7]+v[3],-du[3]-dv[5]-f[i][6]+v[4],v[5]]);
-   const force=Math.max(...residual.map(v=>norm(v.slice(0,3)))),moment=Math.max(...residual.map(v=>norm(v.slice(3)))),polynomial=polynomialShellCellFit(xy,raw,targets,src,ell);
+   const force=Math.max(...residual.map(v=>norm(v.slice(0,3)))),moment=Math.max(...residual.map(v=>norm(v.slice(3)))),polynomial=polynomialShellCellFit(xy,raw,targets,src,ell,v=>traceData.set(p.id,v));
    compatible+=fit.edgeCompatible?1:0;ranks[fit.rank]=(ranks[fit.rank]||0)+1;
    maxResidual=Math.max(maxResidual,fit.relativeResidual);maxCorrection=Math.max(maxCorrection,fit.relativeCorrection);maxNormal=Math.max(maxNormal,fit.normalError);maxIntegral=Math.max(maxIntegral,fit.integralError);maxForcePDE=Math.max(maxForcePDE,force);maxMomentPDE=Math.max(maxMomentPDE,moment);
    return {partId:p.id,...fit,polynomial,forcePDEResidualKNm2:force,momentPDEResidualKNm:moment};
   });
-  return {scope:'AFFINE_SYMMETRIC_SHELL_TENSOR_COMPATIBILITY_DIAGNOSTIC',cellCount:cells.length,compatible,ranks,maxResidual,maxCorrection,maxNormal,maxIntegral,maxForcePDE,maxMomentPDE,cells,polynomial:{compatible:cells.filter(c=>c.polynomial.edgeCompatible).length,representable:cells.filter(c=>c.polynomial.sourceRepresentable).length,maxEdgeResidual:Math.max(...cells.map(c=>c.polynomial.relativeEdgeResidual)),maxForcePDE:Math.max(...cells.map(c=>c.polynomial.maxForcePDE)),maxMomentPDE:Math.max(...cells.map(c=>c.polynomial.maxMomentPDE)),maxInPlaneMomentPDE:Math.max(...cells.map(c=>c.polynomial.maxInPlaneMomentPDE)),maxDrillingPDE:Math.max(...cells.map(c=>c.polynomial.maxDrillingPDE)),ranks:[...new Set(cells.map(c=>c.polynomial.pRank+':'+c.polynomial.edgeRank))]},
+  const trace=reducePolynomialTraceJumps(common,parts,byNode,traceData,ell);
+  return {scope:'AFFINE_SYMMETRIC_SHELL_TENSOR_COMPATIBILITY_DIAGNOSTIC',trace,cellCount:cells.length,compatible,ranks,maxResidual,maxCorrection,maxNormal,maxIntegral,maxForcePDE,maxMomentPDE,cells,polynomial:{compatible:cells.filter(c=>c.polynomial.edgeCompatible).length,representable:cells.filter(c=>c.polynomial.sourceRepresentable).length,maxEdgeResidual:Math.max(...cells.map(c=>c.polynomial.relativeEdgeResidual)),maxForcePDE:Math.max(...cells.map(c=>c.polynomial.maxForcePDE)),maxMomentPDE:Math.max(...cells.map(c=>c.polynomial.maxMomentPDE)),maxInPlaneMomentPDE:Math.max(...cells.map(c=>c.polynomial.maxInPlaneMomentPDE)),maxDrillingPDE:Math.max(...cells.map(c=>c.polynomial.maxDrillingPDE)),ranks:[...new Set(cells.map(c=>c.polynomial.pRank+':'+c.polynomial.edgeRank))]},
    stressFieldVerified:false,physicalEquilibriumVerified:false,designAllowed:false,rcTransferAllowed:false};
  }
  function wallEdgeNetworkAudit(sol){
