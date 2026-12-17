@@ -380,3 +380,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-wall-shell-refinement
 - Perde kabuk bölgesel sıklaştırması çalışır, otomatik hata göstergeli adaptivite değildir. Ham ve yama artıklar sıfır değil; bazı ara seviyeler kötüleşir. Tam perde ayak izi uyumu, dengeli N/M/Q akısı, bağımsız CI/Node CLI ve kesin betonarme doğrulaması açık; kesin tasarım kapalı.
+
+
+## v0.69j-live-balanced-wall-line
+- Çizgi düzeltmesi altı bileşen dengeyi tanım gereği sağlar; fiziksel gerilme veya 2B dengeli kabuk alanı değildir. Kuvvet/çift norm ölçeği perde kalınlığıdır (deneysel tercih). Son kademe max ağırlıklı düzeltme W2 %0.150853, W2-offset %0.173870. Hücre/kenar moment akısı, bağımsız fiziksel doğrulama, tam perde ayak izi uyumu, Node CLI/CI ve kesin RC aktarımı açık; kesin tasarım kapalı.
