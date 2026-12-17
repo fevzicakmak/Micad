@@ -248,3 +248,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-local-column-source-balance — aday
 `active_gravity.js` içindeki `localColumnLoadBalance` dört alternatif kaynak bütçesini iki kabuk kesit alanıyla aynı çevrede karşılaştırır; özgün kolon MPC ayrılır, artık düzeltilmez. İzole analitik test geçti, gerçek üç ağ/CI açık. Sırada birikmiş regresyonları kapatma, moment akısı ve fiziksel temas çözümü; kesin tasarım kapalı.
+
+
+## v0.69j-live-system-regression
+`node v69j-vertical-shell-gravity/headless_local_balance_test.mjs` (Node >=18) özgün worker kaynaklarından 7 FEM çözümü için tekrar kullanılabilir denetimdir. Test gövdesi izole V8 ortamında geçti; Node CLI ve bağımsız Chromium/NumPy CI teyidi yok. Altı yeni tanı üç ağda çalıştı, ters eksantrik yüklerde temas farkı açık. Sırada sürekli temas denge çözümü, moment akısı ve yakınsama; kesin tasarım kapalı.
