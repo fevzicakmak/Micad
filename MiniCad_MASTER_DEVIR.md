@@ -280,3 +280,7 @@ Sürekli çözümün sabit kolon çevresinde gerçek basınç ve özgün kaynakl
 
 ## v0.69j-live-local-refinement — aday
 `meshRefinement` açık deney profili ve `local_refinement_test.mjs`: kolon ayak izi uyumlu yerel 0/1 kademe 576/1616 üçgen, max yerel kenar 46.67 cm. İki kademe ön ayrık temas bütçesinde reddedildi; sırada ayrı sürekli montajda gereksiz ön çözümden kaçınma ve kaynak sınırı denetimi. Perdeye özel inceltme, yakınsama ve CI açık; kesin tasarım kapalı.
+
+
+## v0.69j-live-local-refinement-two-level — aday
+`assembleContinuous` ön ayrık çözüm yapmaz, tam temas teğeti yeniden kullanılır. `local_refinement_test.mjs` 0/1/2 kademe ve montaj eşliği: 4320 üçgen/13548 DOF, yerel kenar 23.33 cm, bütçenin %27.6'sı; son çift yerel tarama %2.6553. Bağımsız KKT ve farklı geometri headless regresyonu tekrar geçti. Kısmi temaslı yerel inceltme, perde, fiziksel denge/CI açık; kesin tasarım kapalı.
