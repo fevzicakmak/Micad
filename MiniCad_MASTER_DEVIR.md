@@ -272,3 +272,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-continuous-mesh-sensitivity — aday
 `node v69j-vertical-shell-gravity/continuous_mesh_sensitivity_test.mjs` iki ayrı R1 geometri/yükünde üçer ağ; izole özgün motor geçti, yerel yakınsama testi başarısız (%21.025 ham, %8.158 yama). Kısmi temas global fark %0.163. Sırada yerel moment/kesme akısı ve daha ince kontrollü ağ. CI ve kesin tasarım kapalı.
+
+
+## v0.69j-live-continuous-local-freebody — aday
+Sürekli çözümün sabit kolon çevresinde gerçek basınç ve özgün kaynaklar ile ham/yama iç kuvvet artığı ayrı. Altı FEM tekrar geçti; 60 cm yama Mx artığı .263039 kNm, ham 3.197756 kNm. 60 cm altı mevcut mesh sınırı nedeniyle çalıştırılmadı. Sırada kontrollü yerel inceltme ve dengeli moment akısı; CI/RC kilitleri korunur.
