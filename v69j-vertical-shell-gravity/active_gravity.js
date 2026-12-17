@@ -1421,6 +1421,64 @@ const activeGravity69j=(()=>{
  }
  // Piecewise-linear pressure recovery from the solved nodal contact
  // pressures. The original lumped spring model is NOT changed.
+ // Area-weighted affine patch least squares at original shared nodes.
+ // Recover only within ONE coplanar physical shell; never average distinct
+ // owners, thicknesses or local normal conventions. Raw Gauss data unchanged.
+ function recoverShellPatch(common,parts,byNode){
+  need(common?.scope==='COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC'&&common.designAllowed===false&&
+   Array.isArray(parts)&&parts.length>0&&parts.length<=12000,'Kabuk yama kapsamı');
+  const A=common.axes,o=common.originM;axesCheck(A);
+  const uv=p=>A.slice(0,2).map(a=>dot(a,sub(p,o))),groups=new Map(),patches=new Map(),seen=new Set();
+  for(const g of common.stations){
+   need(vector(g.xyzM,3)&&vector(g.values,8),'Yama Gauss kaydı');
+   if(!groups.has(g.partId))groups.set(g.partId,[]);groups.get(g.partId).push(g);
+  }
+  const h=parts[0].shellThicknessM;
+  need(Number.isFinite(h)&&h>0&&parts.every(p=>p.shellThicknessM===h),'Sabit kabuk kalınlığı gerekli');
+  for(const p of parts){
+   need(!seen.has(p.id)&&p.nodeIds.length===3&&new Set(p.nodeIds).size===3,'Yama parça kimliği');seen.add(p.id);
+   const pts=p.nodeIds.map(id=>byNode.get(id)?.xyzM),g=groups.get(p.id)?.slice().sort((a,b)=>a.at-b.at);
+   need(pts.every(x=>vector(x,3)&&Math.abs(dot(sub(x,o),A[2]))<1e-7)&&g?.length===3&&g.every((x,i)=>x.at===i+1&&
+    samePoint(x.xyzM,pts[0].map((_,j)=>pts.reduce((v,p,k)=>v+p[j]*(i===k?2/3:1/6),0)))),'Yama geometri aidiyeti');
+   const ar=norm(cross(sub(pts[1],pts[0]),sub(pts[2],pts[0])))/2;need(ar>1e-12,'Yama alanı');
+   for(const id of p.nodeIds){if(!patches.has(id))patches.set(id,[]);patches.get(id).push(...g.map(x=>({uv:uv(x.xyzM),v:x.values,w:ar/3})))}
+  }
+  need(seen.size===groups.size&&patches.size<=10000,'Yama kapsamı');
+  const values=new Map(),audit=[];let maxNormalResidual=0,maxPatchRms=0;
+  for(const [id,rows] of patches){
+   const center=uv(byNode.get(id).xyzM),scale=Math.max(...rows.map(r=>norm(sub(r.uv,center))));
+   need(rows.length>=3&&rows.length<=3000&&scale>1e-10,'Yama örnek sayısı/ölçeği');
+   const weight=rows.reduce((s,r)=>s+r.w,0),G=Array.from({length:3},()=>Array(3).fill(0)),B=Array.from({length:3},()=>Array(8).fill(0));
+   const samples=rows.map(r=>({x:[1,...sub(r.uv,center).map(v=>v/scale)],v:r.v,w:r.w/weight}));
+   for(const r of samples)for(let i=0;i<3;i++){
+    for(let j=0;j<3;j++)G[i][j]+=r.w*r.x[i]*r.x[j];
+    for(let j=0;j<8;j++)B[i][j]+=r.w*r.x[i]*r.v[j];
+   }
+   const aug=G.map((r,i)=>[...r,...B[i]]);let minPivot=Infinity;
+   for(let k=0;k<3;k++){
+    let p=k;for(let i=k+1;i<3;i++)if(Math.abs(aug[i][k])>Math.abs(aug[p][k]))p=i;
+    [aug[k],aug[p]]=[aug[p],aug[k]];const d=aug[k][k];minPivot=Math.min(minPivot,Math.abs(d));
+    need(Math.abs(d)>1e-10,'Tekil veya kötü koşullu kabuk yaması');
+    aug[k]=aug[k].map(v=>v/d);for(let i=0;i<3;i++)if(i!==k){const q=aug[i][k];aug[i]=aug[i].map((v,j)=>v-q*aug[k][j])}
+   }
+   const C=aug.map(r=>r.slice(3));need(C.every(r=>vector(r,8)),'Yama sonlu katsayı');
+   let normal=0,rms=0;
+   for(let j=0;j<8;j++){
+    const z=Math.max(1,...samples.map(r=>Math.abs(r.v[j])));
+    for(let i=0;i<3;i++)normal=Math.max(normal,Math.abs(dot(G[i],C.map(r=>r[j]))-B[i][j])/z);
+    rms=Math.max(rms,Math.sqrt(samples.reduce((v,r)=>v+r.w*(dot(r.x,C.map(c=>c[j]))-r.v[j])**2,0))/z);
+   }
+   need(normal<1e-8,'Yama normal denklem artığı');maxNormalResidual=Math.max(maxNormalResidual,normal);maxPatchRms=Math.max(maxPatchRms,rms);
+   values.set(id,C[0]);audit.push({nodeId:id,incidentSamples:rows.length,minPivot,normalResidual:normal,relativeFitRms:rms});
+  }
+  // Reconstruct Gauss samples from shared recovered vertices. Affine
+  // interpolation makes all components continuous along shared edges.
+  const stations=parts.flatMap(p=>groups.get(p.id).slice().sort((a,b)=>a.at-b.at).map((st,i)=>({...st,values:Array.from({length:8},(_,j)=>p.nodeIds.reduce((v,id,k)=>v+values.get(id)[j]*(i===k?2/3:1/6),0))})));
+  const recovered={...common,stations,extrema:undefined,recoveryScope:'AREA_WEIGHTED_AFFINE_NODE_PATCH',designAllowed:false};
+  return {scope:'AREA_WEIGHTED_AFFINE_SHELL_PATCH_DIAGNOSTIC',common:recovered,nodeCount:values.size,
+   nodes:[...values].map(([id,v])=>({id,values:v})),audit,maxNormalResidual,maxPatchRms,
+   designAllowed:false,constitutiveFieldVerified:false,physicalEquilibriumVerified:false,punchingTransferAllowed:false};
+ }
  function recoveredRaftPressure(foundation,common,bounds){
   need(foundation?.scope==='RAFT_NODAL_CONTACT_AND_LOCAL_GAUSS_DIAGNOSTIC'&&foundation.designAllowed===false&&
    common?.scope==='COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC'&&vector(bounds,4)&&bounds[1]>bounds[0]&&bounds[3]>bounds[2]&&
@@ -2141,7 +2199,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoveredRaftPressure,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,recoveredRaftPressure,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
