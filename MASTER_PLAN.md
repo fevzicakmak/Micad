@@ -345,3 +345,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-external-balance
 - [ ] Tüm seçili kabuğun kaynak yüzey yükü, düğümsel çubuk/nokta/yatay yay/temas/MPC etkileri ve ham/yama dış kenar bileşkesi aynı moment merkezinde denetlenir. İzole özgün JS analitik ve negatif testler geçti. Gerçek üç ağ/Chromium CI açık. Sırada yerel dış kenar koşullarının kaynak aidiyeti ve dengeye uygun akı geri kazanımı, açık temas sınırı. Tasarım aktarımı kapalı.
+
+
+## v0.69j-live-shell-equilibrated-flux
+- [ ] Açık yayılı enine yük ve tüm dış kenar akıları ile RT0 konservatif akı adayı eklendi. Üç sentetik ağda yerel denge ve iç kenar sürekliliği doğrulandı; bağımsız NumPy projeksiyonu/Chromium CI bekliyor. Sırada gerçek modelde yük ve sınır koşulu aidiyeti, yay/MPC/nokta yüklerinin ayrı temsili, moment denge geri kazanımı. Tasarım kilitli.
