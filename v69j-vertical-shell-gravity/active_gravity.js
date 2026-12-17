@@ -729,6 +729,87 @@ const activeGravity69j=(()=>{
    coupleJumpRmsKNmPerM:jumpLengthM?Math.sqrt(jumpCoupleSq/jumpLengthM):0,
    designAllowed:false,physicalEquilibriumVerified:false,punchingTransferAllowed:false};
  }
+ // Compare independent local source representations on the same physical
+ // rectangle. No residual is redistributed, and no alternative is a
+ // certified physical load field. The selected column is isolated by its
+ // original MPC row actions before the P1 projection.
+ function localColumnLoadBalance(common,parts,byNode,ctx,foundation,candidate,transfer,bounds){
+  need(common?.scope==='COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC'&&common.designAllowed===false&&vector(bounds,4)&&
+   ctx?.scope==='SELECTED_SHELL_LOAD_CONTEXT'&&ctx.designAllowed===false&&ctx.cls==='raft'&&
+   candidate?.scope==='SOURCE_FINITE_AREA_COLUMN_GEOMETRY_CANDIDATE'&&candidate.designAllowed===false&&
+   transfer?.scope==='SOURCE_COLUMN_MPC_TRANSFER_DIAGNOSTIC'&&transfer.designAllowed===false&&
+   candidate.element===transfer.element&&candidate.endpoint===transfer.endpoint&&samePoint(candidate.projectedM,transfer.originM)&&
+   vector(transfer.raftAction,6)&&transfer.maxRelativeResidual<=1e-7,'Yerel kolon kaynak kapsamı');
+  const A=common.axes,o=common.originM,center=candidate.projectedM;axesCheck(A);need(vector(o,3)&&vector(center,3),'Yerel kaynak merkezi');
+  const [u0,u1,v0,v1]=bounds,uv=p=>A.slice(0,2).map(a=>dot(a,sub(p,o))),xyz=p=>o.map((v,i)=>v+p[0]*A[0][i]+p[1]*A[1][i]),
+   zero=()=>Array(6).fill(0),add=(a,b)=>a.map((v,i)=>v+b[i]),minus=(a,b)=>a.map((v,i)=>v-b[i]),
+   shift=(v,old)=>[...v.slice(0,3),...add(v.slice(3),cross(sub(old,center),v.slice(0,3)))],
+   near=(a,b)=>vector(a,6)&&vector(b,6)&&a.every((v,i)=>Math.abs(v-b[i])<=1e-7*Math.max(1,Math.abs(v),Math.abs(b[i]))),
+   names=['surface','frame','point','horizontal','contact','constraint'];
+  const rawCut=shellPerimeter(common,parts,byNode,bounds,foundation),raw=perimeterBalance(rawCut,common,ctx),
+   discrete=punchingDemandBalance(candidate,transfer,rawCut,raw,A);
+  const actionMap=new Map(transfer.masterActions.map(t=>[t.nodeId,t]));
+  need(actionMap.size===transfer.masterActions.length&&actionMap.size>0,'Yerel kolon düğüm kimliği');
+  const contactMap=new Map(foundation.points.map(p=>[p.id,p]));
+  need(contactMap.size===foundation.points.length&&ctx.nodalBalances.length===contactMap.size,'Yerel temas düğüm kapsamı');
+  for(const n of ctx.nodalBalances){
+   const p=contactMap.get(n.nodeId),t=actionMap.get(n.nodeId);
+   need(p&&samePoint(p.xyzM,n.xyzM)&&near(n.contact,[0,0,p.reactionKN,0,0,0]),'Yerel özgün temas aidiyeti');
+   if(t)need(samePoint(t.xyzM,n.xyzM)&&vector(t.action,6),'Yerel özgün kolon aidiyeti');
+  }
+  const ledger=shellAffineLoadLedger(common,parts,byNode,ctx),
+   columnCtx={...ctx,surfaceLoads:ctx.surfaceLoads.map(l=>({...l,qG:[0,0,0],qQ:[0,0,0]})),
+    nodalBalances:ctx.nodalBalances.map(n=>({...n,frame:zero(),point:zero(),horizontal:zero(),contact:zero(),constraint:actionMap.get(n.nodeId)?.action??zero()}))},
+   columnLedger=shellAffineLoadLedger(common,parts,byNode,columnCtx);
+  need(near(shift(columnLedger.original.constraint,o),transfer.raftAction),'Yerel kolon toplamı');
+  const map=new Map(ledger.rows.map(r=>[r.partId,r])),cm=new Map(columnLedger.rows.map(r=>[r.partId,r])),
+   integrated=Object.fromEntries([...names,'column'].map(k=>[k,zero()]));
+  function clip(poly,f){const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],ha=f(a),hb=f(b);
+   if(ha>=0)out.push(a);if((ha>=0)!==(hb>=0)){const t=ha/(ha-hb);out.push(a.map((v,j)=>v+t*(b[j]-v)))}
+  }return out}
+  let area=0;
+  for(const p of parts){
+   const row=map.get(p.id),col=cm.get(p.id);need(row&&col,'Yerel afin parça kimliği');
+   let poly=p.nodeIds.map((id,i)=>[...uv(byNode.get(id).xyzM),...Array.from({length:3},(_,j)=>i===j?1:0)]);
+   for(const f of [p=>p[0]-u0,p=>u1-p[0],p=>p[1]-v0,p=>v1-p[1]])poly=clip(poly,f);
+   for(let i=1;i+1<poly.length;i++){
+    const t=[poly[0],poly[i],poly[i+1]],a=sub(t[1].slice(0,2),t[0].slice(0,2)),b=sub(t[2].slice(0,2),t[0].slice(0,2)),ar=Math.abs(a[0]*b[1]-a[1]*b[0])/2;
+    if(ar<=0)continue;area+=ar;
+    for(let q=0;q<3;q++){
+     const z=t[0].map((_,j)=>t.reduce((s,v,k)=>s+v[j]*(q===k?2/3:1/6),0)),pos=xyz(z);
+     for(const k of [...names,'column']){
+      const field=k==='column'?col.vertexDensityBySource.constraint:row.vertexDensityBySource[k],
+       density=zero().map((_,j)=>field.reduce((s,v,h)=>s+v[j]*z[h+2],0));
+      integrated[k]=add(integrated[k],shift(density,pos).map(v=>v*ar/3));
+     }
+    }
+   }
+  }
+  need(Math.abs(area-rawCut.areaM2)<=1e-7*rawCut.areaM2&&near(integrated.surface,discrete.groupsGlobal.surface),'Yerel afin alan/yüzey yükü');
+  const front=raftContactFront(foundation,common,bounds),pressure=recoveredRaftPressure(foundation,common,bounds);
+  need(front.inside&&near(shift(front.inside.nodalPressureInterpolation,o),shift(pressure.insideRecovered,pressure.centerM)),'Yerel temas bağımsız integral');
+  const patch=recoverShellPatch(common,parts,byNode),patchCut=shellPerimeter(patch.common,parts,byNode,bounds,foundation),
+   rawBoundary=discrete.groupsGlobal.shellCut,patchBoundary=shift([...patchCut.Fglobal,...patchCut.Mglobal],patchCut.centerM);
+  const lumped={column:discrete.columnGlobal,otherConstraint:discrete.otherConstraintGlobal,
+   ...Object.fromEntries(names.filter(k=>k!=='constraint').map(k=>[k,discrete.groupsGlobal[k]]))},
+   affine={column:integrated.column,otherConstraint:minus(integrated.constraint,integrated.column),
+    ...Object.fromEntries(names.filter(k=>k!=='constraint').map(k=>[k,integrated[k]]))},
+   nodalPressure={...lumped,contact:shift(pressure.insideRecovered,pressure.centerM)},
+   clippedPressure={...lumped,contact:shift(front.inside.pressureResultant,o)};
+  const scenarios={};
+  for(const [label,groups] of Object.entries({lumped,affine,nodalPressure,clippedPressure})){
+   const external=Object.values(groups).reduce(add,zero()),rawResidual=add(external,rawBoundary),patchResidual=add(external,patchBoundary);
+   need([external,rawResidual,patchResidual].every(v=>vector(v,6)),'Yerel kaynak senaryosu sonluluğu');
+   scenarios[label]={groups,external,rawResidual,patchResidual};
+  }
+  need(near(scenarios.lumped.rawResidual,discrete.residualGlobal),'Yerel ayrık denge özdeşliği');
+  return {scope:'LOCAL_COLUMN_RAFT_SOURCE_BALANCE_DIAGNOSTIC',originM:center,boundsM:bounds.slice(),areaM2:area,
+   rawBoundary,patchBoundary,scenarios,columnAffineOutside:minus(transfer.raftAction,affine.column),
+   affineMinusLumped:minus(scenarios.affine.external,scenarios.lumped.external),
+   clippedMinusNodalPressure:minus(clippedPressure.contact,nodalPressure.contact),
+   compressionAreaM2:front.inside.compressionAreaM2,gapAreaM2:front.inside.gapAreaM2,zeroAreaM2:front.inside.zeroAreaM2,
+   designAllowed:false,physicalEquilibriumVerified:false,physicalLoadDistributionVerified:false,continuousContactSolved:false,punchingTransferAllowed:false};
+ }
  // Strict first scope: direct source finite-area column/base MPCs only.
  // No inference from proximity, no transfer of code punching demand.
  function columnPerimeterCandidates(inv,selected,common){
@@ -1024,6 +1105,8 @@ const activeGravity69j=(()=>{
   const patchVector=shift([...patchCut.Fglobal,...patchCut.Mglobal],patchCut.centerM);
   let localEquilibrium=null,localEquilibriumBlockedReason=null;
   try{localEquilibrium={raw:localShellBalance(view.shellCommon,view.parts,nodes,b,view.foundation),patch:localShellBalance(patch.common,view.parts,nodes,b,view.foundation)}}catch(e){localEquilibriumBlockedReason=e.message}
+  let localSourceBalance=null,localSourceBlockedReason=null;
+  try{localSourceBalance=localColumnLoadBalance(view.shellCommon,view.parts,nodes,view.loadContext,view.foundation,c,t,b)}catch(e){localSourceBlockedReason=e.message}
   const rawEdge=shellEdgeEquilibrium(view.shellCommon,view.parts,nodes),patchEdge=shellEdgeEquilibrium(patch.common,view.parts,nodes);
   let externalBalance=null,externalBalanceBlockedReason=null;
   try{externalBalance={raw:shellExternalBalance(view.shellCommon,view.parts,nodes,view.loadContext,rawEdge),patch:shellExternalBalance(patch.common,view.parts,nodes,view.loadContext,patchEdge)}}catch(e){externalBalanceBlockedReason=e.message}
@@ -1048,7 +1131,7 @@ const activeGravity69j=(()=>{
    recoveredContact:shift(pressure.insideRecovered,pressure.centerM),pressureRecovery:pressure,contactFront,contactFrontBlockedReason,
    recoveredCut:patchVector,patchRecovery:{nodeCount:patch.nodeCount,maxNormalResidual:patch.maxNormalResidual,maxPatchRms:patch.maxPatchRms,designAllowed:false},
    edgeEquilibrium:{raw:edgeSummary(rawEdge),patch:edgeSummary(patchEdge),externalLoadsBalanced:false,physicalEquilibriumVerified:false},
-   externalBalance,externalBalanceBlockedReason,localEquilibrium,localEquilibriumBlockedReason,affineLoadLedger,affineLoadBlockedReason,reconstructedResidual,
+   externalBalance,externalBalanceBlockedReason,localEquilibrium,localEquilibriumBlockedReason,localSourceBalance,localSourceBlockedReason,affineLoadLedger,affineLoadBlockedReason,reconstructedResidual,
    interiorNodeCount:a.interiorNodes.length,
    contactNodeCount:p.discreteContact.nodeCount,solverWork:doc.resourceAudit.requestedSolverWork,designAllowed:false};
  }
@@ -2805,7 +2888,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
