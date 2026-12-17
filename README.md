@@ -220,3 +220,7 @@ Ayrı perde kabuk bölgesel 0/1/2 kademe, diğer yüzeyler sabit. `node v69j-ver
 
 ## v0.69j-live-balanced-wall-line — doğrulama adayı
 Yatay perde çizgisi minimum ağırlıklı düzeltme, altı bileşen denge hedefi; iki model/üç ağ/24 çizgi ve analitik testler izole V8 geçti. Ham ve yama ayrı korunur. Denge tanım gereği, 2B alan/kapasite doğrulaması değil. Node CLI/CI teyidi yok; kesin tasarım kilitli.
+
+
+## v0.69j-live-conservative-shell-edge-network — doğrulama adayı
+Ortak başlangıçta 6 bileşenli konservatif kenar ağı, afin kaynak yük defteri, 12 perde ağı ve analitik iki hücre testi izole V8 geçti. Dış sıfır akı varsayımı ve yük yayma nedeniyle fiziksel gerilme alanı doğrulanmadı; ince ağda max düzeltme %27.83. Node CLI/CI teyidi yok, kesin tasarım kilitli.
