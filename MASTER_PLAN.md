@@ -401,3 +401,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-local-refinement
 - [x] Mevcut kolon ayak izine uyumlu yerel sıklaştırma motoru, açık beyanlı sürekli temas deneyine bağlandı. 100 cm temel ağda 0/1 kademe R1 çözümü geçti, 2 kademe işlem bütçesinde reddedildi. Sırada gereksiz ön ayrık çözümün kaldırılması ve kaynak bütçesi iyileştirme, perde bölgesi yerel inceltmesi ve dengeli moment akısı; kesin tasarım kapalı.
+
+
+## v0.69j-live-local-refinement-two-level
+- [x] Sürekli montajdan gereksiz ön ayrık çözüm ayrıldı; tam temasın aynı teğet çarpanı yeniden kullanıldı. R1 0/1/2 kademe 576/1616/4320 üçgen, son çift yerel bileşen taraması %2.6553; kaynak sınırları değiştirilmedi. Özgün regresyon ve bağımsız KKT tekrar geçti. Sırada farklı geometriler/kısmi temasta yerel inceltme, perdeye özel bölge ve fiziksel moment akısı; kesin tasarım kapalı.
