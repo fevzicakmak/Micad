@@ -300,3 +300,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-external-balance
 - Tüm kabuk sınır yük bütçesi yalnız aynı düzlem ve başka fiziksel kabukla ortak düğümü olmayan kapsamda; eksik kayıt reddedilir. Ham/yama dış sınır artığı ve iç sıçrama ayrıdır. Global artık sıfır olsa dahi yerel dış kenar koşulu veya fiziksel denge kanıtı değildir. Sürekli temas, üç ağ gerçek regresyonu, normatif ve kesin RC aktarımı açık.
+
+
+## v0.69j-live-shell-equilibrated-flux
+- Yalnız açıkça beyan edilmiş dış kenar normal akısı ve üçgen başına sabit enine yayılı yük. Gerçek radye serbest kenar koşulu, nokta/MPC/temas yükü dağıtımı ve eğilme momenti dengesi çıkarılmaz. RT0 sonucu orijinal Gauss kayıtlarından ayrı; fiziksel tasarım, zımbalama ve RC aktarımı kapalı. Bağımsız tarayıcı regresyonu açık.
