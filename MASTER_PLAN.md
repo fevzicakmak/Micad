@@ -385,3 +385,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-continuous-action-recovery
 - [x] Sürekli temas çözümünün çubuk uçları, kabuk Gauss iç kuvvetleri, özgün yük ve bağımsız MPC satır projeksiyonu. R1 tam/kısmi, L1, R5, W2, W2-offset özgün motor denetimleri geçti. Sırada bağımsız sayısal KKT ve iç kuvvet karşılaştırması, ağ yakınsaması; kesin tasarım kapalı.
+
+
+## v0.69j-live-independent-contact-kkt
+- [x] Bağımsız yoğun KKT, pivotlu Gauss eliminasyonu ve işaretli köşe alanlarının kapalı form integraliyle R1 tam/kısmi iki yön testleri geçti. Aynı elastik operatörlerden bağımsız deplasmanlarla iç kuvvetler karşılaştırıldı. Sırada sürekli temas ağ yakınsaması ve bağımsız SciPy/Chromium CI, farklı geometrilerde KKT; kesin tasarım kapalı.
