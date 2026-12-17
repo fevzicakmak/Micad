@@ -360,3 +360,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-local-refinement-two-level
 - İki kademe 100 cm dolgu ile tam temas R1 artık çalışır; son çift deneysel %5 tarama altında olsa da 0/1 çift %24.1902 ve fiziksel yakınsama ispatı yoktur. Ham moment denge artığı yaklaşık .795 kNm kalır; yama .0472 kNm. Büyük kısmi temas/başka geometri, otomatik adaptivite, perde özel bölgesi, bağımsız CI ve geoteknik doğrulama açık. Kesin RC/zımbalama aktarımı kapalı.
+
+
+## v0.69j-live-refinement-diverse-contact
+- R1 25 m² kısmi temasta üç kademe global tarama son çift %0.050586; yerel kesit bu örnekte karşılaştırılmadı. L1/W2/W2-offset iki ağlı global tarama, yalnız kolon ayak izi sıklaştırması; perde özel bölgesi veya üç ağ yakınsaması değildir. Kaynak perde-temel temas kimlikleri W2/W2-offset'te ikişer doğrulandı, perdeye özel ağ algoritması henüz bağlanmadı. Node CLI/Chromium CI, yerel moment akısı ve fiziksel yakınsama açık; kesin tasarım kapalı.
