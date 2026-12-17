@@ -320,3 +320,7 @@ Sürekli çözümün sabit kolon çevresinde gerçek basınç ve özgün kaynakl
 
 ## v0.69j-live-affine-shell-tensor-compatibility — aday
 `affineShellCellFit`, `shellTensorCompatibility`, `wall_shell_refinement_test.mjs W2|W2-offset`: 3392 hücre, rank17; W2 tam kenar uyumu, ofset ince ağ 1150/1208. Yerel PDE ve büyük katsayı düzeltmeleri nedeniyle kesin tasarım kilitli. Sırada uyumluluk kısıtlı kenar çözümü ve diferansiyel denge, bağımsız CI.
+
+
+## v0.69j-live-polynomial-shell-pde-edge-fit — aday
+`polynomialShellCellFit`, `shellTensorCompatibility`, `wall_shell_refinement_test.mjs W2|W2-offset`: P2 N/Q, P3 M, PDE 21 rank ve kenar null uzayı 12 rank; 3392/3392 hücre cebirsel yük ve entegre kenar uyumlu. Analitik ve uyumsuz hedef/drilling örneği geçti. Sırada noktasal ortak kenar sürekliliği, fiziksel sınır ve constitutive uyum, CI; kesin RC kapalı.
