@@ -329,3 +329,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-FEM-integration
 - [ ] 29/30 CI başarılı; tek hata için sentetik autosave izolasyonu düzeltildi, tekrar CI gerekli. Kolonun özgün alan MPC kuvveti ile diğer katkıların d/2 çevrede ayrıştırılması eklendi; sentetik denge geçti. Gerçek R1 çevre ve üç ağ testi açık. Yeni normatif modüllerden önce birikmiş CI hatalarını kapat, fiziksel denge/temas ve ağ hassasiyetini doğrula. Ana HTML ve tasarım kilitleri korunur.
+
+
+## v0.69j-live-system-validation
+- [ ] Gerçek kaynak worker R1 ve geniş radye üç ağ çözümü izole JS'de tamamlandı. Bütünsel yakınsama başarısız; geri kazanılmış doğrusal basınç integrali aynı çevrede düşey tepki dalgalanmasını azalttı. Bağımsız regresyonlar ve rapor alanları eklendi. Sırada kabuk kesit gerilme geri kazanımı, fiziksel çevre kuvvet/moment dengesi, açık temas sınırı ve tam browser CI. Tasarım kilitli.
