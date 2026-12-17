@@ -352,3 +352,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-continuous-local-freebody
 - 60 cm ağda ham Mx artığı +3.197756 kNm, yama Mx +.263039 kNm; yama Fz -1.463698 kN. Yama yerel denge artığı azalsa da önceki ağ yakınsama başarısızlığı giderilmedi. Mevcut mesh oluşturucu 60 cm altını reddeder; sınır değiştirilmedi. Fiziksel moment akısı, yerel inceltme, bağımsız CI ve kesin RC aktarımı açık/kapalı ayrımı korunur: kesin tasarım kapalı.
+
+
+## v0.69j-live-local-refinement
+- Tek kademe kolon ayak izi sıklaştırması çalışır; iki kademe (40 ve 100 cm dolgu) özgün ön ayrık temas çözücüsü işlem bütçesini aştı. Global 60 cm hedef sınırı korunur. Otomatik hata göstergeli adaptivite, perdeye özel sıklaştırma, üç ağ yakınsaması, Node CLI/Chromium CI ve kesin RC aktarımı henüz doğrulanmadı. Kesin tasarım kapalı.
