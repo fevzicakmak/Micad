@@ -341,3 +341,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-equilibrium-recovery
 - [ ] İki taraflı kabuk kenar akısı, bağımsız diverjans ve ham/yama sıçrama raporu eklendi; gerçek üç ağ ve sentetik örnek JS'de doğrulandı. Aynı çevre geri kazanılmış artık özellikle momentte azaldı; Fz ve bütünsel yakınsama hâlâ açık. Sırada dış yük/kenar koşulu ve enerji/denge uyumlu akı geri kazanımı; CI, temas sınırı, kesin tasarım kilitli.
+
+
+## v0.69j-live-shell-external-balance
+- [ ] Tüm seçili kabuğun kaynak yüzey yükü, düğümsel çubuk/nokta/yatay yay/temas/MPC etkileri ve ham/yama dış kenar bileşkesi aynı moment merkezinde denetlenir. İzole özgün JS analitik ve negatif testler geçti. Gerçek üç ağ/Chromium CI açık. Sırada yerel dış kenar koşullarının kaynak aidiyeti ve dengeye uygun akı geri kazanımı, açık temas sınırı. Tasarım aktarımı kapalı.
