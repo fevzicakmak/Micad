@@ -437,3 +437,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-boundary-load-split
 - [x] Sınır düğüm kuvvetleri P1 çizgi yüklerine, iç düğüm kuvvetleri mevcut afin alan defterine ayrıldı. Özgün sanal iş ve bileşke korunur; dış kenar girdisi açık, eski sıfır akı karşılaştırması saklanır. W2/W2-offset üçer ağ, 12 perde ağı, analitik sınır testi geçti. Sırada fiziksel sınır bileşen ayrımı ve simetrik tensör/çift alanı rekonstrüksiyonu; kesin tasarım kapalı.
+
+
+## v0.69j-live-affine-shell-tensor-compatibility
+- [x] Afin simetrik N/M tensörleri ve Q vektörünün kenar bileşkesi uyumluluğu; rank-duyarlı QR, ham alanın null uzay bileşeni korunur. W2/W2-offset üçer ağ, 3392 hücre, analitik afin ve uyumsuz hedef testi geçti. Diferansiyel denge artıkları sıfır değil. Sırada kenar ağına tensör uyumluluk koşulunu ve yerel diferansiyel dengeyi birlikte ekleme; kesin tasarım kapalı.
