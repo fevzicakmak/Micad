@@ -2637,6 +2637,108 @@ const activeGravity69j=(()=>{
    normError,correctionCoefficients:{forceConstant:a,transverseSlope:by,verticalSlope:bz,coupleX:cx,coupleZ:cz},segments:corrected,
    equilibriumByConstruction:true,independentPhysicalEquilibriumVerified:false,fieldEquilibriumVerified:false,designAllowed:false,rcTransferAllowed:false};
  }
+ // Six-component conservative edge network, common origin. All
+ // nodal loads are explicitly smeared by the algebraic affine ledger.
+ // Free exterior edge flux is a declared MODEL choice, not inferred
+ // physical boundary traction. No constitutive stress reconstruction.
+ function conservativeShellEdgeNetwork(common,parts,byNode,ledger,coupleScaleM){
+  need(common?.scope==='COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC'&&common.designAllowed===false&&
+   ledger?.scope==='ALGEBRAIC_SHELL_AFFINE_LOAD_LEDGER'&&ledger.designAllowed===false&&samePoint(ledger.originM,common.originM)&&
+   ledger.maxResultantRelative<1e-8&&Number.isFinite(coupleScaleM)&&coupleScaleM>0&&
+   Array.isArray(parts)&&parts.length>0&&parts.length<=5000,'Kabuk kenar ağı kaynak kapsamı');
+  const A=common.axes,o=common.originM,zero=()=>Array(6).fill(0),add=(a,b)=>a.map((x,i)=>x+b[i]),scale=(a,k)=>a.map(x=>x*k),
+   max=v=>v.reduce((s,x)=>Math.max(s,Math.abs(x)),0),at=(v,p)=>[...v.slice(0,3),...add(v.slice(3),cross(sub(p,o),v.slice(0,3)))],
+   loadRows=new Map(ledger.rows.map(r=>[r.partId,r])),stRows=new Map(),edges=new Map(),cells=[],ids=new Set();
+  axesCheck(A);
+  for(const s of common.stations){if(!stRows.has(s.partId))stRows.set(s.partId,[]);stRows.get(s.partId).push(s)}
+  function traction(v,n){
+   const x=dot(n,A[0]),y=dot(n,A[1]),plane=(u,v)=>add(scale(A[0],u),scale(A[1],v));
+   return [...add(plane(v[0]*x+v[2]*y,v[2]*x+v[1]*y),scale(A[2],v[6]*x+v[7]*y)),
+    ...scale(cross(A[2],plane(v[3]*x+v[5]*y,v[5]*x+v[4]*y)),-1)];
+  }
+  for(const p of parts){
+   const xyz=p.nodeIds.map(id=>byNode.get(id)?.xyzM),st=stRows.get(p.id)?.slice().sort((a,b)=>a.at-b.at),load=loadRows.get(p.id);
+   need(!ids.has(p.id)&&xyz.length===3&&xyz.every(x=>vector(x,3))&&st?.length===3&&load&&
+    st.every((s,i)=>s.at===i+1&&vector(s.values,8)&&samePoint(s.xyzM,xyz[0].map((_,j)=>xyz.reduce((v,x,k)=>v+x[j]*(i===k?2/3:1/6),0)))),'Kenar ağ üçgen/Gauss aidiyeti');
+   ids.add(p.id);const area=dot(cross(sub(xyz[1],xyz[0]),sub(xyz[2],xyz[0])),A[2])/2;
+   need(area>1e-12&&Math.abs(area-load.areaM2)<=1e-8*Math.max(1,area),'Kenar ağ yük alanı');
+   const densities=Object.values(load.vertexDensityBySource),vtx=xyz.map((_,i)=>densities.reduce((v,d)=>add(v,d[i]),zero()));
+   need(vtx.every(v=>vector(v,6)),'Kenar ağ yük yoğunluğu');
+   let ext=zero();
+   for(let k=0;k<3;k++){const bary=[0,1,2].map(i=>i===k?2/3:1/6),p=xyz.reduce((v,x,i)=>add(v,scale(x,bary[i])),[0,0,0]),
+    v=vtx.reduce((v,x,i)=>add(v,scale(x,bary[i])),zero());ext=add(ext,scale(at(v,p),area/3))}
+   const c={id:p.id,ext,edges:[]},ci=cells.length;cells.push(c);
+   const mean=st[0].values.map((_,j)=>st.reduce((v,s)=>v+s.values[j]/3,0)),nodal=st.map(s=>s.values.map((v,j)=>2*v-mean[j]));
+   for(const [i,j] of [[0,1],[1,2],[2,0]]){
+    const d=sub(xyz[j],xyz[i]),L=norm(d),n=scale(cross(d,A[2]),1/L),key=JSON.stringify([p.nodeIds[i],p.nodeIds[j]].sort());
+    need(L>1e-10,'Kenar uzunluğu');let raw=zero();
+    for(const t of [(1-1/Math.sqrt(3))/2,(1+1/Math.sqrt(3))/2]){
+     const p=add(scale(xyz[i],1-t),scale(xyz[j],t)),v=traction(add(scale(nodal[i],1-t),scale(nodal[j],t)),n);
+     raw=add(raw,scale(at(v,p),L/2))}
+    if(!edges.has(key))edges.set(key,{key,L,sides:[]});
+    const e=edges.get(key),side={cell:ci,raw,n};need(e.sides.length<2&&Math.abs(e.L-L)<1e-8,'Kenar ağ topolojisi');e.sides.push(side);c.edges.push({e,side});
+   }
+  }
+  need(ids.size===stRows.size&&ids.size===loadRows.size,'Kenar ağ kapsamı');
+  const n=cells.length,adj=cells.map(()=>[]),diag=cells.map(()=>0),initial=cells.map(c=>c.ext.slice()),internal=[],boundary=[];
+  for(const e of edges.values()){
+   const [a,b]=e.sides;
+   if(b){need(norm(add(a.n,b.n))<1e-8,'Ortak kenar yönü');e.target=scale(sub(a.raw,b.raw),.5);e.flux=e.target.slice();internal.push(e);
+    adj[a.cell].push([b.cell,e.L]);adj[b.cell].push([a.cell,e.L]);diag[a.cell]+=e.L;diag[b.cell]+=e.L;
+    initial[a.cell]=add(initial[a.cell],e.target);initial[b.cell]=sub(initial[b.cell],e.target);
+   }else{e.target=zero();e.flux=zero();boundary.push(e)}
+  }
+  const connected=new Set([0]),stack=[0];while(stack.length){for(const [j] of adj[stack.pop()])if(!connected.has(j)){connected.add(j);stack.push(j)}}
+  need(connected.size===n,'Kenar ağ bağlantısı');
+  const total=cells.reduce((v,c)=>add(v,c.ext),zero()),sourceScale=zero().map((_,j)=>Math.max(1,cells.reduce((v,c)=>v+Math.abs(c.ext[j]),0)));
+  need(total.every((x,i)=>Math.abs(x)<=1e-7*sourceScale[i])&&total.every((x,i)=>Math.abs(x-ledger.originalTotal[i])<=1e-7*sourceScale[i]),'Kenar ağ dış yük uyumu');
+  // Six independent weighted graph-Laplacian solves. Moments refer to
+  // a common origin; the norm is a graph-resultant norm, not a tensor norm.
+  const iterations=[];let work=0;
+  for(let k=0;k<6;k++){
+   const tol=1e-11*Math.max(1,...initial.map(v=>Math.abs(v[k]))),lambda=Array(n).fill(0),res=initial.map((v,i)=>i===0?0:-v[k]),
+    mat=v=>v.map((x,i)=>i===0?0:adj[i].reduce((s,[j,w])=>s+w*(x-v[j]),0)),
+    pre=v=>v.map((x,i)=>i===0?0:x/diag[i]);
+   let z=pre(res),dir=z.slice(),rz=dot(res,z),iter=0;
+   while(max(res)>tol&&iter<Math.min(4*n,5000)){
+    work+=n+2*internal.length;need(work<=30000000,'Kenar ağ işlem bütçesi');
+    const q=mat(dir),den=dot(dir,q);need(den>0&&rz>0&&Number.isFinite(den+rz),'Kenar ağ koşulu');
+    const alpha=rz/den;for(let i=1;i<n;i++){lambda[i]+=alpha*dir[i];res[i]-=alpha*q[i]}
+    iter++;if(max(res)<=tol)break;z=pre(res);const next=dot(res,z);need(next>0&&Number.isFinite(next),'Kenar ağ artığı');
+    dir=z.map((x,i)=>x+next/rz*dir[i]);rz=next;
+   }
+   need(max(res)<=tol,'Kenar ağ yakınsama');iterations.push(iter);
+   for(const e of internal){const [a,b]=e.sides;e.flux[k]=e.target[k]+e.L*(lambda[a.cell]-lambda[b.cell])}
+  }
+  let maxCellRelative=0,rawSq=0,changeSq=0,rawJumpSq=0,rawBoundarySq=0;
+  const weighted=v=>v.reduce((s,x,i)=>s+x*x/(i<3?1:coupleScaleM**2),0);
+  for(const e of edges.values()){
+   for(const [i,s] of e.sides.entries()){rawSq+=weighted(s.raw)/e.L;changeSq+=weighted(sub(scale(e.flux,i? -1:1),s.raw))/e.L}
+   if(e.sides.length===2)rawJumpSq+=weighted(add(e.sides[0].raw,e.sides[1].raw))/e.L;else rawBoundarySq+=weighted(e.sides[0].raw)/e.L;
+  }
+  const cellRows=cells.map(c=>{
+   const outward=c.edges.map(({e,side})=>scale(e.flux,e.sides[0]===side?1:-1)),sum=outward.reduce(add,c.ext.slice()),
+    den=outward.reduce((v,x)=>add(v,x.map(Math.abs)),c.ext.map(Math.abs));
+   maxCellRelative=Math.max(maxCellRelative,...sum.map((x,i)=>Math.abs(x)/Math.max(1,den[i],sourceScale[i]*1e-6)));
+   return {partId:c.id,external:c.ext,outward,residual:sum};
+  });
+  need(maxCellRelative<1e-7&&[rawSq,changeSq,rawJumpSq,rawBoundarySq].every(Number.isFinite),'Kenar ağ bağımsız hücre toplamı');
+  return {scope:'CONSERVATIVE_SHELL_EDGE_RESULTANT_NETWORK_DIAGNOSTIC',originM:o,elementCount:n,internalCount:internal.length,boundaryCount:boundary.length,
+   sourceTotal:total,sourceScale,iterations,work,maxCellRelative,relativeCorrection:Math.sqrt(changeSq/Math.max(1e-24,rawSq)),rawJumpNorm:Math.sqrt(rawJumpSq),rawBoundaryNorm:Math.sqrt(rawBoundarySq),
+   cells:cellRows,edges:[...edges.values()].map(e=>({nodeIds:JSON.parse(e.key),parts:e.sides.map(s=>cells[s.cell].id),rawOutward:e.sides.map(s=>s.raw),outwardFromFirst:e.flux,lengthM:e.L})),
+   algebraicCellBalance:true,zeroExteriorFluxAssumed:true,physicalLoadDistributionVerified:false,stressFieldReconstructed:false,physicalEquilibriumVerified:false,designAllowed:false,rcTransferAllowed:false};
+ }
+ function wallEdgeNetworkAudit(sol){
+  const transfer=wallFoundationTransfer(sol),inv=sol.meshInventory,ac=sol.actions,byNode=new Map(inv.nodes.map(n=>[n.id,n])),recovered=new Map(ac.shells.map(s=>[s.id,s]));
+  return {scope:'WALL_EDGE_NETWORK_AUDIT_DIAGNOSTIC',designAllowed:false,walls:transfer.walls.map(w=>{
+   const parts=inv.parts.filter(p=>p.element===w.wall).map(p=>({...p,stations:p.stations.map((s,i)=>({...s,values:recovered.get(p.id).stations[i].values}))})),
+    ids=new Set(parts.flatMap(p=>p.nodeIds)),shared=new Set(inv.parts.filter(p=>p.element!==w.wall).flatMap(p=>p.nodeIds)),
+    common=shellCommonAxes(parts,byNode),ctx={scope:'SELECTED_SHELL_LOAD_CONTEXT',designAllowed:false,weights:sol.weights,
+     sharedShellNodes:[...ids].filter(id=>shared.has(id)),surfaceLoads:ac.surfaceLoads.filter(l=>l.element===w.wall),nodalBalances:[...ids].map(id=>nodeBalance(ac,byNode.get(id)))},
+    ledger=shellAffineLoadLedger(common,parts,byNode,ctx),network=conservativeShellEdgeNetwork(common,parts,byNode,ledger,parts[0].shellThicknessM);
+   return {wall:w.wall,ledger:{maxLocalRelative:ledger.maxLocalRelative,maxNodalRelative:ledger.maxNodalRelative,maxResultantRelative:ledger.maxResultantRelative},network};
+  })};
+ }
  function wallBaseSectionAudit(sol,heights){
   need(Array.isArray(heights)&&heights.length>0&&heights.length<=8&&heights.every((x,i)=>Number.isFinite(x)&&x>0&&(i===0||x>heights[i-1])),'Perde kesit yükseklikleri');
   const transfer=wallFoundationTransfer(sol),inv=sol.meshInventory,ac=sol.actions,byNode=new Map(inv.nodes.map(n=>[n.id,n])),
@@ -3508,7 +3610,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,continuousContactTriangle,continuousRaftContactOperator,consistentContactSolve,solveContinuousRaft,wallFoundationTransfer,wallBaseSectionAudit,balancedWallLine,continuousMeshSample,compareContinuousRefinements,continuousMeshSensitivity,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,continuousContactTriangle,continuousRaftContactOperator,consistentContactSolve,solveContinuousRaft,wallFoundationTransfer,wallBaseSectionAudit,balancedWallLine,conservativeShellEdgeNetwork,wallEdgeNetworkAudit,continuousMeshSample,compareContinuousRefinements,continuousMeshSensitivity,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
