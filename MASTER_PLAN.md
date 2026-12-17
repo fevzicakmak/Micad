@@ -369,3 +369,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-local-column-source-balance
 - [ ] Aynı fiziksel çevrede dört kaynak temsili (ayrık, afin, düğüm basıncı ve işaretli oturma kırpımı), ham/yama kesitleri, kolon MPC ve diğer kısıt ayrımı birlikte denetlenir. İzole analitik örnek ve negatif aidiyet testi geçti. Gerçek üç ağ/CI açık. Sırada gerçek ağ test sonuçlarını kapatmak, moment akısı ve fiziksel temas çözümü. Tasarım kilitli.
+
+
+## v0.69j-live-system-regression
+- [x] Özgün worker kaynakları ile genişletilmiş R1 üç ağ ve iki ters eksantrik yükleme (toplam 7 FEM çözümü) izole JS ortamında çalıştı; altı yeni denetim üç ağda bloke olmadı. Tekrarlanabilir headless test eklendi. Node komut satırı ve Chromium/NumPy CI ayrı doğrulama olarak açık. Sonraki iş sürekli temas integrali ile iç kuvvet denge artığına çözüm, moment akısı ve ağ yakınsaması; tasarım kilitli.
