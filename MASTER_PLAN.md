@@ -381,3 +381,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-consistent-contact-newton
 - [x] Özgün elastik matris ve MPC ile P1 sürekli temasın ayrı Newton çözümü; analitik tam/kısmi, kararsız kaldırma reddi, iki ters yük yönünde dört özgün FEM durumu geçti. Sırada bağımsız KKT/temas integrali doğrulaması ve sürekli çözümün kabuk/çubuk iç kuvvet geri kazanımı; kesin tasarım ve ana uygulama aktarımı kilitli.
+
+
+## v0.69j-live-continuous-action-recovery
+- [x] Sürekli temas çözümünün çubuk uçları, kabuk Gauss iç kuvvetleri, özgün yük ve bağımsız MPC satır projeksiyonu. R1 tam/kısmi, L1, R5, W2, W2-offset özgün motor denetimleri geçti. Sırada bağımsız sayısal KKT ve iç kuvvet karşılaştırması, ağ yakınsaması; kesin tasarım kapalı.
