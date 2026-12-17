@@ -216,3 +216,7 @@ Perde yatay tam genişlik kesitleri ve özgün taban tepkisi/kırpılmış yük 
 
 ## v0.69j-live-wall-shell-refinement — doğrulama adayı
 Ayrı perde kabuk bölgesel 0/1/2 kademe, diğer yüzeyler sabit. `node v69j-vertical-shell-gravity/wall_shell_refinement_test.mjs W2` (ve W2-offset). Altı özgün FEM izole V8 testinde geçti, fiziksel denge ve bağımsız CI henüz yok. Kesin tasarım kilitli.
+
+
+## v0.69j-live-balanced-wall-line — doğrulama adayı
+Yatay perde çizgisi minimum ağırlıklı düzeltme, altı bileşen denge hedefi; iki model/üç ağ/24 çizgi ve analitik testler izole V8 geçti. Ham ve yama ayrı korunur. Denge tanım gereği, 2B alan/kapasite doğrulaması değil. Node CLI/CI teyidi yok; kesin tasarım kilitli.
