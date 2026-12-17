@@ -742,6 +742,35 @@ def main(out):
         assert front['zero']['v']['full']['zeroAreaM2']==2
         assert front['mixed'][1]['v']['mixedTriangles']==0
         assert any(f['kind']=='SHARED_ZERO_EDGE_SIGN_CHANGE' for f in front['mixed'][1]['v']['fronts'])
+        # Independent footprint/shape-function integration. Equal resultants
+        # do not imply equal spatial load distribution.
+        footprints=page.evaluate("""()=>{
+          const g=activeGravity69j,A=[[1,0,0],[0,1,0],[0,0,1]],xyz=[[0,0,0],[2,0,0],[2,1,0],[0,1,0]],
+            nodes=new Map(xyz.map((p,i)=>[String(i),{xyzM:p}])),
+            parts=[[0,1,2],[0,2,3]].map((q,i)=>({id:String(i),nodeIds:q.map(String)})),
+            common={scope:'COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC',designAllowed:false,originM:xyz[0],axes:A},
+            action=[3,-4,-60,5,7,2];
+          function run(w,widths=[2,1]){
+            const candidate={scope:'SOURCE_FINITE_AREA_COLUMN_GEOMETRY_CANDIDATE',designAllowed:false,element:'C',endpoint:'N',
+              projectedM:[1,.5,0],centerUV:[1,.5],widthsM:widths,masterNodes:xyz.map((p,i)=>({id:String(i),xyzM:p,weight:w[i]}))},
+              transfer={scope:'SOURCE_COLUMN_MPC_TRANSFER_DIAGNOSTIC',designAllowed:false,element:'C',endpoint:'N',
+                originM:candidate.projectedM,raftAction:action,masterActions:xyz.map((p,i)=>({nodeId:String(i),xyzM:p,action:action.map(x=>x*w[i])}))};
+            return g.columnFootprintAudit(candidate,transfer,common,parts,nodes);
+          }
+          let rejected=false;try{run([.25,.25,.25,.25],[3,1])}catch{rejected=true}
+          return {full:run([1/3,1/6,1/3,1/6]),partial:run([5/12,1/12,5/12,1/12],[1,.5]),
+            different:run([.25,.25,.25,.25]),rejected};
+        }""")
+        assert footprints['rejected']
+        for name,expected in [('full',[1/3,1/6,1/3,1/6]),('partial',[5/12,1/12,5/12,1/12])]:
+            f=footprints[name]
+            assert f['sourceWeightsMatchUniformFootprint'] and not f['physicalBearingVerified'] and not f['designAllowed']
+            weights={r['nodeId']:r['integratedWeight'] for r in f['rows']}
+            np.testing.assert_allclose([weights[str(i)] for i in range(4)],expected,atol=1e-10)
+            np.testing.assert_allclose(f['uniformResultant'],[3,-4,-60,5,7,2],atol=1e-10)
+        assert not footprints['different']['sourceWeightsMatchUniformFootprint']
+        np.testing.assert_allclose(footprints['different']['sourceWeightL1'],1/3,atol=1e-10)
+        np.testing.assert_allclose(footprints['different']['actualResultant'],footprints['different']['uniformResultant'],atol=1e-10)
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
@@ -1181,6 +1210,13 @@ def main(out):
             assert row['externalBalanceBlockedReason'] is None, row['externalBalanceBlockedReason']
             a,b=row['externalBalance']['raw'],row['externalBalance']['patch']
             assert row['affineLoadBlockedReason'] is None,row['affineLoadBlockedReason']
+
+            assert row['footprintBlockedReason'] is None,row['footprintBlockedReason']
+            fp=row['footprintAudit']
+            assert not fp['designAllowed'] and not fp['physicalJointCapacityVerified']
+            np.testing.assert_allclose(fp['areaM2'],np.prod(row['widthsM']),rtol=1e-7)
+            np.testing.assert_allclose(fp['actualResultant'],row['column'],rtol=1e-7,atol=1e-7)
+            np.testing.assert_allclose(fp['uniformResultant'],row['column'],rtol=1e-7,atol=1e-7)
             assert row['contactFrontBlockedReason'] is None,row['contactFrontBlockedReason']
             f=row['contactFront']
             assert not f['continuousContactSolved'] and not f['physicalContactBoundaryVerified']
