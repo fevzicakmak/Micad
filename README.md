@@ -148,3 +148,7 @@ P1 uyumlu kaynak yük defteri, kuvvet ve moment korunumunun izole 1/2/24/96 üç
 
 ## v0.69j-live-raft-contact-front — doğrulama adayı
 İşaretli oturma ve sabit Winkler modülü ile kırpılmış temas alanı ve basınç integrali; 2/8/70 üçgen izole analitik testleri geçti. Ayrık tepkiler korunur. Sürekli temas çözümü, gerçek ağ CI ve tasarım doğrulaması açık.
+
+
+## v0.69j-live-column-footprint — doğrulama adayı
+Dikdörtgen kolon ayak izi, bağımsız şekil fonksiyonu integrali ve özgün MPC ağırlık/kuvvet karşılaştırması. Tam/kısmi ve eşit bileşkeli farklı dağılım analitik testleri geçti. Gerçek üç ağ CI ve fiziksel birleşim doğrulaması açık; tasarım kilitleri korunur.
