@@ -2296,6 +2296,134 @@ const activeGravity69j=(()=>{
    energyKNm:energy,resultant,differenceFromLumped:difference,maxNodalDifferenceKN:maxNodalDifference,maxElementIdentity,maxGlobalIdentity,
    rows,upper,designAllowed:false,continuousContactSolved:false,automaticSolverTransferAllowed:false,punchingTransferAllowed:false};
  }
+ // Independent experimental nonlinear solution. K is the original
+ // elastic matrix (including horizontal springs, excluding vertical springs).
+ // The contact contribution is integrated on the positive P1 settlement
+ // region at every iteration; no lumped vertical term is added.
+ function consistentContactSolve(a,F,cells){
+  const n=a?.dofCount,finite=Number.isFinite,valid=i=>Number.isSafeInteger(i)&&i>=1&&i<=n,
+   inf=v=>v.reduce((s,x)=>Math.max(s,Math.abs(x)),0);
+  need(Number.isSafeInteger(n)&&n>0&&n<=30000&&vector(F,n)&&Array.isArray(a.upper)&&a.upper.length<=1000000&&
+   Array.isArray(cells)&&cells.length>0&&cells.length<=5000,'Sürekli temas sistem kapsamı');
+  const tr=mpc58gTransform(n,a.constraints),T=tr.T,m=tr.free.length;
+  need(m>0&&m<=12000,'Sürekli temas bağımsız DOF sınırı');
+  const budget={work:0,limit:240000000,stored:0,factors:0,peak:0},spend=w=>{budget.work+=w;need(budget.work<=budget.limit,'Sürekli temas işlem bütçesi')},
+   mat=()=>Array.from({length:m},()=>new Map()),K=mat(),f=new Float64Array(m),
+   mv=(A,x)=>Float64Array.from(A,row=>{let v=0;for(const [j,b] of row)v+=b*x[j];return v});
+  let entries=0;
+  function add(A,i,j,v){const old=A[i].get(j),z=(old||0)+v;need(finite(z),'Sürekli temas matris sonluluğu');
+   if(z===0){if(old!==undefined){A[i].delete(j);entries--}}
+   else{if(old===undefined)need(++entries<=2000000,'Sürekli temas dolgu sınırı');A[i].set(j,z)}
+  }
+  function scatter(A,x,y,v,symmetric){spend(x.size*y.size);
+   for(const [i,b] of x)for(const [j,c] of y){add(A,i,j,v*b*c);if(symmetric)add(A,j,i,v*b*c)}
+  }
+  for(let i=0;i<n;i++)for(const [j,b] of T[i])f[j]+=b*F[i];
+  let pi=0,pj=0;
+  for(const e of a.upper){need(Array.isArray(e)&&e.length===3,'Elastik K kaydı');
+   const [i,j,v]=e;need(valid(i)&&valid(j)&&i<=j&&finite(v)&&v!==0&&(i>pi||i===pi&&j>pj),'Sıralı özgün elastik K');pi=i;pj=j;
+   scatter(K,T[i-1],T[j-1],v,i!==j);
+  }
+  const seen=new Set(),points=new Map(),cellRows=cells.map(c=>{
+   need(Array.isArray(c.dofs)&&c.dofs.length===3&&new Set(c.dofs).size===3&&c.dofs.every(d=>valid(d)&&T[d-1].size>0)&&
+    Array.isArray(c.xyzM)&&c.xyzM.length===3&&c.xyzM.every(p=>vector(p,3))&&finite(c.ks)&&c.ks>0,'Sürekli temas hücre kimliği');
+   const key=c.dofs.slice().sort((a,b)=>a-b).join(':');need(!seen.has(key),'Tekrarlı temas hücresi');seen.add(key);
+   c.dofs.forEach((d,i)=>{need(!points.has(d)||samePoint(points.get(d),c.xyzM[i]),'Temas DOF koordinatı');points.set(d,c.xyzM[i])});
+   const full=continuousContactTriangle(c.xyzM,[1,1,1],c.ks);
+   return {...c,full,b:c.dofs.map(d=>new Map([...T[d-1]].map(([i,v])=>[i,-v])))};
+  });
+  const baseEntries=entries,unscaled=K.map(r=>new Map(r));
+  // Full consistent contact tangent supplies a positive diagonal scale.
+  for(const c of cellRows)for(let i=0;i<3;i++)for(let j=i;j<3;j++)scatter(unscaled,c.b[i],c.b[j],c.full.tangentKNm[i][j],i!==j);
+  const D=Float64Array.from(unscaled,(r,i)=>1/Math.sqrt(r.get(i)||0));
+  need(D.every(v=>finite(v)&&v>0)&&f.every(finite),'Desteksiz sürekli temas DOF');
+  for(let i=0;i<m;i++){f[i]*=D[i];for(const [j,v] of K[i])K[i].set(j,v*D[i]*D[j])}
+  for(const c of cellRows)c.b=c.b.map(row=>new Map([...row].map(([i,v])=>[i,v*D[i]])));
+  const fullTangent=()=>{
+   const A=K.map(r=>new Map(r));entries=baseEntries;
+   for(const c of cellRows)for(let i=0;i<3;i++)for(let j=i;j<3;j++)scatter(A,c.b[i],c.b[j],c.full.tangentKNm[i][j],i!==j);
+   return A;
+  };
+  need(contact61rFactor(K,1e-10,budget),'Elastik matris yarı pozitiflik denetimi');
+  const L0=contact61rFactor(fullTangent(),0,budget);need(L0,'Tam sürekli temas sistemi tekil');
+  const scale=Math.max(inf(f),1e-100),projection=(row,x)=>{let v=0;for(const [i,b] of row)v+=b*x[i];return v};
+  function state(x,tangent=false){
+   spend(baseEntries+cellRows.length*30);const kx=mv(K,x),g=kx.map((v,i)=>v-f[i]);
+   let energy=.5*dot(x,kx)-dot(x,f),contactEnergy=0,area=0,activeArea=0;
+   const A=tangent?K.map(r=>new Map(r)):null,fullR=tangent?Array(n).fill(0):null;
+   if(tangent)entries=baseEntries;
+   for(const c of cellRows){
+    const v=continuousContactTriangle(c.xyzM,c.b.map(row=>projection(row,x)),c.ks);
+    area+=v.areaM2;activeArea+=v.compressionAreaM2;contactEnergy+=v.energyKNm;
+    for(let i=0;i<3;i++){
+     for(const [j,b] of c.b[i])g[j]+=b*v.reactionKN[i];
+     if(tangent){fullR[c.dofs[i]-1]+=v.reactionKN[i];for(let j=i;j<3;j++)scatter(A,c.b[i],c.b[j],v.tangentKNm[i][j],i!==j)}
+    }
+   }
+   energy+=contactEnergy;need(finite(energy)&&g.every(finite),'Sürekli temas enerji/artık sonluluğu');
+   return {g,energy,contactEnergy,area,activeArea,A,fullR};
+  }
+  let x=contact61rBack(L0,f),iterations=0;need(x,'Sürekli temas başlangıç çözümü');
+  const history=[];
+  for(;iterations<60;iterations++){
+   const s=state(x,true),res=inf(s.g)/scale;history.push({iteration:iterations,relativeResidual:res,potentialKNm:s.energy,compressionAreaM2:s.activeArea});
+   if(res<=1e-9)break;
+   const L=contact61rFactor(s.A,0,budget)||L0,dx=contact61rBack(L,s.g.map(v=>-v));
+   need(dx&&dot(s.g,dx)<0,'Sürekli temas iniş yönü');
+   const slope=dot(s.g,dx);let accepted=false;
+   for(let alpha=1,j=0;j<35;j++,alpha*=.5){
+    const z=x.map((v,i)=>v+alpha*dx[i]);if(!z.every(finite)||inf(z)>1e14*Math.max(1,inf(x)))continue;
+    const q=state(z);if(q.energy<=s.energy+1e-4*alpha*slope||inf(q.g)<=1e-9*scale){x=z;history.at(-1).step=alpha;accepted=true;break}
+   }
+   need(accepted,'Sürekli temas çizgi araması başarısız');
+  }
+  const st=state(x,true);need(inf(st.g)/scale<=1e-8&&contact61rFactor(st.A,0,budget),'Sürekli temas kararlı son denge');
+  const u=T.map(row=>{let v=0;for(const [i,b] of row)v+=b*D[i]*x[i];return v}),ku=Array(n).fill(0);
+  for(const [i,j,v] of a.upper){ku[i-1]+=v*u[j-1];if(i!==j)ku[j-1]+=v*u[i-1]}
+  const reaction=ku.map((v,i)=>v-F[i]-st.fullR[i]),projected=new Float64Array(m);
+  for(let i=0;i<n;i++)for(const [j,b] of T[i])projected[j]+=b*reaction[i];
+  const equilibriumError=inf(projected.map((v,i)=>v*D[i]))/scale;let constraintError=0;
+  for(const row of tr.normRows){let v=0,den=0;for(const [i,b] of row){v+=b*u[i];den+=Math.abs(b*u[i])}
+   constraintError=Math.max(constraintError,Math.abs(v)/Math.max(den,1e-7*inf(u),1e-100))}
+  const elastic=dot(u,ku),spring=-dot(u,st.fullR),external=dot(u,F),
+   energyError=Math.abs(elastic+spring-external)/Math.max(Math.abs(elastic)+Math.abs(spring)+Math.abs(external),1e-100);
+  need(vector(u,n)&&vector(reaction,n)&&vector(st.fullR,n)&&[equilibriumError,constraintError,energyError].every(v=>finite(v)&&v<=1e-8)&&
+   Math.abs(spring-2*st.contactEnergy)<=1e-8*Math.max(1,spring),'Sürekli temas özgün denge/kısıt/enerji');
+  return {scope:'CONSISTENT_P1_CONTACT_SOLUTION_DIAGNOSTIC',displacements:u,constraintReaction:reaction,contactReaction:st.fullR,
+   areaM2:st.area,compressionAreaM2:st.activeArea,contactEnergyKNm:st.contactEnergy,iterations,history,
+   equilibriumError,constraintError,energyError,twiceElasticEnergy:elastic,externalWork:external,stats:budget,
+   continuousContactSolved:true,designAllowed:false,punchingTransferAllowed:false};
+ }
+ function solveContinuousRaft(input,g,q){
+  need(validWeights(g,q),'Sürekli temas G/Q katsayıları');
+  const before=hash(),ih=inputHash(input),a=staticGravityAssembly69j.assemble(input),p=verticalIntegration69j.prepare(a.r,a.raw,a.source),inv=inventory(a.r,p);
+  need(a.modelHash===before&&a.inputHash===ih,'Sürekli temas girdi kimliği');
+  const owners=new Set(inv.contactInventory.map(c=>c.element));need(owners.size===1,'Tek fiziksel radye kapsamı');
+  const owner=[...owners][0],parts=inv.parts.filter(p=>p.element===owner),nodes=new Map(inv.nodes.map(n=>[n.id,n])),
+   springs=new Map(inv.contactInventory.map(c=>[c.dof,c])),areas=new Map([...springs.keys()].map(d=>[d,0]));
+  const ks=inv.contactInventory[0].k/inv.contactInventory[0].area;
+  need(inv.contactInventory.every(c=>Math.abs(c.k/c.area-ks)<=1e-8*ks),'Sabit zemin modülü gerekli');
+  const cells=parts.map(t=>{
+   need(t.kind==='shell'&&t.nodeIds.length===3,'Radye kabuk kapsamı');
+   const ns=t.nodeIds.map(id=>nodes.get(id)),dofs=ns.map(n=>n.dofs[2]),xyzM=ns.map(n=>n.xyzM),
+    ar=norm(cross(sub(xyzM[1],xyzM[0]),sub(xyzM[2],xyzM[0])))/2;
+   need(dofs.every(d=>springs.has(d)),'Özgün radye temas aidiyeti');
+   dofs.forEach(d=>areas.set(d,areas.get(d)+ar/3));return {dofs,xyzM,ks};
+  });
+  need([...springs].every(([d,s])=>Math.abs(areas.get(d)-s.area)<=1e-7*s.area),'Özgün yay/üçgen alanı');
+  const F=p.m.F.G.map((v,i)=>g*v+q*p.m.F.Q[i]),sol=consistentContactSolve({dofCount:p.m.n,upper:p.m.upper,constraints:p.m.rows},F,cells);
+  const total=v=>{const out=Array(6).fill(0);for(const n of inv.nodes){const x=n.dofs.map(d=>v[d-1]),moment=cross(n.xyzM,x.slice(0,3));
+   for(let j=0;j<6;j++)out[j]+=x[j]+(j>=3?moment[j-3]:0)}return out};
+  const horizontal=Array(p.m.n).fill(0);
+  for(const s of a.r.horizontal)horizontal[s.dof-1]-=(s.kKNperM??s.k)*sol.displacements[s.dof-1];
+  const applied=total(F),vertical=total(sol.contactReaction),constraint=total(sol.constraintReaction),horiz=total(horizontal),
+   residual=applied.map((v,i)=>v+vertical[i]+constraint[i]+horiz[i]),
+   globalRelative=Math.max(...residual.map((v,i)=>Math.abs(v)/Math.max(1,Math.abs(applied[i])+Math.abs(vertical[i])+Math.abs(constraint[i])+Math.abs(horiz[i]))));
+  need(globalRelative<1e-7&&hash()===before&&inputHash(input)===ih,'Sürekli temas global denge veya girdi değişikliği');
+  return {...sol,scope:'ACTIVE_PROJECT_CONTINUOUS_CONTACT_DIAGNOSTIC',modelHash:before,inputHash:ih,weights:{G:g,Q:q},raft:owner,
+   dofs:p.m.n,triangles:cells.length,global:{applied,vertical,constraint,horizontal:horiz,residual,maxRelativeResidual:globalRelative},
+   realDesignAllowed:false,rcDesignAllowed:false,normVerified:false,combinationTransferAllowed:false};
+ }
  function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
   const ids=new Set(selected.parts.flatMap(p=>p.nodeIds)),byDof=new Map([...ids].map(id=>[byNode.get(id).dofs[2],byNode.get(id)]));
@@ -2963,7 +3091,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,continuousContactTriangle,continuousRaftContactOperator,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,continuousContactTriangle,continuousRaftContactOperator,consistentContactSolve,solveContinuousRaft,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
