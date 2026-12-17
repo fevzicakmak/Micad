@@ -344,3 +344,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-independent-contact-kkt
 - R1 732 DOF üç yük durumu ayrı KKT algoritmasıyla doğrulandı. Referans aynı özgün elastik matrisi, yük defteri ve kabuk operatörlerini kullanır; bağımsız DKMT formülasyonu veya geoteknik kapasite kanıtı değildir. Daha büyük modeller, ağ yakınsaması, SciPy/Chromium/Node CLI CI ve ana uygulama aktarımı açık. Kesin tasarım kapalı.
+
+
+## v0.69j-live-continuous-mesh-sensitivity
+- Kısmi temas R1 son iki ağ en büyük global gösterge farkı %0.162931; 100 m² tam temas sabit kolon çevresi son iki ağ ham kesit maksimum %21.025321, yama %8.157939. %5 deneysel tarama ölçütü, yönetmelik ölçütü değil. Yerel iç kuvvetler ağ yakınsaması başarısız, kesin RC/zımbalama aktarımı kapalı. Daha ince ağ, fiziksel yerel moment akısı, bağımsız CI, geoteknik doğrulama açık.
