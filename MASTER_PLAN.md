@@ -445,3 +445,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-polynomial-shell-pde-edge-fit
 - [x] P2 simetrik membran ve kesme, P3 simetrik eğilme momenti alanı; 21 diferansiyel denge denklemi önce sağlanır, kenar bileşkeleri PDE null uzayında 12 bağımsız yönle çözülür. W2/W2-offset üçer ağ/3392 hücrede tüm bileşkeler ve temsil edilebilir PDE denklemleri toleransta. Analitik polinom, uyumsuz kenar ve drilling yükü testi geçti. Sırada ortak kenarda noktasal çekme sürekliliği ve fiziksel sınır/constitutive uyumu; kesin tasarım kapalı.
+
+
+## v0.69j-live-polynomial-trace-reduction
+- [x] PDE ve entegre kenar denklemlerinin ortak null uzayında iç kenar çekme sıçraması azaltımı; dört noktalı tam L2 integrali, sekiz sınırlı adım. W2/W2-offset üçer ağ, 3392 hücre ve 4928 iç kenar, analitik sabit alan ve tek hücre testi geçti. Sırada dış sınır çekmelerini de koruyan ortak kenar kısıtlı çözüm, noktasal süreklilik ve fiziksel malzeme doğrulaması; kesin tasarım kapalı.
