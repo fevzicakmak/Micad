@@ -144,3 +144,7 @@ Açık dış kenar ve yayılı yük ile RT0 enine akı geri kazanımı; 2/24/96 
 
 ## v0.69j-live-shell-affine-load-ledger — doğrulama adayı
 P1 uyumlu kaynak yük defteri, kuvvet ve moment korunumunun izole 1/2/24/96 üçgen testi geçti. Sabit projeksiyon moment kaybı, negatif temas yoğunluğu ayrı tanı; fiziksel dağılım değildir. Gerçek ağ ve bağımsız CI bekliyor, ana uygulama ve tasarım kilitleri korunur.
+
+
+## v0.69j-live-raft-contact-front — doğrulama adayı
+İşaretli oturma ve sabit Winkler modülü ile kırpılmış temas alanı ve basınç integrali; 2/8/70 üçgen izole analitik testleri geçti. Ayrık tepkiler korunur. Sürekli temas çözümü, gerçek ağ CI ve tasarım doğrulaması açık.
