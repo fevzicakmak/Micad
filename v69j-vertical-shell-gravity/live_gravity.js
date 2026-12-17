@@ -253,6 +253,7 @@ const liveGravity69j=(()=>{
   return {...locks,scope:'CONTINUOUS_CONTACT_ELASTIC_ACTIONS_DIAGNOSTIC',...out,constraintReactions:constraint,
    constraintProjection:{rowCount:projection.rowCount,rank:projection.rank,maxRelativeResidual:projection.maxRelativeResidual,maxGlobalResidual:projection.maxGlobalResidual},
    globalAudit:{applied,vertical,horizontal,constraint:support,residual,sourceResidual,maxRelativeResidual,maxSourceRelativeResidual},
+   surfaceLoads:ledger.shells.map(s=>({id:s.id,element:s.element,qG:s.qG.slice(),qQ:s.qQ.slice()})),
    appliedLoadVector:F,discreteContactLawUsed:false,normativeCombinationVerified:false,punchingTransferAllowed:false};
  }
  function mount(parent){
