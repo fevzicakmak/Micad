@@ -6,3 +6,6 @@
 - Her modülü değişik geometri, yük ve sistemlerle sına. Bağımsız analitik ve sayısal sonuçlarla karşılaştır. Başarısız, eksik ve çalıştırılmayan testleri kaydet. Doğrulanmamış sonuçları kesin tasarıma, donatıya ve uygunluk raporuna aktarma.
 - Her aşamada kaynak, test, güncel uygulama, plan, sürüm, devir, açık konular ve bütünlük kayıtlarını güncelle. Düzenli commit ve sürüm kayıtları oluştur. Yetkili özel depoya geçmişi koruyarak aktar.
 - Hedef iPhone ve iPad üzerinde geometri, statik ve dinamik analiz, betonarme, donatı, pafta, metraj ve raporlar ile App Store yayınıdır. Mobil tarayıcı testi fiziksel cihaz doğrulamasını karşılamaz.
+
+## Ürün tamamlama önceliği — 17.12.2026
+Kullanıcının onayıyla araştırma alt sürümleri ürün kabul kapılarının önüne geçmez. Önce `product-preview` içinde aktif modelden normal formla gerçek statik çözüm, inceleme, sonuç ve geçersizleştirme; sonra dinamik/deprem, işaretli birleşim, betonarme, çizim/metraj/rapor, mobil yayın. Her aşamada kullanıcıya yeni çalışır işlev ve gerçek kabul testi bildir. Teknik ayrıntıyı yalnız bu işlevi veya güvenliği engelliyorsa geliştir. Mevcut güvenlik kilitleri, normatif ve bağımsız mühendis onayı aynen korunur. Eski C bölümünün tüm deneysel alt işlerini bitirmeden yeni ürüne geçmeme kuralı, kullanıcı önceliğiyle değiştirilmiştir; zorunlu teknik engeller ve tasarım kilitleri kaldırılmaz.
