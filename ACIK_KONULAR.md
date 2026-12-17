@@ -368,3 +368,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-wall-region-refinement
 - Tam perde ayak izi uyumlu grid denemesi MPC dönüşüm satırı dolgu sınırında durdu; sınır artırılmadı. Çalışan profil yalnız eksen paralel dikdörtgen perde çevresini işaretler, kolon uyumu korunur; perde kenarları tam ağ uyumlu değildir. İki kademe, perde bağlantı tepki bileşenlerinin bağımsız ayrıştırması, fiziksel moment akısı ve Node CLI/Chromium CI açık. Kesin tasarım kapalı.
+
+
+## v0.69j-live-wall-foundation-transfer
+- İki perde modelinde iki kademe başarıldı; ofset örnekte son iki ağ altı bileşen arayüz farkı max %2.402482 (1 kN/kNm tabanlı deneysel ölçüt). Bu, düğüm MPC aktarımının algebraik denetimidir; fiziksel birleşim kapasitesi, perde kesit kenar uyumu, yerel gerilme/akı ve betonarme uygunluğu kanıtlanmadı. d2f26d37 CI 29/30, Weighted signed gravity diagnostics eski montaj metin kontrolünde durdu; izinli farkların birebir eşitlik denetimi güncellendi, yeniden CI sonucu henüz yok. Node CLI teyidi yok. Kesin RC aktarımı kapalı.
