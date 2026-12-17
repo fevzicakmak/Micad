@@ -328,3 +328,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-system-regression
 - Üç ağda tanı modülleri çalıştı; fiziksel yakınsama sağlanmış sayılmaz. 60 cm ağ düğüm basıncı+yama Fz artığı -1.552546 kN, Mx +.269532 kNm. Eksantrik R1 iki yönde 33 açık düğüm, 7.289435 m² kırpılmış açıklık; toplam ayrık ve kırpılmış tepki farkı 40.604744 kN. Sürekli temas yeniden çözülmedi. Node CLI ve Chromium/NumPy bağımsız CI henüz çalıştığı teyit edilmedi, önceki CI kuyrukta. Kesin tasarım kapalı.
+
+
+## v0.69j-live-consistent-contact-operator
+- Operatör mevcut ayrık çözümde değerlendirilir; yeni sürekli temas deplasmanı çözülmemiştir. Ayrık yay rijitliğinin çıkarılması, kısıtlı Newton adımı, çizgi arama ve bağımsız çözüm karşılaştırması açık. Sıfır oturmalı üçgende sıfır genelleştirilmiş türev seçilir. Node CLI ve Chromium/NumPy CI teyidi açık; RC aktarımı kapalı.
