@@ -176,3 +176,7 @@ Tek radye sürekli P1 temas çözümü özgün elastik K/MPC ile Newton ve enerj
 
 ## v0.69j-live-continuous-action-recovery — doğrulama adayı
 Sürekli temas deplasmanlarından çubuk ve kabuk iç kuvvet geri kazanımı, özgün yük ve MPC satır projeksiyonu; R1, L1, R5, W2, W2-offset izole özgün motor testleri geçti. Bağımsız KKT/Gauss, CI ve fiziksel yakınsama açık. Ana uygulama ve tasarım kilitleri korunur.
+
+
+## v0.69j-live-independent-contact-kkt — doğrulama adayı
+Bağımsız KKT ve kapalı form temas integrali R1 üç yük durumunda özgün çözümle uyuştu. Tekrarlama: `node v69j-vertical-shell-gravity/independent_contact_kkt_test.mjs`. İzole V8 test gövdesi geçti; bağımsız elastik eleman formülasyonu, CI ve ağ yakınsaması açık. Kesin tasarım kilitli.
