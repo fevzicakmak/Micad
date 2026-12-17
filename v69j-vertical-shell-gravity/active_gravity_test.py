@@ -706,6 +706,42 @@ def main(out):
         np.testing.assert_allclose(v['affine']['contact'],[0,0,12,0,-24,0],atol=1e-10)
         np.testing.assert_allclose(v['constant']['contact'],[0,0,12,4,-8,0],atol=1e-10)
         np.testing.assert_allclose(v['affine']['constraint'],[0,0,-10,1,2,0],atol=1e-10)
+        # Signed settlement clipping: pressure from the positive part of
+        # the affine settlement, not the affine field of clipped pressures.
+        front=page.evaluate("""()=>{
+          const g=activeGravity69j,A=[[1,0,0],[0,1,0],[0,0,1]];
+          function fixture(nx,ny,fn){
+            const xyz=[],ids=[],ar=[];
+            for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){xyz.push([2*i/nx,j/ny,0]);ar.push(0)}
+            const ix=(i,j)=>j*(nx+1)+i;
+            for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+              const a=ix(i,j),b=ix(i+1,j),c=ix(i+1,j+1),d=ix(i,j+1);
+              for(const q of [[a,b,c],[a,c,d]]){ids.push(q);q.forEach(k=>ar[k]+=1/(3*nx*ny))}
+            }
+            const common={scope:'COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC',designAllowed:false,originM:xyz[0],axes:A};
+            const f={scope:'RAFT_NODAL_CONTACT_AND_LOCAL_GAUSS_DIAGNOSTIC',designAllowed:false,
+              points:xyz.map((p,i)=>{const d=fn(p),v=1000*Math.max(0,d);return {id:String(i),xyzM:p,downM:d,areaM2:ar[i],
+                springKNm:1000*ar[i],reactionKN:v*ar[i],pressureKPa:v,state:d>0?'COMPRESSION':'OPEN'}}),
+              triangles:ids.map((a,i)=>({id:String(i),nodeIds:a.map(String),xyzM:a.map(j=>xyz[j])}))};
+            const before=JSON.stringify(f),v=g.raftContactFront(f,common,[.5,1.5,.25,.75]),reject=fn=>{try{fn();return false}catch{return true}};
+            const bad=reject(()=>g.raftContactFront({...f,points:f.points.map((p,i)=>i===0?{...p,springKNm:p.springKNm*2}:p)},common))&&
+              reject(()=>g.raftContactFront({...f,triangles:[...f.triangles,{...f.triangles[0],id:'duplicate'}]},common));
+            return {v,unchanged:JSON.stringify(f)===before,bad};
+          }
+          return {mixed:[fixture(1,1,p=>(p[0]-1)*.001),fixture(2,2,p=>(p[0]-1)*.001),fixture(7,5,p=>(p[0]-1)*.001)],
+            full:fixture(2,2,p=>.001),open:fixture(2,2,p=>-.001),zero:fixture(2,2,p=>0)};
+        }""")
+        for row in front['mixed']:
+            v=row['v']
+            assert row['bad'] and row['unchanged'] and not v['continuousContactSolved'] and not v['punchingTransferAllowed']
+            np.testing.assert_allclose([v['full']['compressionAreaM2'],v['full']['gapAreaM2'],v['frontLengthM']],[1,1,1],atol=1e-10)
+            np.testing.assert_allclose(v['full']['pressureResultant'],[0,0,.5,.25,-5/6,0],atol=1e-10)
+            np.testing.assert_allclose(v['inside']['pressureResultant'],[0,0,.0625,.03125,-1/12,0],atol=1e-10)
+        assert front['full']['v']['full']['compressionAreaM2']==2
+        assert front['open']['v']['full']['gapAreaM2']==2
+        assert front['zero']['v']['full']['zeroAreaM2']==2
+        assert front['mixed'][1]['v']['mixedTriangles']==0
+        assert any(f['kind']=='SHARED_ZERO_EDGE_SIGN_CHANGE' for f in front['mixed'][1]['v']['fronts'])
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
@@ -1145,6 +1181,14 @@ def main(out):
             assert row['externalBalanceBlockedReason'] is None, row['externalBalanceBlockedReason']
             a,b=row['externalBalance']['raw'],row['externalBalance']['patch']
             assert row['affineLoadBlockedReason'] is None,row['affineLoadBlockedReason']
+            assert row['contactFrontBlockedReason'] is None,row['contactFrontBlockedReason']
+            f=row['contactFront']
+            assert not f['continuousContactSolved'] and not f['physicalContactBoundaryVerified']
+            np.testing.assert_allclose(f['full']['areaM2'],sum(f['full'][k] for k in ('compressionAreaM2','gapAreaM2','zeroAreaM2')),atol=1e-8)
+            np.testing.assert_allclose(f['lumped'][2],f['full']['nodalPressureInterpolation'][2],rtol=1e-8)
+            np.testing.assert_allclose(f['fullDifferenceFromLumped'],np.asarray(f['full']['pressureResultant'])-f['lumped'],atol=1e-7)
+            assert f['full']['pressureResultant'][2]<=f['lumped'][2]+1e-6
+
             ledger=row['affineLoadLedger']
             assert ledger['maxLocalRelative']<1e-8 and ledger['maxNodalRelative']<1e-8 and ledger['maxResultantRelative']<1e-8
             assert not ledger['physicalLoadDistributionVerified'] and not ledger['automaticFluxTransferAllowed']
