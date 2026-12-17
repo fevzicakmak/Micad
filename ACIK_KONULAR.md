@@ -348,3 +348,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-continuous-mesh-sensitivity
 - Kısmi temas R1 son iki ağ en büyük global gösterge farkı %0.162931; 100 m² tam temas sabit kolon çevresi son iki ağ ham kesit maksimum %21.025321, yama %8.157939. %5 deneysel tarama ölçütü, yönetmelik ölçütü değil. Yerel iç kuvvetler ağ yakınsaması başarısız, kesin RC/zımbalama aktarımı kapalı. Daha ince ağ, fiziksel yerel moment akısı, bağımsız CI, geoteknik doğrulama açık.
+
+
+## v0.69j-live-continuous-local-freebody
+- 60 cm ağda ham Mx artığı +3.197756 kNm, yama Mx +.263039 kNm; yama Fz -1.463698 kN. Yama yerel denge artığı azalsa da önceki ağ yakınsama başarısızlığı giderilmedi. Mevcut mesh oluşturucu 60 cm altını reddeder; sınır değiştirilmedi. Fiziksel moment akısı, yerel inceltme, bağımsız CI ve kesin RC aktarımı açık/kapalı ayrımı korunur: kesin tasarım kapalı.
