@@ -568,6 +568,21 @@ def main(out):
         np.testing.assert_allclose(pressure['insideRecovered'],[0,0,4.68,.0432,-.0216,0],atol=1e-10)
         np.testing.assert_allclose(pressure['fullRecovered'],[0,0,13,1/3,-1/6,0],atol=1e-10)
         assert pressure['insideLumped']==[0]*6 and not pressure['continuousContactVerified']
+        # Area-weighted patch fit reproduces all eight affine components
+        # exactly, independently of the triangle subdivision.
+        assert page.evaluate("""()=>{
+          const xyz=[[0,0,0],[2,0,0],[2,1,0],[0,1,0]],nodes=new Map(xyz.map((p,i)=>[String(i),{xyzM:p}]));
+          const A=[[1,0,0],[0,1,0],[0,0,1]],field=p=>Array.from({length:8},(_,j)=>(j+1)*(2+3*p[0]-4*p[1]));
+          const parts=[[0,1,2],[0,2,3]].map((ids,i)=>({id:String(i),nodeIds:ids.map(String),shellThicknessM:.5,axes:A,
+            stations:ids.map((_,j)=>{const p=xyz[0].map((_,k)=>ids.reduce((s,id,l)=>s+xyz[id][k]*(j===l?2/3:1/6),0));return {at:j+1,xyzM:p,values:field(p)}})}));
+          const c=activeGravity69j.shellCommonAxes(parts,nodes),before=JSON.stringify(c);
+          const a=activeGravity69j.recoverShellPatch(c,parts,nodes),reject=f=>{try{f();return false}catch{return true}};
+          const p=activeGravity69j.shellPerimeter(c,parts,nodes,[.3,1.7,.2,.8]),q=activeGravity69j.shellPerimeter(a.common,parts,nodes,[.3,1.7,.2,.8]);
+          return a.nodes.every(n=>n.values.every((v,i)=>Math.abs(v-field(nodes.get(n.id).xyzM)[i])<1e-9))&&
+            [...p.Fglobal,...p.Mglobal].every((v,i)=>Math.abs(v-[...q.Fglobal,...q.Mglobal][i])<1e-9)&&
+            JSON.stringify(c)===before&&a.maxNormalResidual<1e-10&&!a.physicalEquilibriumVerified&&
+            reject(()=>activeGravity69j.recoverShellPatch(c,[parts[0],{...parts[1],shellThicknessM:.6}],nodes));
+        }""")
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
@@ -990,6 +1005,13 @@ def main(out):
         assert not conv['meshConvergenceProven'] and not conv['punchingTransferAllowed']
         # Original lumped actions remain unchanged; recovered affine
         # pressure is a separate diagnostic with full-raft force conservation.
+        raw_cut=np.asarray([row['cut'] for row in conv['rows']])
+        patch_cut=np.asarray([row['recoveredCut'] for row in conv['rows']])
+        np.testing.assert_allclose(patch_cut[:,2],[25.5457733948,31.1850912333,30.3723267705],rtol=1e-6)
+        assert abs(patch_cut[-1,2]-patch_cut[-2,2])<abs(raw_cut[-1,2]-raw_cut[-2,2])
+        assert len(conv['recoveryPairs'])==2
+        for row in conv['rows']:
+            assert row['patchRecovery']['maxNormalResidual']<1e-8 and not row['patchRecovery']['designAllowed']
         recovered=np.asarray([row['recoveredContact'][2] for row in conv['rows']])
         lumped=np.asarray([row['contact'][2] for row in conv['rows']])
         np.testing.assert_allclose(recovered,[128.8753025,128.9639462,129.0062802],rtol=1e-6)
