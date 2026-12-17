@@ -681,6 +681,31 @@ def main(out):
             np.testing.assert_allclose(actual,expected,rtol=1e-8,atol=1e-8)
             np.testing.assert_allclose(B@actual,rhs,rtol=1e-8,atol=1e-8)
             np.testing.assert_allclose([row['divQKNm2'] for row in v['rows']],-4,atol=1e-7)
+        # Affine source ledger: exact consistent P1 loads and first moments.
+        # Negative reconstructed contact densities are exposed, never treated
+        # as physical tension or passed automatically to RT0.
+        ledger=page.evaluate("""()=>{
+          const g=activeGravity69j,A=[[1,0,0],[0,1,0],[0,0,1]],xyz=[[0,0,0],[2,0,0],[0,1,0]],
+            nodes=new Map(xyz.map((v,i)=>[String(i),{xyzM:v}])),parts=[{id:'p',nodeIds:['0','1','2']}],
+            zero=Array(6).fill(0),common={scope:'COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC',designAllowed:false,originM:xyz[0],axes:A};
+          const ctx={scope:'SELECTED_SHELL_LOAD_CONTEXT',designAllowed:false,sharedShellNodes:[],weights:{G:1,Q:0},
+            surfaceLoads:[{id:'p',qG:[0,0,-2],qQ:[0,0,0]}],nodalBalances:xyz.map((v,i)=>({nodeId:String(i),xyzM:v,
+              frame:zero,point:zero,horizontal:zero,contact:i===1?[0,0,12,0,0,0]:zero,constraint:i===0?[0,0,-10,1,2,0]:zero}))};
+          const before=JSON.stringify(ctx),v=g.shellAffineLoadLedger(common,parts,nodes,ctx),reject=f=>{try{f();return false}catch{return true}};
+          return {v,unchanged:JSON.stringify(ctx)===before,bad:reject(()=>g.shellAffineLoadLedger(common,parts,nodes,{...ctx,sharedShellNodes:['0']}))&&
+            reject(()=>g.shellAffineLoadLedger(common,parts,nodes,{...ctx,nodalBalances:ctx.nodalBalances.slice(1)}))&&
+            reject(()=>g.shellAffineLoadLedger(common,parts,nodes,{...ctx,surfaceLoads:[]}))};
+        }""")
+        v=ledger['v']
+        assert ledger['bad'] and ledger['unchanged'] and v['negativeContactDensityCount']==2
+        assert not v['designAllowed'] and not v['automaticFluxTransferAllowed']
+        mass=(np.eye(3)+np.ones((3,3)))/12
+        density=np.array(v['rows'][0]['vertexDensityBySource']['contact'])
+        expected=np.zeros((3,6));expected[1,2]=12
+        np.testing.assert_allclose(mass@density,expected,atol=1e-10)
+        np.testing.assert_allclose(v['affine']['contact'],[0,0,12,0,-24,0],atol=1e-10)
+        np.testing.assert_allclose(v['constant']['contact'],[0,0,12,4,-8,0],atol=1e-10)
+        np.testing.assert_allclose(v['affine']['constraint'],[0,0,-10,1,2,0],atol=1e-10)
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
@@ -1119,6 +1144,16 @@ def main(out):
             # external load budget and compare raw/patch on identical loads.
             assert row['externalBalanceBlockedReason'] is None, row['externalBalanceBlockedReason']
             a,b=row['externalBalance']['raw'],row['externalBalance']['patch']
+            assert row['affineLoadBlockedReason'] is None,row['affineLoadBlockedReason']
+            ledger=row['affineLoadLedger']
+            assert ledger['maxLocalRelative']<1e-8 and ledger['maxNodalRelative']<1e-8 and ledger['maxResultantRelative']<1e-8
+            assert not ledger['physicalLoadDistributionVerified'] and not ledger['automaticFluxTransferAllowed']
+            for name in ledger['original']:
+                np.testing.assert_allclose(ledger['original'][name],a['groups'][name],rtol=1e-7,atol=1e-7)
+                np.testing.assert_allclose(ledger['affine'][name],ledger['original'][name],rtol=1e-7,atol=1e-7)
+                np.testing.assert_allclose(ledger['constant'][name][:3],ledger['original'][name][:3],rtol=1e-7,atol=1e-7)
+            np.testing.assert_allclose(ledger['constantDifference'],np.asarray(ledger['constantTotal'])-ledger['originalTotal'],atol=1e-7)
+
             np.testing.assert_allclose(a['external'],b['external'],atol=1e-8)
             for audit in (a,b):
                 np.testing.assert_allclose(audit['external'],np.sum(list(audit['groups'].values()),axis=0),atol=1e-8)
