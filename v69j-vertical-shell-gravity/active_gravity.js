@@ -2221,6 +2221,81 @@ const activeGravity69j=(()=>{
    fullDifferenceFromLumped:full.pressureResultant.map((v,i)=>v-lumped[i]),maxTributaryAreaError:maxAreaError,mixedTriangles,zeroTriangles,
    frontLengthM:fronts.reduce((s,f)=>s+f.lengthM,0),fronts,designAllowed:false,continuousContactSolved:false,physicalContactBoundaryVerified:false,punchingTransferAllowed:false};
  }
+ // Exact P1 consistent unilateral Winkler element. Positive d is
+ // downward settlement. U = (ks/2) integral max(d,0)^2 dA,
+ // r = dU/dd, K = dr/dd. At an entirely zero element choose the zero
+ // generalized derivative (not a claim of classical differentiability).
+ function continuousContactTriangle(xyz,d,ks){
+  need(Array.isArray(xyz)&&xyz.length===3&&xyz.every(p=>vector(p,3))&&vector(d,3)&&Number.isFinite(ks)&&ks>0,
+   'Sürekli temas üçgen girdisi');
+  const area=norm(cross(sub(xyz[1],xyz[0]),sub(xyz[2],xyz[0])))/2;
+  need(Number.isFinite(area)&&area>1e-12&&xyz.every(p=>Math.abs(p[2]-xyz[0][2])<1e-8),'Yatay temas üçgen alanı');
+  const f=Array(3).fill(0),K=Array.from({length:3},()=>Array(3).fill(0));
+  let energy=0,activeArea=0;
+  if(d.some(v=>v>0)){
+   const poly=[];
+   for(let i=0;i<3;i++){
+    const j=(i+1)%3,a=Array.from({length:3},(_,k)=>k===i?1:0),b=Array.from({length:3},(_,k)=>k===j?1:0);
+    if(d[i]>=0)poly.push(a);
+    if((d[i]>=0)!==(d[j]>=0)){const t=d[i]/(d[i]-d[j]);poly.push(a.map((v,k)=>v+t*(b[k]-v)))}
+   }
+   const point=b=>xyz[0].map((_,j)=>xyz.reduce((s,p,i)=>s+b[i]*p[j],0));
+   for(let i=1;i+1<poly.length;i++){
+    const tri=[poly[0],poly[i],poly[i+1]],p=tri.map(point),ar=norm(cross(sub(p[1],p[0]),sub(p[2],p[0])))/2;
+    if(ar<=0)continue;activeArea+=ar;
+    for(let q=0;q<3;q++){
+     const N=tri[0].map((_,j)=>tri.reduce((s,b,k)=>s+b[j]*(k===q?2/3:1/6),0)),
+      w=ar/3*ks,z=Math.max(0,dot(N,d));
+     energy+=w*z*z/2;
+     for(let j=0;j<3;j++){f[j]+=w*N[j]*z;for(let k=0;k<3;k++)K[j][k]+=w*N[j]*N[k]}
+    }
+   }
+  }
+  const product=K.map(row=>dot(row,d)),scale=Math.max(1,...f.map(Math.abs)),err=Math.max(...f.map((v,i)=>Math.abs(v-product[i])))/scale;
+  need(vector(f,3)&&K.every(row=>vector(row,3))&&Number.isFinite(energy)&&activeArea<=area*(1+1e-8)&&err<1e-8&&
+   Math.abs(dot(d,f)-2*energy)<=1e-8*Math.max(1,energy),'Sürekli temas enerji/teğet özdeşliği');
+  return {areaM2:area,compressionAreaM2:activeArea,reactionKN:f,tangentKNm:K,energyKNm:energy,identityError:err,
+   zeroDerivativeChoice:d.every(v=>v===0),designAllowed:false};
+ }
+ // Build the consistent global vertical reaction and sparse upper tangent
+ // at the existing discrete solution. No mutation or correction of it.
+ function continuousRaftContactOperator(foundation,common){
+  const front=raftContactFront(foundation,common),ks=front.ksKNm3,o=front.originM,
+   nodes=new Map(foundation.points.map(p=>[p.id,p])),r=new Map(),K=new Map(),dofs=new Set(),lumped=new Map(),rows=[];
+  for(const p of foundation.points){
+   need(Number.isSafeInteger(p.dof)&&p.dof>0&&!dofs.has(p.dof),'Sürekli temas DOF kimliği');
+   dofs.add(p.dof);r.set(p.dof,0);lumped.set(p.dof,p.reactionKN);
+  }
+  let energy=0,area=0,activeArea=0,maxElementIdentity=0;
+  for(const t of foundation.triangles){
+   const p=t.nodeIds.map(id=>nodes.get(id)),v=continuousContactTriangle(p.map(x=>x.xyzM),p.map(x=>x.downM),ks);
+   energy+=v.energyKNm;area+=v.areaM2;activeArea+=v.compressionAreaM2;maxElementIdentity=Math.max(maxElementIdentity,v.identityError);
+   for(let i=0;i<3;i++){
+    const a=p[i].dof;r.set(a,r.get(a)+v.reactionKN[i]);
+    for(let j=i;j<3;j++){const b=p[j].dof,key=[Math.min(a,b),Math.max(a,b)].join(':');
+     K.set(key,(K.get(key)||0)+v.tangentKNm[i][j])}
+   }
+  }
+  const upper=[...K].map(([k,value])=>({dofs:k.split(':').map(Number),value})),product=new Map([...dofs].map(d=>[d,0])),
+   settlement=new Map(foundation.points.map(p=>[p.dof,p.downM]));
+  for(const {dofs:[a,b],value} of upper){product.set(a,product.get(a)+value*settlement.get(b));if(a!==b)product.set(b,product.get(b)+value*settlement.get(a))}
+  const resultant=Array(6).fill(0),difference=Array(6).fill(0);
+  let maxGlobalIdentity=0,maxNodalDifference=0,work=0;
+  for(const p of foundation.points){
+   const f=r.get(p.dof),delta=f-lumped.get(p.dof),m=cross(sub(p.xyzM,o),[0,0,f]),dm=cross(sub(p.xyzM,o),[0,0,delta]);
+   resultant[2]+=f;difference[2]+=delta;for(let j=0;j<3;j++){resultant[j+3]+=m[j];difference[j+3]+=dm[j]}
+   maxGlobalIdentity=Math.max(maxGlobalIdentity,Math.abs(f-product.get(p.dof))/Math.max(1,Math.abs(f),Math.abs(product.get(p.dof))));
+   maxNodalDifference=Math.max(maxNodalDifference,Math.abs(delta));work+=f*p.downM;
+   rows.push({nodeId:p.id,dof:p.dof,reactionKN:f,lumpedKN:lumped.get(p.dof),differenceKN:delta});
+  }
+  const near=(a,b)=>Math.abs(a-b)<=1e-7*Math.max(1,Math.abs(a),Math.abs(b));
+  need(near(area,front.full.areaM2)&&near(activeArea,front.full.compressionAreaM2)&&near(work,2*energy)&&maxGlobalIdentity<1e-7&&
+   resultant.every((v,i)=>near(v,front.full.pressureResultant[i]))&&difference.every((v,i)=>near(v,front.fullDifferenceFromLumped[i])),
+   'Sürekli temas global kuvvet/moment/enerji denetimi');
+  return {scope:'CONSISTENT_P1_UNILATERAL_RAFT_OPERATOR_DIAGNOSTIC',originM:o,ksKNm3:ks,areaM2:area,compressionAreaM2:activeArea,
+   energyKNm:energy,resultant,differenceFromLumped:difference,maxNodalDifferenceKN:maxNodalDifference,maxElementIdentity,maxGlobalIdentity,
+   rows,upper,designAllowed:false,continuousContactSolved:false,automaticSolverTransferAllowed:false,punchingTransferAllowed:false};
+ }
  function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
   const ids=new Set(selected.parts.flatMap(p=>p.nodeIds)),byDof=new Map([...ids].map(id=>[byNode.get(id).dofs[2],byNode.get(id)]));
@@ -2888,7 +2963,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,continuousContactTriangle,continuousRaftContactOperator,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
