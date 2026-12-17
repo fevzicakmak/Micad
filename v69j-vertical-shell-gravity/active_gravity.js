@@ -4,10 +4,39 @@
    both assemblies; no fabricated DTS/spectrum values. Original worker intact. */
 const staticGravityAssembly69j=(()=>{
  const need=(ok,msg)=>{if(!ok)throw Error(msg)},locks=vertical69j.locks;
+ // Separate marked wall neighborhood from the exact column-conforming grid.
+ // This does NOT claim that wall section edges coincide with mesh edges.
+ function wallRefinementRegions(data,foundation){
+  const ids=new Set((data.contacts||[]).filter(c=>c.kind==='foundation-contact'&&(c.a===foundation||c.b===foundation)).map(c=>c.a===foundation?c.b:c.a)),
+   f=data.foundations.find(f=>f.element===foundation),walls=data.elements.filter(e=>ids.has(e.key)&&e.type==='Perde').map(e=>{
+    const source=M.floors[e.floor]?.e[e.sourceIndex];
+    need(source?.id===e.id&&source.type==='Perde'&&Number.isFinite(source.w)&&source.w>0&&f&&Math.abs(e.z[0]-f.ring[0][2])<=1e-6,'Perde ayak izi kaynak kimliği/kotu');
+    const p=shape(source),b=bounds2(p),w=b[2]-b[0],h=b[3]-b[1];
+    need(p.length===4&&polygonWorldValid(p)&&Math.abs(Math.min(w,h)-source.w)<=1e-5&&Math.abs(areaOf(p)-w*h)<=1e-5&&
+     p.every(v=>[b[0],b[2]].some(x=>Math.abs(x-v[0])<1e-6)&&[b[1],b[3]].some(y=>Math.abs(y-v[1])<1e-6)),'Yalnız eksen paralel dikdörtgen perde ayak izi');
+    return {element:e.key,name:e.name,polygon:p};
+   });
+  need(walls.length>0&&new Set(walls.map(f=>f.element)).size===walls.length,'Perde-temel bölge kapsamı');
+  return walls;
+ }
+ function withRefinementRegions(input,run){
+  if(input?.meshRefinement?.scope!=='COLUMN_WALL_REGION_LOCAL_REFINEMENT_DIAGNOSTIC')return run();
+  need(input.connectionProfile==='SOURCE_MATCHED_MONOLITHIC_DIAGNOSTIC'&&input.connectionConfirm===true,'Perde temel ağında açık monolitik bağlantı beyanı');
+  const originalProvider=refine62rFootprints,originalRefine=refine62rMesh,regions=new WeakMap();
+  refine62rFootprints=(data,foundation)=>{
+   const columns=originalProvider(data,foundation);regions.set(columns,wallRefinementRegions(data,foundation));return columns;
+  };
+  refine62rMesh=(pts,tri,footprints,levels,padding,budget,optimize,protectedEdge)=>{
+   const walls=regions.get(footprints);
+   if(!walls)return originalRefine(pts,tri,footprints,levels,padding,budget,optimize,protectedEdge);
+   return originalRefine(pts,tri,[...footprints,...walls],levels,padding,budget,optimize,protectedEdge);
+  };
+  try{return run()}finally{refine62rFootprints=originalProvider;refine62rMesh=originalRefine}
+ }
  function refinement(input,s){
   if(input.meshRefinement===undefined)return s;
   const p=input.meshRefinement;
-  need(p?.scope==='COLUMN_FOOTPRINT_LOCAL_REFINEMENT_DIAGNOSTIC'&&p.confirm===true&&
+  need(['COLUMN_FOOTPRINT_LOCAL_REFINEMENT_DIAGNOSTIC','COLUMN_WALL_REGION_LOCAL_REFINEMENT_DIAGNOSTIC'].includes(p?.scope)&&p.confirm===true&&
    Number.isInteger(p.levels)&&p.levels>=0&&p.levels<=2&&Number.isFinite(p.paddingCm)&&p.paddingCm>=0&&p.paddingCm<=200&&
    typeof p.optimize==='boolean','Açık yerel ağ ayarı gerekli');
   return {...s,localLevels:p.levels,localPadding:p.paddingCm,optimize:p.optimize,conform:true};
@@ -20,7 +49,17 @@ const staticGravityAssembly69j=(()=>{
     f.levels===p.levels&&s.triangles.length>0&&s.stats.areaErrorCm2<=Math.max(1e-4,s.stats.expectedAreaCm2*1e-8)&&
     f.postAlignment.records.every(c=>c.crossingTriangles===0),'Yerel ağ alan/kesit uyumu');
    if(p.levels>0)need(f.passStats?.length===p.levels&&f.passStats.every(t=>t.selected>0&&t.addedNodes>0),'Yerel ağ sıklaştırma gerçekleşmedi');
-   return {element:s.element,triangles:s.triangles.length,stats:s.stats,refinement:f};
+   const walls=p.scope==='COLUMN_WALL_REGION_LOCAL_REFINEMENT_DIAGNOSTIC'?wallRefinementRegions(x.d61,s.element):[];
+   const pts=x.m61.nodes.map(n=>n.xyz.slice(0,2)),wallRegions=walls.map(w=>{
+    const b=bounds2(w.polygon),box=[b[0]-p.paddingCm,b[1]-p.paddingCm,b[2]+p.paddingCm,b[3]+p.paddingCm];
+    let covered=0,nearCount=0,nearMaxEdgeCm=0;
+    for(const ids of s.triangles){const t=ids.map(i=>pts[i-1]);covered+=Math.abs(r62pArea(r62pClip(t,w.polygon)));
+     if(boxIntersects(box,bounds2(t))){nearCount++;nearMaxEdgeCm=Math.max(nearMaxEdgeCm,...t.map((a,i)=>Math.hypot(...sub2(a,t[(i+1)%3]))))}}
+    const expected=areaOf(w.polygon);need(Math.abs(covered-expected)<=Math.max(1e-4,expected*1e-8)&&nearCount>0,'Perde bölge alanı');
+    if(p.levels>0)need(f.footprints.some(q=>q.element===w.element),'Perde bölgesi işaretlenmedi');
+    return {element:w.element,expectedAreaCm2:expected,coveredAreaCm2:covered,nearCount,nearMaxEdgeCm,wallFootprintConforming:false};
+   });
+   return {element:s.element,triangles:s.triangles.length,stats:s.stats,refinement:f,wallRegions};
   });
   need(rows.length>0,'Yerel radye ağ kapsamı');
   return {scope:p.scope,levels:p.levels,paddingCm:p.paddingCm,optimize:p.optimize,rows,designAllowed:false};
@@ -43,7 +82,7 @@ const staticGravityAssembly69j=(()=>{
   }finally{wallContinuity68eEnabled=false;wallContinuity68eAudit=oldAudit;common68fEnabled=false;common68fAudit=oldCommon}
  }
 
- return {assemble:input=>assemble(input,true),assembleContinuous:input=>assemble(input,false),template:()=>template66b()};
+ return {assemble:input=>{need(input?.meshRefinement?.scope!=='COLUMN_WALL_REGION_LOCAL_REFINEMENT_DIAGNOSTIC','Perde bölgesi yalnız sürekli deney');return assemble(input,true)},assembleContinuous:input=>withRefinementRegions(input,()=>assemble(input,false)),template:()=>template66b()};
 })();
 /* Active project gravity diagnostic, shares the validated assembly path.
    Existing explicit static/material/spring and mass inputs are retained.
@@ -2549,7 +2588,7 @@ const activeGravity69j=(()=>{
    need(r.scope==='CONTINUOUS_CONTACT_MESH_SAMPLE_DIAGNOSTIC'&&r.designAllowed===false&&typeof r.refinementFamilyHash==='string'&&
     r.refinementFamilyHash===first.refinementFamilyHash&&r.modelHash===first.modelHash&&r.raft===first.raft&&r.hCm===first.hCm&&
     near(r.weights,first.weights)&&near(r.applied,first.applied)&&near([r.areaM2],[first.areaM2])&&vector(r.pressure,6)&&
-    a?.scope==='COLUMN_FOOTPRINT_LOCAL_REFINEMENT_DIAGNOSTIC'&&a.designAllowed===false&&a.levels===i&&
+    ['COLUMN_FOOTPRINT_LOCAL_REFINEMENT_DIAGNOSTIC','COLUMN_WALL_REGION_LOCAL_REFINEMENT_DIAGNOSTIC'].includes(a?.scope)&&a.designAllowed===false&&a.levels===i&&
     Number.isSafeInteger(r.triangles)&&r.triangles>0&&Number.isSafeInteger(r.dofs)&&r.dofs>0&&
     Number.isFinite(r.equilibriumError)&&r.equilibriumError<=1e-8&&Number.isFinite(r.solverStats?.work)&&r.solverStats.work<=r.solverStats.limit&&
     Object.keys(scalar).every(k=>Number.isFinite(r[k])&&r[k]>=0)&&!!r.local===!!first.local,'Yerel sıklaştırma fiziksel kapsamı');
