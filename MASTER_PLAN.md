@@ -1,6 +1,14 @@
 # Ana geliştirme planı — yaşayan belge
 Bu plan 15.12.2026'da kurtarılan v0.33 yol haritası, kontrol matrisi, tarihî sürüm dosyaları ve v0.69j-story son kaydına göre derlenmiştir. Eski özgün dosyalar aynen saklanır. Aşağıdaki sıra güncellenmiş yürütme planıdır; tamamlanmamış işler tamamlanmış sayılmaz.
 
+## Ürün tamamlama planı — kullanıcı önceliği (17.12.2026)
+Bu plan A–E teknik gereksinimlerini korur; eski C araştırma sırası artık ürün kabul kapılarının önüne geçmez.
+1. Canlı statik: aktif kullanıcı modeli, normal giriş formu, G/Q, sonuç ve eleman incelemesi, çıktı, güncellik/iptal. **Aday** `product-preview/index.html`: 10/35 eleman iki modelde form-motor 4 çözüm ve 10 negatif test izole V8 geçti; gerçek tarayıcı/Worker kabulü bekliyor. Ayrık tek yönlü radye temaslı deney, sürekli temas entegrasyonu ayrıca değerlendirilecek.
+2. Deprem/dinamik: gerçek model ve kaynak verileri, yatay/düşey modal kapsam, eşzamanlı işaretli birleşimler. Kabul: aynı proje üzerinden görünür çözüm ve bağımsız karşılaştırma; normatif kilitler.
+3. Betonarme: her eleman ailesi için mevcut doğrulanmış modüllere işaretli kuvvet aktarımı, kapasite/uygunluk, açıklanabilir eksik durum. Kabul: en az bir uçtan uca bina, ardından farklı tipler.
+4. Donatı, kalıp, pafta ve metraj. 5. Bütünleşik rapor, kaynak/madde/birim ve model parmak izi. 6. ideCAD eş modelleri ve bağımsız mühendis kabulü. 7. Fiziksel iPhone/iPad, Xcode/TestFlight ve App Store.
+Sıradaki iş: `product-preview` gerçek Chromium kabul sonucu ve sorunları; sonra aktif proje statik sonuç ekranına kullanıcı odaklı sonuç özeti ve yük durumu/eleman erişimi, ardından dinamik entegrasyon. Kabuk araştırması yalnız doğrudan ürün güvenliği engeli varsa devam eder.
+
 ## A. Güvenlik ve gereksinimler (sürekli)
 - Yeni yerinde dökme betonarme bina; kapsam dışı yapı türleri ve yöntemler açıkça kilitli. ideCAD eşdeğer çalışma akışı hedef, matematiksel ve normatif eşdeğerlik kanıta bağlı.
 - Proje kimlikleri, birimler, kaynak/kural sürümü, model revizyonu, sonuç kimliği, giriş doğrulama, değişiklikte geçersizleştirme, eski proje JSON göçü ve yedekleme. Kullanıcı verisi ve mevcut arayüz korunur.
