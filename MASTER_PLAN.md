@@ -409,3 +409,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-refinement-diverse-contact
 - [x] Aynı fiziksel girdinin yerel sıklaştırma ailesi kimliği ve bileşen duyarlılığı denetimi. R1 eksantrik kısmi temas 0/1/2 kademe; L1, W2, W2-offset 0/1 kademe özgün FEM testleri geçti. Sırada perde ayak izi için ayrı kaynak geometri ve mekanik arayüz doğrulaması, farklı modellerde ikinci kademe ve yerel moment akısı; kesin tasarım kapalı.
+
+
+## v0.69j-live-wall-region-refinement
+- [x] Açık kaynak perde-temel bölgesi profili, kolon kesit uyumu korunarak perde çevresi yerel işaretlemesi; W2/W2-offset 0/1 kademe özgün sürekli FEM geçti. Sırada perde-temel MPC kuvvet/moment ayrıştırması, iki kademe, tam perde ayak izi uyumu ve fiziksel yerel akı; kesin tasarım kapalı.
