@@ -389,3 +389,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-independent-contact-kkt
 - [x] Bağımsız yoğun KKT, pivotlu Gauss eliminasyonu ve işaretli köşe alanlarının kapalı form integraliyle R1 tam/kısmi iki yön testleri geçti. Aynı elastik operatörlerden bağımsız deplasmanlarla iç kuvvetler karşılaştırıldı. Sırada sürekli temas ağ yakınsaması ve bağımsız SciPy/Chromium CI, farklı geometrilerde KKT; kesin tasarım kapalı.
+
+
+## v0.69j-live-continuous-mesh-sensitivity
+- [x] Aynı fiziksel geometri ve yüklerde 200/100/60 cm üç ağlı sürekli temas denetimi, bağımsız basınç bileşkesi, sabit kolon çevresi ham/yama kesitleri. 25 m² kısmi temas ve 100 m² tam temas örneklerinde altı özgün FEM çözümü çalıştı. Kısmi temas global göstergeleri %5 tarama sınırında; yerel moment/kesme yakınsaması başarısız. Sırada yerel moment/akısı dengesi ve daha ince kontrollü ağ; RC aktarımı kilitli.
