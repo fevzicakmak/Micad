@@ -2533,7 +2533,7 @@ const activeGravity69j=(()=>{
    gapAreaM2:front.full.gapAreaM2,frontLengthM:front.frontLengthM,
    maxSettlementM:Math.max(0,...auxiliary.points.map(p=>p.downM)),maxGapM:Math.max(0,...auxiliary.points.map(p=>-p.downM)),
    contactEnergyKNm:sol.contactEnergyKNm,applied:sol.global.applied,pressure,local,iterations:sol.iterations,
-   equilibriumError:sol.equilibriumError,designAllowed:false};
+   equilibriumError:sol.equilibriumError,solverStats:{...sol.stats},designAllowed:false};
  }
  function continuousMeshSensitivity(rows,tol){
   need(Array.isArray(rows)&&rows.length===3&&tol&&Number.isFinite(tol.relative)&&tol.relative>0&&tol.relative<=.2&&
