@@ -421,3 +421,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-wall-base-section-freebody
 - [x] Tam genişlikte 37/113 cm yatay perde kesitleri, ham/yama N/M/Q integrali, kaynak yüzey yükü ve özgün taban MPC tepkisiyle alt serbest cisim denetimi. W2/W2-offset üçer radye ağı, toplam altı FEM ve 24 kesit geçti (integral özdeşliği). Fiziksel artıklar sıfır değil; sırada perde kabuk ağının ayrı inceltilmesi ve denge koruyan gerilme/akı geri kazanımı. Kesin tasarım kapalı.
+
+
+## v0.69j-live-wall-shell-refinement
+- [x] Mevcut perde bölgesel ağ çekirdeği ayrı sürekli temas profiline bağlandı. W2/W2-offset iki taban perdesi alt %45 bölgesi 0/1/2 kademe, diğer yüzeyler sabit, altı FEM ve 24 kesit çifti. Sırada denge koruyan akı geri kazanımı ve fiziksel yakınsama; kesin tasarım kapalı.
