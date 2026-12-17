@@ -200,3 +200,7 @@ Açık kolon ayak izi yerel ağ profili, 0/1 kademe özgün FEM testleri geçti;
 
 ## v0.69j-live-refinement-diverse-contact — doğrulama adayı
 Yerel sıklaştırma ailesi kimliği ve bileşen duyarlılığı; R1 kısmi temas üç seviye, L1/W2/W2-offset iki seviye. `node v69j-vertical-shell-gravity/local_refinement_sensitivity_test.mjs R1` (diğer fixture adları ayrı). İzole V8 testleri geçti, perde özel bölgesi ve fiziksel yakınsama/CI açık, kesin tasarım kilitli.
+
+
+## v0.69j-live-wall-region-refinement — doğrulama adayı
+Perde-temel çevresi kaynak işaretlemeli yerel sıklaştırma; W2/W2-offset 0/1 kademe dört izole V8 FEM testi. `node v69j-vertical-shell-gravity/wall_refinement_test.mjs W2` (ve W2-offset). Kolon uyumu korunur, perde tam kenar uyumu ve bağımsız CI henüz yok. Kesin tasarım kilitli.
