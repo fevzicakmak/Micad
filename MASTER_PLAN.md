@@ -337,3 +337,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-force-recovery
 - [ ] Alan ağırlıklı afin düğüm yaması ve ayrı kesit hassasiyeti raporu eklendi. Gerçek üç ağ ve sentetik afin test izole JS'de çalıştı; son iki ağ Fz %2.61, Mx %7.81, bütünsel yakınsama başarısız. Sırada fiziksel dengeyle uyumlu eleman/kenar akısı geri kazanımı, tam CI ve gerçek temas sınırı. Kesin tasarım kilitli.
+
+
+## v0.69j-live-shell-equilibrium-recovery
+- [ ] İki taraflı kabuk kenar akısı, bağımsız diverjans ve ham/yama sıçrama raporu eklendi; gerçek üç ağ ve sentetik örnek JS'de doğrulandı. Aynı çevre geri kazanılmış artık özellikle momentte azaldı; Fz ve bütünsel yakınsama hâlâ açık. Sırada dış yük/kenar koşulu ve enerji/denge uyumlu akı geri kazanımı; CI, temas sınırı, kesin tasarım kilitli.
