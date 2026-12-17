@@ -333,3 +333,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-system-validation
 - [ ] Gerçek kaynak worker R1 ve geniş radye üç ağ çözümü izole JS'de tamamlandı. Bütünsel yakınsama başarısız; geri kazanılmış doğrusal basınç integrali aynı çevrede düşey tepki dalgalanmasını azalttı. Bağımsız regresyonlar ve rapor alanları eklendi. Sırada kabuk kesit gerilme geri kazanımı, fiziksel çevre kuvvet/moment dengesi, açık temas sınırı ve tam browser CI. Tasarım kilitli.
+
+
+## v0.69j-live-shell-force-recovery
+- [ ] Alan ağırlıklı afin düğüm yaması ve ayrı kesit hassasiyeti raporu eklendi. Gerçek üç ağ ve sentetik afin test izole JS'de çalıştı; son iki ağ Fz %2.61, Mx %7.81, bütünsel yakınsama başarısız. Sırada fiziksel dengeyle uyumlu eleman/kenar akısı geri kazanımı, tam CI ve gerçek temas sınırı. Kesin tasarım kilitli.
