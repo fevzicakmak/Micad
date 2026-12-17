@@ -1,0 +1,76 @@
+/* Product integration candidate. No new calculation formula or design permission. */
+const miniCadStaticProduct=(()=>{
+ const need=(x,m)=>{if(!x)throw Error(m)},classes={Kolon:['column','equivalentWall'],Kiriş:['beam','couplingBeam'],Döşeme:['slab'],Perde:['wall','basementWall'],Temel:['raft']},
+  number=(v,label)=>{need((typeof v==='number'||typeof v==='string'&&v.trim())&&Number.isFinite(Number(v)),label+' gerekli');return Number(v)},
+  source=(v,label)=>{need(typeof v==='string'&&v.trim()&&v.trim().length<=300,label+' gerekli (1–300 karakter)');return v.trim()};
+ function schema(){
+  const t=staticGravityAssembly69j.template(),d=amBuild(),by=new Map(d.elements.map(e=>[e.key,e]));
+  need(t.static.elements.length>0&&t.static.foundations.length>0,'Önce taşıyıcı sistem ve radye oluşturun.');
+  return {modelHash:t.static.modelHash,elements:t.static.elements.map(e=>{const x=by.get(e.key);need(x&&classes[x.type],'Desteklenmeyen eleman: '+e.label);return {...e,type:x.type,allowedClasses:classes[x.type].slice()}}),foundations:t.static.foundations};
+ }
+ function input(form){
+  const s=schema(),t=staticGravityAssembly69j.template(),src=source(form.source,'Veri kaynağı');
+  need(form.modelHash===s.modelHash,'Proje değişti; formu yeniden oluşturun.');
+  need(form.confirm===true,'Deney kapsamını açıkça onaylayın.');
+  need(Array.isArray(form.elements)&&form.elements.length===s.elements.length&&Array.isArray(form.foundations)&&form.foundations.length===s.foundations.length,'Eleman/temel girdi kapsamı eksik.');
+  const lookup=(rows,expected)=>{const m=new Map(rows.map(x=>[x.key,x]));need(m.size===rows.length&&expected.every(e=>m.has(e.key)),'Girdi kimliği eksik veya tekrarlı.');return m};
+  const e=lookup(form.elements,s.elements),f=lookup(form.foundations,s.foundations);
+  Object.assign(t,{confirm:true,source:src,classes:{}});
+  Object.assign(t.static,{confirm:true,source:src,h:number(form.h,'Ağ boyu'),psi:number(form.psi,'Kütle Q katsayısı')});
+  t.static.elements=s.elements.map(x=>{const y=e.get(x.key);need(x.allowedClasses.includes(y.cls),'Etkin kesit sınıfı: '+x.label);t.classes[x.key]=y.cls;
+   need(y.massG===true&&y.massQ===true,'Bu sürüm G ve Q kütle kapsamının ikisini de açıkça gerektirir: '+x.label);
+   return {key:x.key,kind:x.kind,E:number(y.E,x.label+' E'),nu:number(y.nu,x.label+' ν'),gamma:number(y.gamma,x.label+' γ'),g:number(y.g,x.label+' G'),q:number(y.q,x.label+' Q'),massG:true,massQ:true,source:source(y.source||src,x.label+' kaynak')};});
+  t.static.foundations=s.foundations.map(x=>{const y=f.get(x.key);return {key:x.key,ks:number(y.ks,'ks'),kx:number(y.kx,'kx'),ky:number(y.ky,'ky'),source:source(y.source||src,'Zemin kaynağı')};});
+  if(s.elements.some(x=>x.type==='Perde')){
+   need(form.connectionConfirm===true,'Perdeli model için kaynak eşleşmeli monolitik bağlantı beyanı gerekli.');
+   Object.assign(t,{connectionProfile:'SOURCE_MATCHED_MONOLITHIC_DIAGNOSTIC',connectionConfirm:true,connectionSource:source(form.connectionSource,'Bağlantı kaynağı')});
+  }
+  live65d.input(t.static);return t;
+ }
+ function mount(){
+  const el=(tag,txt,parent)=>{const x=document.createElement(tag);if(txt)x.textContent=txt;parent.append(x);return x},
+   head=document.querySelector('header'),open=el('button','Canlı statik',head);open.id='miniProductStaticOpen';
+  const overlay=el('section','',document.body);overlay.id='miniProductStatic';overlay.hidden=true;overlay.setAttribute('aria-label','Canlı statik hesap');
+  Object.assign(overlay.style,{position:'fixed',inset:'0',zIndex:'100',background:'#162738',overflow:'auto',padding:'12px'});
+  let inner=null;open.onclick=()=>{
+   overlay.hidden=false;overlay.replaceChildren();const bar=el('div','',overlay);el('h2','Canlı statik hesap · önizleme',bar);
+   const close=el('button','Modele dön',bar);close.onclick=()=>{overlay.replaceChildren();overlay.hidden=true;inner=null};
+   el('p','Yalnız düşey G/Q elastik tanısı; ayrık tek yönlü radye teması. Mühendis onayı olmadan kullanılamaz. Deprem, kesin betonarme ve donatı hesabı değildir.',overlay);
+   const refresh=el('button','Güncel projeden form oluştur',overlay),status=el('p','',overlay);status.setAttribute('role','status');
+   inner=el('div','',overlay);
+   const renderForm=()=>{
+    inner.replaceChildren();status.textContent='';
+    try{
+     const s=schema(),form=el('section','',inner);form.id='miniStaticInputForm';
+     const field=(p,label,key,type='number')=>{const l=el('label',label+' ',p);l.style.cssText='display:block;margin:6px 0';const i=el('input','',l);i.type=type;i.dataset.field=key;i.setAttribute('aria-label',label);i.style.cssText='width:min(100%,260px);margin-left:4px';if(type==='number')i.step='any';return i},
+      check=(p,label,key)=>{const l=el('label','',p),i=el('input','',l);i.type='checkbox';i.dataset.field=key;i.style.width='auto';l.append(document.createTextNode(' '+label));return i},
+      src=field(form,'Malzeme, yük ve zemin veri kaynağı','source','text'),h=field(form,'Hedef ağ kenarı (60–200 cm)','h'),psi=field(form,'Kütle Q katsayısı (0–1)','psi');
+     const bulk=el('fieldset','',form);el('legend','Ortak malzeme / yük değerlerini uygula (isteğe bağlı)',bulk);
+     const bulkFields={E:field(bulk,'E (MPa)','bulkE'),nu:field(bulk,'Poisson ν','bulkNu'),gamma:field(bulk,'Birim hacim ağırlığı (kN/m³)','bulkGamma'),lineG:field(bulk,'Çubuk ek G (kN/m)','bulkLineG'),lineQ:field(bulk,'Çubuk Q (kN/m)','bulkLineQ'),surfaceG:field(bulk,'Kabuk ek G (kN/m²)','bulkSurfaceG'),surfaceQ:field(bulk,'Kabuk Q (kN/m²)','bulkSurfaceQ')};
+     const apply=el('button','Dolu ortak değerleri elemanlara uygula',bulk);
+     const mass=check(form,'G ve Q kütle kapsamı bütün elemanlarda dahil','mass');
+     el('p','Öz ağırlık motor tarafından hesaplanır; G alanı ek yük içindir. Değerleri proje bazında girin. Sıfır yük için 0 yazın.',form);
+     const cards=s.elements.map(x=>{const d=el('details','',form);d.dataset.element=x.key;el('summary',x.label+' · '+x.type,d);const cl=el('select','',d);cl.dataset.field='cls';cl.setAttribute('aria-label',x.label+' etkin sınıf');for(const v of x.allowedClasses)cl.add(new Option(v,v));const fields={};for(const [k,label] of [['E','E (MPa)'],['nu','ν'],['gamma','γ (kN/m³)'],['g','Ek G ('+(x.kind==='line'?'kN/m':'kN/m²')+')'],['q','Q ('+(x.kind==='line'?'kN/m':'kN/m²')+')']])fields[k]=field(d,label,k);
+      return {x,d,cl,fields};});
+     apply.onclick=()=>{for(const {x,fields} of cards)for(const k of ['E','nu','gamma','g','q']){const i=bulkFields[k]||bulkFields[(x.kind==='line'?'line':'surface')+k.toUpperCase()];if(i?.value.trim())fields[k].value=i.value;} invalidate();};
+     const foundations=s.foundations.map(x=>{const p=el('fieldset','',form);p.dataset.foundation=x.key;el('legend','Radye · '+x.key,p);return {x,ks:field(p,'ks (kN/m³)','ks'),kx:field(p,'kx toplam (kN/m)','kx'),ky:field(p,'ky toplam (kN/m)','ky'),source:field(p,'Zemin kaynağı (boşsa ortak kaynak)','source','text')};});
+     let wall=null,wallSrc=null;if(s.elements.some(x=>x.type==='Perde')){wall=check(form,'Kaynak eşleşmeli monolitik bağlantı beyanı','connectionConfirm');wallSrc=field(form,'Bağlantı kaynağı','connectionSource','text');}
+     const confirm=check(form,'Girdileri kontrol ettim; yalnız deneysel analiz','confirm'),prepare=el('button','Analiz girdilerini hazırla',form);
+     const resultArea=el('div','',inner),panel=activeGravity69j.mount(resultArea),ta=panel.querySelector('textarea[aria-label="Aktif proje analiz girdileri"]');
+     need(ta,'Analiz paneli girdi alanı bulunamadı');panel.hidden=true;const resultWrap=panel.parentElement;
+     function invalidate(){ta.value='';ta.dispatchEvent(new Event('input'));panel.hidden=true;status.textContent='Girdi değişti. Yeniden hazırlayın.'}
+     form.addEventListener('input',invalidate);form.addEventListener('change',invalidate);
+     prepare.onclick=()=>{invalidate();try{
+      const v=input({modelHash:s.modelHash,source:src.value,h:h.value,psi:psi.value,confirm:confirm.checked,connectionConfirm:wall?.checked,connectionSource:wallSrc?.value,
+       elements:cards.map(({x,cl,fields})=>({key:x.key,cls:cl.value,...Object.fromEntries(Object.entries(fields).map(([k,i])=>[k,i.value])),massG:mass.checked,massQ:mass.checked})),
+       foundations:foundations.map(({x,ks,kx,ky,source})=>({key:x.key,ks:ks.value,kx:kx.value,ky:ky.value,source:source.value}))});
+      ta.value=JSON.stringify(v,null,2);ta.dispatchEvent(new Event('input'));panel.hidden=false;status.textContent=s.elements.length+' eleman hazır. G/Q katsayılarını seçip statik çözümü başlatın.';panel.scrollIntoView({block:'start'});
+     }catch(e){status.textContent='Eksik/geçersiz girdi: '+e.message;}};
+    }catch(e){status.textContent=e.message}
+   };refresh.onclick=renderForm;renderForm();
+  };
+  return open;
+ }
+ return {schema,input,mount};
+})();
+if(typeof document!=='undefined')miniCadStaticProduct.mount();
