@@ -292,3 +292,7 @@ Sürekli çözümün sabit kolon çevresinde gerçek basınç ve özgün kaynakl
 
 ## v0.69j-live-wall-region-refinement — aday
 `COLUMN_WALL_REGION_LOCAL_REFINEMENT_DIAGNOSTIC`, `wall_refinement_test.mjs W2|W2-offset`: gerçek perde kaynak ayak izi yalnız bölge işaretlemesine eklenir, kolon uyumlu grid korunur. 416/1166 üçgen, 90/45 cm yerel kenar, dört özgün FEM geçti. Tam perde uyumlu grid MPC dolgu sınırında reddedildi. İki kademe, perde arayüz kuvvet/moment ayrıştırması ve CI açık; kesin tasarım kapalı.
+
+
+## v0.69j-live-wall-foundation-transfer — aday
+`wallFoundationTransfer`, `wall_refinement_test.mjs W2|W2-offset`: özgün 15+5 MPC satırı/perde, bağımsız taban düğüm dengesi; üç ağ 416/1166/3866 üçgen, iki kademe 22.5 cm. Ofset son çift %2.4025, fiziksel kapasite iddiası yok. Önceki CI 29/30, eski assembly guard güncellendi; yeni CI/Node CLI teyidi yok. Sırada yerel akı ve tam perde kenar uyumu; kesin RC kapalı.
