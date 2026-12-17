@@ -376,3 +376,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-wall-base-section-freebody
 - Radye ağının sıklaştırılması perde kabuk ağını sıklaştırmaz. 37/113 cm tam genişlik kesitlerinde fiziksel serbest cisim artıkları kalır; alan ağırlıklı yama kimi bileşenlerde ham sonucu kötüleştirir (W2 P16 37 cm, 2. kademe Fz ham .283799 kN, yama 12.115942 kN). Bu nedenle yama otomatik tasarım kaynağı değildir. Perde kabuk ağı yakınsaması, yerel akı dengesi, tam perde ayak izi kenar uyumu, bağımsız CI/Node CLI ve kesin RC aktarımı açık/kapalı ayrımı korunur; kesin RC kapalı.
+
+
+## v0.69j-live-wall-shell-refinement
+- Perde kabuk bölgesel sıklaştırması çalışır, otomatik hata göstergeli adaptivite değildir. Ham ve yama artıklar sıfır değil; bazı ara seviyeler kötüleşir. Tam perde ayak izi uyumu, dengeli N/M/Q akısı, bağımsız CI/Node CLI ve kesin betonarme doğrulaması açık; kesin tasarım kapalı.
