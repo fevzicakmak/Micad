@@ -429,3 +429,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-balanced-wall-line
 - [x] Tam genişlik yatay perde çizgisinde kaynak serbest cisim hedefiyle en küçük ağırlıklı L2 düzeltmesi; ham/yama sonuçlar korunur. W2/W2-offset üçer ağ, 24 çizgi; analitik sabit/afin ve bölünme değişmezliği testleri geçti. Sırada iki boyutlu hücre ve ortak kenar akısı, bağımsız yerel denge; kesin tasarım kapalı.
+
+
+## v0.69j-live-conservative-shell-edge-network
+- [x] Özgün afin yük defteri ile ortak başlangıçta altı bileşenli hücre kenar bileşkeleri, eşit-zıt iç kenar ve sabit dış sıfır akı modeli. W2/W2-offset 3 ağ, 12 perde ağı; analitik iki hücre testi geçti. Sırada fiziksel sınır çekmelerinin yük defterinden ayrıştırılması ve simetrik gerilme/çift alanı rekonstrüksiyonu; kesin tasarım kapalı.
