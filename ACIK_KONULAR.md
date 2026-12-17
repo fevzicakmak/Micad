@@ -404,3 +404,6 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-polynomial-trace-reduction
 - İç kenar sıçraması azaltılır, sıfır yapılmaz. En ince W2 max ağırlıklı oran %3.9356 -> %2.0194; W2-offset %4.8758 -> %2.2613. Dış kenar dağılımı değişebilir (en ince ofset max ağırlıklı RMS 1.10316 kN/m eşdeğeri); entegre bileşkeler korunur, noktasal dış sınır uyumu doğrulanmadı. 8 adım, 1500 hücre ve 250M tahmini işlem sınırı; daha büyük ağda iz deneyi yapılmaz veya işlem sınırında durur. Fiziksel gerilme/constitutive, bağımsız CI/Node CLI ve kesin RC açık değil.
+
+## Ürün önizleme — 17.12.2026
+Aktif ana HTML değişmedi; `product-preview/index.html` ayrı self-contained aday. Form/motor R1 ve W2-offset izole V8 geçti. Chromium Worker, indirme, inceleyici, eski sonuç geçersizleştirme CI testi eklendi ama tamamlanmış CI kanıtı yok. Yalnız belgeli G/Q düşey elastik ve ayrık radye temas tanısı; sürekli temas, gerçek yük durumları, deprem, kesin RC, mobil cihaz ve bağımsız mühendis kabulü açık. Kullanıcı kaynak ve yük değerleri olmadan tasarım yok.
