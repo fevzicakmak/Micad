@@ -349,3 +349,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-equilibrated-flux
 - [ ] Açık yayılı enine yük ve tüm dış kenar akıları ile RT0 konservatif akı adayı eklendi. Üç sentetik ağda yerel denge ve iç kenar sürekliliği doğrulandı; bağımsız NumPy projeksiyonu/Chromium CI bekliyor. Sırada gerçek modelde yük ve sınır koşulu aidiyeti, yay/MPC/nokta yüklerinin ayrı temsili, moment denge geri kazanımı. Tasarım kilitli.
+
+
+## v0.69j-live-shell-affine-load-ledger
+- [ ] Kaynak bazlı düğüm yüklerinin P1 uyumlu afin yoğunluk temsili ve sabit yük projeksiyonunun moment kaybı denetimi eklendi. 1/2/24/96 üçgen izole JS testleri geçti. Gerçek ağ/Chromium ve bağımsız NumPy CI açık. Sırada pozitif temasın fiziksel temsili, kolon ayak izi ve ayrı moment akısı; kesin tasarım kilitli.
