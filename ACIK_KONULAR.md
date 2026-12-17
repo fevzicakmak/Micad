@@ -308,3 +308,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-affine-load-ledger
 - Düğüm başına paylaştırılan afin yükler yalnız eşdeğer sanal iş temsilidir; negatif temas yoğunluğu oluşabilir ve fiziksel zemin çekmesi olarak kabul edilmez. Sabit yük projeksiyonu kuvveti korur, momenti korumayabilir. Gerçek kolon/temas dağılımı ve sınır koşulu, moment dengesi ve CI açık; RT0 otomatik aktarım ve kesin RC kapalı.
+
+
+## v0.69j-live-raft-contact-front
+- İşaretli oturma kırpımı, ayrık yay çözümünün son işlemidir; sürekli temas yeniden çözülmez. Yalnız sabit zemin modülü ve tüm düğümlerde özgün yay kaydı kapsamda. Basınç integrali ayrık tepkiden farklı olabilir, denge zorlanmaz. Gerçek sınır, kolon ayak izi, moment dengesi ve CI açık; kesin RC aktarımı kapalı.
