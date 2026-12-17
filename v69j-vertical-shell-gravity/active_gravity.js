@@ -839,12 +839,15 @@ const activeGravity69j=(()=>{
   const [u0,u1,v0,v1]=b,A=view.shellCommon.axes,o=view.shellCommon.originM;
   const corners=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(([u,v])=>o.map((x,i)=>x+u*A[0][i]+v*A[1][i]));
   corners.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);
+  const pressure=recoveredRaftPressure(view.foundation,view.shellCommon,b);
   const physical=JSON.parse(JSON.stringify(trial));delete physical.static.h;
   return {scope:'FIXED_COLUMN_PERIMETER_MESH_SAMPLE',modelHash:doc.modelHash,physicalInputHash:inputHash(physical),
    raft,columnId,hCm,weights:[g,q],widthsM:c.widthsM,originM:c.projectedM,normal:A[2],cornersGlobalM:corners.flat(),
    areaM2:p.areaM2,triangles:view.parts.length,dofs:doc.meshInventory.dofCount,applied:doc.globalAudit.applied,
    column:t.raftAction,cut:shift(a.groups.shellCut,p.centerM),surface:shift(a.groups.surface,p.centerM),
-   contact:shift(a.groups.contact,p.centerM),balance:shift(a.residual,p.centerM),interiorNodeCount:a.interiorNodes.length,
+   contact:shift(a.groups.contact,p.centerM),balance:shift(a.residual,p.centerM),
+   recoveredContact:shift(pressure.insideRecovered,pressure.centerM),pressureRecovery:pressure,
+   interiorNodeCount:a.interiorNodes.length,
    contactNodeCount:p.discreteContact.nodeCount,solverWork:doc.resourceAudit.requestedSolverWork,designAllowed:false};
  }
  function punchingConvergence(input,settings,progress=()=>{}){
@@ -1410,8 +1413,9 @@ const activeGravity69j=(()=>{
   need(t,'Kolon kuvveti aidiyeti doğrulanamadı');
   const bounds=columnPerimeterBounds(c,view.shellCommon,dM/2),byNode=new Map(view.nodes.map(n=>[n.id,n])),
    p=shellPerimeter(view.shellCommon,view.parts,byNode,bounds,view.foundation),b=perimeterBalance(p,view.shellCommon,view.loadContext),
-   demand=punchingDemandBalance(c,t,p,b,view.shellCommon.axes);
-  return {...demand,modelHash:doc.modelHash,inputHash:doc.inputHash,caseId,raft,columnId,weights:view.weights,
+   demand=punchingDemandBalance(c,t,p,b,view.shellCommon.axes),pressure=recoveredRaftPressure(view.foundation,view.shellCommon,bounds);
+  const delta=pressure.insideDifference,shifted=[...delta.slice(0,3),...delta.slice(3).map((v,i)=>v+cross(sub(pressure.centerM,c.projectedM),delta.slice(0,3))[i])];
+  return {...demand,pressureRecovery:pressure,recoveredPressureResidualGlobal:demand.residualGlobal.map((v,i)=>v+shifted[i]),modelHash:doc.modelHash,inputHash:doc.inputHash,caseId,raft,columnId,weights:view.weights,
    hM:h,dM,perimeterM:p.lengthM,areaM2:p.areaM2,boundsM:bounds,contact:p.discreteContact,
    reason:'Yalnız G/Q; sürekli zemin basıncı, ağ yakınsaması ve normatif birleşim doğrulanmadı. Betonarme girdisine aktarılmaz.'};
  }
