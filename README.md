@@ -164,3 +164,7 @@ Dört yerel kaynak temsili, özgün kolon MPC ayrımı ve ham/yama kesitleri ayn
 
 ## v0.69j-live-system-regression
 7 özgün FEM çözümü izole JS ortamında başarıyla çalıştı; 3 ağda altı yeni tanı açık, 2 ters eksantrik yükte 33 açık düğüm ve 40.604744 kN ayrık/kırpılmış tepki farkı tespit edildi. Tekrarlama: `node v69j-vertical-shell-gravity/headless_local_balance_test.mjs`. Node CLI ve Chromium/NumPy CI henüz teyit edilmedi; fiziksel denge, yakınsama ve tasarım açık.
+
+
+## v0.69j-live-consistent-contact-operator — doğrulama adayı
+Sürekli P1 tek yönlü temas kuvveti, enerji ve teğet matrisinin global montajı; analitik, sonlu fark ve özgün FEM testleri izole JS ortamında geçti. Yeni deplasman çözümü, Node CLI ve Chromium/NumPy CI açık. Ana uygulama ve tasarım kilitleri korunur.
