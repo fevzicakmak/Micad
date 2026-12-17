@@ -852,6 +852,8 @@ const activeGravity69j=(()=>{
   const corners=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(([u,v])=>o.map((x,i)=>x+u*A[0][i]+v*A[1][i]));
   corners.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);
   const pressure=recoveredRaftPressure(view.foundation,view.shellCommon,b);
+  let contactFront=null,contactFrontBlockedReason=null;
+  try{const {fronts,...summary}=raftContactFront(view.foundation,view.shellCommon,b);contactFront=summary}catch(e){contactFrontBlockedReason=e.message}
   const patch=recoverShellPatch(view.shellCommon,view.parts,nodes),patchCut=shellPerimeter(patch.common,view.parts,nodes,b,view.foundation);
   const patchVector=shift([...patchCut.Fglobal,...patchCut.Mglobal],patchCut.centerM);
   const rawEdge=shellEdgeEquilibrium(view.shellCommon,view.parts,nodes),patchEdge=shellEdgeEquilibrium(patch.common,view.parts,nodes);
@@ -875,7 +877,7 @@ const activeGravity69j=(()=>{
    areaM2:p.areaM2,triangles:view.parts.length,dofs:doc.meshInventory.dofCount,applied:doc.globalAudit.applied,
    column:t.raftAction,cut:shift(a.groups.shellCut,p.centerM),surface:shift(a.groups.surface,p.centerM),
    contact:shift(a.groups.contact,p.centerM),balance:shift(a.residual,p.centerM),
-   recoveredContact:shift(pressure.insideRecovered,pressure.centerM),pressureRecovery:pressure,
+   recoveredContact:shift(pressure.insideRecovered,pressure.centerM),pressureRecovery:pressure,contactFront,contactFrontBlockedReason,
    recoveredCut:patchVector,patchRecovery:{nodeCount:patch.nodeCount,maxNormalResidual:patch.maxNormalResidual,maxPatchRms:patch.maxPatchRms,designAllowed:false},
    edgeEquilibrium:{raw:edgeSummary(rawEdge),patch:edgeSummary(patchEdge),externalLoadsBalanced:false,physicalEquilibriumVerified:false},
    externalBalance,externalBalanceBlockedReason,affineLoadLedger,affineLoadBlockedReason,reconstructedResidual,
@@ -1884,6 +1886,90 @@ const activeGravity69j=(()=>{
    fullDifference:total.map((v,i)=>v-lumped[i]),insideDifference:inside.map((v,i)=>v-insideLumped[i]),maxTributaryAreaError:maxAreaError,
    designAllowed:false,continuousContactVerified:false,contactBoundaryVerified:false,physicalFreebodyVerified:false};
  }
+ // Geometric reconstruction from the SIGNED nodal settlement, not
+ // interpolation of already-clipped nodal pressure. Only a uniform
+ // Winkler modulus and complete conforming horizontal mesh are supported.
+ // This is postprocessing of the discrete solution, not a new contact solve.
+ function raftContactFront(foundation,common,bounds=null){
+  need(foundation?.scope==='RAFT_NODAL_CONTACT_AND_LOCAL_GAUSS_DIAGNOSTIC'&&foundation.designAllowed===false&&
+   common?.scope==='COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC'&&common.designAllowed===false&&
+   Array.isArray(foundation.points)&&foundation.points.length>=3&&foundation.points.length<=5000&&
+   Array.isArray(foundation.triangles)&&foundation.triangles.length>0&&foundation.triangles.length<=12000&&
+   (bounds===null||(vector(bounds,4)&&bounds[1]>bounds[0]&&bounds[3]>bounds[2])),'Temas sınırı kapsamı');
+  const A=common.axes,o=common.originM;axesCheck(A);need(vector(o,3)&&Math.abs(Math.abs(A[2][2])-1)<1e-8,'Yatay radye düzlemi');
+  const uv=p=>A.slice(0,2).map(a=>dot(a,sub(p,o))),xyz=p=>o.map((x,i)=>x+p[0]*A[0][i]+p[1]*A[1][i]),
+   nodes=new Map(),areas=new Map(),ids=new Set(),edgeMap=new Map(),fronts=[];
+  const near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
+  let ks=null;
+  for(const p of foundation.points){
+   need(typeof p.id==='string'&&!nodes.has(p.id)&&vector(p.xyzM,3)&&Math.abs(dot(sub(p.xyzM,o),A[2]))<1e-7&&
+    Number.isFinite(p.downM)&&Number.isFinite(p.areaM2)&&p.areaM2>0&&Number.isFinite(p.springKNm)&&p.springKNm>0&&
+    Number.isFinite(p.reactionKN)&&p.reactionKN>=0&&Number.isFinite(p.pressureKPa)&&p.pressureKPa>=0&&
+    p.state===(p.downM>0?'COMPRESSION':'OPEN')&&near(p.reactionKN,p.springKNm*Math.max(0,p.downM))&&
+    near(p.pressureKPa,p.reactionKN/p.areaM2),'Temas sınırı özgün yay kaydı');
+   const k=p.springKNm/p.areaM2;need(Number.isFinite(k)&&k>0,'Zemin modülü');
+   if(ks===null)ks=k;else need(Math.abs(k-ks)<=1e-8*Math.max(k,ks),'Değişken zemin modülü kapsam dışı');
+   nodes.set(p.id,p);areas.set(p.id,0);
+  }
+  const zero=()=>Array(6).fill(0),newBudget=()=>({areaM2:0,compressionAreaM2:0,gapAreaM2:0,zeroAreaM2:0,pressureResultant:zero(),nodalPressureInterpolation:zero()}),
+   full=newBudget(),inside=bounds===null?null:newBudget(),lumped=zero();
+  const area=(a,b,c)=>Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/2;
+  const add=(out,p,F)=>{const m=cross(sub(xyz(p),o),[0,0,F]);out[2]+=F;for(let j=0;j<3;j++)out[j+3]+=m[j]};
+  function clip(poly,value){
+   const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],ha=value(a),hb=value(b);
+    if(ha>=0)out.push(a);if((ha>=0)!==(hb>=0)){const t=ha/(ha-hb);out.push(a.map((x,j)=>x+t*(b[j]-x)))}
+   }return out;
+  }
+  function integrate(poly,out,pressure){
+   let ar=0;for(let i=1;i+1<poly.length;i++){const t=[poly[0],poly[i],poly[i+1]],a=area(...t);if(a<=0)continue;ar+=a;
+    if(out)for(let k=0;k<3;k++){const p=t[0].map((_,j)=>t.reduce((s,v,l)=>s+v[j]*(k===l?2/3:1/6),0));add(out,p,a*pressure(p)/3)}
+   }return ar;
+  }
+  function budget(poly,b){
+   b.areaM2+=integrate(poly,b.nodalPressureInterpolation,p=>p[3]);
+   if(!poly.length)return;
+   if(poly.every(p=>p[2]===0)){b.zeroAreaM2+=integrate(poly,null);return}
+   b.compressionAreaM2+=integrate(clip(poly,p=>p[2]),b.pressureResultant,p=>ks*Math.max(0,p[2]));
+   b.gapAreaM2+=integrate(clip(poly,p=>-p[2]),null);
+  }
+  let mixedTriangles=0,zeroTriangles=0,maxAreaError=0;
+  const triangleKeys=new Set();
+  for(const t of foundation.triangles){
+   need(typeof t.id==='string'&&!ids.has(t.id)&&Array.isArray(t.nodeIds)&&t.nodeIds.length===3&&new Set(t.nodeIds).size===3&&
+    t.nodeIds.every(id=>nodes.has(id))&&Array.isArray(t.xyzM)&&t.xyzM.length===3&&t.xyzM.every((p,i)=>samePoint(p,nodes.get(t.nodeIds[i]).xyzM)),'Temas üçgen aidiyeti');
+   const tk=JSON.stringify(t.nodeIds.slice().sort());need(!triangleKeys.has(tk),'Tekrarlı temas üçgeni');triangleKeys.add(tk);ids.add(t.id);
+   const poly=t.nodeIds.map(id=>{const p=nodes.get(id);return [...uv(p.xyzM),p.downM,p.pressureKPa]});
+   const a=area(...poly);need(a>1e-12,'Temas üçgen alanı');
+   for(const id of t.nodeIds)areas.set(id,areas.get(id)+a/3);
+   const pos=poly.some(p=>p[2]>0),neg=poly.some(p=>p[2]<0);
+   if(!pos&&!neg)zeroTriangles++;
+   if(pos&&neg){
+    mixedTriangles++;const hits=[];
+    const put=p=>{if(!hits.some(q=>norm(sub(p.slice(0,2),q.slice(0,2)))<=1e-10))hits.push(p)};
+    for(let i=0;i<3;i++){const p=poly[i],q=poly[(i+1)%3];if(p[2]===0)put(p);
+     if((p[2]>0&&q[2]<0)||(p[2]<0&&q[2]>0)){const f=p[2]/(p[2]-q[2]);put(p.map((v,j)=>v+f*(q[j]-v)))}}
+    need(hits.length===2,'Karışık temas sınırı kesişimi');fronts.push({partId:t.id,kind:'INTERIOR_SIGN_CHANGE',endpointsM:hits.map(xyz),lengthM:norm(sub(hits[0].slice(0,2),hits[1].slice(0,2)))});
+   }
+   for(let i=0;i<3;i++){const j=(i+1)%3,k=(i+2)%3,id=JSON.stringify([t.nodeIds[i],t.nodeIds[j]].sort());
+    if(!edgeMap.has(id))edgeMap.set(id,[]);const e=edgeMap.get(id);e.push({partId:t.id,zero:poly[i][2]===0&&poly[j][2]===0,side:Math.sign(poly[k][2]),ends:[poly[i],poly[j]]});need(e.length<=2,'Temas çoklu kenar')}
+   budget(poly,full);
+   if(inside){let p=poly;const [u0,u1,v0,v1]=bounds;for(const f of [x=>x[0]-u0,x=>u1-x[0],x=>x[1]-v0,x=>v1-x[1]])p=clip(p,f);budget(p,inside)}
+  }
+  for(const e of edgeMap.values())if(e.length===2&&e[0].zero&&e[1].zero&&e[0].side*e[1].side===-1){
+   const a=e[0].ends;fronts.push({partId:null,kind:'SHARED_ZERO_EDGE_SIGN_CHANGE',endpointsM:a.map(xyz),lengthM:norm(sub(a[0].slice(0,2),a[1].slice(0,2)))});
+  }
+  for(const p of nodes.values()){maxAreaError=Math.max(maxAreaError,Math.abs(areas.get(p.id)-p.areaM2)/p.areaM2);add(lumped,uv(p.xyzM),p.reactionKN)}
+  for(const b of [full,...(inside?[inside]:[])]){
+   need(Math.abs(b.compressionAreaM2+b.gapAreaM2+b.zeroAreaM2-b.areaM2)<=1e-8*Math.max(1,b.areaM2)&&
+    vector(b.pressureResultant,6)&&vector(b.nodalPressureInterpolation,6)&&b.pressureResultant[2]>=0&&
+    b.pressureResultant[2]<=b.nodalPressureInterpolation[2]+1e-8*Math.max(1,b.nodalPressureInterpolation[2]),'Temas alanı/basınç integrali');
+   b.differenceFromNodalInterpolation=b.pressureResultant.map((v,i)=>v-b.nodalPressureInterpolation[i]);
+  }
+  need(maxAreaError<=1e-7&&near(full.nodalPressureInterpolation[2],lumped[2])&&(!inside||near(inside.areaM2,(bounds[1]-bounds[0])*(bounds[3]-bounds[2]))),'Temas ağı/çevre kapsamı');
+  return {scope:'SIGNED_SETTLEMENT_CLIPPED_WINKLER_DIAGNOSTIC',originM:o,ksKNm3:ks,full,inside,lumped,
+   fullDifferenceFromLumped:full.pressureResultant.map((v,i)=>v-lumped[i]),maxTributaryAreaError:maxAreaError,mixedTriangles,zeroTriangles,
+   frontLengthM:fronts.reduce((s,f)=>s+f.lengthM,0),fronts,designAllowed:false,continuousContactSolved:false,physicalContactBoundaryVerified:false,punchingTransferAllowed:false};
+ }
  function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
   const ids=new Set(selected.parts.flatMap(p=>p.nodeIds)),byDof=new Map([...ids].map(id=>[byNode.get(id).dofs[2],byNode.get(id)]));
@@ -1894,7 +1980,7 @@ const activeGravity69j=(()=>{
    const uz=r.displacements[c.dof-1];
    need(Number.isFinite(uz)&&Number.isFinite(c.downM)&&Math.abs(c.downM+uz)<1e-9,'Radye oturma kaydı');
    return {id:n.id,dof:c.dof,xyzM:n.xyzM.slice(),uzM:uz,downM:c.downM,areaM2:c.area,
-    reactionKN:c.reactionKN,pressureKPa:c.pressureKPa,state:c.state};
+    reactionKN:c.reactionKN,pressureKPa:c.pressureKPa,state:c.state,springKNm:c.k};
   });
   const summary=r.globalAudit.foundation.find(f=>f.id===selected.id);
   need(summary&&summary.nodeCount===points.length&&summary.openCount===points.filter(p=>p.state==='OPEN').length,'Radye temel özeti');
@@ -2551,7 +2637,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
