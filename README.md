@@ -240,3 +240,6 @@ P2 N/Q ve P3 M simetrik alan, PDE önce ve kenar bileşkesi null uzayında çöz
 
 ## v0.69j-live-polynomial-trace-reduction — doğrulama adayı
 PDE ve entegre kenar bileşkelerini koruyarak iç kenar çekme sıçraması azaltımı, 6 FEM/12 perde ağı ve analitik testler izole V8 geçti. Dış sınır çekmeleri ve tam noktasal süreklilik doğrulanmadı; bağımsız CI/Node CLI ve kesin tasarım kilitleri korunur.
+
+## Ürün önizlemesi — Canlı statik
+[MiniCad tek dosya ürün adayı](product-preview/index.html): GitHub'dan Raw/Download ile indirip tarayıcıda açın. Üstte **Canlı statik**; önce kendi modeliniz, sonra formda açık malzeme, yük, zemin, kaynak ve kütle/bağlantı beyanları; girdileri hazırla, statik çöz, sonuç incele veya JSON indir. `python product-preview/build.py` yeniden üretir. R1/W2-offset form-motor testleri izole V8 geçti. Gerçek tarayıcı kabulü CI'da bekliyor; yalnız düşey G/Q elastik deney, kesin tasarım değildir. Ana modelleme dosyası değişmedi.
