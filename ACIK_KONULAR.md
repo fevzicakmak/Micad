@@ -392,3 +392,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-boundary-load-split
 - P1 sınır yükü eşdeğerliği cebirseldir; köşe yüklerinin komşu kenar boyuna göre paylaştırılması fiziksel gerilme dağılımı kanıtı değildir. İç yük yayma, simetrik kabuk tensörü, fiziksel moment akısı, tam perde ayak izi uyumu ve bağımsız CI/Node CLI açık. En ince ağ sınır ayrımlı düzeltme W2 max %7.9571, W2-offset max %12.0099; kesin RC kapalı.
+
+
+## v0.69j-live-affine-shell-tensor-compatibility
+- Afin simetrik N/M ve Q için 24 katsayı, 18 kenar bileşkesi denkleminde rank 17. W2 tüm hücreler kenar bileşkesi toleransında, ofset en ince ağ 1150/1208; kalan 58 uyumsuz. Kenar uyumu noktasal çekme sürekliliği veya fiziksel diferansiyel denge değildir. En ince W2 max moment PDE artığı 4.430041 kN/m, W2-offset max kuvvet 18.876919 kN/m², moment 11.844330 kN/m. Yerel katsayı düzeltmeleri büyük olabilir (W2 max 426.551%); kaynak ham/yama sonuçları saklanır. Bağımsız CI/Node CLI, fiziksel yük dağılımı ve kesin RC açık değil.
