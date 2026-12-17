@@ -647,6 +647,88 @@ const activeGravity69j=(()=>{
    maxRelativeResidual:Math.max(...relative),interiorNodes:interior,designAllowed:false,
    physicalFreebodyVerified:false,punchingTransferAllowed:false,continuousContactVerified:false};
  }
+ // Independent local divergence and internal-edge jump integration.
+ // A small net contour residual can hide incompatible element tractions.
+ // Moment arm derivative and intrinsic shell couples are kept separate.
+ function localShellBalance(common,parts,byNode,bounds,foundation=null){
+  need(common?.scope==='COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC'&&common.designAllowed===false&&
+   Array.isArray(parts)&&parts.length>0&&parts.length<=12000&&vector(bounds,4),'Yerel kabuk denge kapsamı');
+  const A=common.axes,o=common.originM;axesCheck(A);need(vector(o,3),'Yerel denge başlangıcı');
+  const [u0,u1,v0,v1]=bounds,center=o.map((v,i)=>v+(u0+u1)/2*A[0][i]+(v0+v1)/2*A[1][i]),
+   uv=p=>A.slice(0,2).map(a=>dot(a,sub(p,o))),xyz=p=>o.map((v,i)=>v+p[0]*A[0][i]+p[1]*A[1][i]),
+   add=(a,b)=>a.map((v,i)=>v+b[i]),scale=(a,s)=>a.map(v=>v*s),zero=()=>Array(6).fill(0),
+   groups=new Map(),edges=new Map(),seen=new Set();
+  const cut=shellPerimeter(common,parts,byNode,bounds,foundation);
+  for(const g of common.stations){need(vector(g.xyzM,3)&&vector(g.values,8),'Yerel Gauss kaydı');
+   if(!groups.has(g.partId))groups.set(g.partId,[]);groups.get(g.partId).push(g)}
+  const tr=(v,m)=>{
+   const [a,b]=A.slice(0,2).map(x=>dot(x,m)),plane=(x,y)=>add(scale(A[0],x),scale(A[1],y));
+   return [...add(plane(v[0]*a+v[2]*b,v[2]*a+v[1]*b),scale(A[2],v[6]*a+v[7]*b)),
+    ...scale(cross(A[2],plane(v[3]*a+v[5]*b,v[5]*a+v[4]*b)),-1)];
+  };
+  function clip(poly,fn){const out=[];for(let i=0;i<poly.length;i++){
+   const a=poly[i],b=poly[(i+1)%poly.length],ha=fn(a),hb=fn(b);
+   if(ha>=0)out.push(a);if((ha>=0)!==(hb>=0)){const t=ha/(ha-hb);out.push(a.map((v,j)=>v+t*(b[j]-v)))}
+  }return out}
+  const at=(v,p)=>[...v.slice(0,3),...add(v.slice(3),cross(sub(p,center),v.slice(0,3)))];
+  let area=0,forceDivergence=zero(),coupleDivergence=zero(),armGradient=zero(),jump=zero(),jumpLengthM=0,jumpForceSq=0,jumpCoupleSq=0,internalCount=0;
+  for(const p of parts){
+   need(typeof p.id==='string'&&!seen.has(p.id)&&Array.isArray(p.nodeIds)&&p.nodeIds.length===3&&new Set(p.nodeIds).size===3,'Yerel üçgen kimliği');seen.add(p.id);
+   const pts=p.nodeIds.map(id=>byNode.get(id)?.xyzM),st=groups.get(p.id)?.slice().sort((a,b)=>a.at-b.at);
+   need(pts.every(v=>vector(v,3)&&Math.abs(dot(sub(v,o),A[2]))<1e-7)&&st?.length===3&&
+    st.every((s,i)=>s.at===i+1&&samePoint(s.xyzM,pts[0].map((_,j)=>pts.reduce((v,x,k)=>v+x[j]*(i===k?2/3:1/6),0)))),'Yerel üçgen Gauss aidiyeti');
+   const xy=pts.map(uv),d=sub(xy[1],xy[0]),e=sub(xy[2],xy[0]),det=d[0]*e[1]-d[1]*e[0];
+   need(det>2e-12,'Yerel üçgen alanı/yönü');
+   const mean=st[0].values.map((_,j)=>st.reduce((v,g)=>v+g.values[j]/3,0)),nodal=st.map(g=>g.values.map((v,j)=>2*v-mean[j])),
+    d1=sub(nodal[1],nodal[0]),d2=sub(nodal[2],nodal[0]),
+    gu=d1.map((v,j)=>(v*e[1]-d2[j]*d[1])/det),gv=d1.map((v,j)=>(d[0]*d2[j]-e[0]*v)/det),
+    div=add(tr(gu,A[0]),tr(gv,A[1])),value=p=>nodal[0].map((v,j)=>v+gu[j]*(p[0]-xy[0][0])+gv[j]*(p[1]-xy[0][1]));
+   let poly=xy;
+   for(const fn of [p=>p[0]-u0,p=>u1-p[0],p=>p[1]-v0,p=>v1-p[1]])poly=clip(poly,fn);
+   for(let i=1;i+1<poly.length;i++){
+    const q=[poly[0],poly[i],poly[i+1]],a=sub(q[1],q[0]),b=sub(q[2],q[0]),ar=Math.abs(a[0]*b[1]-a[1]*b[0])/2;
+    if(ar<=0)continue;area+=ar;
+    const uvC=q[0].map((_,j)=>q.reduce((v,p)=>v+p[j]/3,0)),pos=xyz(uvC),v=value(uvC),
+     arm=add(cross(A[0],tr(v,A[0]).slice(0,3)),cross(A[1],tr(v,A[1]).slice(0,3)));
+    forceDivergence=add(forceDivergence,scale(at([...div.slice(0,3),0,0,0],pos),ar));
+    coupleDivergence=add(coupleDivergence,scale([0,0,0,...div.slice(3)],ar));
+    armGradient=add(armGradient,scale([0,0,0,...arm],ar));
+   }
+   for(const [i,j] of [[0,1],[1,2],[2,0]]){
+    const ids=[p.nodeIds[i],p.nodeIds[j]],key=JSON.stringify(ids.slice().sort()),forward=ids[0]<ids[1],t=sub(pts[j],pts[i]),L=norm(t);
+    need(L>1e-10,'Yerel kenar boyu');const n=scale(cross(t,A[2]),1/L);
+    if(!edges.has(key))edges.set(key,[]);const a=edges.get(key);
+    a.push({forward,n,L,xy:forward?[xy[i],xy[j]]:[xy[j],xy[i]],ends:forward?[tr(nodal[i],n),tr(nodal[j],n)]:[tr(nodal[j],n),tr(nodal[i],n)]});
+    need(a.length<=2,'Yerel çoklu kenar');
+   }
+  }
+  need(groups.size===seen.size&&Math.abs(area-cut.areaM2)<=1e-7*cut.areaM2,'Yerel alan kapsamı');
+  for(const rows of edges.values()){
+   if(rows.length!==2)continue;
+   const [a,b]=rows;need(a.forward!==b.forward&&norm(add(a.n,b.n))<1e-8&&Math.abs(a.L-b.L)<1e-8,'Yerel ortak kenar yönü');
+   let lo=0,hi=1;
+   for(const [j,l,h] of [[0,u0,u1],[1,v0,v1]]){
+    const d=a.xy[1][j]-a.xy[0][j];if(Math.abs(d)<1e-14){if(a.xy[0][j]<l||a.xy[0][j]>h){lo=1;hi=0;break}continue}
+    const [x,y]=[(l-a.xy[0][j])/d,(h-a.xy[0][j])/d].sort((x,y)=>x-y);lo=Math.max(lo,x);hi=Math.min(hi,y);
+   }
+   if(hi<=lo)continue;
+   const L=a.L*(hi-lo);internalCount++;jumpLengthM+=L;
+   for(const s of [(1-1/Math.sqrt(3))/2,(1+1/Math.sqrt(3))/2]){
+    const t=lo+(hi-lo)*s,pos=xyz(add(scale(a.xy[0],1-t),scale(a.xy[1],t))),
+     v=rows.map(r=>add(scale(r.ends[0],1-t),scale(r.ends[1],t))).reduce(add,zero());
+    jump=add(jump,scale(at(v,pos),L/2));jumpForceSq+=L/2*norm(v.slice(0,3))**2;jumpCoupleSq+=L/2*norm(v.slice(3))**2;
+   }
+  }
+  const boundary=[...cut.Fglobal,...cut.Mglobal],divergence=add(add(forceDivergence,coupleDivergence),armGradient),
+   identity=divergence.map((v,i)=>v-boundary[i]-jump[i]),
+   maxIdentityError=Math.max(...identity.map((v,i)=>Math.abs(v)/Math.max(1,Math.abs(divergence[i]),Math.abs(boundary[i])+Math.abs(jump[i]))));
+  need([boundary,divergence,jump,identity].every(v=>vector(v,6))&&Number.isFinite(maxIdentityError)&&maxIdentityError<1e-7,'Yerel diverjans/kenar özdeşliği');
+  return {scope:'CLIPPED_SHELL_LOCAL_FORCE_MOMENT_DIAGNOSTIC',originM:center,boundsM:bounds.slice(),areaM2:area,
+   boundary,forceDivergence,coupleDivergence,armGradient,divergence,internalJump:jump,identity,maxIdentityError,
+   internalCount,jumpLengthM,forceJumpRmsKNm:jumpLengthM?Math.sqrt(jumpForceSq/jumpLengthM):0,
+   coupleJumpRmsKNmPerM:jumpLengthM?Math.sqrt(jumpCoupleSq/jumpLengthM):0,
+   designAllowed:false,physicalEquilibriumVerified:false,punchingTransferAllowed:false};
+ }
  // Strict first scope: direct source finite-area column/base MPCs only.
  // No inference from proximity, no transfer of code punching demand.
  function columnPerimeterCandidates(inv,selected,common){
@@ -940,6 +1022,8 @@ const activeGravity69j=(()=>{
   try{const {fronts,...summary}=raftContactFront(view.foundation,view.shellCommon,b);contactFront=summary}catch(e){contactFrontBlockedReason=e.message}
   const patch=recoverShellPatch(view.shellCommon,view.parts,nodes),patchCut=shellPerimeter(patch.common,view.parts,nodes,b,view.foundation);
   const patchVector=shift([...patchCut.Fglobal,...patchCut.Mglobal],patchCut.centerM);
+  let localEquilibrium=null,localEquilibriumBlockedReason=null;
+  try{localEquilibrium={raw:localShellBalance(view.shellCommon,view.parts,nodes,b,view.foundation),patch:localShellBalance(patch.common,view.parts,nodes,b,view.foundation)}}catch(e){localEquilibriumBlockedReason=e.message}
   const rawEdge=shellEdgeEquilibrium(view.shellCommon,view.parts,nodes),patchEdge=shellEdgeEquilibrium(patch.common,view.parts,nodes);
   let externalBalance=null,externalBalanceBlockedReason=null;
   try{externalBalance={raw:shellExternalBalance(view.shellCommon,view.parts,nodes,view.loadContext,rawEdge),patch:shellExternalBalance(patch.common,view.parts,nodes,view.loadContext,patchEdge)}}catch(e){externalBalanceBlockedReason=e.message}
@@ -964,7 +1048,7 @@ const activeGravity69j=(()=>{
    recoveredContact:shift(pressure.insideRecovered,pressure.centerM),pressureRecovery:pressure,contactFront,contactFrontBlockedReason,
    recoveredCut:patchVector,patchRecovery:{nodeCount:patch.nodeCount,maxNormalResidual:patch.maxNormalResidual,maxPatchRms:patch.maxPatchRms,designAllowed:false},
    edgeEquilibrium:{raw:edgeSummary(rawEdge),patch:edgeSummary(patchEdge),externalLoadsBalanced:false,physicalEquilibriumVerified:false},
-   externalBalance,externalBalanceBlockedReason,affineLoadLedger,affineLoadBlockedReason,reconstructedResidual,
+   externalBalance,externalBalanceBlockedReason,localEquilibrium,localEquilibriumBlockedReason,affineLoadLedger,affineLoadBlockedReason,reconstructedResidual,
    interiorNodeCount:a.interiorNodes.length,
    contactNodeCount:p.discreteContact.nodeCount,solverWork:doc.resourceAudit.requestedSolverWork,designAllowed:false};
  }
@@ -2721,7 +2805,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
