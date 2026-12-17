@@ -25,17 +25,17 @@ const staticGravityAssembly69j=(()=>{
   need(rows.length>0,'Yerel radye ağ kapsamı');
   return {scope:p.scope,levels:p.levels,paddingCm:p.paddingCm,optimize:p.optimize,rows,designAllowed:false};
  }
- function assembleLegacy(input){need(input?.confirm===true&&typeof input.source==='string'&&input.source.trim(),'Etkin rijitlik ve kaynak beyanı gerekli');need(!common68fEnabled&&!wallContinuity68eEnabled&&!wallContinuity68bEnabled&&!wallContinuity68cEnabled,'İç içe referans deneyi');let s=refinement(input,live65d.input(input.static)),before=center65a.canonical(M),raw=[],x=live65dMesh(s.h,s),v=x.b61,G=v.loads.loadVectors.G,Q=v.loads.loadVectors.Q,n=x.j62.trial.dofCount,F0=G.map((a,i)=>a+Q[i]);need(s.elements.every(e=>e.massG&&e.massQ),'Bu sürüm yalnız G ve Q kütle kapsamı açıkça dahil edilmiş modelleri çözer');let classes=input.classes;need(classes&&Object.keys(classes).length===s.elements.length&&s.elements.every(e=>Object.hasOwn(classes,e.key)&&classes[e.key]),'Tüm eleman sınıfları açıkça girilmeli');let a=effective68mBuild(x,{confirm:true,source:input.source,classes,psi:s.psi,excludeRaft:false},f=>raw.push(f));let k=gauge63z.clean(a.effective,v.loads.massDiagonalT,[F0]).k,continuity=column68h(k,x.d61,false);k=continuity.k;let nodes=[...k.stations,...k.shellNodes],mass=massAudit68i(nodes,v.loads),contact=contact61rSolve(k,F0,x.i62.vertical);need(contact.contacts.length===x.i62.vertical.length,'Temel temas kapsamı');need(center65a.canonical(M)===before,'Aktif proje değişti');let r={...locks,id:'active:'+s.modelHash,version:'0.69j-vertical-review',variant:'effective',classes,counts:a.counts,assemblyError:a.assemblyError,columnAudit:continuity.audit,repair:false,mass,geometry63f:modes63fGeometry(k),n,upper:k.upper,rows:k.constraints,nodes,vertical:x.i62.vertical,horizontal:k.springs,solutions:[{name:'G+Q',contacts:contact.contacts,F:F0,displacements:contact.displacements,equilibriumError:contact.equilibriumError}]};let source={G,Q,records:v.loads.records,materials:v.stiffness.material.byElement,stations:v.loads.stations,shellNodes:v.loads.shellNodes};if(input.meshRefinement!==undefined)r.refinementAudit=refinementAudit(input,x);return {r,raw,source,modelHash:s.modelHash,inputHash:hash65a(center65a.canonical(input))}}
- function assembleBase(input,profile){need(input?.confirm===true&&typeof input.source==='string'&&input.source.trim(),'Etkin rijitlik ve kaynak beyanı gerekli');let s=refinement(input,live65d.input(input.static)),before=center65a.canonical(M),raw=[],x=live65dMesh(s.h,s),v=x.b61,G=v.loads.loadVectors.G,Q=v.loads.loadVectors.Q,n=x.j62.trial.dofCount,F0=G.map((a,i)=>a+Q[i]);need(s.elements.every(e=>e.massG&&e.massQ),'Bu sürüm yalnız G ve Q kütle kapsamı açıkça dahil edilmiş modelleri çözer');let classes=input.classes;need(classes&&Object.keys(classes).length===s.elements.length&&s.elements.every(e=>Object.hasOwn(classes,e.key)&&classes[e.key]),'Tüm eleman sınıfları açıkça girilmeli');let a=effective68mBuild(x,{confirm:true,source:input.source,classes,psi:s.psi,excludeRaft:false},f=>raw.push(f));let k=gauge63z.clean(a.effective,v.loads.massDiagonalT,[F0]).k,continuity=column68h(k,x.d61,profile);k=continuity.k;let nodes=[...k.stations,...k.shellNodes],mass=massAudit68i(nodes,v.loads),contact=contact61rSolve(k,F0,x.i62.vertical);need(contact.contacts.length===x.i62.vertical.length,'Temel temas kapsamı');need(center65a.canonical(M)===before,'Aktif proje değişti');let r={...locks,id:'active:'+s.modelHash,version:'0.69j-vertical-review',variant:'effective',classes,counts:a.counts,assemblyError:a.assemblyError,columnAudit:continuity.audit,repair:profile,mass,geometry63f:modes63fGeometry(k),n,upper:k.upper,rows:k.constraints,nodes,vertical:x.i62.vertical,horizontal:k.springs,solutions:[{name:'G+Q',contacts:contact.contacts,F:F0,displacements:contact.displacements,equilibriumError:contact.equilibriumError}]};let source={G,Q,records:v.loads.records,materials:v.stiffness.material.byElement,stations:v.loads.stations,shellNodes:v.loads.shellNodes};if(input.meshRefinement!==undefined)r.refinementAudit=refinementAudit(input,x);return {r,raw,source,modelHash:s.modelHash,inputHash:hash65a(center65a.canonical(input))}}
- function assemble(input){
+ function assembleLegacy(input,preSolve=true){need(input?.confirm===true&&typeof input.source==='string'&&input.source.trim(),'Etkin rijitlik ve kaynak beyanı gerekli');need(!common68fEnabled&&!wallContinuity68eEnabled&&!wallContinuity68bEnabled&&!wallContinuity68cEnabled,'İç içe referans deneyi');let s=refinement(input,live65d.input(input.static)),before=center65a.canonical(M),raw=[],x=live65dMesh(s.h,s),v=x.b61,G=v.loads.loadVectors.G,Q=v.loads.loadVectors.Q,n=x.j62.trial.dofCount,F0=G.map((a,i)=>a+Q[i]);need(s.elements.every(e=>e.massG&&e.massQ),'Bu sürüm yalnız G ve Q kütle kapsamı açıkça dahil edilmiş modelleri çözer');let classes=input.classes;need(classes&&Object.keys(classes).length===s.elements.length&&s.elements.every(e=>Object.hasOwn(classes,e.key)&&classes[e.key]),'Tüm eleman sınıfları açıkça girilmeli');let a=effective68mBuild(x,{confirm:true,source:input.source,classes,psi:s.psi,excludeRaft:false},f=>raw.push(f));let k=gauge63z.clean(a.effective,v.loads.massDiagonalT,[F0]).k,continuity=column68h(k,x.d61,false);k=continuity.k;let nodes=[...k.stations,...k.shellNodes],mass=massAudit68i(nodes,v.loads),contact=preSolve?contact61rSolve(k,F0,x.i62.vertical):null;need(!preSolve||contact.contacts.length===x.i62.vertical.length,'Temel temas kapsamı');need(center65a.canonical(M)===before,'Aktif proje değişti');let r={...locks,id:'active:'+s.modelHash,version:'0.69j-vertical-review',variant:'effective',classes,counts:a.counts,assemblyError:a.assemblyError,columnAudit:continuity.audit,repair:false,mass,geometry63f:modes63fGeometry(k),n,upper:k.upper,rows:k.constraints,nodes,vertical:x.i62.vertical,horizontal:k.springs,solutions:preSolve?[{name:'G+Q',contacts:contact.contacts,F:F0,displacements:contact.displacements,equilibriumError:contact.equilibriumError}]:[]};let source={G,Q,records:v.loads.records,materials:v.stiffness.material.byElement,stations:v.loads.stations,shellNodes:v.loads.shellNodes};if(!preSolve)r.assemblyOnlyContinuous=true;if(input.meshRefinement!==undefined)r.refinementAudit=refinementAudit(input,x);return {r,raw,source,modelHash:s.modelHash,inputHash:hash65a(center65a.canonical(input))}}
+ function assembleBase(input,profile,preSolve=true){need(input?.confirm===true&&typeof input.source==='string'&&input.source.trim(),'Etkin rijitlik ve kaynak beyanı gerekli');let s=refinement(input,live65d.input(input.static)),before=center65a.canonical(M),raw=[],x=live65dMesh(s.h,s),v=x.b61,G=v.loads.loadVectors.G,Q=v.loads.loadVectors.Q,n=x.j62.trial.dofCount,F0=G.map((a,i)=>a+Q[i]);need(s.elements.every(e=>e.massG&&e.massQ),'Bu sürüm yalnız G ve Q kütle kapsamı açıkça dahil edilmiş modelleri çözer');let classes=input.classes;need(classes&&Object.keys(classes).length===s.elements.length&&s.elements.every(e=>Object.hasOwn(classes,e.key)&&classes[e.key]),'Tüm eleman sınıfları açıkça girilmeli');let a=effective68mBuild(x,{confirm:true,source:input.source,classes,psi:s.psi,excludeRaft:false},f=>raw.push(f));let k=gauge63z.clean(a.effective,v.loads.massDiagonalT,[F0]).k,continuity=column68h(k,x.d61,profile);k=continuity.k;let nodes=[...k.stations,...k.shellNodes],mass=massAudit68i(nodes,v.loads),contact=preSolve?contact61rSolve(k,F0,x.i62.vertical):null;need(!preSolve||contact.contacts.length===x.i62.vertical.length,'Temel temas kapsamı');need(center65a.canonical(M)===before,'Aktif proje değişti');let r={...locks,id:'active:'+s.modelHash,version:'0.69j-vertical-review',variant:'effective',classes,counts:a.counts,assemblyError:a.assemblyError,columnAudit:continuity.audit,repair:profile,mass,geometry63f:modes63fGeometry(k),n,upper:k.upper,rows:k.constraints,nodes,vertical:x.i62.vertical,horizontal:k.springs,solutions:preSolve?[{name:'G+Q',contacts:contact.contacts,F:F0,displacements:contact.displacements,equilibriumError:contact.equilibriumError}]:[]};let source={G,Q,records:v.loads.records,materials:v.stiffness.material.byElement,stations:v.loads.stations,shellNodes:v.loads.shellNodes};if(!preSolve)r.assemblyOnlyContinuous=true;if(input.meshRefinement!==undefined)r.refinementAudit=refinementAudit(input,x);return {r,raw,source,modelHash:s.modelHash,inputHash:hash65a(center65a.canonical(input))}}
+ function assemble(input,preSolve=true){
   need(!common68fEnabled&&!wallContinuity68eEnabled&&!wallContinuity68bEnabled&&!wallContinuity68cEnabled,'İç içe referans deneyi');
-  if(input?.connectionProfile===undefined)return assembleLegacy(input);
+  if(input?.connectionProfile===undefined)return assembleLegacy(input,preSolve);
   need(input.connectionProfile==='SOURCE_MATCHED_MONOLITHIC_DIAGNOSTIC'&&input.connectionConfirm===true&&
    typeof input.connectionSource==='string'&&input.connectionSource.trim().length>0&&input.connectionSource.trim().length<=300,'Açık monolitik süreklilik beyanı gerekli');
   const oldAudit=wallContinuity68eAudit,oldCommon=common68fAudit;
   try{
    wallContinuity68eEnabled=true;wallContinuity68eAudit=null;common68fEnabled=true;common68fAudit=[];
-   const out=assembleBase(input,true),wall=wallContinuity68eAudit;
+   const out=assembleBase(input,true,preSolve),wall=wallContinuity68eAudit;
    need(wall&&wall.addedRows>0&&wall.pairs.length>0&&wall.rankAfter-wall.rankBefore===wall.addedRows&&wall.rigidMotionMaxError<=1e-7,'Perde arayüz kapsamı');
    out.r.connectionAudit={scope:'SOURCE_MATCHED_MONOLITHIC_DIAGNOSTIC',source:input.connectionSource.trim(),
     wall:structuredClone(wall),commonNodes:structuredClone(common68fAudit),column:out.r.columnAudit,designAllowed:false,physicalJointCapacityVerified:false};
@@ -43,7 +43,7 @@ const staticGravityAssembly69j=(()=>{
   }finally{wallContinuity68eEnabled=false;wallContinuity68eAudit=oldAudit;common68fEnabled=false;common68fAudit=oldCommon}
  }
 
- return {assemble,template:()=>template66b()};
+ return {assemble:input=>assemble(input,true),assembleContinuous:input=>assemble(input,false),template:()=>template66b()};
 })();
 /* Active project gravity diagnostic, shares the validated assembly path.
    Existing explicit static/material/spring and mass inputs are retained.
@@ -2370,11 +2370,12 @@ const activeGravity69j=(()=>{
   const scale=Math.max(inf(f),1e-100),projection=(row,x)=>{let v=0;for(const [i,b] of row)v+=b*x[i];return v};
   function state(x,tangent=false){
    spend(baseEntries+cellRows.length*30);const kx=mv(K,x),g=kx.map((v,i)=>v-f[i]);
-   let energy=.5*dot(x,kx)-dot(x,f),contactEnergy=0,area=0,activeArea=0;
+   let energy=.5*dot(x,kx)-dot(x,f),contactEnergy=0,area=0,activeArea=0,allFull=true;
    const A=tangent?K.map(r=>new Map(r)):null,fullR=tangent?Array(n).fill(0):null;
    if(tangent)entries=baseEntries;
    for(const c of cellRows){
-    const v=continuousContactTriangle(c.xyzM,c.b.map(row=>projection(row,x)),c.ks);
+    const d=c.b.map(row=>projection(row,x)),v=continuousContactTriangle(c.xyzM,d,c.ks);
+    if(!d.every(z=>z>=0)||!d.some(z=>z>0))allFull=false;
     area+=v.areaM2;activeArea+=v.compressionAreaM2;contactEnergy+=v.energyKNm;
     for(let i=0;i<3;i++){
      for(const [j,b] of c.b[i])g[j]+=b*v.reactionKN[i];
@@ -2382,14 +2383,14 @@ const activeGravity69j=(()=>{
     }
    }
    energy+=contactEnergy;need(finite(energy)&&g.every(finite),'Sürekli temas enerji/artık sonluluğu');
-   return {g,energy,contactEnergy,area,activeArea,A,fullR};
+   return {g,energy,contactEnergy,area,activeArea,A,fullR,allFull};
   }
   let x=contact61rBack(L0,f),iterations=0;need(x,'Sürekli temas başlangıç çözümü');
   const history=[];
   for(;iterations<60;iterations++){
    const s=state(x,true),res=inf(s.g)/scale;history.push({iteration:iterations,relativeResidual:res,potentialKNm:s.energy,compressionAreaM2:s.activeArea});
    if(res<=1e-12)break;
-   const L=contact61rFactor(s.A,0,budget)||L0,dx=contact61rBack(L,s.g.map(v=>-v));
+   const L=(s.allFull?L0:contact61rFactor(s.A,0,budget))||L0,dx=contact61rBack(L,s.g.map(v=>-v));
    need(dx&&dot(s.g,dx)<0,'Sürekli temas iniş yönü');
    const slope=dot(s.g,dx);let accepted=false;
    for(let alpha=1,j=0;j<35;j++,alpha*=.5){
@@ -2398,7 +2399,7 @@ const activeGravity69j=(()=>{
    }
    need(accepted,'Sürekli temas çizgi araması başarısız');
   }
-  const st=state(x,true);need(inf(st.g)/scale<=1e-8&&contact61rFactor(st.A,0,budget),'Sürekli temas kararlı son denge');
+  const st=state(x,true);need(inf(st.g)/scale<=1e-8&&(st.allFull||contact61rFactor(st.A,0,budget)),'Sürekli temas kararlı son denge');
   const u=T.map(row=>{let v=0;for(const [i,b] of row)v+=b*D[i]*x[i];return v}),ku=Array(n).fill(0);
   for(const [i,j,v] of a.upper){ku[i-1]+=v*u[j-1];if(i!==j)ku[j-1]+=v*u[i-1]}
   const reaction=ku.map((v,i)=>v-F[i]-st.fullR[i]),projected=new Float64Array(m);
@@ -2412,12 +2413,13 @@ const activeGravity69j=(()=>{
    Math.abs(spring-2*st.contactEnergy)<=1e-8*Math.max(1,spring),'Sürekli temas özgün denge/kısıt/enerji');
   return {scope:'CONSISTENT_P1_CONTACT_SOLUTION_DIAGNOSTIC',displacements:u,constraintReaction:reaction,contactReaction:st.fullR,
    areaM2:st.area,compressionAreaM2:st.activeArea,contactEnergyKNm:st.contactEnergy,iterations,history,
-   equilibriumError,constraintError,energyError,twiceElasticEnergy:elastic,externalWork:external,stats:budget,
+   equilibriumError,constraintError,energyError,twiceElasticEnergy:elastic,externalWork:external,stats:{...budget,fullTangentReusedAtFinal:st.allFull},
    continuousContactSolved:true,designAllowed:false,punchingTransferAllowed:false};
  }
  function solveContinuousRaft(input,g,q){
   need(validWeights(g,q),'Sürekli temas G/Q katsayıları');
-  const before=hash(),ih=inputHash(input),a=staticGravityAssembly69j.assemble(input),p=verticalIntegration69j.prepare(a.r,a.raw,a.source),inv=inventory(a.r,p);
+  const before=hash(),ih=inputHash(input),a=staticGravityAssembly69j.assembleContinuous(input),p=verticalIntegration69j.prepare(a.r,a.raw,a.source),inv=inventory(a.r,p);
+  need(a.r.assemblyOnlyContinuous===true&&a.r.solutions.length===0,'Sürekli montaj çözüm ayrımı');
   need(a.modelHash===before&&a.inputHash===ih,'Sürekli temas girdi kimliği');
   const owners=new Set(inv.contactInventory.map(c=>c.element));need(owners.size===1,'Tek fiziksel radye kapsamı');
   const owner=[...owners][0],parts=inv.parts.filter(p=>p.element===owner),nodes=new Map(inv.nodes.map(n=>[n.id,n])),
