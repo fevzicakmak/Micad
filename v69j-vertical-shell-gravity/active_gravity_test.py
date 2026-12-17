@@ -583,6 +583,26 @@ def main(out):
             JSON.stringify(c)===before&&a.maxNormalResidual<1e-10&&!a.physicalEquilibriumVerified&&
             reject(()=>activeGravity69j.recoverShellPatch(c,[parts[0],{...parts[1],shellThicknessM:.6}],nodes));
         }""")
+        # Piecewise constant two-triangle membrane/bending jump. The
+        # continuous patch removes the jump, yet its boundary resultant is
+        # NOT zero. This is deliberately not an equilibrium certification.
+        edge=page.evaluate("""()=>{
+          const xyz=[[0,0,0],[1,0,0],[1,1,0],[0,1,0]],nodes=new Map(xyz.map((p,i)=>[String(i),{xyzM:p}]));
+          const A=[[1,0,0],[0,1,0],[0,0,1]],parts=[[0,1,2],[0,2,3]].map((ids,i)=>({id:String(i),nodeIds:ids.map(String),shellThicknessM:.5,axes:A,
+            stations:ids.map((_,j)=>({at:j+1,xyzM:xyz[0].map((_,k)=>ids.reduce((s,id,l)=>s+xyz[id][k]*(j===l?2/3:1/6),0)),values:i===0?[10,0,0,4,0,0,0,0]:Array(8).fill(0)}))}));
+          const c=activeGravity69j.shellCommonAxes(parts,nodes),a=activeGravity69j.shellEdgeEquilibrium(c,parts,nodes);
+          const p=activeGravity69j.recoverShellPatch(c,parts,nodes),b=activeGravity69j.shellEdgeEquilibrium(p.common,parts,nodes);
+          return {a,b};
+        }""")
+        a,b=edge['a'],edge['b']
+        assert a['internalCount']==1 and a['boundaryCount']==4
+        np.testing.assert_allclose(a['internalJumpResultant'],[-10,0,0,0,4,5],atol=1e-10)
+        np.testing.assert_allclose(a['boundaryResultant'],[10,0,0,0,-4,-5],atol=1e-10)
+        np.testing.assert_allclose(a['elementBoundarySum'],np.zeros(6),atol=1e-10)
+        np.testing.assert_allclose([a['forceJumpRmsKNm'],a['coupleJumpRmsKNmPerM']],[10/np.sqrt(2),4/np.sqrt(2)],atol=1e-10)
+        np.testing.assert_allclose(b['internalJumpResultant'],np.zeros(6),atol=1e-10)
+        np.testing.assert_allclose(b['boundaryResultant'],[5,0,0,0,-2,-2.5],atol=1e-10)
+        assert not b['externalLoadsBalanced'] and not b['physicalEquilibriumVerified']
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
@@ -1005,6 +1025,20 @@ def main(out):
         assert not conv['meshConvergenceProven'] and not conv['punchingTransferAllowed']
         # Original lumped actions remain unchanged; recovered affine
         # pressure is a separate diagnostic with full-raft force conservation.
+        # Whole-shell raw and recovered edge audits on actual meshes.
+        for row in conv['rows']:
+            e=row['edgeEquilibrium']
+            assert e['raw']['internalCount']==e['patch']['internalCount']
+            assert e['patch']['forceJumpRmsKNm']<1e-9
+            assert e['patch']['coupleJumpRmsKNmPerM']<1e-9
+            assert e['raw']['maxElementIntegrationError']<1e-7
+            assert e['patch']['maxIdentityError']<1e-7
+            np.testing.assert_allclose(row['reconstructedResidual'],
+                np.asarray(row['balance'])+np.asarray(row['recoveredContact'])-np.asarray(row['contact'])+
+                np.asarray(row['recoveredCut'])-np.asarray(row['cut']),atol=1e-7)
+            assert not e['physicalEquilibriumVerified']
+        np.testing.assert_allclose([row['edgeEquilibrium']['raw']['forceJumpRmsKNm'] for row in conv['rows']],
+                                   [4.9822988049,4.1561966056,3.4223739886],rtol=1e-6)
         raw_cut=np.asarray([row['cut'] for row in conv['rows']])
         patch_cut=np.asarray([row['recoveredCut'] for row in conv['rows']])
         np.testing.assert_allclose(patch_cut[:,2],[25.5457733948,31.1850912333,30.3723267705],rtol=1e-6)
