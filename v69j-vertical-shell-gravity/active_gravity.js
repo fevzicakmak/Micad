@@ -1415,6 +1415,61 @@ const activeGravity69j=(()=>{
    hM:h,dM,perimeterM:p.lengthM,areaM2:p.areaM2,boundsM:bounds,contact:p.discreteContact,
    reason:'Yalnız G/Q; sürekli zemin basıncı, ağ yakınsaması ve normatif birleşim doğrulanmadı. Betonarme girdisine aktarılmaz.'};
  }
+ // Piecewise-linear pressure recovery from the solved nodal contact
+ // pressures. The original lumped spring model is NOT changed.
+ function recoveredRaftPressure(foundation,common,bounds){
+  need(foundation?.scope==='RAFT_NODAL_CONTACT_AND_LOCAL_GAUSS_DIAGNOSTIC'&&foundation.designAllowed===false&&
+   common?.scope==='COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC'&&vector(bounds,4)&&bounds[1]>bounds[0]&&bounds[3]>bounds[2]&&
+   Array.isArray(foundation.points)&&foundation.points.length<=5000&&Array.isArray(foundation.triangles)&&foundation.triangles.length<=12000,
+   'Radye basınç geri kazanım kapsamı');
+  const A=common.axes,o=common.originM;axesCheck(A);need(Math.abs(Math.abs(A[2][2])-1)<1e-8,'Yatay radye');
+  const [u0,u1,v0,v1]=bounds,uv=p=>A.slice(0,2).map(a=>dot(a,sub(p,o))),xyz=p=>o.map((x,i)=>x+p[0]*A[0][i]+p[1]*A[1][i]),
+   center=xyz([(u0+u1)/2,(v0+v1)/2]),nodes=new Map(),areas=new Map(),ids=new Set();
+  for(const p of foundation.points){
+   need(typeof p.id==='string'&&!nodes.has(p.id)&&vector(p.xyzM,3)&&Math.abs(dot(sub(p.xyzM,o),A[2]))<1e-7&&
+    Number.isFinite(p.areaM2)&&p.areaM2>0&&Number.isFinite(p.pressureKPa)&&p.pressureKPa>=0&&Number.isFinite(p.reactionKN)&&p.reactionKN>=0&&
+    Math.abs(p.pressureKPa*p.areaM2-p.reactionKN)<=1e-8*Math.max(1,p.reactionKN)&&
+    (p.state==='CONTACT'||p.state==='OPEN'||p.state==='CLOSED'||p.state==='ACTIVE')&&
+    (p.state!=='OPEN'||p.pressureKPa===0),'Düğüm basınç kaydı');
+   nodes.set(p.id,p);areas.set(p.id,0);
+  }
+  const total=[0,0,0,0,0,0],inside=total.slice(),lumped=total.slice(),insideLumped=total.slice();
+  const add=(a,pt,F)=>{const m=cross(sub(pt,center),[0,0,F]);a[2]+=F;for(let j=0;j<3;j++)a[j+3]+=m[j]};
+  const area=(a,b,c)=>Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/2;
+  function clip(poly,j,l,sign){const out=[];for(let i=0;i<poly.length;i++){
+    const a=poly[i],b=poly[(i+1)%poly.length],ha=sign*(a[j]-l),hb=sign*(b[j]-l);
+    if(ha>=0)out.push(a);if((ha>=0)!==(hb>=0)){const t=ha/(ha-hb);out.push(a.map((x,k)=>x+t*(b[k]-x)))}
+   }return out}
+  function integrate(poly,out){let ar=0;for(let i=1;i+1<poly.length;i++){
+    const p=[poly[0],poly[i],poly[i+1]],a=area(...p);if(a<=1e-15)continue;ar+=a;
+    // Degree-two quadrature: exact for affine p and its first moments.
+    for(let k=0;k<3;k++){const q=[0,1,2].map(j=>p.reduce((v,x,l)=>v+x[j]*(k===l?2/3:1/6),0));add(out,xyz(q),a*q[2]/3)}
+   }return ar}
+  let fullArea=0,clippedArea=0;
+  for(const t of foundation.triangles){
+   need(typeof t.id==='string'&&!ids.has(t.id)&&Array.isArray(t.nodeIds)&&t.nodeIds.length===3&&new Set(t.nodeIds).size===3&&
+    t.nodeIds.every(id=>nodes.has(id))&&t.xyzM.every((p,i)=>samePoint(p,nodes.get(t.nodeIds[i]).xyzM)),'Radye üçgen aidiyeti');
+   ids.add(t.id);let poly=t.nodeIds.map(id=>[...uv(nodes.get(id).xyzM),nodes.get(id).pressureKPa]);
+   const ar=area(...poly);need(ar>1e-12,'Radye üçgen alanı');
+   for(const id of t.nodeIds)areas.set(id,areas.get(id)+ar/3);
+   fullArea+=integrate(poly,total);
+   for(const [j,l,sign] of [[0,u0,1],[0,u1,-1],[1,v0,1],[1,v1,-1]])poly=clip(poly,j,l,sign);
+   clippedArea+=integrate(poly,inside);
+  }
+  let maxAreaError=0;
+  for(const p of nodes.values()){
+   const err=Math.abs(areas.get(p.id)-p.areaM2)/Math.max(1e-12,p.areaM2);
+   maxAreaError=Math.max(maxAreaError,err);
+   add(lumped,p.xyzM,p.reactionKN);
+   const [u,v]=uv(p.xyzM);if(u>u0&&u<u1&&v>v0&&v<v1)add(insideLumped,p.xyzM,p.reactionKN);
+  }
+  need(maxAreaError<=1e-7&&Math.abs(total[2]-lumped[2])<=1e-7*Math.max(1,lumped[2]),'Üçgen katkı alanı / tüm radye kuvveti uyuşmuyor');
+  need(Math.abs(clippedArea-(u1-u0)*(v1-v0))<=1e-7*(u1-u0)*(v1-v0),'Basınç çevresi radye dışında veya ağ örtüşmesi');
+  return {scope:'PIECEWISE_LINEAR_NODAL_PRESSURE_RECOVERY_DIAGNOSTIC',boundsM:bounds.slice(),centerM:center,
+   areaM2:clippedArea,fullAreaM2:fullArea,fullRecovered:total,fullLumped:lumped,insideRecovered:inside,insideLumped,
+   fullDifference:total.map((v,i)=>v-lumped[i]),insideDifference:inside.map((v,i)=>v-insideLumped[i]),maxTributaryAreaError:maxAreaError,
+   designAllowed:false,continuousContactVerified:false,contactBoundaryVerified:false,physicalFreebodyVerified:false};
+ }
  function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
   const ids=new Set(selected.parts.flatMap(p=>p.nodeIds)),byDof=new Map([...ids].map(id=>[byNode.get(id).dofs[2],byNode.get(id)]));
@@ -2082,7 +2137,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoveredRaftPressure,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
