@@ -625,6 +625,62 @@ def main(out):
         np.testing.assert_allclose(ext['a']['boundaryResidual'],np.zeros(6),atol=1e-10)
         np.testing.assert_allclose(ext['b']['boundaryResidual'],[3,0,0,0,0,-1],atol=1e-10)
         assert ext['rejected'] and not ext['a']['physicalEquilibriumVerified'] and not ext['a']['edgeBoundaryConditionsVerified']
+        # Explicit RT0 transverse flux: manufactured load and boundary
+        # data, independent dense weighted constrained projection.
+        flux_tests=page.evaluate("""()=>{
+          const g=activeGravity69j,A=[[1,0,0],[0,1,0],[0,0,1]];
+          function run(nx,ny,flip){
+            const xyz=[],parts=[],boundary=[];
+            for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)xyz.push([2*i/nx,j/ny,0]);
+            const nodes=new Map(xyz.map((v,i)=>[String(i),{xyzM:v}])),id=(i,j)=>j*(nx+1)+i;
+            for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+              const a=id(i,j),b=id(i+1,j),c=id(i+1,j+1),d=id(i,j+1);
+              for(const ids of (flip&&((i+j)%2)?[[a,b,d],[b,c,d]]:[[a,b,c],[a,c,d]])){
+                const k=parts.length;
+                parts.push({id:String(k),nodeIds:ids.map(String),axes:A,
+                  stations:ids.map((_,j)=>{const p=xyz[0].map((_,h)=>ids.reduce((s,id,l)=>s+xyz[id][h]*(j===l?2/3:1/6),0));
+                    return {at:j+1,xyzM:p,values:[0,0,0,0,0,0,2+Math.sin(k+1),-1+Math.cos(k)]}})});
+              }
+            }
+            for(let i=0;i<nx;i++)boundary.push({nodeIds:[id(i,0),id(i+1,0)].map(String),outwardKN:0},
+              {nodeIds:[id(i,ny),id(i+1,ny)].map(String),outwardKN:-4/nx});
+            for(let j=0;j<ny;j++)boundary.push({nodeIds:[id(0,j),id(0,j+1)].map(String),outwardKN:0},
+              {nodeIds:[id(nx,j),id(nx,j+1)].map(String),outwardKN:-4/ny});
+            const c=g.shellCommonAxes(parts,nodes),before=JSON.stringify(c),input={scope:'EXPLICIT_TRANSVERSE_FLUX_BOUNDARY_INPUT',
+              confirm:true,source:'Manufactured RT0',loads:parts.map(p=>({partId:p.id,qNormalKNm2:4})),boundary};
+            const v=g.equilibratedShearFlux(c,parts,nodes,input),edge=g.shellEdgeEquilibrium(v.common,parts,nodes);
+            const reject=f=>{try{f();return false}catch{return true}};
+            const bad=reject(()=>g.equilibratedShearFlux(c,parts,nodes,{...input,boundary:boundary.slice(1)}))&&
+              reject(()=>g.equilibratedShearFlux(c,parts,nodes,{...input,loads:input.loads.map(l=>({...l,qNormalKNm2:5}))}))&&
+              reject(()=>g.equilibratedShearFlux(c,parts,nodes,{...input,boundary:[...boundary,boundary[0]]}));
+            return {v,edge,bad,unchanged:JSON.stringify(c)===before};
+          }
+          return [run(1,1,false),run(4,3,true),run(8,6,false)];
+        }""")
+        for fixture in flux_tests:
+            v=fixture['v']
+            assert fixture['bad'] and fixture['unchanged'] and v['iterations']>0
+            assert v['maxCellResidualKN']<1e-8 and v['maxEdgeErrorKN']<1e-8
+            assert fixture['edge']['forceJumpRmsKNm']<1e-8 and not v['designAllowed'] and not v['momentEquilibriumVerified']
+            ids={row['partId']:i for i,row in enumerate(v['rows'])}
+            internal=[e for e in v['edges'] if len(e['parts'])==2]
+            B=np.zeros((len(ids),len(internal)))
+            target=np.array([e['targetKN'] for e in internal])
+            w=np.array([e['lengthM'] for e in internal])
+            rhs=-np.array([row['normalLoadKN'] for row in v['rows']])
+            for e in v['edges']:
+                if len(e['parts'])==1:
+                    rhs[ids[e['parts'][0]]]-=e['outwardFromFirstKN']
+            for j,e in enumerate(internal):
+                B[ids[e['parts'][0]],j]=1
+                B[ids[e['parts'][1]],j]=-1
+            C=B[1:,:]
+            lam=np.linalg.solve((C*w)@C.T,rhs[1:]-C@target)
+            expected=target+w*(C.T@lam)
+            actual=np.array([e['outwardFromFirstKN'] for e in internal])
+            np.testing.assert_allclose(actual,expected,rtol=1e-8,atol=1e-8)
+            np.testing.assert_allclose(B@actual,rhs,rtol=1e-8,atol=1e-8)
+            np.testing.assert_allclose([row['divQKNm2'] for row in v['rows']],-4,atol=1e-7)
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
