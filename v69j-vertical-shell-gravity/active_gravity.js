@@ -2367,13 +2367,13 @@ const activeGravity69j=(()=>{
   const history=[];
   for(;iterations<60;iterations++){
    const s=state(x,true),res=inf(s.g)/scale;history.push({iteration:iterations,relativeResidual:res,potentialKNm:s.energy,compressionAreaM2:s.activeArea});
-   if(res<=1e-9)break;
+   if(res<=1e-12)break;
    const L=contact61rFactor(s.A,0,budget)||L0,dx=contact61rBack(L,s.g.map(v=>-v));
    need(dx&&dot(s.g,dx)<0,'Sürekli temas iniş yönü');
    const slope=dot(s.g,dx);let accepted=false;
    for(let alpha=1,j=0;j<35;j++,alpha*=.5){
     const z=x.map((v,i)=>v+alpha*dx[i]);if(!z.every(finite)||inf(z)>1e14*Math.max(1,inf(x)))continue;
-    const q=state(z);if(q.energy<=s.energy+1e-4*alpha*slope||inf(q.g)<=1e-9*scale){x=z;history.at(-1).step=alpha;accepted=true;break}
+    const q=state(z);if(q.energy<=s.energy+1e-4*alpha*slope||inf(q.g)<=1e-12*scale){x=z;history.at(-1).step=alpha;accepted=true;break}
    }
    need(accepted,'Sürekli temas çizgi araması başarısız');
   }
@@ -2420,7 +2420,10 @@ const activeGravity69j=(()=>{
    residual=applied.map((v,i)=>v+vertical[i]+constraint[i]+horiz[i]),
    globalRelative=Math.max(...residual.map((v,i)=>Math.abs(v)/Math.max(1,Math.abs(applied[i])+Math.abs(vertical[i])+Math.abs(constraint[i])+Math.abs(horiz[i]))));
   need(globalRelative<1e-7&&hash()===before&&inputHash(input)===ih,'Sürekli temas global denge veya girdi değişikliği');
-  return {...sol,scope:'ACTIVE_PROJECT_CONTINUOUS_CONTACT_DIAGNOSTIC',modelHash:before,inputHash:ih,weights:{G:g,Q:q},raft:owner,
+  const actions=liveGravity69j.recoverContinuous(a.r,a.source,p,g,q,sol);
+  const actionIds=new Map([...actions.frames.map(v=>[v.id,{...v,kind:'frame'}]),...actions.shells.map(v=>[v.id,{...v,kind:'shell'}])]);
+  need(actionIds.size===inv.parts.length&&inv.parts.every(t=>actionIds.get(t.id)?.element===t.element&&actionIds.get(t.id)?.kind===t.kind),'Sürekli iç kuvvet parça kapsamı');
+  return {...sol,actions,meshInventory:inv,scope:'ACTIVE_PROJECT_CONTINUOUS_CONTACT_DIAGNOSTIC',modelHash:before,inputHash:ih,weights:{G:g,Q:q},raft:owner,
    dofs:p.m.n,triangles:cells.length,global:{applied,vertical,constraint,horizontal:horiz,residual,maxRelativeResidual:globalRelative},
    realDesignAllowed:false,rcDesignAllowed:false,normVerified:false,combinationTransferAllowed:false};
  }
