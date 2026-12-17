@@ -300,3 +300,7 @@ Sürekli çözümün sabit kolon çevresinde gerçek basınç ve özgün kaynakl
 
 ## v0.69j-live-wall-base-section-freebody — aday
 `wallBaseSectionAudit` ve `wall_refinement_test.mjs W2|W2-offset`: 37/113 cm yatay tam genişlik kesitlerinde ham/yama akı ve alt bölge dış yük dengesi, altı FEM/24 kesit çiftinin izole V8 test gövdeleri geçti. Yama bazı kuvvetleri kötüleştirir; perde kabuk ağı değişmedi. Sırada ayrı perde ağı inceltmesi ve dengeli akı, bağımsız CI; kesin RC kapalı.
+
+
+## v0.69j-live-wall-shell-refinement — aday
+`wallShellRefinement`, `wall_shell_refinement_test.mjs W2|W2-offset`: iki taban perdesi 64/180/604 üçgen, diğer yüzeyler ve toplam yük sabit; iki tam V8 test gövdesi geçti. Yama ve ham kesit artıkları azalır ancak sıfır değil. Sırada dengeli akı ve fiziksel yakınsama, CI; kesin RC kapalı.
