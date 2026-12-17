@@ -224,3 +224,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-external-balance — aday
 `v69j-vertical-shell-gravity/active_gravity.js` içindeki shellExternalBalance ve üç ağ kayıtları, özgün kaynak yükleri ile ham/yama sınır bileşkelerini aynı moment merkezinde karşılaştırır. `active_gravity_test.py` analitik ve üç ağ regresyonu eklendi. İzole özgün JS analitik test geçti; browser CI, fiziksel dış kenar koşulları ve sürekli temas açık. Aktif HTML ve tasarım kilitleri değişmedi.
+
+
+## v0.69j-live-shell-equilibrated-flux — aday
+`v69j-vertical-shell-gravity/active_gravity.js`: `equilibratedShearFlux(common,parts,byNode,input)` açık sabit enine yük ve dış kenar akısıyla RT0 tanı alanı döndürür. Üç sentetik ağ özgün JS ile geçti. `active_gravity_test.py` bağımsız NumPy yoğun çözüm karşılaştırması eklendi; CI bekleniyor. Gerçek radye yük/sınır aidiyeti ve moment dengesi sonraki iş, kesin tasarım kilitli.
