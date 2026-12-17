@@ -372,3 +372,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-wall-foundation-transfer
 - İki perde modelinde iki kademe başarıldı; ofset örnekte son iki ağ altı bileşen arayüz farkı max %2.402482 (1 kN/kNm tabanlı deneysel ölçüt). Bu, düğüm MPC aktarımının algebraik denetimidir; fiziksel birleşim kapasitesi, perde kesit kenar uyumu, yerel gerilme/akı ve betonarme uygunluğu kanıtlanmadı. d2f26d37 CI 29/30, Weighted signed gravity diagnostics eski montaj metin kontrolünde durdu; izinli farkların birebir eşitlik denetimi güncellendi, yeniden CI sonucu henüz yok. Node CLI teyidi yok. Kesin RC aktarımı kapalı.
+
+
+## v0.69j-live-wall-base-section-freebody
+- Radye ağının sıklaştırılması perde kabuk ağını sıklaştırmaz. 37/113 cm tam genişlik kesitlerinde fiziksel serbest cisim artıkları kalır; alan ağırlıklı yama kimi bileşenlerde ham sonucu kötüleştirir (W2 P16 37 cm, 2. kademe Fz ham .283799 kN, yama 12.115942 kN). Bu nedenle yama otomatik tasarım kaynağı değildir. Perde kabuk ağı yakınsaması, yerel akı dengesi, tam perde ayak izi kenar uyumu, bağımsız CI/Node CLI ve kesin RC aktarımı açık/kapalı ayrımı korunur; kesin RC kapalı.
