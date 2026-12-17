@@ -324,3 +324,7 @@ Sürekli çözümün sabit kolon çevresinde gerçek basınç ve özgün kaynakl
 
 ## v0.69j-live-polynomial-shell-pde-edge-fit — aday
 `polynomialShellCellFit`, `shellTensorCompatibility`, `wall_shell_refinement_test.mjs W2|W2-offset`: P2 N/Q, P3 M, PDE 21 rank ve kenar null uzayı 12 rank; 3392/3392 hücre cebirsel yük ve entegre kenar uyumlu. Analitik ve uyumsuz hedef/drilling örneği geçti. Sırada noktasal ortak kenar sürekliliği, fiziksel sınır ve constitutive uyum, CI; kesin RC kapalı.
+
+
+## v0.69j-live-polynomial-trace-reduction — aday
+`reducePolynomialTraceJumps`, `wall_shell_refinement_test.mjs W2|W2-offset`: PDE ve kenar integral null uzayında 8 adım, 12 perde ağı/4928 iç kenar; ince ağ max iz oranı %3.94 -> %2.02 ve %4.88 -> %2.26. Her iki son izole V8 gövdesi, sabit alan ve tek hücre testi geçti. Dış kenar iz değişimi ölçülür, fiziksel sınır/tam süreklilik ve CI açık; kesin RC kapalı.
