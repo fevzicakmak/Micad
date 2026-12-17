@@ -2,6 +2,16 @@
 import os, json, shutil
 from playwright.sync_api import sync_playwright, expect
 from build import build
+def prepare_form(form):
+    for key,val in {'source':'Sentetik tarayıcı kabul testi','h':'200','psi':'.3','bulkE':'30000','bulkNu':'.2','bulkGamma':'25','bulkLineG':'0','bulkLineQ':'0','bulkSurfaceG':'1','bulkSurfaceQ':'2'}.items():
+        form.locator(f'input[data-field="{key}"]').first.fill(val)
+    form.get_by_role('button',name='Dolu ortak değerleri elemanlara uygula').click()
+    form.locator('input[data-field="mass"]').check()
+    form.locator('input[data-field="confirm"]').check()
+    for key,val in {'ks':'20000','kx':'10000','ky':'10000'}.items():
+        form.locator(f'input[data-field="{key}"]').fill(val)
+    form.get_by_role('button',name='Analiz girdilerini hazırla').click()
+
 def main():
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
@@ -15,16 +25,10 @@ def main():
         expect(page.locator('#active-gravity-69j')).to_be_hidden()
         page.get_by_role('button',name='Analiz girdilerini hazırla',exact=True).click()
         expect(page.locator('#miniProductStatic [role=status]').first).to_contain_text('Eksik/geçersiz')
-        for key,val in {'source':'Sentetik tarayıcı kabul testi','h':'200','psi':'.3','bulkE':'30000','bulkNu':'.2','bulkGamma':'25','bulkLineG':'0','bulkLineQ':'0','bulkSurfaceG':'1','bulkSurfaceQ':'2'}.items():
-            form.locator(f'input[data-field="{key}"]').first.fill(val)
-        form.get_by_role('button',name='Dolu ortak değerleri elemanlara uygula').click()
-        form.locator('input[data-field="mass"]').check()
-        form.locator('input[data-field="confirm"]').check()
-        for key,val in {'ks':'20000','kx':'10000','ky':'10000'}.items():
-            form.locator(f'input[data-field="{key}"]').fill(val)
-        form.get_by_role('button',name='Analiz girdilerini hazırla').click()
+        prepare_form(form)
         p=page.locator('#active-gravity-69j')
         expect(p).to_be_visible()
+        assert page.locator('#miniProductStatic #punching-report-69j').count()==0
         expect(p.get_by_role('textbox',name='Aktif proje analiz girdileri',exact=True)).to_be_hidden()
         expect(p.get_by_role('button',name='Aktif proje girdi şablonu',exact=True,include_hidden=True)).to_be_hidden()
         p.get_by_role('button',name='G / G+Q deney durumlarını hazırla',exact=True).click()
@@ -89,8 +93,32 @@ def main():
         expect(download).to_be_disabled()
         expect(summary).to_be_hidden()
         expect(p.locator('..')).to_be_hidden()
+        # Launch and leave in the same event turn, so a pending Worker must be terminated synchronously.
+        for action in ['Güncel projeden form oluştur','Modele dön']:
+            prepare_form(form)
+            expect(p).to_be_visible()
+            lifecycle=page.evaluate('''action=>{
+                const panel=document.querySelector('#miniProductStatic #active-gravity-69j');
+                const button=(root,name)=>Array.from(root.querySelectorAll('button')).find(b=>b.textContent===name);
+                const old=Worker.prototype.terminate;let terminated=0;
+                Worker.prototype.terminate=function(){terminated++;return old.call(this)};
+                try{
+                    button(panel,'Aktif projeyi statik çöz').click();
+                    const running=!button(panel,'Statik hesabı iptal et').disabled;
+                    button(document.querySelector('#miniProductStatic'),action).click();
+                    return {running,terminated,detached:!panel.isConnected};
+                }finally{Worker.prototype.terminate=old}
+            }''',action)
+            assert lifecycle['running'] and lifecycle['terminated']>=1 and lifecycle['detached'],lifecycle
+            if action=='Modele dön':
+                expect(page.locator('#miniProductStatic')).to_be_hidden()
+                page.locator('#miniProductStaticOpen').click()
+            expect(form).to_be_visible()
+            expect(p).to_be_hidden()
+            expect(form.locator('input[data-field="source"]').first).to_have_value('')
+            assert page.locator('#miniProductStatic [data-product-summary]:visible').count()==0
         page.get_by_role('button',name='Modele dön',exact=True).click()
         expect(page.locator('#miniProductStatic')).to_be_hidden()
         browser.close()
-        print('R1 mobile viewport: single/batch worker, locked downloads, case/element inspection, Q-only rejection, scoped invalidation')
+        print('R1 mobile viewport: single/batch worker, locked downloads, case/element inspection, Q-only rejection, scoped invalidation, synchronous Worker cleanup and fresh reopen')
 if __name__=='__main__': main()

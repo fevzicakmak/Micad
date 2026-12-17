@@ -44,14 +44,14 @@ const miniCadStaticProduct=(()=>{
    head=document.querySelector('header'),open=el('button','Canlı statik',head);open.id='miniProductStaticOpen';
   const overlay=el('section','',document.body);overlay.id='miniProductStatic';overlay.hidden=true;overlay.setAttribute('aria-label','Canlı statik hesap');
   Object.assign(overlay.style,{position:'fixed',inset:'0',zIndex:'100',background:'#162738',overflow:'auto',padding:'12px'});
-  let inner=null;open.onclick=()=>{
-   overlay.hidden=false;overlay.replaceChildren();const bar=el('div','',overlay);el('h2','Canlı statik hesap · önizleme',bar);
-   const close=el('button','Modele dön',bar);close.onclick=()=>{overlay.replaceChildren();overlay.hidden=true;inner=null};
+  let inner=null,disposeForm=()=>{};open.onclick=()=>{
+   disposeForm();overlay.hidden=false;overlay.replaceChildren();const bar=el('div','',overlay);el('h2','Canlı statik hesap · önizleme',bar);
+   const close=el('button','Modele dön',bar);close.onclick=()=>{disposeForm();overlay.replaceChildren();overlay.hidden=true;inner=null};
    el('p','Yalnız düşey G/Q elastik tanısı; ayrık tek yönlü radye teması. Mühendis onayı olmadan kullanılamaz. Deprem, kesin betonarme ve donatı hesabı değildir.',overlay);
    const refresh=el('button','Güncel projeden form oluştur',overlay),status=el('p','',overlay);status.setAttribute('role','status');
    inner=el('div','',overlay);
    const renderForm=()=>{
-    inner.replaceChildren();status.textContent='';
+    disposeForm();inner.replaceChildren();status.textContent='';
     try{
      const s=schema(),form=el('section','',inner);form.id='miniStaticInputForm';
      const field=(p,label,key,type='number')=>{const l=el('label',label+' ',p);l.style.cssText='display:block;margin:6px 0';const i=el('input','',l);i.type=type;i.dataset.field=key;i.setAttribute('aria-label',label);i.style.cssText='width:min(100%,260px);margin-left:4px';if(type==='number')i.step='any';return i},
@@ -69,6 +69,15 @@ const miniCadStaticProduct=(()=>{
      let wall=null,wallSrc=null;if(s.elements.some(x=>x.type==='Perde')){wall=check(form,'Kaynak eşleşmeli monolitik bağlantı beyanı','connectionConfirm');wallSrc=field(form,'Bağlantı kaynağı','connectionSource','text');}
      const confirm=check(form,'Girdileri kontrol ettim; yalnız deneysel analiz','confirm'),prepare=el('button','Analiz girdilerini hazırla',form);
      const resultArea=el('div','',inner),panel=activeGravity69j.mount(resultArea),ta=panel.querySelector('textarea[aria-label="Aktif proje analiz girdileri"]');
+     const observers=[];
+     // Explicitly invalidate the engine before detaching its DOM, not on the next timer tick.
+     disposeForm=()=>{
+      disposeForm=()=>{};
+      for(const observer of observers)observer.disconnect();
+      if(ta){ta.value='';ta.dispatchEvent(new Event('input'));}
+     };
+     // The separately mounted external-input punching candidate is not part of live static product scope.
+     resultArea.querySelector('#punching-report-69j')?.remove();
      // The product form is the sole input authority. The raw expert panel stays in the engine.
      const reset=Array.from(panel.querySelectorAll('button')).find(b=>b.textContent==='Aktif proje girdi şablonu');
      const batch=panel.querySelector('textarea[aria-label="Aktif statik yük durumları JSON"]');
@@ -102,8 +111,7 @@ const miniCadStaticProduct=(()=>{
       };
       const observer=new MutationObserver(()=>{if(!panel.isConnected){observer.disconnect();return}update()});
       observer.observe(out,{childList:true,characterData:true,subtree:true});observer.observe(dl,{attributes:true,attributeFilter:['disabled']});
-      // Parent replacement/close must also release the observer.
-      observer.observe(inner,{childList:true});
+      observers.push(observer);
       update();
      });
      const presets=el('button','G / G+Q deney durumlarını hazırla',panel);
@@ -119,7 +127,7 @@ const miniCadStaticProduct=(()=>{
        foundations:foundations.map(({x,ks,kx,ky,source})=>({key:x.key,ks:ks.value,kx:kx.value,ky:ky.value,source:source.value}))});
       ta.value=JSON.stringify(v,null,2);ta.dispatchEvent(new Event('input'));panel.hidden=false;resultArea.hidden=false;status.textContent=s.elements.length+' eleman hazır. G/Q katsayılarını seçip statik çözümü başlatın.';panel.scrollIntoView({block:'start'});
      }catch(e){status.textContent='Eksik/geçersiz girdi: '+e.message;}};
-    }catch(e){status.textContent=e.message}
+    }catch(e){disposeForm();status.textContent=e.message}
    };refresh.onclick=renderForm;renderForm();
   };
   return open;

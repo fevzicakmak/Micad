@@ -467,3 +467,8 @@ Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubu
 - Ürün hazır listesi motorla uyumlu G ve G+Q durumlarına düzeltildi: önceki G=0, Q=1 girdisi motorun pozitif G sınırı nedeniyle tüm çoklu çözümü reddediyordu. Motor sınırı korunur; G+Q eksi G, tek yönlü temas nedeniyle bağımsız Q çözümü değildir.
 - Özgün kaynaklarla izole V8 (UTF-8, Blob boyutu ve JSON veri kopyası adaptörleri) R1 ve W2-offset, toplam 4 FEM ve 8 eleman incelemesi geçti. Göreli denge artığı en çok 2.239006e-13; iki modelde Q-only ve değişmiş durum kimliği reddedildi. Kanıt: `product-preview/multi_case_evidence.json`. Bu sayılar fiziksel/normatif doğrulama değildir.
 - Chromium testine gerçek çoklu Worker, JSON indirme, durum/eleman seçimi, yalnız ilgili sonuç geçersizleşmesi ve Q-only reddi eklendi. Gerçek Chromium/CI ve Node CLI henüz teyit edilmedi. Sıradaki iş bu kabul sonucunu kapatmak, sonra dinamik/deprem entegrasyonu; kesin tasarım kilitli.
+
+
+## Ürün önizlemesi 4 — statik panel yaşam döngüsü (17.12.2026, doğrulama adayı)
+- Kapatma, yeniden açma ve form yenilemede mevcut statik motor girdisi boşaltılır, input olayıyla tekil/çoklu sonuçlar ve çalışan Worker eşzamanlı geçersizleştirilir; özet MutationObserver kayıtları açıkça kapatılır. Ürün panelinden bağımsız harici girdili zımbalama aday paneli çıkarıldı; motor ve harici aday hesabı değiştirilmedi.
+- Gerçek Chromium kabulüne aynı olay turunda hesap başlatıp yenileme/kapatma, Worker terminate çağrısı, eski panelin ayrılması, temiz form ve görünür eski sonuç bulunmaması denetimleri eklendi. Üretilmiş tek dosya HTML güncellendi; JS sözdizimi kontrolü yapıldı. Gerçek tarayıcı/CI sonuçları henüz yok. Sıradaki kapı statik ürün kabulü, ardından dinamik/deprem entegrasyonu; kesin tasarım kapalı.
