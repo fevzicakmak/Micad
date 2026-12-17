@@ -551,6 +551,23 @@ def main(out):
             reject(()=>run(c,{...t,raftAction:[0,0,-101,0,4,0]},p,b))&&
             reject(()=>run(c,t,p,{...b,interiorNodes:['a']}))&&reject(()=>run(c,t,p,{...b,residual:[0,0,1,0,0,0]}));
         }""")
+        # Affine nodal pressure on a unit square: exact clipped force and
+        # first moments. Tributary areas are the original triangle thirds.
+        pressure=page.evaluate("""()=>{
+          const xyz=[[0,0,0],[1,0,0],[1,1,0],[0,1,0]],areas=[1/3,1/6,1/3,1/6];
+          const f={scope:'RAFT_NODAL_CONTACT_AND_LOCAL_GAUSS_DIAGNOSTIC',designAllowed:false,
+            points:xyz.map((p,i)=>{const q=10+2*p[0]+4*p[1];return {id:String(i),xyzM:p,areaM2:areas[i],pressureKPa:q,reactionKN:q*areas[i],state:'COMPRESSION'}}),
+            triangles:[[0,1,2],[0,2,3]].map((ids,i)=>({id:String(i),nodeIds:ids.map(String),xyzM:ids.map(j=>xyz[j])}))};
+          const c={scope:'COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC',axes:[[1,0,0],[0,1,0],[0,0,1]],originM:[0,0,0]};
+          const p=activeGravity69j.recoveredRaftPressure(f,c,[.2,.8,.2,.8]);
+          const reject=g=>{try{g();return false}catch{return true}};
+          if(!reject(()=>activeGravity69j.recoveredRaftPressure({...f,points:f.points.map((p,i)=>i?p:{...p,areaM2:.4,reactionKN:4})},c,[.2,.8,.2,.8]))||
+             !reject(()=>activeGravity69j.recoveredRaftPressure(f,c,[-.1,.8,.2,.8])))throw Error('Pressure geometry gate');
+          return p;
+        }""")
+        np.testing.assert_allclose(pressure['insideRecovered'],[0,0,4.68,.0432,-.0216,0],atol=1e-10)
+        np.testing.assert_allclose(pressure['fullRecovered'],[0,0,13,1/3,-1/6,0],atol=1e-10)
+        assert pressure['insideLumped']==[0]*6 and not pressure['continuousContactVerified']
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
@@ -971,6 +988,16 @@ def main(out):
         print('Fixed perimeter sensitivity',json.dumps(conv),flush=True)
         assert conv['scope']=='FIXED_PHYSICAL_PERIMETER_MESH_SENSITIVITY_DIAGNOSTIC',conv
         assert not conv['meshConvergenceProven'] and not conv['punchingTransferAllowed']
+        # Original lumped actions remain unchanged; recovered affine
+        # pressure is a separate diagnostic with full-raft force conservation.
+        recovered=np.asarray([row['recoveredContact'][2] for row in conv['rows']])
+        lumped=np.asarray([row['contact'][2] for row in conv['rows']])
+        np.testing.assert_allclose(recovered,[128.8753025,128.9639462,129.0062802],rtol=1e-6)
+        assert np.ptp(recovered)<np.ptp(lumped)
+        for row in conv['rows']:
+            p_rec=row['pressureRecovery']
+            np.testing.assert_allclose(p_rec['fullRecovered'][2],p_rec['fullLumped'][2],rtol=1e-9)
+            assert p_rec['maxTributaryAreaError']<1e-7 and not p_rec['continuousContactVerified']
         for i,row in enumerate(conv['rows']):
             assert row['hCm']==settings['meshCm'][i]
             np.testing.assert_allclose(row['cornersGlobalM'],conv['rows'][0]['cornersGlobalM'],atol=1e-8)
