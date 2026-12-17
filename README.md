@@ -180,3 +180,7 @@ Sürekli temas deplasmanlarından çubuk ve kabuk iç kuvvet geri kazanımı, ö
 
 ## v0.69j-live-independent-contact-kkt — doğrulama adayı
 Bağımsız KKT ve kapalı form temas integrali R1 üç yük durumunda özgün çözümle uyuştu. Tekrarlama: `node v69j-vertical-shell-gravity/independent_contact_kkt_test.mjs`. İzole V8 test gövdesi geçti; bağımsız elastik eleman formülasyonu, CI ve ağ yakınsaması açık. Kesin tasarım kilitli.
+
+
+## v0.69j-live-continuous-mesh-sensitivity — doğrulama adayı
+İki fiziksel modelde toplam altı sürekli temas FEM çözümü. Kısmi temas global ağ duyarlılığı son çift %0.163; sabit kolon çevresi yerel iç kuvvetlerinde %5 tarama başarısız. `node v69j-vertical-shell-gravity/continuous_mesh_sensitivity_test.mjs`. İzole V8 testi çalıştı; Node CLI/Chromium CI ve kesin tasarım açık değildir.
