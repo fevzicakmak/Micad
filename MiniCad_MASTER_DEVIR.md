@@ -264,3 +264,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-continuous-action-recovery — aday
 `live_gravity.js` ortak `recoverElasticActions`, ayrı `recoverContinuous`; `solveContinuousRaft` yeni iç kuvvet paketi ve ağ envanteri. MPC satır projeksiyonu net kısıt artığını ayırır. R1 dört durum, L1/R5/W2/W2-offset özgün motor testleri geçti; bağımsız KKT/Gauss ve ağ yakınsaması sonraki iş. Ayrık şema ve kesin tasarım kilidi korunur.
+
+
+## v0.69j-live-independent-contact-kkt — aday
+`node v69j-vertical-shell-gravity/independent_contact_kkt_test.mjs` bağımsız yoğun KKT ve kapalı form temas integrali ile R1 üç yük durumunu karşılaştırır. İzole V8 test gövdesi geçti; aynı elastik operatörler kullanılır. Node CLI ve SciPy/Chromium CI teyidi yok. Sırada sürekli temas ağ yakınsaması ve farklı geometriler; kesin tasarım kapalı.
