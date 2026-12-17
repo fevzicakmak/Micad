@@ -168,3 +168,7 @@ Dört yerel kaynak temsili, özgün kolon MPC ayrımı ve ham/yama kesitleri ayn
 
 ## v0.69j-live-consistent-contact-operator — doğrulama adayı
 Sürekli P1 tek yönlü temas kuvveti, enerji ve teğet matrisinin global montajı; analitik, sonlu fark ve özgün FEM testleri izole JS ortamında geçti. Yeni deplasman çözümü, Node CLI ve Chromium/NumPy CI açık. Ana uygulama ve tasarım kilitleri korunur.
+
+
+## v0.69j-live-consistent-contact-newton — doğrulama adayı
+Tek radye sürekli P1 temas çözümü özgün elastik K/MPC ile Newton ve enerji çizgi aramasıyla çalışır. İki ters eksantrik R1 dört iterasyonda yakınsadı; bağımsız çözüm, iç kuvvet geri kazanımı ve CI açık. Ana uygulama ve kesin tasarım kilitleri korunur.
