@@ -160,3 +160,7 @@ Sabit fiziksel çevrede yerel kuvvet/moment diverjansı ve iki taraflı iç kena
 
 ## v0.69j-live-local-column-source-balance — doğrulama adayı
 Dört yerel kaynak temsili, özgün kolon MPC ayrımı ve ham/yama kesitleri aynı fiziksel çevrede karşılaştırılır. İzole analitik ve negatif aidiyet testi geçti; gerçek ağ CI ve fiziksel denge açık. Ana uygulama ve tasarım kilitleri korunur.
+
+
+## v0.69j-live-system-regression
+7 özgün FEM çözümü izole JS ortamında başarıyla çalıştı; 3 ağda altı yeni tanı açık, 2 ters eksantrik yükte 33 açık düğüm ve 40.604744 kN ayrık/kırpılmış tepki farkı tespit edildi. Tekrarlama: `node v69j-vertical-shell-gravity/headless_local_balance_test.mjs`. Node CLI ve Chromium/NumPy CI henüz teyit edilmedi; fiziksel denge, yakınsama ve tasarım açık.
