@@ -224,3 +224,7 @@ Yatay perde çizgisi minimum ağırlıklı düzeltme, altı bileşen denge hedef
 
 ## v0.69j-live-conservative-shell-edge-network — doğrulama adayı
 Ortak başlangıçta 6 bileşenli konservatif kenar ağı, afin kaynak yük defteri, 12 perde ağı ve analitik iki hücre testi izole V8 geçti. Dış sıfır akı varsayımı ve yük yayma nedeniyle fiziksel gerilme alanı doğrulanmadı; ince ağda max düzeltme %27.83. Node CLI/CI teyidi yok, kesin tasarım kilitli.
+
+
+## v0.69j-live-shell-boundary-load-split — doğrulama adayı
+P1 eşdeğer çizgi sınır yükü ve iç alan yükü ayrımı, 12 perde ağı; ince ağ max kenar düzeltmesi %12.01. İzole V8 FEM ve analitik sınır testi geçti. Fiziksel gerilme dağılımı, Node CLI/CI ve kesin tasarım henüz doğrulanmadı.
