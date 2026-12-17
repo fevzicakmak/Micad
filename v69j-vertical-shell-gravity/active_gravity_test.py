@@ -1535,7 +1535,8 @@ def main(out):
         expected=single['meshInventory']['parts'][0]['element']
         assert inspector.get_by_label('İnceleme elemanı').input_value()==expected
         inspector.get_by_label('Deformasyon büyütmesi').select_option('0')
-        assert inspector.locator('canvas').is_visible()
+        # The inspector now contains three distinct canvas views.
+        expect(inspector.locator('canvas[aria-label="Analitik model ve deformasyon"]')).to_be_visible(timeout=30000)
         for kind in ('frame','shell'):
             part=next(x for x in single['meshInventory']['parts'] if x['kind']==kind)
             v=page.evaluate("([d,e])=>activeGravity69j.inspectResult(d,'single',e)",[single,part['element']])
