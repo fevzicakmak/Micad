@@ -353,3 +353,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-affine-load-ledger
 - [ ] Kaynak bazlı düğüm yüklerinin P1 uyumlu afin yoğunluk temsili ve sabit yük projeksiyonunun moment kaybı denetimi eklendi. 1/2/24/96 üçgen izole JS testleri geçti. Gerçek ağ/Chromium ve bağımsız NumPy CI açık. Sırada pozitif temasın fiziksel temsili, kolon ayak izi ve ayrı moment akısı; kesin tasarım kilitli.
+
+
+## v0.69j-live-raft-contact-front
+- [ ] İşaretli düğüm oturmasından doğrusal sıfır sınırı ve pozitif Winkler basınç integrali adayı eklendi. 2/8/70 üçgen izole JS analitik testleri geçti. Gerçek radye ve CI doğrulaması açık. Sırada kolon oturum geometrisi ve moment dengesi, sürekli temas çözümü ile bağımsız karşılaştırma; tasarım kilitli.
