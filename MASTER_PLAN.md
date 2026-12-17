@@ -417,3 +417,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-wall-foundation-transfer
 - [x] Özgün perde-temel MPC öteleme/dönme kuvvetlerinin ayrıştırılması, rijit hareket ve etki-tepki, bağımsız kabuk taban düğüm dengesi; W2/W2-offset üç ağ, toplam altı FEM geçti. Sırada yerel kabuk kesit/akı ve fiziksel perde ayak izi uyumu; CI ve kesin tasarım kapalı.
+
+
+## v0.69j-live-wall-base-section-freebody
+- [x] Tam genişlikte 37/113 cm yatay perde kesitleri, ham/yama N/M/Q integrali, kaynak yüzey yükü ve özgün taban MPC tepkisiyle alt serbest cisim denetimi. W2/W2-offset üçer radye ağı, toplam altı FEM ve 24 kesit geçti (integral özdeşliği). Fiziksel artıklar sıfır değil; sırada perde kabuk ağının ayrı inceltilmesi ve denge koruyan gerilme/akı geri kazanımı. Kesin tasarım kapalı.
