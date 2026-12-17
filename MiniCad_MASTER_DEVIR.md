@@ -268,3 +268,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-independent-contact-kkt — aday
 `node v69j-vertical-shell-gravity/independent_contact_kkt_test.mjs` bağımsız yoğun KKT ve kapalı form temas integrali ile R1 üç yük durumunu karşılaştırır. İzole V8 test gövdesi geçti; aynı elastik operatörler kullanılır. Node CLI ve SciPy/Chromium CI teyidi yok. Sırada sürekli temas ağ yakınsaması ve farklı geometriler; kesin tasarım kapalı.
+
+
+## v0.69j-live-continuous-mesh-sensitivity — aday
+`node v69j-vertical-shell-gravity/continuous_mesh_sensitivity_test.mjs` iki ayrı R1 geometri/yükünde üçer ağ; izole özgün motor geçti, yerel yakınsama testi başarısız (%21.025 ham, %8.158 yama). Kısmi temas global fark %0.163. Sırada yerel moment/kesme akısı ve daha ince kontrollü ağ. CI ve kesin tasarım kapalı.
