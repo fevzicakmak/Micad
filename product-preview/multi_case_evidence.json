@@ -1,0 +1,62 @@
+{
+  "base": "d7f07a6a5122b23f2e2dfdf25978be289bfc9a8e",
+  "environment": "Isolated V8, actual repository source, TextEncoder/Blob size/JSON clone adapters; no real browser or Node CLI",
+  "before": "G=0 Q=1 preset rejected on both models",
+  "cases": [
+    {
+      "id": "G",
+      "G": 1,
+      "Q": 0
+    },
+    {
+      "id": "GQ",
+      "G": 1,
+      "Q": 1
+    }
+  ],
+  "models": [
+    {
+      "name": "R1",
+      "frames": 16,
+      "shells": 160,
+      "errors": [
+        9.40258268095715e-14,
+        6.109868135519918e-14
+      ],
+      "inspected": [
+        "0:9:R1-0-9",
+        "0:4:R1-0-4"
+      ],
+      "parts": [
+        16,
+        144
+      ],
+      "qOnlyRejected": true,
+      "staleRejected": true
+    },
+    {
+      "name": "W2-offset",
+      "frames": 52,
+      "shells": 344,
+      "errors": [
+        2.239006003502197e-13,
+        2.0698021800836676e-13
+      ],
+      "inspected": [
+        "0:14:W2-0-14",
+        "0:15:W2-0-15"
+      ],
+      "parts": [
+        16,
+        16
+      ],
+      "qOnlyRejected": true,
+      "staleRejected": true
+    }
+  ],
+  "femRuns": 4,
+  "elementInspections": 8,
+  "designAllowed": false,
+  "browserAcceptance": "not run in this session",
+  "nodeCli": "not run"
+}

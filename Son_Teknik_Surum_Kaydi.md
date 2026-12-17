@@ -325,3 +325,9 @@ cbc1cfc1 / dc54627c / 5a65d287: `polynomialShellCellFit` P2 N/Q, P3 M simetrik B
 
 ## Ürün önizlemesi 2 — statik sonuç özeti (doğrulama adayı)
 Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubuk/kabuk sonuç kaydı ve göreli denge artığı görünümü eklendi; tekilde en büyük mutlak düşey deplasman mm. Teknik JSON korunur; tasarım kilidi, eksik/bozuk sonuç ve geçersizleşme kontrolleri var. 2 olumlu ve 6 olumsuz izole JS özet testi geçti; gerçek tarayıcı ve yeni CI teyidi bekleniyor. Ana motor ve kesin tasarım kilitleri değiştirilmedi. Sırada gerçek tarayıcı kabulü ve çoklu durum inceleme akışının testi.
+
+
+## Ürün önizlemesi 3 — çoklu statik yük durumları (17.12.2026)
+- Ürün hazır listesi motorla uyumlu G ve G+Q durumlarına düzeltildi: önceki G=0, Q=1 girdisi motorun pozitif G sınırı nedeniyle tüm çoklu çözümü reddediyordu. Motor sınırı korunur; G+Q eksi G, tek yönlü temas nedeniyle bağımsız Q çözümü değildir.
+- Özgün kaynaklarla izole V8 (UTF-8, Blob boyutu ve JSON veri kopyası adaptörleri) R1 ve W2-offset, toplam 4 FEM ve 8 eleman incelemesi geçti. Göreli denge artığı en çok 2.239006e-13; iki modelde Q-only ve değişmiş durum kimliği reddedildi. Kanıt: `product-preview/multi_case_evidence.json`. Bu sayılar fiziksel/normatif doğrulama değildir.
+- Chromium testine gerçek çoklu Worker, JSON indirme, durum/eleman seçimi, yalnız ilgili sonuç geçersizleşmesi ve Q-only reddi eklendi. Gerçek Chromium/CI ve Node CLI henüz teyit edilmedi. Sıradaki iş bu kabul sonucunu kapatmak, sonra dinamik/deprem entegrasyonu; kesin tasarım kilitli.

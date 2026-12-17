@@ -27,6 +27,8 @@ const miniCadStaticProduct=(()=>{
   }
   live65d.input(t.static);return t;
  }
+ // Keep the preset inside the existing activeGravity69j positive-G domain.
+ function presetCases(){return [{id:'G',G:1,Q:0},{id:'GQ',G:1,Q:1}]}
  function resultSummary(raw,mode){
   let d;try{d=JSON.parse(raw)}catch{return null}
   if(!d||d.designAllowed!==false||!['single','batch'].includes(mode))return null;
@@ -104,10 +106,10 @@ const miniCadStaticProduct=(()=>{
       observer.observe(inner,{childList:true});
       update();
      });
-     const presets=el('button','G / Q / G+Q deney durumlarını hazırla',panel);
+     const presets=el('button','G / G+Q deney durumlarını hazırla',panel);
      panel.insertBefore(presets,batch);
-     presets.onclick=()=>{batch.value=JSON.stringify([{id:'G',G:1,Q:0},{id:'Q',G:0,Q:1},{id:'GQ',G:1,Q:1}],null,2);batch.dispatchEvent(new Event('input'));};
-     el('p','G, Q ve G+Q ayrı elastik deneylerdir; yönetmelik tasarım birleşimi değildir.',form);
+     presets.onclick=()=>{batch.value=JSON.stringify(presetCases(),null,2);batch.dispatchEvent(new Event('input'));};
+     el('p','G ve G+Q ayrı elastik deneylerdir; yönetmelik tasarım birleşimi değildir. Mevcut temas çözümü G > 0 gerektirir; yalnız Q (G=0) desteklenmez. G+Q ile G farkı, doğrusal olmayan temas nedeniyle bağımsız Q çözümü sayılmaz.',form);
      need(ta,'Analiz paneli girdi alanı bulunamadı');panel.hidden=true;resultArea.hidden=true;
      function invalidate(){ta.value='';ta.dispatchEvent(new Event('input'));panel.hidden=true;resultArea.hidden=true;status.textContent='Girdi değişti. Yeniden hazırlayın.'}
      form.addEventListener('input',invalidate);form.addEventListener('change',invalidate);
@@ -122,6 +124,6 @@ const miniCadStaticProduct=(()=>{
   };
   return open;
  }
- return {schema,input,resultSummary,mount};
+ return {schema,input,presetCases,resultSummary,mount};
 })();
 if(typeof document!=='undefined')miniCadStaticProduct.mount();

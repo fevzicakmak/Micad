@@ -7,7 +7,7 @@ Bu plan A–E teknik gereksinimlerini korur; eski C araştırma sırası artık 
 2. Deprem/dinamik: gerçek model ve kaynak verileri, yatay/düşey modal kapsam, eşzamanlı işaretli birleşimler. Kabul: aynı proje üzerinden görünür çözüm ve bağımsız karşılaştırma; normatif kilitler.
 3. Betonarme: her eleman ailesi için mevcut doğrulanmış modüllere işaretli kuvvet aktarımı, kapasite/uygunluk, açıklanabilir eksik durum. Kabul: en az bir uçtan uca bina, ardından farklı tipler.
 4. Donatı, kalıp, pafta ve metraj. 5. Bütünleşik rapor, kaynak/madde/birim ve model parmak izi. 6. ideCAD eş modelleri ve bağımsız mühendis kabulü. 7. Fiziksel iPhone/iPad, Xcode/TestFlight ve App Store.
-Sıradaki iş: `product-preview` gerçek Chromium kabul sonucu ve sorunları; sonra aktif proje statik sonuç ekranına kullanıcı odaklı sonuç özeti ve yük durumu/eleman erişimi, ardından dinamik entegrasyon. Kabuk araştırması yalnız doğrudan ürün güvenliği engeli varsa devam eder.
+Sıradaki iş: `product-preview` gerçek Chromium kabul sonucunu (tekil/çoklu Worker, yük/eleman incelemesi, indirme ve geçersizleştirme) kapatmak; ardından dinamik entegrasyon. Statik özet ve pozitif-G uyumlu hazır durumlar aday olarak mevcut. Kabuk araştırması yalnız doğrudan ürün güvenliği engeli varsa devam eder.
 
 ## A. Güvenlik ve gereksinimler (sürekli)
 - Yeni yerinde dökme betonarme bina; kapsam dışı yapı türleri ve yöntemler açıkça kilitli. ideCAD eşdeğer çalışma akışı hedef, matematiksel ve normatif eşdeğerlik kanıta bağlı.
@@ -461,3 +461,9 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## Ürün önizlemesi 2 — statik sonuç özeti (doğrulama adayı)
 Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubuk/kabuk sonuç kaydı ve göreli denge artığı görünümü eklendi; tekilde en büyük mutlak düşey deplasman mm. Teknik JSON korunur; tasarım kilidi, eksik/bozuk sonuç ve geçersizleşme kontrolleri var. 2 olumlu ve 6 olumsuz izole JS özet testi geçti; gerçek tarayıcı ve yeni CI teyidi bekleniyor. Ana motor ve kesin tasarım kilitleri değiştirilmedi. Sırada gerçek tarayıcı kabulü ve çoklu durum inceleme akışının testi.
+
+
+## Ürün önizlemesi 3 — çoklu statik yük durumları (17.12.2026)
+- Ürün hazır listesi motorla uyumlu G ve G+Q durumlarına düzeltildi: önceki G=0, Q=1 girdisi motorun pozitif G sınırı nedeniyle tüm çoklu çözümü reddediyordu. Motor sınırı korunur; G+Q eksi G, tek yönlü temas nedeniyle bağımsız Q çözümü değildir.
+- Özgün kaynaklarla izole V8 (UTF-8, Blob boyutu ve JSON veri kopyası adaptörleri) R1 ve W2-offset, toplam 4 FEM ve 8 eleman incelemesi geçti. Göreli denge artığı en çok 2.239006e-13; iki modelde Q-only ve değişmiş durum kimliği reddedildi. Kanıt: `product-preview/multi_case_evidence.json`. Bu sayılar fiziksel/normatif doğrulama değildir.
+- Chromium testine gerçek çoklu Worker, JSON indirme, durum/eleman seçimi, yalnız ilgili sonuç geçersizleşmesi ve Q-only reddi eklendi. Gerçek Chromium/CI ve Node CLI henüz teyit edilmedi. Sıradaki iş bu kabul sonucunu kapatmak, sonra dinamik/deprem entegrasyonu; kesin tasarım kilitli.
