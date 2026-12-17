@@ -172,3 +172,7 @@ Sürekli P1 tek yönlü temas kuvveti, enerji ve teğet matrisinin global montaj
 
 ## v0.69j-live-consistent-contact-newton — doğrulama adayı
 Tek radye sürekli P1 temas çözümü özgün elastik K/MPC ile Newton ve enerji çizgi aramasıyla çalışır. İki ters eksantrik R1 dört iterasyonda yakınsadı; bağımsız çözüm, iç kuvvet geri kazanımı ve CI açık. Ana uygulama ve kesin tasarım kilitleri korunur.
+
+
+## v0.69j-live-continuous-action-recovery — doğrulama adayı
+Sürekli temas deplasmanlarından çubuk ve kabuk iç kuvvet geri kazanımı, özgün yük ve MPC satır projeksiyonu; R1, L1, R5, W2, W2-offset izole özgün motor testleri geçti. Bağımsız KKT/Gauss, CI ve fiziksel yakınsama açık. Ana uygulama ve tasarım kilitleri korunur.
