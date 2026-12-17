@@ -2559,6 +2559,63 @@ const activeGravity69j=(()=>{
   }
   return {scope:'SOURCE_WALL_RAFT_MPC_TRANSFER_DIAGNOSTIC',walls:out,designAllowed:false,physicalJointCapacityVerified:false,rcTransferAllowed:false};
  }
+ // Full-width horizontal section through a single planar rectangular
+ // wall. Retain all source contributions below the cut; no balancing fix.
+ function wallBaseSectionAudit(sol,heights){
+  need(Array.isArray(heights)&&heights.length>0&&heights.length<=8&&heights.every((x,i)=>Number.isFinite(x)&&x>0&&(i===0||x>heights[i-1])),'Perde kesit yükseklikleri');
+  const transfer=wallFoundationTransfer(sol),inv=sol.meshInventory,ac=sol.actions,byNode=new Map(inv.nodes.map(n=>[n.id,n])),
+   recovered=new Map(ac.shells.map(s=>[s.id,s])),loads=new Map(ac.surfaceLoads.map(l=>[l.id,l])),zero=()=>Array(6).fill(0),
+   add=(a,b)=>a.map((v,i)=>v+b[i]),scale=(a,k)=>a.map(x=>x*k);
+  const walls=[];
+  for(const w of transfer.walls){
+   const raw=inv.parts.filter(p=>p.element===w.wall),parts=raw.map(p=>({...p,stations:p.stations.map((s,i)=>({...s,values:recovered.get(p.id).stations[i].values}))})),
+    ids=new Set(parts.flatMap(p=>p.nodeIds)),shared=new Set(inv.parts.filter(p=>p.element!==w.wall).flatMap(p=>p.nodeIds)),
+    common=shellCommonAxes(parts,byNode),patch=recoverShellPatch(common,parts,byNode),A=common.axes,o=w.originM,axis=w.axes[0],
+    wallNodes=[...ids].map(id=>byNode.get(id)),zmax=Math.max(...wallNodes.map(n=>n.xyzM[2]-o[2])),
+    u=wallNodes.map(n=>dot(sub(n.xyzM,o),axis)),umin=Math.min(...u),umax=Math.max(...u),length=umax-umin,
+    d=Math.abs(A[0][2])>.999999?0:1,dir=A[d][2],t=1-d;
+   need(length>0&&zmax>0&&Math.abs(Math.abs(dir)-1)<1e-8&&Math.abs(dot(A[t],axis))>1-1e-8&&
+    wallNodes.every(n=>!shared.has(n.id)&&n.xyzM[2]>=o[2]-1e-8),'Perde dikdörtgen/kapsam');
+   const totalArea=parts.reduce((s,p)=>{const x=p.nodeIds.map(id=>byNode.get(id).xyzM);return s+norm(cross(sub(x[1],x[0]),sub(x[2],x[0])))/2},0);
+   need(Math.abs(totalArea-length*zmax)<=1e-7*totalArea,'Perde dikdörtgen alanı');
+   const local=v=>[...w.axes.map(a=>dot(a,v.slice(0,3))),...w.axes.map(a=>dot(a,v.slice(3)))],
+    shift=(v,p)=>[...v.slice(0,3),...add(v.slice(3),cross(sub(p,o),v.slice(0,3)))];
+   const cuts=[];
+   for(const height of heights){
+    need(height<zmax-1e-8,'Perde kesiti yükseklik sınırı');
+    const z=o[2]+height,center=[o[0],o[1],z],offset=dot(sub(center,common.originM),A[d]),originShift=dot(sub(center,common.originM),A[t]),
+     rawCut=shellCut(common,parts,byNode,d===0?'u':'v',offset,originShift),patchCut=shellCut(patch.common,parts,byNode,d===0?'u':'v',offset,originShift);
+    need([rawCut,patchCut].every(c=>c.gapsM.length===0&&Math.abs(c.lengthM-length)<1e-7*length&&samePoint(c.originM,center)),'Tam perde kesit uzunluğu');
+    const groups=Object.fromEntries(['surface','frame','point','horizontal','contact','constraint','otherConstraint','base'].map(k=>[k,zero()]));
+    let area=0;
+    for(const p of parts){
+     const xyz=p.nodeIds.map(id=>byNode.get(id).xyzM),poly=[];
+     for(let i=0;i<3;i++){const a=xyz[i],b=xyz[(i+1)%3],da=z-a[2],db=z-b[2];
+      if(da>=0)poly.push(a);if((da>=0)!==(db>=0)){const q=da/(da-db);poly.push(add(scale(a,1-q),scale(b,q)))}}
+     const l=loads.get(p.id);need(l?.element===w.wall&&vector(l.qG,3)&&vector(l.qQ,3),'Perde yüzey yükü kaynağı');
+     const q=add(scale(l.qG,sol.weights.G),scale(l.qQ,sol.weights.Q));
+     for(let j=1;j+1<poly.length;j++){const tri=[poly[0],poly[j],poly[j+1]],ar=norm(cross(sub(tri[1],tri[0]),sub(tri[2],tri[0])))/2,
+      centroid=scale(tri.reduce(add,[0,0,0]),1/3);
+      area+=ar;groups.surface=add(groups.surface,shift([...scale(q,ar),0,0,0],centroid))}
+    }
+    need(Math.abs(area-length*height)<=1e-7*area,'Perde kesit altı alanı');
+    for(const n of wallNodes)if(n.xyzM[2]<z){
+     const b=nodeBalance(ac,n);
+     for(const [k,sgn] of [['frame',-1],['point',1],['horizontal',-1],['contact',1],['constraint',1]])groups[k]=add(groups[k],scale(shift(b[k],n.xyzM),sgn));
+    }
+    groups.base=w.wallAction.slice();groups.otherConstraint=add(groups.constraint,scale(groups.base,-1));
+    const external=['surface','frame','point','horizontal','contact','base','otherConstraint'].reduce((v,k)=>add(v,groups[k]),zero()),
+     raw=shift(scale([...rawCut.Fglobal,...rawCut.Mglobal],dir),center),
+     smoothed=shift(scale([...patchCut.Fglobal,...patchCut.Mglobal],dir),center),
+     required=scale(external,-1);
+    cuts.push({heightM:height,lengthM:length,areaBelowM2:area,originM:o,groups,requiredLocal:local(required),rawLocal:local(raw),patchLocal:local(smoothed),
+     rawResidualLocal:local(add(raw,external)),patchResidualLocal:local(add(smoothed,external)),
+     maxIntegralError:Math.max(rawCut.maxIntegralError,patchCut.maxIntegralError),designAllowed:false,physicalFreebodyVerified:false});
+   }
+   walls.push({wall:w.wall,originM:o,axes:w.axes,cuts});
+  }
+  return {scope:'WALL_BASE_SECTION_FREEBODY_DIAGNOSTIC',walls,designAllowed:false,physicalJointCapacityVerified:false,rcTransferAllowed:false};
+ }
  function continuousLocalBalance(sol,common,parts,nodes,cut,patchCut,pressure,column){
   need(sol?.scope==='ACTIVE_PROJECT_CONTINUOUS_CONTACT_DIAGNOSTIC'&&sol.designAllowed===false&&sol.continuousContactSolved===true&&
    sol.actions?.scope==='CONTINUOUS_CONTACT_ELASTIC_ACTIONS_DIAGNOSTIC'&&vector(pressure,6)&&
@@ -3366,7 +3423,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,continuousContactTriangle,continuousRaftContactOperator,consistentContactSolve,solveContinuousRaft,wallFoundationTransfer,continuousMeshSample,compareContinuousRefinements,continuousMeshSensitivity,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,continuousContactTriangle,continuousRaftContactOperator,consistentContactSolve,solveContinuousRaft,wallFoundationTransfer,wallBaseSectionAudit,continuousMeshSample,compareContinuousRefinements,continuousMeshSensitivity,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
