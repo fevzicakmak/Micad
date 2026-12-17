@@ -596,7 +596,7 @@ const activeGravity69j=(()=>{
    for(const [actual,exact] of [[f,ef],[mm,em]])for(let i=0;i<3;i++)
     maxIntegralError=Math.max(maxIntegralError,Math.abs(actual[i]-exact[i])/Math.max(1,norm(actual),norm(exact)));
    for(let i=0;i<3;i++){F[i]+=f[i];M[i]+=mm[i]}
-   segments.push({partId:p.id,startM:a.xyz,endM:b.xyz,intervalM:[uv(a.xyz)[t],uv(b.xyz)[t]],lengthM:length,Fglobal:f,Mglobal:mm});
+   segments.push({partId:p.id,startM:a.xyz,endM:b.xyz,intervalM:[uv(a.xyz)[t],uv(b.xyz)[t]],lengthM:length,Fglobal:f,Mglobal:mm,tractionEnds:[fa,fb]});
   }
   need(seen.size===groups.size&&segments.length>0,'Boş veya eksik kabuk kesiti');
   segments.sort((a,b)=>a.intervalM[0]-b.intervalM[0]);const gaps=[];
@@ -2592,6 +2592,51 @@ const activeGravity69j=(()=>{
  }
  // Full-width horizontal section through a single planar rectangular
  // wall. Retain all source contributions below the cut; no balancing fix.
+ // Minimal weighted L2 correction on one horizontal line only.
+ // Local x along wall, y transverse, z vertical. Couples have x,z
+ // components only. The explicit couple scale has length units.
+ // This is NOT a statically admissible 2D shell stress field.
+ function balancedWallLine(segments,target,length,height,coupleScaleM){
+  need(Array.isArray(segments)&&segments.length>0&&segments.length<=12000&&vector(target,6)&&
+   [length,height,coupleScaleM].every(Number.isFinite)&&length>0&&height>=0&&coupleScaleM>0&&coupleScaleM<=length,'Dengeli perde çizgi girdisi');
+  const L=length,J=L**3/12,ell=coupleScaleM,zero=()=>Array(6).fill(0),
+   add=(a,b)=>a.map((v,i)=>v+b[i]),scale=(a,k)=>a.map(v=>v*k),
+   sorted=segments.map(s=>{need(vector(s.x,2)&&s.x[1]>s.x[0]&&Array.isArray(s.ends)&&s.ends.length===2&&
+    s.ends.every(v=>vector(v,5)),'Perde çizgi parçası');return {x:s.x.slice(),ends:s.ends.map(v=>v.slice()),partId:s.partId??null}}).sort((a,b)=>a.x[0]-b.x[0]),
+   tol=1e-8*Math.max(1,L);
+  need(Math.abs(sorted[0].x[0]+L/2)<tol&&Math.abs(sorted.at(-1).x[1]-L/2)<tol&&
+   sorted.every((s,i)=>!i||Math.abs(s.x[0]-sorted[i-1].x[1])<tol),'Perde çizgi tam genişlik kapsamı');
+  // Two-point integration is exact for affine density times affine arm.
+  function integrate(ss){
+   let result=zero(),normSq=0;
+   for(const s of ss){
+    const [a,b]=s.x,dx=b-a;
+    for(const t of [(1-1/Math.sqrt(3))/2,(1+1/Math.sqrt(3))/2]){
+     const x=a+(b-a)*t,[fx,fy,fz,cx,cz]=add(scale(s.ends[0],1-t),scale(s.ends[1],t)),
+      v=[fx,fy,fz,cx-height*fy,height*fx-x*fz,cz+x*fy];
+     result=add(result,scale(v,dx/2));
+     normSq+=dx/2*(fx*fx+fy*fy+fz*fz+(cx*cx+cz*cz)/(ell*ell));
+    }
+   }
+   return {result,normSq};
+  }
+  const original=integrate(sorted),delta=target.map((x,i)=>x-original.result[i]),
+   mx=delta[3]+height*delta[1],my=delta[4]-height*delta[0],mz=delta[5],
+   a=delta.slice(0,3).map(x=>x/L),by=mz/(J+ell*ell*L),bz=-my/J,cx=mx/L,cz=ell*ell*by,
+   correction=x=>[a[0],a[1]+by*x,a[2]+bz*x,cx,cz],
+   corrections=sorted.map(s=>({...s,ends:s.x.map(correction)})),
+   corrected=sorted.map((s,i)=>({...s,ends:s.ends.map((v,j)=>add(v,corrections[i].ends[j]))})),
+   check=integrate(corrected),adj=integrate(corrections),residual=check.result.map((x,i)=>x-target[i]),
+   maxRelativeResidual=Math.max(...residual.map((x,i)=>Math.abs(x)/Math.max(1,Math.abs(target[i]),Math.abs(check.result[i])))),
+   analyticNormSq=L*(a.reduce((s,x)=>s+x*x,0)+(cx*cx+cz*cz)/(ell*ell))+J*(by*by+bz*bz),
+   normError=Math.abs(adj.normSq-analyticNormSq)/Math.max(1,adj.normSq,analyticNormSq);
+  need(maxRelativeResidual<1e-8&&normError<1e-8&&adj.result.every((x,i)=>Math.abs(x-delta[i])<=1e-8*Math.max(1,Math.abs(x),Math.abs(delta[i]))),'Perde çizgi denge/integral denetimi');
+  return {scope:'BALANCED_WALL_LINE_PROJECTION_DIAGNOSTIC',lengthM:L,heightM:height,coupleScaleM:ell,
+   originalResultant:original.result,target:target.slice(),correctedResultant:check.result,correctionResultant:adj.result,residual,maxRelativeResidual,
+   correctionNormSq:adj.normSq,originalNormSq:original.normSq,relativeCorrection:Math.sqrt(adj.normSq/Math.max(1e-24,original.normSq)),
+   normError,correctionCoefficients:{forceConstant:a,transverseSlope:by,verticalSlope:bz,coupleX:cx,coupleZ:cz},segments:corrected,
+   equilibriumByConstruction:true,independentPhysicalEquilibriumVerified:false,fieldEquilibriumVerified:false,designAllowed:false,rcTransferAllowed:false};
+ }
  function wallBaseSectionAudit(sol,heights){
   need(Array.isArray(heights)&&heights.length>0&&heights.length<=8&&heights.every((x,i)=>Number.isFinite(x)&&x>0&&(i===0||x>heights[i-1])),'Perde kesit yükseklikleri');
   const transfer=wallFoundationTransfer(sol),inv=sol.meshInventory,ac=sol.actions,byNode=new Map(inv.nodes.map(n=>[n.id,n])),
@@ -2639,7 +2684,16 @@ const activeGravity69j=(()=>{
      raw=shift(scale([...rawCut.Fglobal,...rawCut.Mglobal],dir),center),
      smoothed=shift(scale([...patchCut.Fglobal,...patchCut.Mglobal],dir),center),
      required=scale(external,-1);
-    cuts.push({heightM:height,lengthM:length,areaBelowM2:area,originM:o,groups,requiredLocal:local(required),rawLocal:local(raw),patchLocal:local(smoothed),
+    // Use wall thickness as the explicit force/couple norm scale. Keep
+    // the raw integral, projection, and physical validation distinct.
+    const line=rawCut.segments.map(s=>{
+     const x=[s.startM,s.endM].map(p=>dot(sub(p,o),axis)),
+      ends=s.tractionEnds.map(e=>{const f=w.axes.map(a=>dir*dot(a,e.force)),c=w.axes.map(a=>dir*dot(a,e.couple));
+       need(Math.abs(c[1])<=1e-8*Math.max(1,norm(c)),'Perde çizgi normal çifti');return [...f,c[0],c[2]]});
+     return x[0]<x[1]?{partId:s.partId,x,ends}:{partId:s.partId,x:x.reverse(),ends:ends.reverse()};
+    }),balanced=balancedWallLine(line,local(required),length,height,parts[0].shellThicknessM);
+    need(balanced.originalResultant.every((x,i)=>Math.abs(x-local(raw)[i])<=1e-7*Math.max(1,Math.abs(x),Math.abs(local(raw)[i]))),'Perde çizgi ham kaynak integrali');
+    cuts.push({balanced,heightM:height,lengthM:length,areaBelowM2:area,originM:o,groups,requiredLocal:local(required),rawLocal:local(raw),patchLocal:local(smoothed),
      rawResidualLocal:local(add(raw,external)),patchResidualLocal:local(add(smoothed,external)),
      maxIntegralError:Math.max(rawCut.maxIntegralError,patchCut.maxIntegralError),designAllowed:false,physicalFreebodyVerified:false});
    }
@@ -3454,7 +3508,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,continuousContactTriangle,continuousRaftContactOperator,consistentContactSolve,solveContinuousRaft,wallFoundationTransfer,wallBaseSectionAudit,continuousMeshSample,compareContinuousRefinements,continuousMeshSensitivity,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,continuousContactTriangle,continuousRaftContactOperator,consistentContactSolve,solveContinuousRaft,wallFoundationTransfer,wallBaseSectionAudit,balancedWallLine,continuousMeshSample,compareContinuousRefinements,continuousMeshSensitivity,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
