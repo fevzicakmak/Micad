@@ -797,6 +797,48 @@ def main(out):
         np.testing.assert_allclose(local[0]['v']['internalJump'],0,atol=1e-10)
         np.testing.assert_allclose(local[1]['v']['internalJump'],[8.375,0,0,0,-6.7,-.5234375],atol=1e-10)
         np.testing.assert_allclose([local[1]['v']['forceJumpRmsKNm'],local[1]['v']['coupleJumpRmsKNmPerM']],[3,2.4],atol=1e-10)
+        # Joint source representations must remain separate: exact discrete
+        # column action, affine virtual-work field and two pressure fields.
+        local_sources=page.evaluate("""()=>{
+          const g=activeGravity69j,A=[[1,0,0],[0,1,0],[0,0,1]],xyz=[];
+          for(let j=0;j<3;j++)for(let i=0;i<3;i++)xyz.push([i,j,0]);
+          const nodes=new Map(xyz.map((p,i)=>[String(i),{xyzM:p}])),ids=[];
+          for(let j=0;j<2;j++)for(let i=0;i<2;i++){const a=j*3+i;ids.push([a,a+1,a+4],[a,a+4,a+3])}
+          const ar=xyz.map(()=>0);for(const q of ids)for(const i of q)ar[i]+=1/6;
+          const parts=ids.map((q,k)=>({id:String(k),nodeIds:q.map(String),axes:A,shellThicknessM:.2,
+            stations:q.map((_,j)=>{const p=xyz[0].map((_,i)=>q.reduce((s,id,l)=>s+xyz[id][i]*(j===l?2/3:1/6),0));
+              return {at:j+1,xyzM:p,values:[0,0,0,0,0,0,0,0]}})}));
+          const common=g.shellCommonAxes(parts,nodes),zero=Array(6).fill(0),action=[0,0,-12,2,-3,0],
+            candidate={scope:'SOURCE_FINITE_AREA_COLUMN_GEOMETRY_CANDIDATE',designAllowed:false,element:'C',endpoint:'N',
+              projectedM:[1,1,0],masterNodes:[{id:'4',xyzM:xyz[4]}]},
+            transfer={scope:'SOURCE_COLUMN_MPC_TRANSFER_DIAGNOSTIC',designAllowed:false,element:'C',endpoint:'N',
+              originM:[1,1,0],raftAction:action,masterActions:[{nodeId:'4',xyzM:xyz[4],action}],maxRelativeResidual:0},
+            foundation={scope:'RAFT_NODAL_CONTACT_AND_LOCAL_GAUSS_DIAGNOSTIC',designAllowed:false,
+              points:xyz.map((p,i)=>{const d=(p[0]-.75)*.001,v=1000*Math.max(0,d);return {id:String(i),xyzM:p,downM:d,
+                areaM2:ar[i],springKNm:1000*ar[i],reactionKN:ar[i]*v,pressureKPa:v,state:d>0?'COMPRESSION':'OPEN'}}),
+              triangles:ids.map((q,i)=>({id:String(i),nodeIds:q.map(String),xyzM:q.map(j=>xyz[j])}))},
+            ctx={scope:'SELECTED_SHELL_LOAD_CONTEXT',cls:'raft',designAllowed:false,weights:{G:1,Q:0},sharedShellNodes:[],
+              surfaceLoads:parts.map(p=>({id:p.id,qG:[0,0,-2],qQ:[0,0,0]})),
+              nodalBalances:xyz.map((p,i)=>({nodeId:String(i),xyzM:p,frame:zero,point:zero,horizontal:zero,
+                contact:[0,0,foundation.points[i].reactionKN,0,0,0],constraint:i===4?action:zero}))},
+            b=[.4,1.6,.3,1.7],before=JSON.stringify([ctx,foundation,transfer]),
+            v=g.localColumnLoadBalance(common,parts,nodes,ctx,foundation,candidate,transfer,b);
+          let rejected=false;try{g.localColumnLoadBalance(common,parts,nodes,{...ctx,nodalBalances:ctx.nodalBalances.map((n,i)=>
+            i===0?{...n,contact:[0,0,1,0,0,0]}:n)},foundation,candidate,transfer,b)}catch{rejected=true}
+          return {v,rejected,unchanged:before===JSON.stringify([ctx,foundation,transfer])};
+        }""")
+        v=local_sources['v']
+        assert local_sources['rejected'] and local_sources['unchanged'] and not v['designAllowed']
+        assert not v['physicalEquilibriumVerified'] and not v['punchingTransferAllowed']
+        np.testing.assert_allclose([v['areaM2'],v['compressionAreaM2'],v['gapAreaM2']],[1.68,1.19,.49],atol=1e-10)
+        s=v['scenarios']
+        np.testing.assert_allclose(s['lumped']['groups']['column'],[0,0,-12,2,-3,0],atol=1e-10)
+        np.testing.assert_allclose(s['affine']['groups']['column'],[0,0,-18.216,3.036,-4.554,0],atol=1e-10)
+        np.testing.assert_allclose([s[k]['groups']['contact'][2] for k in ('lumped','affine','nodalPressure','clippedPressure')],
+                                   [.25,.37725,.609,.50575],atol=1e-10)
+        for k,expected in [('lumped',-15.11),('affine',-21.19875),('nodalPressure',-14.751),('clippedPressure',-14.85425)]:
+            np.testing.assert_allclose(s[k]['rawResidual'][2],expected,atol=1e-10)
+            np.testing.assert_allclose(s[k]['rawResidual'],np.sum(list(s[k]['groups'].values()),axis=0),atol=1e-10)
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
@@ -1237,6 +1279,16 @@ def main(out):
             a,b=row['externalBalance']['raw'],row['externalBalance']['patch']
             assert row['affineLoadBlockedReason'] is None,row['affineLoadBlockedReason']
 
+            assert row['localSourceBlockedReason'] is None,row['localSourceBlockedReason']
+            src=row['localSourceBalance']
+            assert not src['physicalEquilibriumVerified'] and not src['punchingTransferAllowed']
+            np.testing.assert_allclose(src['scenarios']['lumped']['rawResidual'],row['balance'],rtol=1e-7,atol=1e-7)
+            np.testing.assert_allclose(src['scenarios']['lumped']['groups']['column'],row['column'],rtol=1e-7,atol=1e-7)
+            np.testing.assert_allclose(src['scenarios']['nodalPressure']['patchResidual'],row['reconstructedResidual'],rtol=1e-7,atol=1e-7)
+            for scenario in src['scenarios'].values():
+                np.testing.assert_allclose(scenario['external'],np.sum(list(scenario['groups'].values()),axis=0),rtol=1e-7,atol=1e-7)
+                np.testing.assert_allclose(scenario['rawResidual'],np.asarray(scenario['external'])+src['rawBoundary'],rtol=1e-7,atol=1e-7)
+                np.testing.assert_allclose(scenario['patchResidual'],np.asarray(scenario['external'])+src['patchBoundary'],rtol=1e-7,atol=1e-7)
             assert row['localEquilibriumBlockedReason'] is None,row['localEquilibriumBlockedReason']
             for label in ('raw','patch'):
                 v=row['localEquilibrium'][label]
