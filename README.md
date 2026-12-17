@@ -204,3 +204,7 @@ Yerel sıklaştırma ailesi kimliği ve bileşen duyarlılığı; R1 kısmi tema
 
 ## v0.69j-live-wall-region-refinement — doğrulama adayı
 Perde-temel çevresi kaynak işaretlemeli yerel sıklaştırma; W2/W2-offset 0/1 kademe dört izole V8 FEM testi. `node v69j-vertical-shell-gravity/wall_refinement_test.mjs W2` (ve W2-offset). Kolon uyumu korunur, perde tam kenar uyumu ve bağımsız CI henüz yok. Kesin tasarım kilitli.
+
+
+## v0.69j-live-wall-foundation-transfer — doğrulama adayı
+Perde-temel özgün MPC kuvvet/moment ayrıştırması, iki modelde üç ağ; `node v69j-vertical-shell-gravity/wall_refinement_test.mjs W2` ve `W2-offset`. İki tam test gövdesi izole V8 geçti. Önceki CI 29/30, assembly guard izinli değişikliklerle güncellendi, yeniden CI teyidi yok. Fiziksel birleşim ve kesin tasarım kilitli.
