@@ -140,3 +140,7 @@ Tüm kabuk dış yük ve sınır bileşkesi bütçesi, ham/yama ayrımı; izole 
 
 ## v0.69j-live-shell-equilibrated-flux — doğrulama adayı
 Açık dış kenar ve yayılı yük ile RT0 enine akı geri kazanımı; 2/24/96 üçgen sentetik test geçti. Bağımsız NumPy/Chromium CI bekliyor. Gerçek yük aktarımı ve moment dengesi açık; ana HTML ve tasarım kilitleri korunur.
+
+
+## v0.69j-live-shell-affine-load-ledger — doğrulama adayı
+P1 uyumlu kaynak yük defteri, kuvvet ve moment korunumunun izole 1/2/24/96 üçgen testi geçti. Sabit projeksiyon moment kaybı, negatif temas yoğunluğu ayrı tanı; fiziksel dağılım değildir. Gerçek ağ ve bağımsız CI bekliyor, ana uygulama ve tasarım kilitleri korunur.
