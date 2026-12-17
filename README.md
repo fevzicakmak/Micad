@@ -212,3 +212,7 @@ Perde-temel özgün MPC kuvvet/moment ayrıştırması, iki modelde üç ağ; `n
 
 ## v0.69j-live-wall-base-section-freebody — doğrulama adayı
 Perde yatay tam genişlik kesitleri ve özgün taban tepkisi/kırpılmış yük serbest cisim denetimi. İki model, üç radye ağı, iki perde ve iki kesit yüksekliği: 24 ham/yama kesit çifti. İzole V8 testi geçti; fiziksel artıklar kalır, perde kabuk ağı inceltilmedi, kesin tasarım ve CI teyidi açık değildir.
+
+
+## v0.69j-live-wall-shell-refinement — doğrulama adayı
+Ayrı perde kabuk bölgesel 0/1/2 kademe, diğer yüzeyler sabit. `node v69j-vertical-shell-gravity/wall_shell_refinement_test.mjs W2` (ve W2-offset). Altı özgün FEM izole V8 testinde geçti, fiziksel denge ve bağımsız CI henüz yok. Kesin tasarım kilitli.
