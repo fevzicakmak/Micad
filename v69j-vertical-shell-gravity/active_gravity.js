@@ -1429,7 +1429,7 @@ const activeGravity69j=(()=>{
    need(typeof p.id==='string'&&!nodes.has(p.id)&&vector(p.xyzM,3)&&Math.abs(dot(sub(p.xyzM,o),A[2]))<1e-7&&
     Number.isFinite(p.areaM2)&&p.areaM2>0&&Number.isFinite(p.pressureKPa)&&p.pressureKPa>=0&&Number.isFinite(p.reactionKN)&&p.reactionKN>=0&&
     Math.abs(p.pressureKPa*p.areaM2-p.reactionKN)<=1e-8*Math.max(1,p.reactionKN)&&
-    (p.state==='CONTACT'||p.state==='OPEN'||p.state==='CLOSED'||p.state==='ACTIVE')&&
+    (p.state==='COMPRESSION'||p.state==='OPEN')&&
     (p.state!=='OPEN'||p.pressureKPa===0),'Düğüm basınç kaydı');
    nodes.set(p.id,p);areas.set(p.id,0);
   }
