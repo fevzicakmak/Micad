@@ -855,6 +855,8 @@ const activeGravity69j=(()=>{
   const patch=recoverShellPatch(view.shellCommon,view.parts,nodes),patchCut=shellPerimeter(patch.common,view.parts,nodes,b,view.foundation);
   const patchVector=shift([...patchCut.Fglobal,...patchCut.Mglobal],patchCut.centerM);
   const rawEdge=shellEdgeEquilibrium(view.shellCommon,view.parts,nodes),patchEdge=shellEdgeEquilibrium(patch.common,view.parts,nodes);
+  let externalBalance=null,externalBalanceBlockedReason=null;
+  try{externalBalance={raw:shellExternalBalance(view.shellCommon,view.parts,nodes,view.loadContext,rawEdge),patch:shellExternalBalance(patch.common,view.parts,nodes,view.loadContext,patchEdge)}}catch(e){externalBalanceBlockedReason=e.message}
   const edgeSummary=e=>({internalCount:e.internalCount,boundaryCount:e.boundaryCount,forceJumpRmsKNm:e.forceJumpRmsKNm,
    coupleJumpRmsKNmPerM:e.coupleJumpRmsKNmPerM,relativeForceJump:e.relativeForceJump,relativeCoupleJump:e.relativeCoupleJump,
    boundaryResultant:shift(e.boundaryResultant,e.originM),internalJumpResultant:shift(e.internalJumpResultant,e.originM),
@@ -874,7 +876,7 @@ const activeGravity69j=(()=>{
    recoveredContact:shift(pressure.insideRecovered,pressure.centerM),pressureRecovery:pressure,
    recoveredCut:patchVector,patchRecovery:{nodeCount:patch.nodeCount,maxNormalResidual:patch.maxNormalResidual,maxPatchRms:patch.maxPatchRms,designAllowed:false},
    edgeEquilibrium:{raw:edgeSummary(rawEdge),patch:edgeSummary(patchEdge),externalLoadsBalanced:false,physicalEquilibriumVerified:false},
-   reconstructedResidual,
+   externalBalance,externalBalanceBlockedReason,reconstructedResidual,
    interiorNodeCount:a.interiorNodes.length,
    contactNodeCount:p.discreteContact.nodeCount,solverWork:doc.resourceAudit.requestedSolverWork,designAllowed:false};
  }
@@ -1599,6 +1601,54 @@ const activeGravity69j=(()=>{
    worstCoupleEdges:worst.slice().sort((a,b)=>b.coupleRmsKNmPerM-a.coupleRmsKNmPerM).slice(0,10),
    designAllowed:false,externalLoadsBalanced:false,physicalEquilibriumVerified:false,punchingTransferAllowed:false};
  }
+ function shellExternalBalance(common,parts,byNode,ctx,edge=null){
+  need(common?.scope==='COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC'&&common.designAllowed===false&&
+   ctx?.scope==='SELECTED_SHELL_LOAD_CONTEXT'&&ctx.designAllowed===false&&
+   vector([ctx.weights?.G,ctx.weights?.Q],2)&&Array.isArray(ctx.sharedShellNodes)&&
+   ctx.sharedShellNodes.length===0&&Array.isArray(ctx.surfaceLoads)&&Array.isArray(ctx.nodalBalances)&&
+   Array.isArray(parts)&&parts.length>0&&parts.length<=12000,'Kabuk dış yük kapsamı veya ortak düğüm');
+  const o=common.originM,zero=()=>Array(6).fill(0),names=['surface','frame','point','horizontal','contact','constraint'],
+   groups=Object.fromEntries(names.map(k=>[k,zero()])),ids=new Set(),nodeIds=new Set(),loads=new Map(ctx.surfaceLoads.map(l=>[l.id,l]));
+  need(vector(o,3)&&loads.size===ctx.surfaceLoads.length&&loads.size===parts.length,'Kabuk dış yük kimliği');
+  const accumulate=(key,p,v,sign=1)=>{
+   need(vector(p,3)&&vector(v,6),'Kabuk dış yük vektörü');
+   const m=cross(sub(p,o),v.slice(0,3));
+   for(let i=0;i<6;i++)groups[key][i]+=sign*(v[i]+(i>=3?m[i-3]:0));
+  };
+  let area=0;
+  for(const p of parts){
+   const l=loads.get(p.id);
+   need(!ids.has(p.id)&&l&&vector(l.qG,3)&&vector(l.qQ,3)&&Array.isArray(p.nodeIds)&&p.nodeIds.length===3,'Kabuk dış yük parçası');
+   ids.add(p.id);p.nodeIds.forEach(id=>nodeIds.add(id));
+   const xyz=p.nodeIds.map(id=>byNode.get(id)?.xyzM);
+   need(xyz.every(v=>vector(v,3)),'Kabuk dış yük geometrisi');
+   const a=norm(cross(sub(xyz[1],xyz[0]),sub(xyz[2],xyz[0])))/2;
+   need(a>1e-12,'Kabuk dış yük alanı');area+=a;
+   const center=xyz[0].map((_,j)=>xyz.reduce((v,p)=>v+p[j]/3,0));
+   accumulate('surface',center,[...l.qG.map((v,j)=>a*(ctx.weights.G*v+ctx.weights.Q*l.qQ[j])),0,0,0]);
+  }
+  const seen=new Set();
+  for(const n of ctx.nodalBalances){
+   need(nodeIds.has(n.nodeId)&&!seen.has(n.nodeId)&&vector(n.xyzM,3)&&samePoint(n.xyzM,byNode.get(n.nodeId).xyzM),'Kabuk dış yük düğüm aidiyeti');
+   seen.add(n.nodeId);
+   for(const [key,sign] of [['frame',-1],['point',1],['horizontal',-1],['contact',1],['constraint',1]])accumulate(key,n.xyzM,n[key],sign);
+  }
+  need(seen.size===nodeIds.size,'Kabuk dış yük düğüm kapsamı');
+  const e=edge??shellEdgeEquilibrium(common,parts,byNode);
+  need(e?.scope==='TWO_SIDED_SHELL_EDGE_FLUX_DIAGNOSTIC'&&e.designAllowed===false&&vector(e.originM,3)&&samePoint(e.originM,o)&&
+   e.elementCount===parts.length&&Math.abs(e.elementAreaM2-area)<=1e-8*Math.max(1,area)&&
+   vector(e.boundaryResultant,6)&&vector(e.internalJumpResultant,6)&&vector(e.elementBoundarySum,6),'Kabuk dış kenar kaydı');
+  const external=zero().map((_,i)=>names.reduce((s,k)=>s+groups[k][i],0)),
+   boundaryResidual=external.map((v,i)=>v+e.boundaryResultant[i]),
+   elementSumResidual=external.map((v,i)=>v+e.elementBoundarySum[i]),
+   relative=boundaryResidual.map((v,i)=>Math.abs(v)/Math.max(1,Math.abs(e.boundaryResultant[i])+names.reduce((s,k)=>s+Math.abs(groups[k][i]),0)));
+  need([external,boundaryResidual,elementSumResidual,relative].every(v=>vector(v,6))&&
+   elementSumResidual.every((v,i)=>Math.abs(v-boundaryResidual[i]-e.internalJumpResultant[i])<=1e-7*Math.max(1,Math.abs(v),Math.abs(boundaryResidual[i]),Math.abs(e.internalJumpResultant[i]))),'Kabuk dış denge bütçesi');
+  return {scope:'WHOLE_SHELL_EXTERNAL_LOAD_BALANCE_DIAGNOSTIC',originM:o,areaM2:area,nodeCount:seen.size,
+   groups,external,boundaryResultant:e.boundaryResultant,internalJumpResultant:e.internalJumpResultant,
+   boundaryResidual,elementSumResidual,relative,maxRelativeResidual:Math.max(...relative),
+   designAllowed:false,physicalEquilibriumVerified:false,edgeBoundaryConditionsVerified:false,punchingTransferAllowed:false};
+ }
  function recoveredRaftPressure(foundation,common,bounds){
   need(foundation?.scope==='RAFT_NODAL_CONTACT_AND_LOCAL_GAUSS_DIAGNOSTIC'&&foundation.designAllowed===false&&
    common?.scope==='COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC'&&vector(bounds,4)&&bounds[1]>bounds[0]&&bounds[3]>bounds[2]&&
@@ -2319,7 +2369,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,recoveredRaftPressure,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,recoveredRaftPressure,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
