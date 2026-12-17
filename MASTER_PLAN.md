@@ -405,3 +405,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-local-refinement-two-level
 - [x] Sürekli montajdan gereksiz ön ayrık çözüm ayrıldı; tam temasın aynı teğet çarpanı yeniden kullanıldı. R1 0/1/2 kademe 576/1616/4320 üçgen, son çift yerel bileşen taraması %2.6553; kaynak sınırları değiştirilmedi. Özgün regresyon ve bağımsız KKT tekrar geçti. Sırada farklı geometriler/kısmi temasta yerel inceltme, perdeye özel bölge ve fiziksel moment akısı; kesin tasarım kapalı.
+
+
+## v0.69j-live-refinement-diverse-contact
+- [x] Aynı fiziksel girdinin yerel sıklaştırma ailesi kimliği ve bileşen duyarlılığı denetimi. R1 eksantrik kısmi temas 0/1/2 kademe; L1, W2, W2-offset 0/1 kademe özgün FEM testleri geçti. Sırada perde ayak izi için ayrı kaynak geometri ve mekanik arayüz doğrulaması, farklı modellerde ikinci kademe ve yerel moment akısı; kesin tasarım kapalı.
