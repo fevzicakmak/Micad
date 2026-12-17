@@ -152,3 +152,7 @@ P1 uyumlu kaynak yük defteri, kuvvet ve moment korunumunun izole 1/2/24/96 üç
 
 ## v0.69j-live-column-footprint — doğrulama adayı
 Dikdörtgen kolon ayak izi, bağımsız şekil fonksiyonu integrali ve özgün MPC ağırlık/kuvvet karşılaştırması. Tam/kısmi ve eşit bileşkeli farklı dağılım analitik testleri geçti. Gerçek üç ağ CI ve fiziksel birleşim doğrulaması açık; tasarım kilitleri korunur.
+
+
+## v0.69j-live-shell-local-balance — doğrulama adayı
+Sabit fiziksel çevrede yerel kuvvet/moment diverjansı ve iki taraflı iç kenar sıçraması integrali. Sürekli ve süreksiz analitik JS testleri geçti; gerçek ağ CI ve fiziksel yük dengesi açık. Ana uygulama ve tasarım kilitleri korunur.
