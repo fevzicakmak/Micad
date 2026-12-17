@@ -365,3 +365,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-local-balance
 - [ ] Sabit fiziksel çevrede kabuk kuvvet/moment diverjansı, moment kolu türevi ve iç kenar sıçraması ayrı integrallerle denetlenir. Sürekli ve süreksiz analitik JS örneği geçti. Gerçek üç ağ/Chromium CI açık. Sırada aynı yerel bölgede kaynak yük ve temas katkılarının bağımsız integrali, moment akısı geri kazanımı; tasarım kilitli.
+
+
+## v0.69j-live-local-column-source-balance
+- [ ] Aynı fiziksel çevrede dört kaynak temsili (ayrık, afin, düğüm basıncı ve işaretli oturma kırpımı), ham/yama kesitleri, kolon MPC ve diğer kısıt ayrımı birlikte denetlenir. İzole analitik örnek ve negatif aidiyet testi geçti. Gerçek üç ağ/CI açık. Sırada gerçek ağ test sonuçlarını kapatmak, moment akısı ve fiziksel temas çözümü. Tasarım kilitli.
