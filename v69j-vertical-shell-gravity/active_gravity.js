@@ -33,6 +33,37 @@ const staticGravityAssembly69j=(()=>{
   };
   try{return run()}finally{refine62rFootprints=originalProvider;refine62rMesh=originalRefine}
  }
+ // Explicit wall shell refinement experiment, separate from raft regions.
+ function withWallShellRefinement(input,run){
+  if(input?.wallShellRefinement===undefined)return run();
+  const p=input.wallShellRefinement;
+  need(p?.scope==='WALL_SHELL_LOCAL_REFINEMENT_DIAGNOSTIC'&&p.confirm===true&&[0,1,2].includes(p.levels)&&
+   input.connectionProfile==='SOURCE_MATCHED_MONOLITHIC_DIAGNOSTIC'&&input.connectionConfirm===true&&
+   Array.isArray(p.regions)&&p.regions.length>0&&p.regions.length<=8&&typeof p.optimize==='boolean'&&wallRefinement67q===null,'Açık perde kabuk ağ profili gerekli');
+  const data=amBuild(),regions=p.regions.map(r=>{
+   need(data.surfaces.some(s=>s.kind==='wall-midplane'&&s.element===r.element)&&Array.isArray(r.box)&&r.box.length===4&&
+    r.box.every(x=>Number.isFinite(x)&&x>=0&&x<=1)&&r.box[0]<r.box[2]&&r.box[1]<r.box[3],'Perde kabuk bölgesi kaynağı');
+   return {element:r.element,box:r.box.slice()};
+  });
+  const ids=new Set(regions.map(r=>r.element));need(ids.size===regions.length,'Tek perde başına tek bölge');
+  const oldBuild=meshBuild,oldLocal=integrate67q.local,oldQuality=qualityMode67r;let capture=null;
+  try{
+   qualityMode67r=p.optimize;wallRefinement67q=p.levels?regions:null;
+   integrate67q.local=s=>{const x=oldLocal(s);return x?{...x,levels:p.levels}:x};
+   meshBuild=(...args)=>{const m=oldBuild(...args);need(!capture,'Tek kaynak ağ gerekli');capture=m;return m};
+   const out=run();need(capture&&capture.status!=='INCOMPLETE','Perde kabuk ağı tamamlanmadı');
+   const surfaces=capture.surfaces.map(s=>{
+    need(s.status==='GEOMETRY_ONLY'&&s.stats.areaErrorCm2<=Math.max(.001,s.stats.expectedAreaCm2*1e-8),'Perde kabuk alan denetimi');
+    const selected=ids.has(s.element);if(selected&&p.levels)need(s.refinement?.levels===p.levels&&s.refinement.passStats?.length===p.levels&&s.refinement.passStats.every(t=>t.selected>0&&t.addedNodes>0),'Perde kabuk sıklaştırması gerçekleşmedi');
+    const geometry=s.triangles.map(t=>t.map(i=>capture.nodes[i-1].xyz).map(v=>v.join(',')).sort().join('|')).sort();
+    return {element:s.element,kind:s.kind,selected,triangles:s.triangles.length,areaCm2:s.stats.meshAreaCm2,maxEdgeCm:s.stats.maxEdgeCm,
+     minAngleDeg:s.stats.minAngleDeg,geometryHash:hash65a(center65a.canonical(geometry)),refinement:selected?s.refinement:null};
+   });
+   need(surfaces.filter(s=>s.selected).length===ids.size,'Perde kabuk kapsamı');
+   out.r.wallShellRefinementAudit={scope:p.scope,levels:p.levels,regions,surfaces,designAllowed:false};
+   return out;
+  }finally{meshBuild=oldBuild;integrate67q.local=oldLocal;wallRefinement67q=null;qualityMode67r=oldQuality}
+ }
  function refinement(input,s){
   if(input.meshRefinement===undefined)return s;
   const p=input.meshRefinement;
@@ -82,7 +113,7 @@ const staticGravityAssembly69j=(()=>{
   }finally{wallContinuity68eEnabled=false;wallContinuity68eAudit=oldAudit;common68fEnabled=false;common68fAudit=oldCommon}
  }
 
- return {assemble:input=>{need(input?.meshRefinement?.scope!=='COLUMN_WALL_REGION_LOCAL_REFINEMENT_DIAGNOSTIC','Perde bölgesi yalnız sürekli deney');return assemble(input,true)},assembleContinuous:input=>withRefinementRegions(input,()=>assemble(input,false)),template:()=>template66b()};
+ return {assemble:input=>{need(input?.wallShellRefinement===undefined&&input?.meshRefinement?.scope!=='COLUMN_WALL_REGION_LOCAL_REFINEMENT_DIAGNOSTIC','Perde bölgesi yalnız sürekli deney');return assemble(input,true)},assembleContinuous:input=>withWallShellRefinement(input,()=>withRefinementRegions(input,()=>assemble(input,false))),template:()=>template66b()};
 })();
 /* Active project gravity diagnostic, shares the validated assembly path.
    Existing explicit static/material/spring and mass inputs are retained.
@@ -2485,7 +2516,7 @@ const activeGravity69j=(()=>{
   const actions=liveGravity69j.recoverContinuous(a.r,a.source,p,g,q,sol);
   const actionIds=new Map([...actions.frames.map(v=>[v.id,{...v,kind:'frame'}]),...actions.shells.map(v=>[v.id,{...v,kind:'shell'}])]);
   need(actionIds.size===inv.parts.length&&inv.parts.every(t=>actionIds.get(t.id)?.element===t.element&&actionIds.get(t.id)?.kind===t.kind),'Sürekli iç kuvvet parça kapsamı');
-  return {...sol,actions,meshInventory:inv,refinementAudit:a.r.refinementAudit??null,scope:'ACTIVE_PROJECT_CONTINUOUS_CONTACT_DIAGNOSTIC',modelHash:before,inputHash:ih,weights:{G:g,Q:q},raft:owner,
+  return {...sol,actions,meshInventory:inv,refinementAudit:a.r.refinementAudit??null,wallShellRefinementAudit:a.r.wallShellRefinementAudit??null,scope:'ACTIVE_PROJECT_CONTINUOUS_CONTACT_DIAGNOSTIC',modelHash:before,inputHash:ih,weights:{G:g,Q:q},raft:owner,
    dofs:p.m.n,triangles:cells.length,global:{applied,vertical,constraint,horizontal:horiz,residual,maxRelativeResidual:globalRelative},
    realDesignAllowed:false,rcDesignAllowed:false,normVerified:false,combinationTransferAllowed:false};
  }
