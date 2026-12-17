@@ -377,3 +377,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-consistent-contact-operator
 - [x] P1 tek yönlü sürekli temas kuvveti, enerji ve tutarlı teğet matrisi; global DOF montajı ve analitik/özgün FEM denetimi geçti. Sırada ayrık yayları çift saymadan ayrı Newton çözümü, kısıtlı rijitlik ve artık/enerji yakınsaması. Mevcut çözüm ve tasarım kilitli.
+
+
+## v0.69j-live-consistent-contact-newton
+- [x] Özgün elastik matris ve MPC ile P1 sürekli temasın ayrı Newton çözümü; analitik tam/kısmi, kararsız kaldırma reddi, iki ters yük yönünde dört özgün FEM durumu geçti. Sırada bağımsız KKT/temas integrali doğrulaması ve sürekli çözümün kabuk/çubuk iç kuvvet geri kazanımı; kesin tasarım ve ana uygulama aktarımı kilitli.
