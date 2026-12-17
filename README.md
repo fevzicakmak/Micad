@@ -228,3 +228,7 @@ Ortak başlangıçta 6 bileşenli konservatif kenar ağı, afin kaynak yük deft
 
 ## v0.69j-live-shell-boundary-load-split — doğrulama adayı
 P1 eşdeğer çizgi sınır yükü ve iç alan yükü ayrımı, 12 perde ağı; ince ağ max kenar düzeltmesi %12.01. İzole V8 FEM ve analitik sınır testi geçti. Fiziksel gerilme dağılımı, Node CLI/CI ve kesin tasarım henüz doğrulanmadı.
+
+
+## v0.69j-live-affine-shell-tensor-compatibility — doğrulama adayı
+Afin simetrik N/M ve Q kenar bileşkesi uyumluluğu, 6 FEM/3392 hücre, rank17 ve analitik Simpson testi izole V8 geçti. Ofset ince ağ 58 hücre uyumsuz; diferansiyel denge artıkları mevcut. Fiziksel gerilme, Node CLI/CI ve kesin tasarım doğrulanmadı.
