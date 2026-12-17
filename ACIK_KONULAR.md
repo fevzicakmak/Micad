@@ -332,3 +332,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-consistent-contact-operator
 - Operatör mevcut ayrık çözümde değerlendirilir; yeni sürekli temas deplasmanı çözülmemiştir. Ayrık yay rijitliğinin çıkarılması, kısıtlı Newton adımı, çizgi arama ve bağımsız çözüm karşılaştırması açık. Sıfır oturmalı üçgende sıfır genelleştirilmiş türev seçilir. Node CLI ve Chromium/NumPy CI teyidi açık; RC aktarımı kapalı.
+
+
+## v0.69j-live-consistent-contact-newton
+- Ayrı deneysel sürekli temas çözümü tek yatay radye, sabit ks, doğrusal elastik küçük deplasman, homojen MPC kapsamındadır. Yeni deplasmanlar elde edilir fakat kabuk/çubuk kesit sonuçları henüz bu çözümden geri kazanılmıyor. Bağımsız NumPy/SciPy KKT, ağ yakınsaması, geoteknik kapasite, fiziksel moment akısı, Chromium/Node CLI CI açık. Ana uygulamada ayrık çözüm korunur; RC aktarımı kapalı.
