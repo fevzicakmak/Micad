@@ -316,3 +316,7 @@ Sürekli çözümün sabit kolon çevresinde gerçek basınç ve özgün kaynakl
 
 ## v0.69j-live-shell-boundary-load-split — aday
 `splitShellBoundaryLoads`, `conservativeShellEdgeNetwork` açık sınır girdisi, `wall_shell_refinement_test.mjs W2|W2-offset`: 12 perde ağı, ince ağ max düzeltme %7.96/%12.01 (önce %27.13/%27.83). P1 sanal iş ve bileşke korunur, analitik sınır testi geçti. Fiziksel sınır gerilmesi ve simetrik tensör, CI açık; kesin RC kapalı.
+
+
+## v0.69j-live-affine-shell-tensor-compatibility — aday
+`affineShellCellFit`, `shellTensorCompatibility`, `wall_shell_refinement_test.mjs W2|W2-offset`: 3392 hücre, rank17; W2 tam kenar uyumu, ofset ince ağ 1150/1208. Yerel PDE ve büyük katsayı düzeltmeleri nedeniyle kesin tasarım kilitli. Sırada uyumluluk kısıtlı kenar çözümü ve diferansiyel denge, bağımsız CI.
