@@ -339,3 +339,7 @@ Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubu
 
 
 Ürün önizlemesi 4 yeniden regresyon kaydı: `33a85898` kaynaklarında özgün R1 ve W2-offset form-motor test gövdeleri izole V8'de tekrar geçti (4 FEM, 8 inceleme, 10 negatif form, 2 olumlu/6 olumsuz özet kontrolü, G=0 ve eski kimlik reddi). En büyük göreli denge artığı 2.239006003502197e-13. Üretilmiş HTML kaynaklardan build.py birleştirme mantığıyla bayt içeriği eşleşti. Kanıt `product-preview/lifecycle_evidence.json`. Bu test DOM/Worker yaşam döngüsü kabulü değildir; gerçek Chromium çalışması [50127566331](https://github.com/fevzicakmak/MiniCad-MASTER/actions/runs/50127566331) sorgu sırasında sırada. Kesin tasarım kilidi korunur.
+
+
+## Ürün önizlemesi 4 — gizli kontrol regresyonu (18.12.2026)
+67470a29 CI: 30/31 başarılı; Chromium 50127827913 satır 93, gizli üst panel nedeniyle rol sorgusu eleman bulamadı. 8a4c0105 test düzeltmesi include_hidden=True ile dört indirme/inceleme kontrolünün varlığını, disabled ve hidden durumunu, iki özet ve inceleyicinin gizlenmesini ayrı denetler. Motor ve uygulama değişmedi. Yeni Chromium sonucu bekleniyor; bu düzeltme henüz kabul başarısı değildir. Fiziksel iOS ve kesin tasarım doğrulaması açık. Sırada statik kabul ve dinamik entegrasyon.
