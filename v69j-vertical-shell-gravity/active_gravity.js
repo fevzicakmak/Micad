@@ -2824,6 +2824,68 @@ const activeGravity69j=(()=>{
   return {scope:'AFFINE_SYMMETRIC_SHELL_CELL_FIT_DIAGNOSTIC',rank,relativeResidual,relativeCorrection,normalError:normal,integralError,
    fitted,predicted,centroid:c,areaM2:area,edgeCompatible:relativeResidual<=1e-8,stressFieldVerified:false,designAllowed:false};
  }
+ // Symmetric P2 N, P3 M, P2 Q. First impose differential balance
+ // for affine force and in-plane couple densities; then fit integrated
+ // edge targets in its null space. A drilling couple is NOT representable
+ // by this symmetric shell model and is explicitly reported.
+ function polynomialShellCellFit(xy,raw,targets,src,ell){
+  need(xy.length===3&&xy.every(p=>vector(p,2))&&raw.length===3&&raw.every(v=>vector(v,8))&&targets.length===3&&targets.every(v=>vector(v,6))&&src.length===3&&src.every(v=>vector(v,6))&&Number.isFinite(ell)&&ell>0,'Polinom kabuk girdisi');
+  const c=xy[0].map((_,j)=>xy.reduce((s,p)=>s+p[j]/3,0)),p=xy.map(v=>sub(v,c)),a=sub(p[1],p[0]),b=sub(p[2],p[0]),D=a[0]*b[1]-a[1]*b[0],h=Math.max(norm(a),norm(b),norm(sub(a,b))),area=D/2;
+  need(h>1e-10&&area/h**2>1e-8,'Polinom kabuk alanı');
+  const grad=[[(a[1]-b[1])/D,(b[0]-a[0])/D],[b[1]/D,-b[0]/D],[-a[1]/D,a[0]/D]],
+   fact=[1,1,2,6],basis=[],base=[],degrees=[2,2,2,3,3,3,2,2];
+  for(let k=0;k<8;k++){const n=degrees[k],w=k>=3&&k<=5?ell:1;for(let i=0;i<=n;i++)for(let j=0;j<=n-i;j++){const e=[i,j,n-i-j],factor=fact[n]/e.reduce((s,x)=>s*fact[x],1);basis.push({k,e,factor,w});base.push(e.reduce((s,x,m)=>s+x*raw[m][k]/n,0)/w)}}
+  const N=basis.length,zero=()=>new Float64Array(N),dotv=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s},mag=a=>Math.sqrt(dotv(a,a)),axpy=(a,b,k)=>{for(let i=0;i<a.length;i++)a[i]+=k*b[i]},scaled=(a,k)=>Float64Array.from(a,x=>x*k);
+  function evalBasis(q,t){const {e,factor,w}=q;let v=factor*w;for(let i=0;i<3;i++)v*=t[i]**e[i];let du=0,dv=0;for(let i=0;i<3;i++)if(e[i]){let d=factor*w*e[i];for(let j=0;j<3;j++)d*=t[j]**(e[j]-(i===j?1:0));du+=d*grad[i][0];dv+=d*grad[i][1]}return [v,du,dv]}
+  const verts=[[1,0,0],[0,1,0],[0,0,1]],samples=[...verts,[.5,.5,0],[0,.5,.5],[.5,0,.5]],P=[],pr=[],E=[],er=[];
+  function equations(t){
+   const rows=Array.from({length:5},zero);
+   basis.forEach((q,j)=>{const [v,u,w]=evalBasis(q,t);switch(q.k){case 0:rows[0][j]=u;break;case 1:rows[1][j]=w;break;case 2:rows[0][j]=w;rows[1][j]=u;break;case 3:rows[4][j]=-u;break;case 4:rows[3][j]=w;break;case 5:rows[3][j]=u;rows[4][j]=-w;break;case 6:rows[2][j]=u;rows[4][j]=-v;break;case 7:rows[2][j]=w;rows[3][j]=v;break}});
+   return rows;
+  }
+  for(const [i,t] of samples.entries()){const rows=equations(t);for(let k=i<3?0:3;k<5;k++){P.push(rows[k]);pr.push(-t.reduce((s,x,j)=>s+x*src[j][k],0))}}
+  // Edge integral, exact for the selected polynomial degrees.
+  const quadrature=[[.5-Math.sqrt(3/5)/2,5/18],[.5,4/9],[.5+Math.sqrt(3/5)/2,5/18]];
+  for(const [edge,[i,j]] of [[0,1],[1,2],[2,0]].entries()){
+   const d=sub(p[j],p[i]),L=norm(d),nx=d[1]/L,ny=-d[0]/L,rows=Array.from({length:6},zero);
+   for(const [u,w] of quadrature){const t=[0,0,0];t[i]=1-u;t[j]=u;const x=p[i][0]+u*d[0],y=p[i][1]+u*d[1];
+    basis.forEach((q,k)=>{const v=evalBasis(q,t)[0]*L*w;let fx=0,fy=0,fz=0,mx=0,my=0;switch(q.k){case 0:fx=nx*v;break;case 1:fy=ny*v;break;case 2:fx=ny*v;fy=nx*v;break;case 3:my=-nx*v;break;case 4:mx=ny*v;break;case 5:mx=nx*v;my=-ny*v;break;case 6:fz=nx*v;break;case 7:fz=ny*v;break}
+     rows[0][k]+=fx;rows[1][k]+=fy;rows[2][k]+=fz;rows[3][k]+=(mx+y*fz)/h;rows[4][k]+=(my-x*fz)/h;rows[5][k]+=(x*fy-y*fx)/h;});
+   }
+   for(let k=0;k<6;k++){E.push(rows[k]);er.push(targets[edge][k]/(k<3?1:h))}
+  }
+  // Pivoted row orthogonalization with RHS, giving the minimum
+  // coefficient-norm particular solution relative to the raw field.
+  const x=Float64Array.from(base),qP=[],pool=P.map((v,i)=>({v:scaled(v,1/mag(v)),rhs:(pr[i]-dotv(v,x))/mag(v)}));let pRank=0;
+  while(pool.length){let j=0;for(let i=1;i<pool.length;i++)if(mag(pool[i].v)>mag(pool[j].v))j=i;const row=pool.splice(j,1)[0],m=mag(row.v);if(m<1e-10)break;
+   const q=scaled(row.v,1/m),v=row.rhs/m;qP.push(q);pRank++;axpy(x,q,v);
+   for(const s of pool)for(let pass=0;pass<2;pass++){const z=dotv(s.v,q);axpy(s.v,q,-z);s.rhs-=z*v}
+  }
+  const pError=Math.max(...P.map((v,i)=>Math.abs(dotv(v,x)-pr[i])/Math.max(1,Math.abs(pr[i]))));need(pError<1e-7,'Polinom kabuk diferansiyel rank/uyum');
+  // Least squares in the PDE null space. The edge projection cannot
+  // silently change the imposed differential equations.
+  const nullRows=E.map(v=>{const z=v.slice();for(let pass=0;pass<2;pass++)for(const q of qP)axpy(z,q,-dotv(z,q));return z}),ePool=nullRows.map(v=>v.slice()),qE=[],eTol=1e-10*Math.max(...E.map(mag));
+  while(ePool.length){let j=0;for(let i=1;i<ePool.length;i++)if(mag(ePool[i])>mag(ePool[j]))j=i;const v=ePool.splice(j,1)[0],m=mag(v);if(m<eTol)break;const q=scaled(v,1/m);qE.push(q);for(const s of ePool)for(let pass=0;pass<2;pass++)axpy(s,q,-dotv(s,q))}
+  const rank=qE.length,cols=qE.map(q=>Float64Array.from(E,v=>dotv(v,q))),Q=[],R=Array.from({length:rank},()=>new Float64Array(rank)),rhs=Float64Array.from(er,(v,i)=>v-dotv(E[i],x));
+  for(let j=0;j<rank;j++){const v=cols[j].slice();for(let pass=0;pass<2;pass++)for(let i=0;i<j;i++){const d=dotv(Q[i],v);R[i][j]+=d;axpy(v,Q[i],-d)}R[j][j]=mag(v);need(R[j][j]>eTol,'Polinom kabuk kenar rankı');Q.push(scaled(v,1/R[j][j]))}
+  const z=new Float64Array(rank);for(let i=rank-1;i>=0;i--){let v=dotv(Q[i],rhs);for(let j=i+1;j<rank;j++)v-=R[i][j]*z[j];z[i]=v/R[i][i]}for(let i=0;i<rank;i++)axpy(x,qE[i],z[i]);
+  const edgeResidual=Float64Array.from(er,(v,i)=>dotv(E[i],x)-v),relativeEdgeResidual=mag(edgeResidual)/Math.max(1,mag(er)),
+   normalError=Math.max(0,...cols.map(q=>Math.abs(dotv(q,edgeResidual))/Math.max(1,mag(q)*mag(edgeResidual))));
+  // Evaluate at a second set of points, including interior. Polynomial
+  // degrees ensure the 3/6 collocation points determine the residual.
+  let maxForce=0,maxMoment=0,maxDrilling=0,maxInPlaneMoment=0;
+  for(const t of [...samples,[1/3,1/3,1/3],[.2,.3,.5],[.6,.1,.3]]){
+   const f=equations(t).map((v,k)=>dotv(v,x)+t.reduce((s,u,i)=>s+u*src[i][k],0)),drill=t.reduce((s,u,i)=>s+u*src[i][5],0);
+   maxForce=Math.max(maxForce,norm(f.slice(0,3)));maxInPlaneMoment=Math.max(maxInPlaneMoment,norm(f.slice(3)));maxDrilling=Math.max(maxDrilling,Math.abs(drill));maxMoment=Math.max(maxMoment,Math.hypot(f[3],f[4],drill));
+  }
+  const forceScale=Math.max(1,...src.map(v=>norm(v.slice(0,3)))),momentScale=Math.max(1,...src.map(v=>norm(v.slice(3))));
+  need(normalError<1e-8&&maxForce<1e-7*forceScale&&maxInPlaneMoment<1e-7*momentScale&&[relativeEdgeResidual,maxDrilling].every(Number.isFinite),'Polinom kabuk denge denetimi');
+  return {scope:'POLYNOMIAL_SHELL_PDE_EDGE_FIT_DIAGNOSTIC',pRank,edgeRank:rank,relativeEdgeResidual,normalError,
+   maxForcePDE:maxForce,maxMomentPDE:maxMoment,maxInPlaneMomentPDE:maxInPlaneMoment,maxDrillingPDE:maxDrilling,
+   edgeCompatible:relativeEdgeResidual<=1e-8,sourceRepresentable:maxDrilling<=1e-8*momentScale,
+   coefficients:basis.map((q,i)=>({component:q.k,exponents:q.e,value:x[i]*q.w})),
+   physicalEquilibriumVerified:false,pointwiseEdgeContinuityVerified:false,designAllowed:false};
+ }
  function shellTensorCompatibility(common,parts,byNode,network,ledger,ell){
   need(network?.scope==='CONSERVATIVE_SHELL_EDGE_RESULTANT_NETWORK_DIAGNOSTIC'&&network.designAllowed===false&&samePoint(network.originM,common.originM)&&
    ledger?.scope==='ALGEBRAIC_SHELL_AFFINE_LOAD_LEDGER'&&samePoint(ledger.originM,common.originM)&&parts.length===network.elementCount,'Kabuk tensör kaynak kapsamı');
@@ -2847,12 +2909,12 @@ const activeGravity69j=(()=>{
    // plus e_u x traction_u + e_v x traction_v + applied couple.
    const residual=src.map((v,i)=>[du[0]+dv[2]+v[0],du[2]+dv[1]+v[1],du[6]+dv[7]+v[2],
     du[5]+dv[4]+f[i][7]+v[3],-du[3]-dv[5]-f[i][6]+v[4],v[5]]);
-   const force=Math.max(...residual.map(v=>norm(v.slice(0,3)))),moment=Math.max(...residual.map(v=>norm(v.slice(3))));
+   const force=Math.max(...residual.map(v=>norm(v.slice(0,3)))),moment=Math.max(...residual.map(v=>norm(v.slice(3)))),polynomial=polynomialShellCellFit(xy,raw,targets,src,ell);
    compatible+=fit.edgeCompatible?1:0;ranks[fit.rank]=(ranks[fit.rank]||0)+1;
    maxResidual=Math.max(maxResidual,fit.relativeResidual);maxCorrection=Math.max(maxCorrection,fit.relativeCorrection);maxNormal=Math.max(maxNormal,fit.normalError);maxIntegral=Math.max(maxIntegral,fit.integralError);maxForcePDE=Math.max(maxForcePDE,force);maxMomentPDE=Math.max(maxMomentPDE,moment);
-   return {partId:p.id,...fit,forcePDEResidualKNm2:force,momentPDEResidualKNm:moment};
+   return {partId:p.id,...fit,polynomial,forcePDEResidualKNm2:force,momentPDEResidualKNm:moment};
   });
-  return {scope:'AFFINE_SYMMETRIC_SHELL_TENSOR_COMPATIBILITY_DIAGNOSTIC',cellCount:cells.length,compatible,ranks,maxResidual,maxCorrection,maxNormal,maxIntegral,maxForcePDE,maxMomentPDE,cells,
+  return {scope:'AFFINE_SYMMETRIC_SHELL_TENSOR_COMPATIBILITY_DIAGNOSTIC',cellCount:cells.length,compatible,ranks,maxResidual,maxCorrection,maxNormal,maxIntegral,maxForcePDE,maxMomentPDE,cells,polynomial:{compatible:cells.filter(c=>c.polynomial.edgeCompatible).length,representable:cells.filter(c=>c.polynomial.sourceRepresentable).length,maxEdgeResidual:Math.max(...cells.map(c=>c.polynomial.relativeEdgeResidual)),maxForcePDE:Math.max(...cells.map(c=>c.polynomial.maxForcePDE)),maxMomentPDE:Math.max(...cells.map(c=>c.polynomial.maxMomentPDE)),maxInPlaneMomentPDE:Math.max(...cells.map(c=>c.polynomial.maxInPlaneMomentPDE)),maxDrillingPDE:Math.max(...cells.map(c=>c.polynomial.maxDrillingPDE)),ranks:[...new Set(cells.map(c=>c.polynomial.pRank+':'+c.polynomial.edgeRank))]},
    stressFieldVerified:false,physicalEquilibriumVerified:false,designAllowed:false,rcTransferAllowed:false};
  }
  function wallEdgeNetworkAudit(sol){
@@ -3738,7 +3800,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,continuousContactTriangle,continuousRaftContactOperator,consistentContactSolve,solveContinuousRaft,wallFoundationTransfer,wallBaseSectionAudit,balancedWallLine,conservativeShellEdgeNetwork,splitShellBoundaryLoads,affineShellCellFit,shellTensorCompatibility,wallEdgeNetworkAudit,continuousMeshSample,compareContinuousRefinements,continuousMeshSensitivity,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,continuousContactTriangle,continuousRaftContactOperator,consistentContactSolve,solveContinuousRaft,wallFoundationTransfer,wallBaseSectionAudit,balancedWallLine,conservativeShellEdgeNetwork,splitShellBoundaryLoads,affineShellCellFit,polynomialShellCellFit,shellTensorCompatibility,wallEdgeNetworkAudit,continuousMeshSample,compareContinuousRefinements,continuousMeshSensitivity,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
