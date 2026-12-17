@@ -1,0 +1,33 @@
+name: MiniCad product preview acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [development]
+    paths:
+      - 'product-preview/**'
+      - 'v69j-vertical-shell-gravity/**'
+      - 'v69j-vertical-review/index.html'
+      - '01_Guncel_Uygulama/index.html'
+      - '.github/workflows/product-preview.yml'
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node product-preview/form_engine_test.mjs R1
+      - run: node product-preview/form_engine_test.mjs W2-offset
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python product-preview/build.py
+      - run: python product-preview/browser_test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minicad-static-preview
+          path: product-preview/index.html
