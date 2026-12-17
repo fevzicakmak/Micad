@@ -2896,7 +2896,7 @@ const activeGravity69j=(()=>{
   const A=common.axes,local=p=>A.slice(0,2).map(a=>dot(a,sub(p,common.originM))),
    edges=new Map(),cells=parts.map(p=>{const f=fitData.get(p.id);need(f&&f.x.length===60&&f.basis.length===60,'Polinom iz katsayı kapsamı');return {...f,id:p.id,xy:p.nodeIds.map(id=>local(byNode.get(id).xyzM)),ids:p.nodeIds,x:f.x.slice(),initial:f.x.slice()}}),
    dotv=(a,b)=>{let v=0;for(let i=0;i<a.length;i++)v+=a[i]*b[i];return v},axpy=(a,b,k)=>{for(let i=0;i<a.length;i++)a[i]+=k*b[i]},
-   fact=[1,1,2,6],quad=[[.06943184420297371,.17392742256872693],[.33000947820757187,.32607257743127307],[.6699905217924281,.32607257743127307],[.9305681557970262,.17392742256872693]];
+   quad=[[.06943184420297371,.17392742256872693],[.33000947820757187,.32607257743127307],[.6699905217924281,.32607257743127307],[.9305681557970262,.17392742256872693]];
   for(const [ci,c] of cells.entries())for(const [i,j] of [[0,1],[1,2],[2,0]]){
    const ids=[c.ids[i],c.ids[j]],key=JSON.stringify(ids.slice().sort()),d=sub(c.xy[j],c.xy[i]),L=norm(d),n=[d[1]/L,-d[0]/L];
    need(L>1e-10,'Polinom iz kenar boyu');
@@ -2911,7 +2911,7 @@ const activeGravity69j=(()=>{
    });e.sides.push({ci,rows,n});
   }
   const inner=[...edges.values()].filter(e=>e.sides.length===2),length=inner.reduce((s,e)=>s+e.L,0);
-  need(inner.length>0&&inner.every(e=>norm(e.sides[0].n.map((v,i)=>v+e.sides[1].n[i]))<1e-8),'Polinom iz ortak kenar yönü');
+  need(inner.every(e=>norm(e.sides[0].n.map((v,i)=>v+e.sides[1].n[i]))<1e-8),'Polinom iz ortak kenar yönü');
   const response=(e,vs,k)=>e.sides.reduce((s,v)=>s+dotv(v.rows[k],vs[v.ci]),0),
    obj=vs=>inner.reduce((s,e)=>{for(let k=0;k<20;k++)s+=response(e,vs,k)**2;return s},0),
    reference=inner.reduce((s,e)=>s+e.sides.reduce((u,v)=>u+v.rows.reduce((w,r)=>w+dotv(r,cells[v.ci].initial)**2,0),0),0),
@@ -2937,9 +2937,10 @@ const activeGravity69j=(()=>{
    maxCoefficientChange=Math.max(maxCoefficientChange,Math.sqrt(dotv(d,d))/Math.max(1,Math.sqrt(dotv(c.initial,c.initial))));
   }
   need(maxPdeDrift<1e-8&&maxEdgeDrift<1e-8,'Polinom iz değişmez denklem denetimi');
+  const exterior=[...edges.values()].filter(e=>e.sides.length===1),boundaryLength=exterior.reduce((s,e)=>s+e.L,0),boundaryChange=exterior.reduce((s,e)=>{const v=e.sides[0],c=cells[v.ci];return s+v.rows.reduce((u,r)=>u+(dotv(r,c.x)-dotv(r,c.initial))**2,0)},0);
   const final=history.at(-1),relativeBefore=Math.sqrt(initial/Math.max(1e-24,reference)),relativeAfter=Math.sqrt(final/Math.max(1e-24,reference));
   return {scope:'POLYNOMIAL_INTERNAL_TRACE_REDUCTION_DIAGNOSTIC',internalCount:inner.length,lengthM:length,iterations,work,relativeBefore,relativeAfter,
-   rmsBefore:Math.sqrt(initial/length),rmsAfter:Math.sqrt(final/length),history,maxPdeDrift,maxEdgeDrift,maxCoefficientChange,
+   rmsBefore:length?Math.sqrt(initial/length):0,rmsAfter:length?Math.sqrt(final/length):0,boundaryTraceChangeRms:boundaryLength?Math.sqrt(boundaryChange/boundaryLength):0,boundaryTraceVerified:false,history,maxPdeDrift,maxEdgeDrift,maxCoefficientChange,
    cells:cells.map(c=>({partId:c.id,coefficients:c.basis.map((q,i)=>({component:q.k,exponents:q.e,value:c.x[i]*q.w}))})),
    pointwiseEdgeContinuityVerified:false,physicalEquilibriumVerified:false,designAllowed:false};
  }
@@ -2971,7 +2972,7 @@ const activeGravity69j=(()=>{
    maxResidual=Math.max(maxResidual,fit.relativeResidual);maxCorrection=Math.max(maxCorrection,fit.relativeCorrection);maxNormal=Math.max(maxNormal,fit.normalError);maxIntegral=Math.max(maxIntegral,fit.integralError);maxForcePDE=Math.max(maxForcePDE,force);maxMomentPDE=Math.max(maxMomentPDE,moment);
    return {partId:p.id,...fit,polynomial,forcePDEResidualKNm2:force,momentPDEResidualKNm:moment};
   });
-  const trace=reducePolynomialTraceJumps(common,parts,byNode,traceData,ell);
+  const trace=parts.length<=1500?reducePolynomialTraceJumps(common,parts,byNode,traceData,ell):{scope:'POLYNOMIAL_INTERNAL_TRACE_REDUCTION_DIAGNOSTIC',status:'NOT_RUN_CELL_BUDGET',pointwiseEdgeContinuityVerified:false,designAllowed:false};
   return {scope:'AFFINE_SYMMETRIC_SHELL_TENSOR_COMPATIBILITY_DIAGNOSTIC',trace,cellCount:cells.length,compatible,ranks,maxResidual,maxCorrection,maxNormal,maxIntegral,maxForcePDE,maxMomentPDE,cells,polynomial:{compatible:cells.filter(c=>c.polynomial.edgeCompatible).length,representable:cells.filter(c=>c.polynomial.sourceRepresentable).length,maxEdgeResidual:Math.max(...cells.map(c=>c.polynomial.relativeEdgeResidual)),maxForcePDE:Math.max(...cells.map(c=>c.polynomial.maxForcePDE)),maxMomentPDE:Math.max(...cells.map(c=>c.polynomial.maxMomentPDE)),maxInPlaneMomentPDE:Math.max(...cells.map(c=>c.polynomial.maxInPlaneMomentPDE)),maxDrillingPDE:Math.max(...cells.map(c=>c.polynomial.maxDrillingPDE)),ranks:[...new Set(cells.map(c=>c.polynomial.pRank+':'+c.polynomial.edgeRank))]},
    stressFieldVerified:false,physicalEquilibriumVerified:false,designAllowed:false,rcTransferAllowed:false};
  }
@@ -3858,7 +3859,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,continuousContactTriangle,continuousRaftContactOperator,consistentContactSolve,solveContinuousRaft,wallFoundationTransfer,wallBaseSectionAudit,balancedWallLine,conservativeShellEdgeNetwork,splitShellBoundaryLoads,affineShellCellFit,polynomialShellCellFit,shellTensorCompatibility,wallEdgeNetworkAudit,continuousMeshSample,compareContinuousRefinements,continuousMeshSensitivity,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,continuousContactTriangle,continuousRaftContactOperator,consistentContactSolve,solveContinuousRaft,wallFoundationTransfer,wallBaseSectionAudit,balancedWallLine,conservativeShellEdgeNetwork,splitShellBoundaryLoads,affineShellCellFit,polynomialShellCellFit,reducePolynomialTraceJumps,shellTensorCompatibility,wallEdgeNetworkAudit,continuousMeshSample,compareContinuousRefinements,continuousMeshSensitivity,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
