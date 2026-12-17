@@ -441,3 +441,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-affine-shell-tensor-compatibility
 - [x] Afin simetrik N/M tensörleri ve Q vektörünün kenar bileşkesi uyumluluğu; rank-duyarlı QR, ham alanın null uzay bileşeni korunur. W2/W2-offset üçer ağ, 3392 hücre, analitik afin ve uyumsuz hedef testi geçti. Diferansiyel denge artıkları sıfır değil. Sırada kenar ağına tensör uyumluluk koşulunu ve yerel diferansiyel dengeyi birlikte ekleme; kesin tasarım kapalı.
+
+
+## v0.69j-live-polynomial-shell-pde-edge-fit
+- [x] P2 simetrik membran ve kesme, P3 simetrik eğilme momenti alanı; 21 diferansiyel denge denklemi önce sağlanır, kenar bileşkeleri PDE null uzayında 12 bağımsız yönle çözülür. W2/W2-offset üçer ağ/3392 hücrede tüm bileşkeler ve temsil edilebilir PDE denklemleri toleransta. Analitik polinom, uyumsuz kenar ve drilling yükü testi geçti. Sırada ortak kenarda noktasal çekme sürekliliği ve fiziksel sınır/constitutive uyumu; kesin tasarım kapalı.
