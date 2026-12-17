@@ -236,3 +236,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-raft-contact-front — aday
 `v69j-vertical-shell-gravity/active_gravity.js`: `raftContactFront` işaretli oturmadan basınç, açıklık ve temas sınırı çıkarır; özgün yay tepkilerini değiştirmez. 2/8/70 üçgen analitik testleri geçti, gerçek ağ ve CI açık. Sırada kolon ayak izi, moment akısı, sürekli temas çözümünün bağımsız doğrulanması.
+
+
+## v0.69j-live-column-footprint — aday
+`active_gravity.js`: `columnFootprintAudit` özgün beş MPC satırından gelen ağırlık/kuvvetleri bağımsız dikdörtgen P1 integraliyle karşılaştırır; eşit bileşkenin farklı yerel dağılımları gizlemesi önlenir. İzole tam/kısmi/alternatif dağılım ve dış alan reddi geçti. Gerçek üç ağ CI açık; moment akısı ve birleşim fiziksel kapasitesi sonraki iş.
