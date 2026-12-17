@@ -336,3 +336,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-consistent-contact-newton
 - Ayrı deneysel sürekli temas çözümü tek yatay radye, sabit ks, doğrusal elastik küçük deplasman, homojen MPC kapsamındadır. Yeni deplasmanlar elde edilir fakat kabuk/çubuk kesit sonuçları henüz bu çözümden geri kazanılmıyor. Bağımsız NumPy/SciPy KKT, ağ yakınsaması, geoteknik kapasite, fiziksel moment akısı, Chromium/Node CLI CI açık. Ana uygulamada ayrık çözüm korunur; RC aktarımı kapalı.
+
+
+## v0.69j-live-continuous-action-recovery
+- Sürekli temas sonuçları ayrı şema, ayrık temas denetimine veya RC tasarıma verilmez. Net kısıt tepkisi gerçek MPC satır uzayına projekte edilir, artık ayrıca denetlenir. Bağımsız NumPy/SciPy KKT ve Gauss karşılaştırması, fiziksel yerel moment akısı, ağ yakınsaması, geoteknik kapasite, Node CLI/Chromium CI ve ana uygulama aktarımı açık.
