@@ -288,3 +288,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-system-validation
 - Üç gerçek genişletilmiş R1 ağı çözüldü; 5% bütünsel hassasiyet sağlanmadı (134.7%/86.8%). Basınç alan geri kazanımı ilk/son %0.102 farkla ayrı tanı olarak eklendi. Kabuk kesit kuvvetleri, moment, gerçek temas sınırı, normatif kombinasyon ve tam browser CI açık; RC aktarımı kapalı.
+
+
+## v0.69j-live-shell-force-recovery
+- Yama geri kazanımı Fz son çift farkını %2.61'e düşürdü fakat moment %7.81 ve yüksek yerel fit artığı var. Dengeyi zorla düzeltmedi; ham Gauss ve geri kazanım ayrı. Fiziksel kesit dengesi, gerçek temas sınırı, CI ve normatif aktarım açık.
