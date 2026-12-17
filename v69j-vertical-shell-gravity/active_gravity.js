@@ -1352,6 +1352,69 @@ const activeGravity69j=(()=>{
    hM:h,stems,rails:l.rails,cornerStresses:report.inner.corners,outerStresses:report.outer?.vertices??[],
    boundsM:l.outerBoundsM,designAllowed:false};
  }
+ // Reconcile the actual source-column action against the clipped shell
+ // free body. Do not silently equate its net constraint force with one column.
+ function punchingDemandBalance(candidate,transfer,perimeter,balance,axes){
+  need(candidate?.scope==='SOURCE_FINITE_AREA_COLUMN_GEOMETRY_CANDIDATE'&&candidate.designAllowed===false&&
+   transfer?.scope==='SOURCE_COLUMN_MPC_TRANSFER_DIAGNOSTIC'&&transfer.designAllowed===false&&
+   transfer.element===candidate.element&&transfer.endpoint===candidate.endpoint&&samePoint(transfer.originM,candidate.projectedM)&&
+   transfer.maxRelativeResidual<=1e-7&&vector(transfer.raftAction,6)&&
+   perimeter?.scope==='INTERIOR_RECTANGULAR_SHELL_PERIMETER_DIAGNOSTIC'&&perimeter.designAllowed===false&&
+   balance?.scope==='MIXED_CONTINUUM_DISCRETE_PERIMETER_BALANCE_DIAGNOSTIC'&&balance.designAllowed===false,
+   'Özgün kolon ve çevre dengesi gerekli');
+  axesCheck(axes);need(Math.abs(Math.abs(axes[2][2])-1)<1e-8,'Yatay radye gerekli');
+  const interior=new Set(balance.interiorNodes),master=new Set(candidate.masterNodes.map(n=>n.id));
+  need(master.size>0&&[...master].every(id=>interior.has(id))&&
+   Array.isArray(transfer.masterActions)&&transfer.masterActions.length===master.size&&
+   new Set(transfer.masterActions.map(t=>t.nodeId)).size===master.size&&transfer.masterActions.every(t=>master.has(t.nodeId)),
+   'Kolon MPC alanı bütünüyle çevre içinde olmalı');
+  const zero=()=>Array(6).fill(0),sum=(a,b)=>a.map((v,i)=>v+b[i]),
+   neg=a=>a.map(v=>-v),center=candidate.projectedM,
+   shift=(v,old)=>[...v.slice(0,3),...sum3(v.slice(3),cross(sub(old,center),v.slice(0,3)))],
+   sum3=(a,b)=>a.map((v,i)=>v+b[i]);
+  let column=zero();
+  for(const t of transfer.masterActions){
+   need(vector(t.xyzM,3)&&vector(t.action,6)&&samePoint(t.xyzM,candidate.masterNodes.find(n=>n.id===t.nodeId)?.xyzM),'Kolon düğümü kaynak kaydı');
+   column=sum(column,shift(t.action,t.xyzM));
+  }
+  const near=(a,b)=>vector(a,6)&&vector(b,6)&&a.every((v,i)=>Math.abs(v-b[i])<=1e-7*Math.max(1,Math.abs(v),Math.abs(b[i])));
+  need(near(column,transfer.raftAction),'Kolon alan kuvveti toplamı');
+  const groups={};
+  for(const k of ['shellCut','surface','frame','point','horizontal','contact','constraint']){
+   need(vector(balance.groups[k],6),'Eksik çevre katkısı: '+k);
+   groups[k]=shift(balance.groups[k],perimeter.centerM);
+  }
+  const otherConstraint=sum(groups.constraint,neg(column));
+  const applied=[column,otherConstraint,groups.surface,groups.frame,groups.point,groups.horizontal,groups.contact].reduce(sum,zero());
+  const cutOpposite=neg(groups.shellCut),residual=sum(applied,groups.shellCut);
+  need(near(residual,shift(balance.residual,perimeter.centerM)),'Ayrıştırılmış denge kaydı');
+  const local=v=>[...axes.map(a=>dot(a,v.slice(0,3))),...axes.map(a=>dot(a,v.slice(3)))];
+  const relative=residual.map((v,i)=>Math.abs(v)/Math.max(1,Math.abs(column[i])+Math.abs(otherConstraint[i])+['shellCut','surface','frame','point','horizontal','contact'].reduce((z,k)=>z+Math.abs(groups[k][i]),0)));
+  return {scope:'LIVE_FEM_COLUMN_FREE_BODY_DEMAND_DIAGNOSTIC',originM:center,order:['Fx','Fy','Fz','Mx','My','Mz'],
+   units:['kN','kN','kN','kNm','kNm','kNm'],columnGlobal:column,otherConstraintGlobal:otherConstraint,
+   groupsGlobal:groups,appliedGlobal:applied,cutOppositeGlobal:cutOpposite,residualGlobal:residual,
+   appliedLocal:local(applied),cutOppositeLocal:local(cutOpposite),maxRelativeResidual:Math.max(...relative),
+   designAllowed:false,punchingTransferAllowed:false,normativeCombinationVerified:false,continuousContactVerified:false,physicalFreebodyVerified:false};
+ }
+ function livePunchingDemand(doc,input,caseId,raft,columnId,dM){
+  need(doc?.modelHash===hash()&&doc?.inputHash===inputHash(input)&&
+   typeof raft==='string'&&raft&&typeof columnId==='string'&&columnId&&typeof caseId==='string'&&caseId&&Number.isFinite(dM)&&dM>0,
+   'Güncel aktif proje, girdi, durum ve kolon gerekli');
+  const view=inspectResult(doc,caseId,raft,true);
+  need(view.foundation&&view.shellCommon&&view.columnCandidates&&view.columnTransfers,'Radye/kolon kaynak incelemesi eksik');
+  const h=view.parts[0].shellThicknessM;
+  need(Number.isFinite(h)&&dM>h/2&&dM<h&&view.parts.every(p=>Math.abs(p.shellThicknessM-h)<1e-9),'Faydalı yükseklik ve sabit radye kalınlığı');
+  const found=view.columnCandidates.candidates.filter(c=>c.element===columnId);
+  need(found.length===1,'Tek özgün kolon adayı gerekli');
+  const c=found[0],t=view.columnTransfers.results.find(t=>t.id===c.id);
+  need(t,'Kolon kuvveti aidiyeti doğrulanamadı');
+  const bounds=columnPerimeterBounds(c,view.shellCommon,dM/2),byNode=new Map(view.nodes.map(n=>[n.id,n])),
+   p=shellPerimeter(view.shellCommon,view.parts,byNode,bounds,view.foundation),b=perimeterBalance(p,view.shellCommon,view.loadContext),
+   demand=punchingDemandBalance(c,t,p,b,view.shellCommon.axes);
+  return {...demand,modelHash:doc.modelHash,inputHash:doc.inputHash,caseId,raft,columnId,weights:view.weights,
+   hM:h,dM,perimeterM:p.lengthM,areaM2:p.areaM2,boundsM:bounds,contact:p.discreteContact,
+   reason:'Yalnız G/Q; sürekli zemin basıncı, ağ yakınsaması ve normatif birleşim doğrulanmadı. Betonarme girdisine aktarılmaz.'};
+ }
  function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
   const ids=new Set(selected.parts.flatMap(p=>p.nodeIds)),byDof=new Map([...ids].map(id=>[byNode.get(id).dofs[2],byNode.get(id)]));
@@ -2019,7 +2082,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
