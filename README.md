@@ -196,3 +196,7 @@ Açık kolon ayak izi yerel ağ profili, 0/1 kademe özgün FEM testleri geçti;
 
 ## v0.69j-live-local-refinement-two-level — doğrulama adayı
 Ön ayrık çözüm ayrıldı, tam temas teğeti yeniden kullanılır. R1 iki kademeli yerel inceltme 4320 üçgen/13548 DOF, son çift deneysel tarama %2.6553; `node v69j-vertical-shell-gravity/local_refinement_test.mjs`. İzole V8 regresyonları geçti; fiziksel yakınsama, Node CLI/CI ve kesin tasarım henüz doğrulanmadı.
+
+
+## v0.69j-live-refinement-diverse-contact — doğrulama adayı
+Yerel sıklaştırma ailesi kimliği ve bileşen duyarlılığı; R1 kısmi temas üç seviye, L1/W2/W2-offset iki seviye. `node v69j-vertical-shell-gravity/local_refinement_sensitivity_test.mjs R1` (diğer fixture adları ayrı). İzole V8 testleri geçti, perde özel bölgesi ve fiziksel yakınsama/CI açık, kesin tasarım kilitli.
