@@ -280,3 +280,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-visual-report
 - Ortak aday raporu ve görsel ekran kaynakta mevcut; izole hesap geçti. Browser/CI, ana uygulama, normatif çevre/gerilme, gerçek FEM aktarımı, imalat ve PDF/nihai hesap raporu henüz doğrulanmadı. Kesin tasarım kapalı.
+
+
+## v0.69j-live-punching-FEM-integration
+- 29/30 CI başarılı; başarısız aktif testte model kimliği hatası (autosave revizyonu olası neden), test ortamı izolasyonu değiştirildi. Yeniden CI sonucu görülmeden çözülmüş sayma. Özgün kolon kuvveti ile diğer çevre katkıları sentetik dengede ayrıldı; gerçek d/2 FEM, üç ağ, sürekli temas, normatif birleşim ve RC aktarımı açık.
