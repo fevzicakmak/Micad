@@ -400,3 +400,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-polynomial-shell-pde-edge-fit
 - Yüksek derece alanı 3392 hücrede mevcut cebirsel yük defteri ile PDE ve entegre kenar bileşkesi uyumunu sağladı. Noktasal kenar sürekliliği, gerçek fiziksel sınır yükleri, constitutive ve gerilme doğruluğu henüz kanıtlanmadı. Simetrik kabuk düzlem normaline drilling yük çifti temsil edilemez; açık artık ve temsil kilidi korunur. Bağımsız Node CLI/CI, gerçek proje ve yönetmelik doğrulaması açık; kesin RC kapalı.
+
+
+## v0.69j-live-polynomial-trace-reduction
+- İç kenar sıçraması azaltılır, sıfır yapılmaz. En ince W2 max ağırlıklı oran %3.9356 -> %2.0194; W2-offset %4.8758 -> %2.2613. Dış kenar dağılımı değişebilir (en ince ofset max ağırlıklı RMS 1.10316 kN/m eşdeğeri); entegre bileşkeler korunur, noktasal dış sınır uyumu doğrulanmadı. 8 adım, 1500 hücre ve 250M tahmini işlem sınırı; daha büyük ağda iz deneyi yapılmaz veya işlem sınırında durur. Fiziksel gerilme/constitutive, bağımsız CI/Node CLI ve kesin RC açık değil.
