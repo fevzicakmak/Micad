@@ -356,3 +356,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-local-refinement
 - Tek kademe kolon ayak izi sıklaştırması çalışır; iki kademe (40 ve 100 cm dolgu) özgün ön ayrık temas çözücüsü işlem bütçesini aştı. Global 60 cm hedef sınırı korunur. Otomatik hata göstergeli adaptivite, perdeye özel sıklaştırma, üç ağ yakınsaması, Node CLI/Chromium CI ve kesin RC aktarımı henüz doğrulanmadı. Kesin tasarım kapalı.
+
+
+## v0.69j-live-local-refinement-two-level
+- İki kademe 100 cm dolgu ile tam temas R1 artık çalışır; son çift deneysel %5 tarama altında olsa da 0/1 çift %24.1902 ve fiziksel yakınsama ispatı yoktur. Ham moment denge artığı yaklaşık .795 kNm kalır; yama .0472 kNm. Büyük kısmi temas/başka geometri, otomatik adaptivite, perde özel bölgesi, bağımsız CI ve geoteknik doğrulama açık. Kesin RC/zımbalama aktarımı kapalı.
