@@ -393,3 +393,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-continuous-mesh-sensitivity
 - [x] Aynı fiziksel geometri ve yüklerde 200/100/60 cm üç ağlı sürekli temas denetimi, bağımsız basınç bileşkesi, sabit kolon çevresi ham/yama kesitleri. 25 m² kısmi temas ve 100 m² tam temas örneklerinde altı özgün FEM çözümü çalıştı. Kısmi temas global göstergeleri %5 tarama sınırında; yerel moment/kesme yakınsaması başarısız. Sırada yerel moment/akısı dengesi ve daha ince kontrollü ağ; RC aktarımı kilitli.
+
+
+## v0.69j-live-continuous-local-freebody
+- [x] Sürekli temas çözümünde gerçek basınç integrali, kaynak yüzey yükü ve özgün kolon/kısıt kuvvetleriyle sabit çevre serbest cisim denetimi; 6 FEM tekrar çalıştı. 60 cm ağda yama denge artığı ham momentten düşük, yakınsama kilidi sürer. 60 cm altı mevcut mesh sınırı nedeniyle denenmedi; sırada kontrollü yerel ağ inceltme ve dengeli moment akısı.
