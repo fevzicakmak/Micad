@@ -1649,6 +1649,101 @@ const activeGravity69j=(()=>{
    boundaryResidual,elementSumResidual,relative,maxRelativeResidual:Math.max(...relative),
    designAllowed:false,physicalEquilibriumVerified:false,edgeBoundaryConditionsVerified:false,punchingTransferAllowed:false};
  }
+ // Restricted RT0 transverse shear flux recovery. External distributed
+ // normal loads and boundary fluxes MUST be provided explicitly; never infer
+ // free-edge conditions or smear point/MPC/contact actions automatically.
+ function equilibratedShearFlux(common,parts,byNode,input){
+  need(common?.scope==='COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC'&&common.designAllowed===false&&
+   input?.scope==='EXPLICIT_TRANSVERSE_FLUX_BOUNDARY_INPUT'&&input.confirm===true&&
+   typeof input.source==='string'&&input.source.trim()&&input.source.length<=500&&
+   Array.isArray(parts)&&parts.length>0&&parts.length<=5000&&
+   Array.isArray(input.loads)&&input.loads.length===parts.length&&Array.isArray(input.boundary)&&input.boundary.length<=15000,
+   'Açık kaynaklı enine akı kapsamı');
+  const A=common.axes,o=common.originM;axesCheck(A);need(vector(o,3),'Akı başlangıcı');
+  const uv=p=>A.slice(0,2).map(a=>dot(a,sub(p,o))),key=(a,b)=>JSON.stringify([a,b].sort()),
+   groups=new Map(),loads=new Map(),boundary=new Map(),edges=new Map(),cells=[],seen=new Set();
+  for(const l of input.loads){need(typeof l.partId==='string'&&!loads.has(l.partId)&&Number.isFinite(l.qNormalKNm2),'Akı yayılı yük kaydı');loads.set(l.partId,l.qNormalKNm2)}
+  for(const b of input.boundary){need(Array.isArray(b.nodeIds)&&b.nodeIds.length===2&&b.nodeIds.every(v=>typeof v==='string')&&
+   b.nodeIds[0]!==b.nodeIds[1]&&Number.isFinite(b.outwardKN),'Açık sınır akısı');const k=key(...b.nodeIds);need(!boundary.has(k),'Tekrarlı sınır akısı');boundary.set(k,b.outwardKN)}
+  for(const s of common.stations){need(vector(s.xyzM,3)&&vector(s.values,8),'Akı Gauss kaydı');if(!groups.has(s.partId))groups.set(s.partId,[]);groups.get(s.partId).push(s)}
+  for(const p of parts){
+   need(typeof p.id==='string'&&!seen.has(p.id)&&loads.has(p.id)&&Array.isArray(p.nodeIds)&&p.nodeIds.length===3&&
+    p.nodeIds.every(v=>typeof v==='string')&&new Set(p.nodeIds).size===3,'Akı üçgen kimliği');seen.add(p.id);
+   const xyz=p.nodeIds.map(id=>byNode.get(id)?.xyzM),st=groups.get(p.id)?.slice().sort((a,b)=>a.at-b.at);
+   need(xyz.every(v=>vector(v,3)&&Math.abs(dot(sub(v,o),A[2]))<1e-7)&&st?.length===3&&st.every((s,i)=>s.at===i+1&&
+    samePoint(s.xyzM,xyz[0].map((_,j)=>xyz.reduce((v,x,k)=>v+x[j]*(i===k?2/3:1/6),0)))),'Akı Gauss aidiyeti');
+   const xy=xyz.map(uv),a=sub(xy[1],xy[0]),b=sub(xy[2],xy[0]),area=(a[0]*b[1]-a[1]*b[0])/2;
+   need(Number.isFinite(area)&&area>1e-12,'Akı üçgen alanı/yönü');
+   const mean=[6,7].map(j=>st.reduce((v,s)=>v+s.values[j]/3,0)),nodal=st.map(s=>mean.map((v,j)=>2*s.values[j+6]-v)),
+    cell={id:p.id,xy,st,area,load:loads.get(p.id)*area,sides:[],target:0};cells.push(cell);
+   for(const [i,j,k] of [[0,1,2],[1,2,0],[2,0,1]]){
+    const d=sub(xy[j],xy[i]),L=norm(d),n=[d[1]/L,-d[0]/L],id=key(p.nodeIds[i],p.nodeIds[j]),
+     raw=L*dot(n,nodal[i].map((v,h)=>(v+nodal[j][h])/2));
+    need(L>1e-10&&Number.isFinite(raw),'Akı kenar boyu/değeri');
+    const side={cell:cells.length-1,opposite:k,i,j,raw,n,forward:p.nodeIds[i]<p.nodeIds[j]};
+    if(!edges.has(id))edges.set(id,{id,L,sides:[]});const edge=edges.get(id);
+    need(Math.abs(edge.L-L)<=1e-8*Math.max(1,L),'Akı ortak kenar uzunluğu');edge.sides.push(side);
+    need(edge.sides.length<=2,'Akı çoklu kenar');cell.sides.push({edge,side});
+   }
+  }
+  need(groups.size===seen.size,'Akı Gauss kapsamı');
+  const internal=[],adj=cells.map(()=>[]),diag=cells.map(()=>0),initial=cells.map(c=>c.load);
+  let boundaryCount=0,scale=1;
+  for(const e of edges.values()){
+   const [a,b]=e.sides;scale+=Math.abs(a.raw)+(b?Math.abs(b.raw):0);
+   if(b){need(!boundary.has(e.id)&&a.forward!==b.forward&&norm(a.n.map((v,i)=>v+b.n[i]))<1e-8,'Akı iç kenar yönü/sınır girdisi');
+    e.target=(a.raw-b.raw)/2;e.flux=e.target;e.weight=e.L;internal.push(e);
+    adj[a.cell].push([b.cell,e.weight]);adj[b.cell].push([a.cell,e.weight]);
+    diag[a.cell]+=e.weight;diag[b.cell]+=e.weight;initial[a.cell]+=e.target;initial[b.cell]-=e.target;
+   }else{need(boundary.has(e.id),'Dış kenar akısı beyan edilmedi');boundaryCount++;e.flux=e.target=boundary.get(e.id);initial[a.cell]+=e.flux;scale+=Math.abs(e.flux)}
+  }
+  scale+=cells.reduce((v,c)=>v+Math.abs(c.load),0);
+  need(boundaryCount===boundary.size&&Number.isFinite(scale),'Akı sınır kapsamı');
+  const connected=new Set([0]),stack=[0];while(stack.length){for(const [j] of adj[stack.pop()])if(!connected.has(j)){connected.add(j);stack.push(j)}}
+  need(connected.size===cells.length,'Akı ağ bağlantısı');
+  const compatibility=initial.reduce((v,x)=>v+x,0),tol=1e-10*Math.max(1,...initial.map(Math.abs));
+  need(Math.abs(compatibility)<=Math.max(tol,1e-12*scale),'Beyan edilen dış yük ve sınır akısı uyumsuz');
+  // Minimize sum((f-target)^2/L) for interior edges with exact cell
+  // conservation and fixed boundary flux. Anchor the dual Laplacian at cell 0.
+  const n=cells.length,lambda=Array(n).fill(0),res=initial.map((v,i)=>i===0?0:-v),
+   mat=v=>v.map((x,i)=>i===0?0:adj[i].reduce((s,[j,w])=>s+w*(x-v[j]),0)),
+   pre=v=>v.map((x,i)=>i===0?0:x/diag[i]);
+  let z=pre(res),dir=z.slice(),rz=dot(res,z),iterations=0;
+  const maxAbs=v=>v.reduce((s,x)=>Math.max(s,Math.abs(x)),0);
+  while(maxAbs(res)>tol&&iterations<Math.min(4*n,5000)){
+   const k=mat(dir),den=dot(dir,k);need(Number.isFinite(den)&&den>0&&Number.isFinite(rz)&&rz>0,'Akı ikili çözüm koşulu');
+   const alpha=rz/den;
+   for(let i=1;i<n;i++){lambda[i]+=alpha*dir[i];res[i]-=alpha*k[i]}
+   z=pre(res);const next=dot(res,z);iterations++;
+   if(maxAbs(res)<=tol)break;
+   need(Number.isFinite(next)&&next>0,'Akı ikili çözüm artığı');
+   const beta=next/rz;dir=z.map((x,i)=>x+beta*dir[i]);rz=next;
+  }
+  need(maxAbs(res)<=tol,'Akı ikili çözüm yakınsamadı');
+  for(const e of internal){const [a,b]=e.sides;e.flux=e.target+e.weight*(lambda[a.cell]-lambda[b.cell])}
+  const rows=[],stations=[],edgeRows=[];let maxCellResidualKN=0,maxEdgeErrorKN=0,maxDivergenceErrorKNm2=0,objective=0,rawChangeSq=0,totalArea=0;
+  for(const [i,c] of cells.entries()){
+   const flux=c.sides.map(({edge,side})=>edge.sides[0]===side?edge.flux:-edge.flux),sum=flux.reduce((v,x)=>v+x,0),
+    residual=sum+c.load,qAt=p=>[0,1].map(j=>c.sides.reduce((v,{side},k)=>v+flux[k]*(p[j]-c.xy[side.opposite][j])/(2*c.area),0));
+   maxCellResidualKN=Math.max(maxCellResidualKN,Math.abs(residual));
+   maxDivergenceErrorKNm2=Math.max(maxDivergenceErrorKNm2,Math.abs(residual/c.area));
+   for(const [k,{edge,side}] of c.sides.entries())for(const j of [side.i,side.j]){
+    maxEdgeErrorKN=Math.max(maxEdgeErrorKN,Math.abs(edge.L*dot(qAt(c.xy[j]),side.n)-flux[k]));
+   }
+   for(const s of c.st){const q=qAt(uv(s.xyzM));rawChangeSq+=c.area/3*((q[0]-s.values[6])**2+(q[1]-s.values[7])**2);
+    stations.push({...s,values:[...s.values.slice(0,6),...q]})}
+   rows.push({partId:c.id,areaM2:c.area,normalLoadKN:c.load,outwardFluxKN:flux,cellResidualKN:residual,divQKNm2:sum/c.area});totalArea+=c.area;
+  }
+  for(const e of edges.values()){if(e.sides.length===2)objective+=(e.flux-e.target)**2/e.L;
+   edgeRows.push({nodeIds:JSON.parse(e.id),parts:e.sides.map(s=>cells[s.cell].id),outwardFromFirstKN:e.flux,targetKN:e.target,lengthM:e.L})}
+  need([maxCellResidualKN,maxEdgeErrorKN,maxDivergenceErrorKNm2,objective,rawChangeSq,totalArea].every(Number.isFinite)&&
+   maxCellResidualKN<=Math.max(10*tol,1e-10*scale)&&maxEdgeErrorKN<=1e-9*scale,'Akı bağımsız yerel denge/kenar kontrolü');
+  return {scope:'EXPLICIT_LOAD_RT0_TRANSVERSE_FLUX_DIAGNOSTIC',originM:o,source:input.source,elementCount:n,internalCount:internal.length,boundaryCount,
+   compatibilityKN:compatibility,iterations,maxCellResidualKN,maxEdgeErrorKN,maxDivergenceErrorKNm2,objectiveKN2PerM:objective,
+   rawChangeRmsKNm:Math.sqrt(rawChangeSq/totalArea),rows,edges:edgeRows,
+   common:{...common,stations,extrema:null,continuousFieldVerified:false,designAllowed:false},
+   designAllowed:false,momentEquilibriumVerified:false,physicalBoundaryConditionsVerified:false,physicalEquilibriumVerified:false,punchingTransferAllowed:false};
+ }
  function recoveredRaftPressure(foundation,common,bounds){
   need(foundation?.scope==='RAFT_NODAL_CONTACT_AND_LOCAL_GAUSS_DIAGNOSTIC'&&foundation.designAllowed===false&&
    common?.scope==='COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC'&&vector(bounds,4)&&bounds[1]>bounds[0]&&bounds[3]>bounds[2]&&
@@ -2369,7 +2464,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,recoveredRaftPressure,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,equilibratedShearFlux,recoveredRaftPressure,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
