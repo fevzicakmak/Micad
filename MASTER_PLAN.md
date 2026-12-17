@@ -325,3 +325,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-punching-visual-report
 - [ ] Harici yük durumuna bağlı ortak zımbalama aday raporu, worker ve gerçek koordinatlı 2D/3D ekran, JSON indirme eklendi. İzole hesap/kimlik testleri geçti; browser CI ve ana uygulama entegrasyonu açık. Sırada gerçek FEM ve dış çevreye aktarım doğrulaması, birikmiş CI regresyonlarının giderilmesi, sonra kesin RC raporuna geçiş. Tasarım kilitli.
+
+
+## v0.69j-live-punching-FEM-integration
+- [ ] 29/30 CI başarılı; tek hata için sentetik autosave izolasyonu düzeltildi, tekrar CI gerekli. Kolonun özgün alan MPC kuvveti ile diğer katkıların d/2 çevrede ayrıştırılması eklendi; sentetik denge geçti. Gerçek R1 çevre ve üç ağ testi açık. Yeni normatif modüllerden önce birikmiş CI hatalarını kapat, fiziksel denge/temas ve ağ hassasiyetini doğrula. Ana HTML ve tasarım kilitleri korunur.
