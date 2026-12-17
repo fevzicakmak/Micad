@@ -771,6 +771,32 @@ def main(out):
         assert not footprints['different']['sourceWeightsMatchUniformFootprint']
         np.testing.assert_allclose(footprints['different']['sourceWeightL1'],1/3,atol=1e-10)
         np.testing.assert_allclose(footprints['different']['actualResultant'],footprints['different']['uniformResultant'],atol=1e-10)
+        # Local divergence theorem on a rectangle crossing two triangles.
+        # Separate intrinsic bending couple and shear moment-arm gradient.
+        local=page.evaluate("""()=>{
+          const g=activeGravity69j,A=[[1,0,0],[0,1,0],[0,0,1]],xyz=[[0,0,0],[4,0,0],[4,3,0],[0,3,0]],
+            nodes=new Map(xyz.map((p,i)=>[String(i),{xyzM:p}]));
+          function run(discontinuous){
+            const parts=[[0,1,2],[0,2,3]].map((ids,k)=>({id:String(k),nodeIds:ids.map(String),axes:A,shellThicknessM:.2,
+              stations:ids.map((_,j)=>{const p=xyz[0].map((_,i)=>ids.reduce((s,id,l)=>s+xyz[id][i]*(j===l?2/3:1/6),0));
+                return {at:j+1,xyzM:p,values:[-3*p[0]+(discontinuous&&k?5:0),0,0,2*p[0]+(discontinuous&&k?4:0),0,0,1+p[0],0]}})}));
+            const c=g.shellCommonAxes(parts,nodes),before=JSON.stringify(c),b=[.7,3.1,.4,2.2],v=g.localShellBalance(c,parts,nodes,b);
+            let rejected=false;try{g.localShellBalance(c,parts,nodes,[-1,3.1,.4,2.2])}catch{rejected=true}
+            return {v,unchanged:JSON.stringify(c)===before,rejected};
+          }
+          return [run(false),run(true)];
+        }""")
+        for row in local:
+            v=row['v']
+            assert row['unchanged'] and row['rejected'] and not v['physicalEquilibriumVerified'] and not v['designAllowed']
+            np.testing.assert_allclose(v['areaM2'],4.32,atol=1e-10)
+            np.testing.assert_allclose(v['forceDivergence'],[-12.96,0,4.32,0,0,0],atol=1e-10)
+            np.testing.assert_allclose(v['coupleDivergence'],[0,0,0,0,-8.64,0],atol=1e-10)
+            np.testing.assert_allclose(v['armGradient'],[0,0,0,0,-12.528,0],atol=1e-10)
+            np.testing.assert_allclose(v['divergence'],np.asarray(v['boundary'])+v['internalJump'],atol=1e-10)
+        np.testing.assert_allclose(local[0]['v']['internalJump'],0,atol=1e-10)
+        np.testing.assert_allclose(local[1]['v']['internalJump'],[8.375,0,0,0,-6.7,-.5234375],atol=1e-10)
+        np.testing.assert_allclose([local[1]['v']['forceJumpRmsKNm'],local[1]['v']['coupleJumpRmsKNmPerM']],[3,2.4],atol=1e-10)
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
@@ -1211,6 +1237,17 @@ def main(out):
             a,b=row['externalBalance']['raw'],row['externalBalance']['patch']
             assert row['affineLoadBlockedReason'] is None,row['affineLoadBlockedReason']
 
+            assert row['localEquilibriumBlockedReason'] is None,row['localEquilibriumBlockedReason']
+            for label in ('raw','patch'):
+                v=row['localEquilibrium'][label]
+                assert not v['physicalEquilibriumVerified'] and not v['designAllowed']
+                assert v['maxIdentityError']<1e-7
+                np.testing.assert_allclose(v['divergence'],np.asarray(v['boundary'])+v['internalJump'],rtol=1e-7,atol=1e-7)
+                np.testing.assert_allclose(v['divergence'],np.asarray(v['forceDivergence'])+v['coupleDivergence']+v['armGradient'],rtol=1e-7,atol=1e-7)
+                expected=row['cut'] if label=='raw' else row['recoveredCut']
+                moved=np.asarray(v['boundary']).copy()
+                moved[3:]+=np.cross(np.asarray(v['originM'])-row['originM'],moved[:3])
+                np.testing.assert_allclose(moved,expected,rtol=1e-7,atol=1e-7)
             assert row['footprintBlockedReason'] is None,row['footprintBlockedReason']
             fp=row['footprintAudit']
             assert not fp['designAllowed'] and not fp['physicalJointCapacityVerified']
