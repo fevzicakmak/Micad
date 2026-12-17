@@ -364,3 +364,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-refinement-diverse-contact
 - R1 25 m² kısmi temasta üç kademe global tarama son çift %0.050586; yerel kesit bu örnekte karşılaştırılmadı. L1/W2/W2-offset iki ağlı global tarama, yalnız kolon ayak izi sıklaştırması; perde özel bölgesi veya üç ağ yakınsaması değildir. Kaynak perde-temel temas kimlikleri W2/W2-offset'te ikişer doğrulandı, perdeye özel ağ algoritması henüz bağlanmadı. Node CLI/Chromium CI, yerel moment akısı ve fiziksel yakınsama açık; kesin tasarım kapalı.
+
+
+## v0.69j-live-wall-region-refinement
+- Tam perde ayak izi uyumlu grid denemesi MPC dönüşüm satırı dolgu sınırında durdu; sınır artırılmadı. Çalışan profil yalnız eksen paralel dikdörtgen perde çevresini işaretler, kolon uyumu korunur; perde kenarları tam ağ uyumlu değildir. İki kademe, perde bağlantı tepki bileşenlerinin bağımsız ayrıştırması, fiziksel moment akısı ve Node CLI/Chromium CI açık. Kesin tasarım kapalı.
