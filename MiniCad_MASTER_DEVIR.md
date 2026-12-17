@@ -232,3 +232,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-affine-load-ledger — aday
 `v69j-vertical-shell-gravity/active_gravity.js` içindeki `shellAffineLoadLedger` özgün düğüm etkilerini kaynaklarına göre P1 afin yoğunluğa dönüştürür; sabit yük moment kaybı ve negatif temas yoğunluğu görünür. İzole JS 1/2/24/96 üçgen geçti; `active_gravity_test.py` gerçek ağ ve NumPy regresyonu bekliyor. RT0/RC otomatik aktarım kapalı; fiziksel temas ve kolon ayak izi sonraki iş.
+
+
+## v0.69j-live-raft-contact-front — aday
+`v69j-vertical-shell-gravity/active_gravity.js`: `raftContactFront` işaretli oturmadan basınç, açıklık ve temas sınırı çıkarır; özgün yay tepkilerini değiştirmez. 2/8/70 üçgen analitik testleri geçti, gerçek ağ ve CI açık. Sırada kolon ayak izi, moment akısı, sürekli temas çözümünün bağımsız doğrulanması.
