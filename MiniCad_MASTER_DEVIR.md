@@ -331,3 +331,7 @@ Sürekli çözümün sabit kolon çevresinde gerçek basınç ve özgün kaynakl
 
 ## Ürün odaklı devir — 17.12.2026
 Yeni aday `product-preview/index.html`; `python product-preview/build.py` ile güncel iki eş ana HTML ve live/active kaynaklardan üret; `node product-preview/form_engine_test.mjs R1` ve `W2-offset`; `python product-preview/browser_test.py` (Playwright/Chromium). `MiniCad product preview acceptance` CI. Form-motor 4 FEM izole V8 geçti, tarayıcı teyidi bekleniyor. Öncelik ürün kabul kapıları; araştırma yalnız zorunlu engel olduğunda. Tasarım kilitleri korunur.
+
+
+## Ürün önizlemesi 2 — statik sonuç özeti (doğrulama adayı)
+Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubuk/kabuk sonuç kaydı ve göreli denge artığı görünümü eklendi; tekilde en büyük mutlak düşey deplasman mm. Teknik JSON korunur; tasarım kilidi, eksik/bozuk sonuç ve geçersizleşme kontrolleri var. 2 olumlu ve 6 olumsuz izole JS özet testi geçti; gerçek tarayıcı ve yeni CI teyidi bekleniyor. Ana motor ve kesin tasarım kilitleri değiştirilmedi. Sırada gerçek tarayıcı kabulü ve çoklu durum inceleme akışının testi.

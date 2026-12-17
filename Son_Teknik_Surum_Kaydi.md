@@ -321,3 +321,7 @@ cbc1cfc1 / dc54627c / 5a65d287: `polynomialShellCellFit` P2 N/Q, P3 M simetrik B
 
 ## Product preview 1 — canlı statik form entegrasyonu
 17.12.2026 kullanıcı önceliği ürün tamamlamaya çevrildi. ebaf3dee/f353087e form ve test, 881682c6/bcb0d03b/2011aead build/tarayıcı kabulü/CI, 295882c6 self-contained aday HTML (2,919,305 karakter). Ana iki HTML korunur; mevcut live/active gravity aynı script içinde eklenir (Worker kaynak kopyası için), normal form ayrı. Kaynak, ağ, psi, eleman sınıf/malzeme/ek G ve Q, temel yayları, açık G/Q kütle ve perdeli bağlantı beyanı; eksik değer varsayılmaz. Model kimliği ve mevcut motor geçersizleştirmesi korunur. R1 10 fiziksel eleman/1 temel, 16 çubuk ve 160 kabuk; W2-offset 35/1, 52 çubuk ve 344 kabuk; her ikisinde G ve G+Q (4 özgün FEM), en büyük denge artığı 2.2391e-13, toplam 10 negatif girdi reddi. İzole V8 form->motor gövdesi geçti. Gerçek tarayıcı, fiziksel iOS ve yeni CI teyidi henüz yok; kesin tasarım kapalı.
+
+
+## Ürün önizlemesi 2 — statik sonuç özeti (doğrulama adayı)
+Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubuk/kabuk sonuç kaydı ve göreli denge artığı görünümü eklendi; tekilde en büyük mutlak düşey deplasman mm. Teknik JSON korunur; tasarım kilidi, eksik/bozuk sonuç ve geçersizleşme kontrolleri var. 2 olumlu ve 6 olumsuz izole JS özet testi geçti; gerçek tarayıcı ve yeni CI teyidi bekleniyor. Ana motor ve kesin tasarım kilitleri değiştirilmedi. Sırada gerçek tarayıcı kabulü ve çoklu durum inceleme akışının testi.

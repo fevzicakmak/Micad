@@ -457,3 +457,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-polynomial-trace-reduction
 - [x] PDE ve entegre kenar denklemlerinin ortak null uzayında iç kenar çekme sıçraması azaltımı; dört noktalı tam L2 integrali, sekiz sınırlı adım. W2/W2-offset üçer ağ, 3392 hücre ve 4928 iç kenar, analitik sabit alan ve tek hücre testi geçti. Sırada dış sınır çekmelerini de koruyan ortak kenar kısıtlı çözüm, noktasal süreklilik ve fiziksel malzeme doğrulaması; kesin tasarım kapalı.
+
+
+## Ürün önizlemesi 2 — statik sonuç özeti (doğrulama adayı)
+Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubuk/kabuk sonuç kaydı ve göreli denge artığı görünümü eklendi; tekilde en büyük mutlak düşey deplasman mm. Teknik JSON korunur; tasarım kilidi, eksik/bozuk sonuç ve geçersizleşme kontrolleri var. 2 olumlu ve 6 olumsuz izole JS özet testi geçti; gerçek tarayıcı ve yeni CI teyidi bekleniyor. Ana motor ve kesin tasarım kilitleri değiştirilmedi. Sırada gerçek tarayıcı kabulü ve çoklu durum inceleme akışının testi.

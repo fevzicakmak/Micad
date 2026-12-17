@@ -27,6 +27,16 @@ const miniCadStaticProduct=(()=>{
   }
   live65d.input(t.static);return t;
  }
+ function resultSummary(raw,mode){
+  let d;try{d=JSON.parse(raw)}catch{return null}
+  if(!d||d.designAllowed!==false||!['single','batch'].includes(mode))return null;
+  const rows=mode==='batch'?d.cases:[{...d,id:'Tekil'}];
+  const finite=x=>typeof x==='number'&&Number.isFinite(x),count=x=>Number.isSafeInteger(x)&&x>=0;
+  if(!Array.isArray(rows)||!rows.length||rows.length>8||new Set(rows.map(r=>r?.id)).size!==rows.length)return null;
+  if(!rows.every(r=>r&&typeof r.id==='string'&&r.id.trim()&&finite(r.weights?.G)&&finite(r.weights?.Q)&&count(r.frames)&&count(r.shells)&&finite(r.equilibriumError)&&r.equilibriumError>=0&&r.equilibriumError<1e-7))return null;
+  if(mode==='single'&&(!finite(d.maxAbsUZM)||d.maxAbsUZM<0))return null;
+  return {rows:rows.map(r=>({id:r.id,G:r.weights.G,Q:r.weights.Q,frames:r.frames,shells:r.shells,error:r.equilibriumError})),maxAbsUZM:mode==='single'?d.maxAbsUZM:null};
+ }
  function mount(){
   const el=(tag,txt,parent)=>{const x=document.createElement(tag);if(txt)x.textContent=txt;parent.append(x);return x},
    head=document.querySelector('header'),open=el('button','Canlı statik',head);open.id='miniProductStaticOpen';
@@ -62,6 +72,38 @@ const miniCadStaticProduct=(()=>{
      const batch=panel.querySelector('textarea[aria-label="Aktif statik yük durumları JSON"]');
      need(reset&&batch,'Analiz paneli yük durumu alanı bulunamadı');
      ta.hidden=true;reset.hidden=true;ta.style.display=reset.style.display='none';
+     // Render only the current worker receipt, never infer a design pass from equilibrium.
+     const outputs=Array.from(panel.children).filter(x=>x.tagName==='PRE'&&x.getAttribute('role')==='status');
+     const names=['Aktif statik tanı JSON indir','Yük durumları tanı JSON indir'];
+     need(outputs.length===2,'Statik sonuç özeti alanı bulunamadı');
+     outputs.forEach((out,i)=>{
+      const dl=Array.from(panel.querySelectorAll('button')).find(b=>b.textContent===names[i]);
+      need(dl,'Statik sonuç indirme kontrolü bulunamadı');
+      const summary=el('section','',panel);summary.dataset.productSummary=i?'batch':'single';summary.hidden=true;
+      panel.insertBefore(summary,out);
+      const update=()=>{
+       summary.replaceChildren();summary.hidden=true;out.hidden=false;
+       if(dl.disabled)return;
+       const v=resultSummary(out.textContent,i?'batch':'single');if(!v)return;
+       el('h4','Statik sonuç özeti',summary);
+       el('p','Deneysel sonuç · Kesin tasarım kapalı',summary);
+       for(const r of v.rows){
+        const item=el('section','',summary);item.style.cssText='border:1px solid #9aa4ae;border-radius:8px;padding:8px;margin:6px 0';
+        el('strong',r.id+' · G='+r.G+' / Q='+r.Q,item);
+        el('p','Çubuk sonuç kaydı: '+r.frames+' · Kabuk sonuç kaydı: '+r.shells,item);
+        el('p','Sayısal denge artığı (göreli): '+r.error.toExponential(3),item);
+       }
+       if(v.maxAbsUZM!==null)el('p','En büyük mutlak düşey deplasman: '+(v.maxAbsUZM*1000).toPrecision(6)+' mm',summary);
+       el('p','İç kuvvetler ve elemanlar için sonuç inceleme düğmesini kullanın. Bu özet yönetmelik uygunluğu veya taşıma kapasitesi göstermez.',summary);
+       const details=el('details','',summary);el('summary','Teknik JSON özetini göster',details);const pre=el('pre',out.textContent,details);pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';
+       out.hidden=true;summary.hidden=false;
+      };
+      const observer=new MutationObserver(()=>{if(!panel.isConnected){observer.disconnect();return}update()});
+      observer.observe(out,{childList:true,characterData:true,subtree:true});observer.observe(dl,{attributes:true,attributeFilter:['disabled']});
+      // Parent replacement/close must also release the observer.
+      observer.observe(inner,{childList:true});
+      update();
+     });
      const presets=el('button','G / Q / G+Q deney durumlarını hazırla',panel);
      panel.insertBefore(presets,batch);
      presets.onclick=()=>{batch.value=JSON.stringify([{id:'G',G:1,Q:0},{id:'Q',G:0,Q:1},{id:'GQ',G:1,Q:1}],null,2);batch.dispatchEvent(new Event('input'));};
@@ -80,6 +122,6 @@ const miniCadStaticProduct=(()=>{
   };
   return open;
  }
- return {schema,input,mount};
+ return {schema,input,resultSummary,mount};
 })();
 if(typeof document!=='undefined')miniCadStaticProduct.mount();

@@ -33,6 +33,10 @@ def main():
         p.get_by_role('button',name='Aktif projeyi statik çöz',exact=True).click()
         download=p.get_by_role('button',name='Aktif statik tanı JSON indir',exact=True)
         expect(download).to_be_enabled(timeout=120000)
+        summary=p.locator('[data-product-summary="single"]')
+        expect(summary).to_be_visible()
+        expect(summary).to_contain_text('En büyük mutlak düşey deplasman')
+        expect(summary).to_contain_text('Kesin tasarım kapalı')
         with page.expect_download() as d:
             download.click()
         doc=json.loads(d.value.path().read_text())
@@ -43,6 +47,7 @@ def main():
         form.locator('input[data-field="psi"]').fill('.4')
         expect(p).to_be_hidden()
         expect(download).to_be_disabled()
+        expect(summary).to_be_hidden()
         expect(p.locator('..')).to_be_hidden()
         page.get_by_role('button',name='Modele dön',exact=True).click()
         expect(page.locator('#miniProductStatic')).to_be_hidden()

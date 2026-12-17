@@ -407,3 +407,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## Ürün önizleme — 17.12.2026
 Aktif ana HTML değişmedi; `product-preview/index.html` ayrı self-contained aday. Form/motor R1 ve W2-offset izole V8 geçti. Chromium Worker, indirme, inceleyici, eski sonuç geçersizleştirme CI testi eklendi ama tamamlanmış CI kanıtı yok. Yalnız belgeli G/Q düşey elastik ve ayrık radye temas tanısı; sürekli temas, gerçek yük durumları, deprem, kesin RC, mobil cihaz ve bağımsız mühendis kabulü açık. Kullanıcı kaynak ve yük değerleri olmadan tasarım yok.
+
+
+## Ürün önizlemesi 2 — statik sonuç özeti (doğrulama adayı)
+Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubuk/kabuk sonuç kaydı ve göreli denge artığı görünümü eklendi; tekilde en büyük mutlak düşey deplasman mm. Teknik JSON korunur; tasarım kilidi, eksik/bozuk sonuç ve geçersizleşme kontrolleri var. 2 olumlu ve 6 olumsuz izole JS özet testi geçti; gerçek tarayıcı ve yeni CI teyidi bekleniyor. Ana motor ve kesin tasarım kilitleri değiştirilmedi. Sırada gerçek tarayıcı kabulü ve çoklu durum inceleme akışının testi.

@@ -243,3 +243,7 @@ PDE ve entegre kenar bileşkelerini koruyarak iç kenar çekme sıçraması azal
 
 ## Ürün önizlemesi — Canlı statik
 [MiniCad tek dosya ürün adayı](product-preview/index.html): GitHub'dan Raw/Download ile indirip tarayıcıda açın. Üstte **Canlı statik**; önce kendi modeliniz, sonra formda açık malzeme, yük, zemin, kaynak ve kütle/bağlantı beyanları; girdileri hazırla, statik çöz, sonuç incele veya JSON indir. `python product-preview/build.py` yeniden üretir. R1/W2-offset form-motor testleri izole V8 geçti. Gerçek tarayıcı kabulü CI'da bekliyor; yalnız düşey G/Q elastik deney, kesin tasarım değildir. Ana modelleme dosyası değişmedi.
+
+
+## Ürün önizlemesi 2 — statik sonuç özeti (doğrulama adayı)
+Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubuk/kabuk sonuç kaydı ve göreli denge artığı görünümü eklendi; tekilde en büyük mutlak düşey deplasman mm. Teknik JSON korunur; tasarım kilidi, eksik/bozuk sonuç ve geçersizleşme kontrolleri var. 2 olumlu ve 6 olumsuz izole JS özet testi geçti; gerçek tarayıcı ve yeni CI teyidi bekleniyor. Ana motor ve kesin tasarım kilitleri değiştirilmedi. Sırada gerçek tarayıcı kabulü ve çoklu durum inceleme akışının testi.
