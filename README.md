@@ -192,3 +192,7 @@ Sürekli zemin basıncı ve özgün kolon/yüzey yükleriyle sabit çevre serbes
 
 ## v0.69j-live-local-refinement — doğrulama adayı
 Açık kolon ayak izi yerel ağ profili, 0/1 kademe özgün FEM testleri geçti; 2 kademe kaynak bütçesinde durdu. `node v69j-vertical-shell-gravity/local_refinement_test.mjs`. İzole V8 gövdesi geçti, Node CLI ve CI teyidi yok. Otomatik adaptivite/perde ve kesin tasarım açık değildir.
+
+
+## v0.69j-live-local-refinement-two-level — doğrulama adayı
+Ön ayrık çözüm ayrıldı, tam temas teğeti yeniden kullanılır. R1 iki kademeli yerel inceltme 4320 üçgen/13548 DOF, son çift deneysel tarama %2.6553; `node v69j-vertical-shell-gravity/local_refinement_test.mjs`. İzole V8 regresyonları geçti; fiziksel yakınsama, Node CLI/CI ve kesin tasarım henüz doğrulanmadı.
