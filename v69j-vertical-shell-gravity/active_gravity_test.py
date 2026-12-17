@@ -536,6 +536,21 @@ def main(out):
         np.testing.assert_allclose(rec,[1000,100,-80],atol=1e-8)
         np.testing.assert_allclose(stress['peakAbsKPa'],191.03198668405184,atol=1e-9)
         assert not stress['normativeStressVerified'] and not stress['codePerimeterVerified'] and not stress['designAllowed']
+        # Explicit column force attribution: net constraint action includes
+        # an independent extra moment, which must not be attributed to C1.
+        assert page.evaluate("""()=>{
+          const c={scope:'SOURCE_FINITE_AREA_COLUMN_GEOMETRY_CANDIDATE',designAllowed:false,element:'C1',endpoint:'e',projectedM:[1,2,0],masterNodes:[{id:'a',xyzM:[.8,2,0]},{id:'b',xyzM:[1.2,2,0]}]};
+          const t={scope:'SOURCE_COLUMN_MPC_TRANSFER_DIAGNOSTIC',designAllowed:false,element:'C1',endpoint:'e',originM:[1,2,0],maxRelativeResidual:0,raftAction:[0,0,-100,0,4,0],masterActions:[{nodeId:'a',xyzM:[.8,2,0],action:[0,0,-40,0,0,0]},{nodeId:'b',xyzM:[1.2,2,0],action:[0,0,-60,0,0,0]}]};
+          const p={scope:'INTERIOR_RECTANGULAR_SHELL_PERIMETER_DIAGNOSTIC',designAllowed:false,centerM:[1,2,0]};
+          const b={scope:'MIXED_CONTINUUM_DISCRETE_PERIMETER_BALANCE_DIAGNOSTIC',designAllowed:false,interiorNodes:['a','b'],groups:{shellCut:[0,0,74,0,-5,0],surface:[0,0,-4,0,0,0],frame:[0,0,0,0,0,0],point:[0,0,0,0,0,0],horizontal:[0,0,0,0,0,0],contact:[0,0,30,0,0,0],constraint:[0,0,-100,0,5,0]},residual:[0,0,0,0,0,0]};
+          const A=[[1,0,0],[0,1,0],[0,0,1]],run=(c1,t1,p1,b1)=>activeGravity69j.punchingDemandBalance(c1,t1,p1,b1,A),a=run(c,t,p,b);
+          const near=(x,y)=>x.every((v,i)=>Math.abs(v-y[i])<1e-9),reject=f=>{try{f();return false}catch{return true}};
+          return near(a.columnGlobal,[0,0,-100,0,4,0])&&near(a.otherConstraintGlobal,[0,0,0,0,1,0])&&
+            near(a.appliedGlobal,[0,0,-74,0,5,0])&&near(a.appliedGlobal,a.cutOppositeGlobal)&&a.maxRelativeResidual<1e-12&&
+            !a.designAllowed&&!a.punchingTransferAllowed&&!a.physicalFreebodyVerified&&
+            reject(()=>run(c,{...t,raftAction:[0,0,-101,0,4,0]},p,b))&&
+            reject(()=>run(c,t,p,{...b,interiorNodes:['a']}))&&reject(()=>run(c,t,p,{...b,residual:[0,0,1,0,0,0]}));
+        }""")
         # Analytical simply supported examples: both bending planes, axial load and torsion.
         assert page.evaluate("""()=>{
           const fn=liveGravity69j.sectionDiagram;
@@ -939,6 +954,15 @@ def main(out):
         cp=json.loads(page.evaluate(enlarged,'R1'))
         raft=next(k for k,v in cp['input']['classes'].items() if v=='raft')
         column=next(k for k,v in cp['input']['classes'].items() if v=='column')
+        # Actual solved enlarged fixture: critical d/2 contour with explicit
+        # effective depth. Any unsupported geometry is a visible test failure.
+        live_doc=page.evaluate("i=>activeGravity69j.solve(i,1,1)",cp['input'])
+        live_demand=page.evaluate("([d,i,r,c])=>activeGravity69j.livePunchingDemand(d,i,'single',r,c,.371)",[live_doc,cp['input'],raft,column])
+        assert live_demand['scope']=='LIVE_FEM_COLUMN_FREE_BODY_DEMAND_DIAGNOSTIC'
+        assert not live_demand['designAllowed'] and not live_demand['punchingTransferAllowed']
+        np.testing.assert_allclose(np.asarray(live_demand['appliedGlobal'])-np.asarray(live_demand['cutOppositeGlobal']),live_demand['residualGlobal'],atol=1e-7)
+        assert page.evaluate("([d,i,r,c])=>{try{activeGravity69j.livePunchingDemand(d,{...i,source:'changed'},'single',r,c,.371);return false}catch{return true}}",[live_doc,cp['input'],raft,column])
+        print('Live punching demand diagnostic',json.dumps(live_demand),flush=True)
         settings=dict(meshCm=[200,100,60],raft=raft,column=column,offsetM=1.137,G=1.,Q=1.,
                       tolerances=dict(relative=.05,forceFloorKN=1.,momentFloorKNm=1.))
         conv=page.evaluate("([i,s])=>activeGravity69j.punchingConvergence(i,s)",[cp['input'],settings])
