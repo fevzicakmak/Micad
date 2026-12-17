@@ -413,3 +413,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-wall-region-refinement
 - [x] Açık kaynak perde-temel bölgesi profili, kolon kesit uyumu korunarak perde çevresi yerel işaretlemesi; W2/W2-offset 0/1 kademe özgün sürekli FEM geçti. Sırada perde-temel MPC kuvvet/moment ayrıştırması, iki kademe, tam perde ayak izi uyumu ve fiziksel yerel akı; kesin tasarım kapalı.
+
+
+## v0.69j-live-wall-foundation-transfer
+- [x] Özgün perde-temel MPC öteleme/dönme kuvvetlerinin ayrıştırılması, rijit hareket ve etki-tepki, bağımsız kabuk taban düğüm dengesi; W2/W2-offset üç ağ, toplam altı FEM geçti. Sırada yerel kabuk kesit/akı ve fiziksel perde ayak izi uyumu; CI ve kesin tasarım kapalı.
