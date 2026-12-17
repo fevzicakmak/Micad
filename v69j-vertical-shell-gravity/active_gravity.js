@@ -1494,6 +1494,98 @@ const activeGravity69j=(()=>{
    nodes:[...values].map(([id,v])=>({id,values:v})),audit,maxNormalResidual,maxPatchRms,
    designAllowed:false,constitutiveFieldVerified:false,physicalEquilibriumVerified:false,punchingTransferAllowed:false};
  }
+ // Two-sided physical edge traction audit for one coplanar shell.
+ // The outward line force and couple are evaluated from BOTH original
+ // triangles. A shared nodal patch removes jumps by construction, not
+ // by proving equilibrium with external loading.
+ function shellEdgeEquilibrium(common,parts,byNode){
+  need(common?.scope==='COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC'&&common.designAllowed===false&&
+   Array.isArray(parts)&&parts.length>0&&parts.length<=12000,'Kabuk kenar denge kapsamı');
+  const A=common.axes,o=common.originM;axesCheck(A);need(vector(o,3),'Kenar başlangıcı');
+  const uv=p=>A.slice(0,2).map(a=>dot(a,sub(p,o))),add=(a,b)=>a.map((v,i)=>v+b[i]),
+   scale=(a,k)=>a.map(v=>v*k),zero=()=>Array(6).fill(0),groups=new Map(),edges=new Map(),seen=new Set();
+  for(const g of common.stations){
+   need(vector(g.xyzM,3)&&vector(g.values,8),'Kenar Gauss kaydı');
+   if(!groups.has(g.partId))groups.set(g.partId,[]);groups.get(g.partId).push(g);
+  }
+  const traction=(v,m)=>{
+   const [a,b]=A.slice(0,2).map(x=>dot(x,m));
+   const inplane=(x,y)=>add(scale(A[0],x),scale(A[1],y));
+   return [...add(inplane(v[0]*a+v[2]*b,v[2]*a+v[1]*b),scale(A[2],v[6]*a+v[7]*b)),
+    ...scale(cross(A[2],inplane(v[3]*a+v[5]*b,v[5]*a+v[4]*b)),-1)];
+  };
+  const atOrigin=(v,p)=>[...v.slice(0,3),...add(v.slice(3),cross(sub(p,o),v.slice(0,3)))];
+  let total=zero(),analytic=zero(),maxElementIntegrationError=0,elementArea=0;
+  for(const p of parts){
+   need(!seen.has(p.id)&&Array.isArray(p.nodeIds)&&p.nodeIds.length===3&&new Set(p.nodeIds).size===3,'Kenar parça kimliği');seen.add(p.id);
+   const xyz=p.nodeIds.map(id=>byNode.get(id)?.xyzM),st=groups.get(p.id)?.slice().sort((a,b)=>a.at-b.at);
+   need(xyz.every(x=>vector(x,3)&&Math.abs(dot(sub(x,o),A[2]))<1e-7)&&st?.length===3&&st.every((g,i)=>g.at===i+1&&
+    samePoint(g.xyzM,xyz[0].map((_,j)=>xyz.reduce((v,x,k)=>v+x[j]*(i===k?2/3:1/6),0)))),'Kenar üçgen/Gauss aidiyeti');
+   const xy=xyz.map(uv),du=sub(xy[1],xy[0]),dv=sub(xy[2],xy[0]),det=du[0]*dv[1]-du[1]*dv[0],ar=det/2;
+   need(ar>1e-12,'Kenar üçgen yönü/alanı');elementArea+=ar;
+   const mean=st[0].values.map((_,j)=>st.reduce((v,g)=>v+g.values[j],0)/3),nodal=st.map(g=>g.values.map((v,j)=>2*v-mean[j]));
+   let integrated=zero();
+   for(const [i,j] of [[0,1],[1,2],[2,0]]){
+    const tangent=sub(xyz[j],xyz[i]),L=norm(tangent);need(L>1e-10,'Kenar uzunluğu');
+    const normal=scale(cross(tangent,A[2]),1/L),f0=traction(nodal[i],normal),f1=traction(nodal[j],normal);
+    const ids=[p.nodeIds[i],p.nodeIds[j]],forward=ids[0]<ids[1],key=JSON.stringify(ids.slice().sort()),a=forward?xyz[i]:xyz[j],b=forward?xyz[j]:xyz[i],
+     row={partId:p.id,forward,L,a,b,normal,ends:forward?[f0,f1]:[f1,f0]};
+    if(!edges.has(key))edges.set(key,[]);const edge=edges.get(key);edge.push(row);need(edge.length<=2,'Çoklu kabuk kenarı');
+    for(const t of [(1-1/Math.sqrt(3))/2,(1+1/Math.sqrt(3))/2]){
+     const pos=add(scale(xyz[i],1-t),scale(xyz[j],t)),tr=add(scale(f0,1-t),scale(f1,t));
+     integrated=add(integrated,scale(atOrigin(tr,pos),L/2));
+    }
+   }
+   // Independent divergence theorem in the common plane. For moments
+   // include derivative of the moment arm as well as shell couples.
+   const delta1=sub(nodal[1],nodal[0]),delta2=sub(nodal[2],nodal[0]),
+    gradU=delta1.map((v,j)=>(v*dv[1]-delta2[j]*du[1])/det),
+    gradV=delta1.map((v,j)=>(du[0]*delta2[j]-dv[0]*v)/det),
+    div=add(traction(gradU,A[0]),traction(gradV,A[1])),
+    center=xyz[0].map((_,j)=>xyz.reduce((v,x)=>v+x[j]/3,0)),
+    arm=add(cross(A[0],traction(mean,A[0]).slice(0,3)),cross(A[1],traction(mean,A[1]).slice(0,3))),
+    exact=scale(add(atOrigin(div,center),[0,0,0,...arm]),ar);
+   for(let j=0;j<6;j++)maxElementIntegrationError=Math.max(maxElementIntegrationError,Math.abs(integrated[j]-exact[j])/Math.max(1,Math.abs(integrated[j]),Math.abs(exact[j])));
+   total=add(total,integrated);analytic=add(analytic,exact);
+  }
+  need(seen.size===groups.size&&maxElementIntegrationError<1e-7,'Kenar ve alan integral denetimi');
+  let boundary=zero(),jump=zero(),internalCount=0,boundaryCount=0,internalLengthM=0,boundaryLengthM=0,
+   jumpForceSq=0,jumpCoupleSq=0,forceScaleSq=0,coupleScaleSq=0,maxForceJump=0,maxCoupleJump=0;const worst=[];
+  for(const e of edges.values()){
+   const a=e[0];let forceSq=0,coupleSq=0;
+   if(e.length===2){const b=e[1];need(a.forward!==b.forward&&samePoint(a.a,b.a)&&samePoint(a.b,b.b)&&
+     Math.abs(a.L-b.L)<1e-8&&norm(add(a.normal,b.normal))<1e-8,'Ortak kenar yönü');
+    internalCount++;internalLengthM+=a.L;
+   }else{boundaryCount++;boundaryLengthM+=a.L}
+   for(const t of [(1-1/Math.sqrt(3))/2,(1+1/Math.sqrt(3))/2]){
+    const pos=add(scale(a.a,1-t),scale(a.b,t)),vals=e.map(x=>add(scale(x.ends[0],1-t),scale(x.ends[1],t))),v=vals.reduce(add,zero()),w=a.L/2;
+    if(e.length===1)boundary=add(boundary,scale(atOrigin(v,pos),w));
+    else{
+     jump=add(jump,scale(atOrigin(v,pos),w));
+     const f=norm(v.slice(0,3)),m=norm(v.slice(3));forceSq+=w*f*f;coupleSq+=w*m*m;
+     forceScaleSq+=w*vals.reduce((z,x)=>z+norm(x.slice(0,3))**2,0);
+     coupleScaleSq+=w*vals.reduce((z,x)=>z+norm(x.slice(3))**2,0);
+    }
+   }
+   if(e.length===2){
+    jumpForceSq+=forceSq;jumpCoupleSq+=coupleSq;
+    const forceRms=Math.sqrt(forceSq/a.L),coupleRms=Math.sqrt(coupleSq/a.L);
+    maxForceJump=Math.max(maxForceJump,forceRms);maxCoupleJump=Math.max(maxCoupleJump,coupleRms);
+    worst.push({parts:e.map(x=>x.partId),lengthM:a.L,forceRmsKNm:forceRms,coupleRmsKNmPerM:coupleRms});
+   }
+  }
+  const combined=add(boundary,jump),identity=total.map((v,i)=>v-combined[i]),
+   maxIdentityError=Math.max(...identity.map((v,i)=>Math.abs(v)/Math.max(1,Math.abs(total[i]),Math.abs(boundary[i])+Math.abs(jump[i]))));
+  need(maxIdentityError<1e-7,'İç kenar sıçraması ve dış sınır toplamı');
+  return {scope:'TWO_SIDED_SHELL_EDGE_FLUX_DIAGNOSTIC',originM:o,elementCount:parts.length,elementAreaM2:elementArea,internalCount,boundaryCount,
+   internalLengthM,boundaryLengthM,boundaryResultant:boundary,internalJumpResultant:jump,elementBoundarySum:total,analyticDivergenceSum:analytic,
+   maxElementIntegrationError,maxIdentityError,forceJumpRmsKNm:internalLengthM?Math.sqrt(jumpForceSq/internalLengthM):0,
+   coupleJumpRmsKNmPerM:internalLengthM?Math.sqrt(jumpCoupleSq/internalLengthM):0,
+   relativeForceJump:Math.sqrt(jumpForceSq/Math.max(1e-24,forceScaleSq)),relativeCoupleJump:Math.sqrt(jumpCoupleSq/Math.max(1e-24,coupleScaleSq)),
+   maxForceJump,maxCoupleJump,worstForceEdges:worst.slice().sort((a,b)=>b.forceRmsKNm-a.forceRmsKNm).slice(0,10),
+   worstCoupleEdges:worst.slice().sort((a,b)=>b.coupleRmsKNmPerM-a.coupleRmsKNmPerM).slice(0,10),
+   designAllowed:false,externalLoadsBalanced:false,physicalEquilibriumVerified:false,punchingTransferAllowed:false};
+ }
  function recoveredRaftPressure(foundation,common,bounds){
   need(foundation?.scope==='RAFT_NODAL_CONTACT_AND_LOCAL_GAUSS_DIAGNOSTIC'&&foundation.designAllowed===false&&
    common?.scope==='COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC'&&vector(bounds,4)&&bounds[1]>bounds[0]&&bounds[3]>bounds[2]&&
@@ -2214,7 +2306,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,recoveredRaftPressure,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,recoveredRaftPressure,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
