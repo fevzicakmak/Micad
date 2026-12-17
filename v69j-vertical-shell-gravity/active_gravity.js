@@ -2427,6 +2427,72 @@ const activeGravity69j=(()=>{
    dofs:p.m.n,triangles:cells.length,global:{applied,vertical,constraint,horizontal:horiz,residual,maxRelativeResidual:globalRelative},
    realDesignAllowed:false,rcDesignAllowed:false,normVerified:false,combinationTransferAllowed:false};
  }
+ // Continuous solution mesh sensitivity at identical physical geometry.
+ // A fixed interior contour is optional: it is not a code punching contour.
+ function continuousMeshSample(input,hCm,g,q,probe=null){
+  need(Number.isFinite(hCm)&&hCm>=60&&hCm<=200,'Sürekli temas ağ boyutu');
+  const trial=JSON.parse(JSON.stringify(input));trial.static.h=hCm;
+  const sol=solveContinuousRaft(trial,g,q),inv=sol.meshInventory,ac=sol.actions,
+   nodes=new Map(inv.nodes.map(n=>[n.id,n])),byDof=new Map(inv.nodes.map(n=>[n.dofs[2],n])),
+   ss=new Map(ac.shells.map(v=>[v.id,v])),raw=inv.parts.filter(p=>p.element===sol.raft),
+   parts=raw.map(p=>({...p,stations:p.stations.map((s,i)=>({...s,values:ss.get(p.id).stations[i].values}))})),
+   common=shellCommonAxes(parts,nodes),ks=inv.contactInventory[0].k/inv.contactInventory[0].area;
+  // This auxiliary nodal law is only an input to the signed-settlement
+  // geometry integrator. It is NOT the consistent solution reaction vector.
+  const auxiliary={scope:'RAFT_NODAL_CONTACT_AND_LOCAL_GAUSS_DIAGNOSTIC',designAllowed:false,
+   points:inv.contactInventory.map(s=>{const n=byDof.get(s.dof),d=-sol.displacements[s.dof-1],p=ks*Math.max(0,d);
+    return {id:n.id,dof:s.dof,xyzM:n.xyzM,downM:d,areaM2:s.area,springKNm:s.k,reactionKN:p*s.area,pressureKPa:p,state:d>0?'COMPRESSION':'OPEN'}}),
+   triangles:raw.map(p=>({id:p.id,nodeIds:p.nodeIds,xyzM:p.nodeIds.map(id=>nodes.get(id).xyzM)}))};
+  const front=raftContactFront(auxiliary,common),shift=(v,old,origin)=>[...v.slice(0,3),...v.slice(3).map((x,i)=>x+cross(sub(old,origin),v.slice(0,3))[i])],
+   pressure=shift(front.full.pressureResultant,front.originM,[0,0,0]);
+  need(pressure.every((v,i)=>Math.abs(v-sol.global.vertical[i])<=1e-7*Math.max(1,Math.abs(v),Math.abs(sol.global.vertical[i]))),'Sürekli basınç bağımsız bileşkesi');
+  let local=null;
+  if(probe){
+   const cs=columnPerimeterCandidates(inv,{cls:'raft',parts:raw},common),matches=cs.candidates.filter(c=>c.element===probe.columnId);
+   need(matches.length===1,'Sürekli temas kolon adayı');
+   const c=matches[0],audit=liveGravity69j.constraintRowsAudit(inv.constraintInventory.rows,sol.displacements,sol.constraintReaction),
+    t=columnTransfer(ac,inv,c,audit),b=columnPerimeterBounds(c,common,probe.offsetM),
+    cut=shellPerimeter(common,parts,nodes,b),patch=recoverShellPatch(common,parts,nodes),pc=shellPerimeter(patch.common,parts,nodes,b),
+    inner=raftContactFront(auxiliary,common,b);
+   const [u0,u1,v0,v1]=b,corners=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(([u,v])=>common.originM.map((x,i)=>x+u*common.axes[0][i]+v*common.axes[1][i])).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);
+   local={columnId:c.element,originM:c.projectedM,cornersGlobalM:corners.flat(),areaM2:cut.areaM2,
+    column:t.raftAction,rawCut:shift([...cut.Fglobal,...cut.Mglobal],cut.centerM,c.projectedM),
+    patchCut:shift([...pc.Fglobal,...pc.Mglobal],pc.centerM,c.projectedM),
+    pressure:shift(inner.inside.pressureResultant,inner.originM,c.projectedM)};
+  }
+  const physical=JSON.parse(JSON.stringify(trial));delete physical.static.h;
+  return {scope:'CONTINUOUS_CONTACT_MESH_SAMPLE_DIAGNOSTIC',modelHash:sol.modelHash,physicalInputHash:inputHash(physical),raft:sol.raft,
+   weights:[g,q],hCm,triangles:sol.triangles,dofs:sol.dofs,areaM2:sol.areaM2,compressionAreaM2:sol.compressionAreaM2,
+   gapAreaM2:front.full.gapAreaM2,frontLengthM:front.frontLengthM,
+   maxSettlementM:Math.max(0,...auxiliary.points.map(p=>p.downM)),maxGapM:Math.max(0,...auxiliary.points.map(p=>-p.downM)),
+   contactEnergyKNm:sol.contactEnergyKNm,applied:sol.global.applied,pressure,local,iterations:sol.iterations,
+   equilibriumError:sol.equilibriumError,designAllowed:false};
+ }
+ function continuousMeshSensitivity(rows,tol){
+  need(Array.isArray(rows)&&rows.length===3&&tol&&Number.isFinite(tol.relative)&&tol.relative>0&&tol.relative<=.2&&
+   ['areaFloorM2','lengthFloorM','displacementFloorM','energyFloorKNm','forceFloorKN','momentFloorKNm'].every(k=>Number.isFinite(tol[k])&&tol[k]>0),'Sürekli ağ açık toleransları');
+  const first=rows[0],near=(a,b)=>vector(a,b.length)&&a.every((v,i)=>Math.abs(v-b[i])<=1e-8*Math.max(1,Math.abs(v),Math.abs(b[i]))),
+   fields={compressionAreaM2:tol.areaFloorM2,gapAreaM2:tol.areaFloorM2,frontLengthM:tol.lengthFloorM,maxSettlementM:tol.displacementFloorM,maxGapM:tol.displacementFloorM,contactEnergyKNm:tol.energyFloorKNm};
+  for(const [i,r] of rows.entries()){
+   need(r.scope==='CONTINUOUS_CONTACT_MESH_SAMPLE_DIAGNOSTIC'&&r.designAllowed===false&&r.modelHash===first.modelHash&&r.physicalInputHash===first.physicalInputHash&&r.raft===first.raft&&
+    near(r.weights,first.weights)&&near(r.applied,first.applied)&&near([r.areaM2],[first.areaM2])&&vector(r.pressure,6)&&
+    Object.keys(fields).every(k=>Number.isFinite(r[k])&&r[k]>=0)&&!!r.local===!!first.local,'Sürekli ağ fiziksel kapsamı');
+   if(r.local)need(r.local.columnId===first.local.columnId&&near(r.local.originM,first.local.originM)&&near(r.local.cornersGlobalM,first.local.cornersGlobalM)&&
+    ['column','rawCut','patchCut','pressure'].every(k=>vector(r.local[k],6)),'Sürekli ağ sabit çevre kapsamı');
+   if(i)need(r.hCm<rows[i-1].hCm&&r.triangles>rows[i-1].triangles,'Sürekli ağ sıklaştırma');
+  }
+  const pairs=rows.slice(1).map((b,i)=>{const a=rows[i],rel=(x,y,f)=>Math.abs(y-x)/Math.max(f,Math.abs(x),Math.abs(y)),components={};
+   for(const [k,f] of Object.entries(fields))components[k]=[rel(a[k],b[k],f)];
+   for(const k of ['pressure',...(a.local?['column','rawCut','patchCut','localPressure']:[])]){
+    const v=k==='pressure'?a.pressure:a.local[k==='localPressure'?'pressure':k],w=k==='pressure'?b.pressure:b.local[k==='localPressure'?'pressure':k];
+    components[k]=v.map((x,j)=>rel(x,w[j],j<3?tol.forceFloorKN:tol.momentFloorKNm));
+   }
+   const maxRelative=Math.max(...Object.values(components).flat());
+   return {fromHCm:a.hCm,toHCm:b.hCm,components,maxRelative,withinTolerance:maxRelative<=tol.relative};
+  });
+  return {scope:'CONTINUOUS_CONTACT_MESH_SENSITIVITY_DIAGNOSTIC',rows,pairs,tolerances:{...tol},lastPairWithinTolerance:pairs[1].withinTolerance,
+   allPairsWithinTolerance:pairs.every(p=>p.withinTolerance),meshConvergenceProven:false,designAllowed:false,punchingTransferAllowed:false};
+ }
  function foundationView(r,selected,byNode,parts,inv){
   need(selected.cls==='raft'&&selected.kind==='shell','Radye eleman sınıfı');
   const ids=new Set(selected.parts.flatMap(p=>p.nodeIds)),byDof=new Map([...ids].map(id=>[byNode.get(id).dofs[2],byNode.get(id)]));
@@ -3094,7 +3160,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,continuousContactTriangle,continuousRaftContactOperator,consistentContactSolve,solveContinuousRaft,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,continuousContactTriangle,continuousRaftContactOperator,consistentContactSolve,solveContinuousRaft,continuousMeshSample,continuousMeshSensitivity,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
