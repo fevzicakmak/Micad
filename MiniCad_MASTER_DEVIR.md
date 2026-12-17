@@ -304,3 +304,7 @@ Sürekli çözümün sabit kolon çevresinde gerçek basınç ve özgün kaynakl
 
 ## v0.69j-live-wall-shell-refinement — aday
 `wallShellRefinement`, `wall_shell_refinement_test.mjs W2|W2-offset`: iki taban perdesi 64/180/604 üçgen, diğer yüzeyler ve toplam yük sabit; iki tam V8 test gövdesi geçti. Yama ve ham kesit artıkları azalır ancak sıfır değil. Sırada dengeli akı ve fiziksel yakınsama, CI; kesin RC kapalı.
+
+
+## v0.69j-live-balanced-wall-line — aday
+`balancedWallLine`, `wallBaseSectionAudit` çizgi projeksiyonu ve `wall_shell_refinement_test.mjs W2|W2-offset`: 24 çizgi, ham sonuç korunur, altı bileşen hedefe dengelenir. Ağırlıklı düzeltme son ağ %0.151/%0.174, analitik testler geçti. Sırada 2B hücre/ortak kenar akısı ve bağımsız yerel denge. CI ve kesin RC kapalı.
