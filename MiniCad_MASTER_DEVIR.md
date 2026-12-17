@@ -240,3 +240,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-column-footprint — aday
 `active_gravity.js`: `columnFootprintAudit` özgün beş MPC satırından gelen ağırlık/kuvvetleri bağımsız dikdörtgen P1 integraliyle karşılaştırır; eşit bileşkenin farklı yerel dağılımları gizlemesi önlenir. İzole tam/kısmi/alternatif dağılım ve dış alan reddi geçti. Gerçek üç ağ CI açık; moment akısı ve birleşim fiziksel kapasitesi sonraki iş.
+
+
+## v0.69j-live-shell-local-balance — aday
+`active_gravity.js` içindeki `localShellBalance` yerel çevre için kuvvet ve moment diverjansını, iç kenar sıçramalarını ve moment kolu etkisini ayrı hesaplar. İki analitik JS örneği geçti; gerçek ağ CI ve fiziksel yük/moment akısı doğrulaması açık. Kesin tasarım kapalı.
