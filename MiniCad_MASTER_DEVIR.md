@@ -308,3 +308,7 @@ Sürekli çözümün sabit kolon çevresinde gerçek basınç ve özgün kaynakl
 
 ## v0.69j-live-balanced-wall-line — aday
 `balancedWallLine`, `wallBaseSectionAudit` çizgi projeksiyonu ve `wall_shell_refinement_test.mjs W2|W2-offset`: 24 çizgi, ham sonuç korunur, altı bileşen hedefe dengelenir. Ağırlıklı düzeltme son ağ %0.151/%0.174, analitik testler geçti. Sırada 2B hücre/ortak kenar akısı ve bağımsız yerel denge. CI ve kesin RC kapalı.
+
+
+## v0.69j-live-conservative-shell-edge-network — aday
+`conservativeShellEdgeNetwork`, `wallEdgeNetworkAudit`, `wall_shell_refinement_test.mjs W2|W2-offset`: 12 perde ağı cebirsel 6 bileşenli hücre dengesi, analitik -2 kNm iç kenar testi. İnce ağ max düzeltme %27.13/%27.83; afin yük yayma ve sıfır dış akı model tercihidir. Sırada fiziksel sınır ayrımı ve simetrik tensör/çift alanı; CI ve kesin RC kapalı.
