@@ -712,7 +712,7 @@ const activeGravity69j=(()=>{
      }
      const centerUV=A.slice(0,2).map(v=>dot(v,sub(projected,o)));
      candidates.push({id:element+'|'+id,element,endpoint:id,endpointM:endpoint.xyzM,projectedM:projected,centerUV,widthsM:widths,
-      columnDirection:Math.sign(other.xyzM[2]-endpoint.xyzM[2]),rowIndices:links,masterNodes:[...masters].map(id=>({id,xyzM:byNode.get(id).xyzM})),
+      columnDirection:Math.sign(other.xyzM[2]-endpoint.xyzM[2]),rowIndices:links,masterNodes:[...masters].map(id=>({id,xyzM:byNode.get(id).xyzM,weight:w.get(id)})),
       scope:'SOURCE_FINITE_AREA_COLUMN_GEOMETRY_CANDIDATE',designAllowed:false});
     }catch(e){held.push({element,endpoint:id,reason:e.message})}
    }
@@ -790,6 +790,88 @@ const activeGravity69j=(()=>{
    maxRelativeResidual:Math.max(...residual.map((v,i)=>Math.abs(v)/Math.max(1,sideAbs[i]))),
    designAllowed:false,physicalJointCapacityVerified:false,punchingTransferAllowed:false};
  }
+ // Independent exact integration of a rectangular column footprint
+ // against shell P1 shape functions. Compare the original MPC weights
+ // and actions; never replace them or infer local bearing capacity.
+ function columnFootprintAudit(candidate,transfer,common,parts,byNode){
+  need(candidate?.scope==='SOURCE_FINITE_AREA_COLUMN_GEOMETRY_CANDIDATE'&&candidate.designAllowed===false&&
+   transfer?.scope==='SOURCE_COLUMN_MPC_TRANSFER_DIAGNOSTIC'&&transfer.designAllowed===false&&
+   candidate.element===transfer.element&&candidate.endpoint===transfer.endpoint&&
+   vector(candidate.projectedM,3)&&samePoint(candidate.projectedM,transfer.originM)&&vector(candidate.centerUV,2)&&
+   vector(candidate.widthsM,2)&&candidate.widthsM.every(v=>v>0)&&vector(transfer.raftAction,6)&&
+   common?.scope==='COPLANAR_SAME_NORMAL_SHELL_GAUSS_DIAGNOSTIC'&&common.designAllowed===false&&
+   Array.isArray(parts)&&parts.length>0&&parts.length<=12000&&Array.isArray(candidate.masterNodes)&&
+   Array.isArray(transfer.masterActions),'Kolon ayak izi kapsamı');
+  const A=common.axes,o=common.originM;axesCheck(A);need(vector(o,3)&&Math.abs(Math.abs(A[2][2])-1)<1e-8,'Yatay kolon ayak izi');
+  const uv=p=>A.slice(0,2).map(a=>dot(a,sub(p,o))),xyz=p=>o.map((v,i)=>v+p[0]*A[0][i]+p[1]*A[1][i]),
+   [u,v]=candidate.centerUV,[w,h]=candidate.widthsM,b=[u-w/2,u+w/2,v-h/2,v+h/2],expectedArea=w*h,
+   weights=new Map(),source=new Map(),actions=new Map(),ids=new Set(),triKeys=new Set();
+  need(Number.isFinite(expectedArea)&&expectedArea>1e-12&&samePoint(xyz([u,v]),candidate.projectedM),'Ayak izi merkezi/alanı');
+  for(const n of candidate.masterNodes){
+   need(typeof n.id==='string'&&!source.has(n.id)&&Number.isFinite(n.weight)&&n.weight>0&&
+    vector(n.xyzM,3)&&samePoint(n.xyzM,byNode.get(n.id)?.xyzM),'Ayak izi özgün ağırlık aidiyeti');
+   source.set(n.id,n.weight);
+  }
+  for(const t of transfer.masterActions){
+   need(source.has(t.nodeId)&&!actions.has(t.nodeId)&&vector(t.xyzM,3)&&samePoint(t.xyzM,byNode.get(t.nodeId)?.xyzM)&&
+    vector(t.action,6),'Ayak izi özgün düğüm kuvveti');actions.set(t.nodeId,t.action);
+  }
+  need(source.size>0&&source.size===actions.size&&Math.abs([...source.values()].reduce((s,v)=>s+v,0)-1)<1e-8,'Ayak izi özgün düğüm kapsamı');
+  function clip(poly,value){
+   const out=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],a=value(p),b=value(q);
+    if(a>=0)out.push(p);if((a>=0)!==(b>=0)){const t=a/(a-b);out.push(p.map((v,j)=>v+t*(q[j]-v)))}
+   }return out;
+  }
+  let area=0,first=[0,0],intersected=0;
+  for(const p of parts){
+   need(typeof p.id==='string'&&!ids.has(p.id)&&Array.isArray(p.nodeIds)&&p.nodeIds.length===3&&new Set(p.nodeIds).size===3,'Ayak izi üçgen kimliği');
+   ids.add(p.id);const key=JSON.stringify(p.nodeIds.slice().sort());need(!triKeys.has(key),'Tekrarlı ayak izi üçgeni');triKeys.add(key);
+   const coords=p.nodeIds.map(id=>byNode.get(id)?.xyzM);
+   need(coords.every(x=>vector(x,3)&&Math.abs(dot(sub(x,o),A[2]))<1e-7),'Ayak izi üçgen düzlemi');
+   let poly=coords.map((x,i)=>[...uv(x),...Array.from({length:3},(_,j)=>i===j?1:0)]);
+   const det=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+   need(det(...poly)>2e-12,'Ayak izi üçgen yönü/alanı');
+   for(const f of [x=>x[0]-b[0],x=>b[1]-x[0],x=>x[1]-b[2],x=>b[3]-x[1]])poly=clip(poly,f);
+   let localArea=0;
+   for(let i=1;i+1<poly.length;i++){
+    const t=[poly[0],poly[i],poly[i+1]],ar=Math.abs(det(...t))/2;if(ar<=0)continue;
+    area+=ar;localArea+=ar;
+    for(let j=0;j<2;j++)first[j]+=ar*t.reduce((s,x)=>s+x[j]/3,0);
+    for(let j=0;j<3;j++){const id=p.nodeIds[j],z=ar*t.reduce((s,x)=>s+x[j+2]/3,0);weights.set(id,(weights.get(id)||0)+z)}
+   }
+   if(localArea>1e-14*expectedArea)intersected++;
+  }
+  need(Math.abs(area-expectedArea)<=1e-7*expectedArea&&area>0,'Kolon ayak izi radye dışında veya ağ örtüşmesi');
+  const center=first.map(x=>x/area);
+  need(norm(sub(center,[u,v]))<=1e-7*Math.max(1,w,h),'Ayak izi ağırlık merkezi');
+  const zero=()=>Array(6).fill(0),sum=(out,pos,f)=>{
+   const m=cross(sub(pos,candidate.projectedM),f.slice(0,3));
+   for(let j=0;j<6;j++)out[j]+=f[j]+(j>=3?m[j-3]:0)
+  };
+  const actual=zero(),uniform=zero(),rows=[];let sumWeight=0,sourceWeightL1=0,maxWeightDifference=0,maxSourceActionRelative=0;
+  // Uniform generalized action density retains total force and moment
+  // about the footprint centroid, but is not a local stress solution.
+  for(const id of new Set([...source.keys(),...weights.keys()])){
+   const pos=byNode.get(id)?.xyzM;need(vector(pos,3),'Ayak izi düğümü');
+   const sw=source.get(id)||0,ew=(weights.get(id)||0)/area;
+   need(Number.isFinite(ew)&&ew>=-1e-12,'Ayak izi integral ağırlığı');
+   sumWeight+=ew;const a=actions.get(id)||zero(),pred=transfer.raftAction.map(x=>x*ew),fromSource=transfer.raftAction.map(x=>x*sw);
+   sum(actual,pos,a);sum(uniform,pos,pred);
+   sourceWeightL1+=Math.abs(sw-ew);maxWeightDifference=Math.max(maxWeightDifference,Math.abs(sw-ew));
+   for(let j=0;j<6;j++)maxSourceActionRelative=Math.max(maxSourceActionRelative,Math.abs(a[j]-fromSource[j])/Math.max(1,Math.abs(a[j]),Math.abs(fromSource[j])));
+   rows.push({nodeId:id,sourceWeight:sw,integratedWeight:ew,sourceAction:a,uniformAction:pred});
+  }
+  const rel=(a,b)=>Math.max(...a.map((v,i)=>Math.abs(v-b[i])/Math.max(1,Math.abs(v),Math.abs(b[i]))));
+  const sourceResultantError=rel(actual,transfer.raftAction),uniformResultantError=rel(uniform,transfer.raftAction);
+  need(Math.abs(sumWeight-1)<1e-8&&sourceResultantError<1e-7&&uniformResultantError<1e-7&&
+   [sourceWeightL1,maxWeightDifference,maxSourceActionRelative].every(Number.isFinite),'Ayak izi kuvvet/moment veya ağırlık toplamı');
+  return {scope:'COLUMN_RECTANGULAR_FOOTPRINT_WEIGHT_DIAGNOSTIC',element:candidate.element,originM:candidate.projectedM,boundsM:b,
+   areaM2:area,intersectedTriangles:intersected,nodeCount:rows.length,sourceNodeCount:source.size,
+   integratedNodeCount:rows.filter(x=>x.integratedWeight>1e-12).length,sourceWeightL1,maxWeightDifference,maxSourceActionRelative,
+   actualResultant:actual,uniformResultant:uniform,sourceResultantError,uniformResultantError,
+   sourceWeightsMatchUniformFootprint:sourceWeightL1<=1e-7,rows,designAllowed:false,physicalBearingVerified:false,
+   physicalJointCapacityVerified:false,punchingTransferAllowed:false};
+ }
  // Compare signed resultants at identical physical points, never at matching
  // triangle IDs. These are numerical sensitivity indicators, not design gates.
  function comparePunchingMeshes(rows,tolerances){
@@ -845,6 +927,8 @@ const activeGravity69j=(()=>{
   const c=matches[0],t=view.columnTransfers.results.find(t=>t.id===c.id);
   need(t,'Kolon kuvveti aidiyeti doğrulanamadı: '+(view.columnTransfers.held.find(x=>x.id===c.id)?.reason??'kayıt yok'));
   const b=columnPerimeterBounds(c,view.shellCommon,offsetM),nodes=new Map(view.nodes.map(n=>[n.id,n]));
+  let footprintAudit=null,footprintBlockedReason=null;
+  try{const {rows,...summary}=columnFootprintAudit(c,t,view.shellCommon,view.parts,nodes);footprintAudit=summary}catch(e){footprintBlockedReason=e.message}
   const p=shellPerimeter(view.shellCommon,view.parts,nodes,b,view.foundation),a=perimeterBalance(p,view.shellCommon,view.loadContext);
   // Shift all moment vectors to the physical column projection (same point on every mesh).
   const shift=(v,old)=>[...v.slice(0,3),...v.slice(3).map((x,i)=>x+cross(sub(old,c.projectedM),v.slice(0,3))[i])];
@@ -875,7 +959,7 @@ const activeGravity69j=(()=>{
   return {scope:'FIXED_COLUMN_PERIMETER_MESH_SAMPLE',modelHash:doc.modelHash,physicalInputHash:inputHash(physical),
    raft,columnId,hCm,weights:[g,q],widthsM:c.widthsM,originM:c.projectedM,normal:A[2],cornersGlobalM:corners.flat(),
    areaM2:p.areaM2,triangles:view.parts.length,dofs:doc.meshInventory.dofCount,applied:doc.globalAudit.applied,
-   column:t.raftAction,cut:shift(a.groups.shellCut,p.centerM),surface:shift(a.groups.surface,p.centerM),
+   column:t.raftAction,footprintAudit,footprintBlockedReason,cut:shift(a.groups.shellCut,p.centerM),surface:shift(a.groups.surface,p.centerM),
    contact:shift(a.groups.contact,p.centerM),balance:shift(a.residual,p.centerM),
    recoveredContact:shift(pressure.insideRecovered,pressure.centerM),pressureRecovery:pressure,contactFront,contactFrontBlockedReason,
    recoveredCut:patchVector,patchRecovery:{nodeCount:patch.nodeCount,maxNormalResidual:patch.maxNormalResidual,maxPatchRms:patch.maxPatchRms,designAllowed:false},
@@ -2637,7 +2721,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
