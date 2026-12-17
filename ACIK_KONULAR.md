@@ -292,3 +292,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-shell-force-recovery
 - Yama geri kazanımı Fz son çift farkını %2.61'e düşürdü fakat moment %7.81 ve yüksek yerel fit artığı var. Dengeyi zorla düzeltmedi; ham Gauss ve geri kazanım ayrı. Fiziksel kesit dengesi, gerçek temas sınırı, CI ve normatif aktarım açık.
+
+
+## v0.69j-live-shell-equilibrium-recovery
+- İki taraflı kenar akısı ve üçgen integral özdeşliği doğrulandı; yama sıçramasız olması fiziksel denge kanıtı değil. İnce ağ geri kazanılmış Fz artığı -1.55255 kN, Mx +.26953 kNm; bütünsel %5 test geçmedi. Dış yük/kenar dengesi, temas sınırı, tam CI ve normatif aktarım açık.
