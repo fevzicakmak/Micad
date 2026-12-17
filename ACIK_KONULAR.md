@@ -312,3 +312,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-raft-contact-front
 - İşaretli oturma kırpımı, ayrık yay çözümünün son işlemidir; sürekli temas yeniden çözülmez. Yalnız sabit zemin modülü ve tüm düğümlerde özgün yay kaydı kapsamda. Basınç integrali ayrık tepkiden farklı olabilir, denge zorlanmaz. Gerçek sınır, kolon ayak izi, moment dengesi ve CI açık; kesin RC aktarımı kapalı.
+
+
+## v0.69j-live-column-footprint
+- Eksenlerle hizalı dikdörtgen kolon ayak izi ve aynı düzlem üçgen kabuk kapsamda; özgün MPC dağılımı değiştirilmez. Eşit toplam kuvvet/moment, eşit yerel dağılım veya fiziksel birleşim kapasitesi değildir. Dönük kolon, gerçek ağ CI, moment akısı ve fiziksel basınç/gerilme aktarımı açık. Kesin RC/zımbalama aktarımı kapalı.
