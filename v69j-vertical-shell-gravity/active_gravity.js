@@ -820,7 +820,19 @@ const activeGravity69j=(()=>{
    const maxRelative=Math.max(...Object.values(components).flatMap(v=>v.map(x=>x.relative)));
    pairs.push({fromHCm:a.hCm,toHCm:b.hCm,components,maxRelative,withinTolerance:maxRelative<=tolerances.relative});
   }
-  return {scope:'FIXED_PHYSICAL_PERIMETER_MESH_SENSITIVITY_DIAGNOSTIC',rows,pairs,tolerances:{...tolerances},
+  let recoveryPairs=null;
+  if(rows.some(r=>r.recoveredCut!==undefined)){
+   need(rows.every(r=>vector(r.recoveredCut,6)&&vector(r.recoveredContact,6)),'Geri kazanılmış üç ağ kapsamı');
+   recoveryPairs=rows.slice(1).map((b,i)=>{
+    const a=rows[i],components={};
+    for(const k of ['recoveredCut','recoveredContact'])components[k]=a[k].map((v,j)=>{
+     const delta=b[k][j]-v,relative=Math.abs(delta)/Math.max(j<3?tolerances.forceFloorKN:tolerances.momentFloorKNm,Math.abs(v),Math.abs(b[k][j]));
+     return {delta,relative};
+    });
+    return {fromHCm:a.hCm,toHCm:b.hCm,components,maxRelative:Math.max(...Object.values(components).flatMap(x=>x.map(v=>v.relative)))};
+   });
+  }
+  return {scope:'FIXED_PHYSICAL_PERIMETER_MESH_SENSITIVITY_DIAGNOSTIC',rows,pairs,recoveryPairs,tolerances:{...tolerances},
    lastPairWithinTolerance:pairs[1].withinTolerance,allPairsWithinTolerance:pairs.every(p=>p.withinTolerance),
    designAllowed:false,meshConvergenceProven:false,physicalFreebodyVerified:false,punchingTransferAllowed:false};
  }
@@ -840,6 +852,8 @@ const activeGravity69j=(()=>{
   const corners=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(([u,v])=>o.map((x,i)=>x+u*A[0][i]+v*A[1][i]));
   corners.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);
   const pressure=recoveredRaftPressure(view.foundation,view.shellCommon,b);
+  const patch=recoverShellPatch(view.shellCommon,view.parts,nodes),patchCut=shellPerimeter(patch.common,view.parts,nodes,b,view.foundation);
+  const patchVector=shift([...patchCut.Fglobal,...patchCut.Mglobal],patchCut.centerM);
   const physical=JSON.parse(JSON.stringify(trial));delete physical.static.h;
   return {scope:'FIXED_COLUMN_PERIMETER_MESH_SAMPLE',modelHash:doc.modelHash,physicalInputHash:inputHash(physical),
    raft,columnId,hCm,weights:[g,q],widthsM:c.widthsM,originM:c.projectedM,normal:A[2],cornersGlobalM:corners.flat(),
@@ -847,6 +861,7 @@ const activeGravity69j=(()=>{
    column:t.raftAction,cut:shift(a.groups.shellCut,p.centerM),surface:shift(a.groups.surface,p.centerM),
    contact:shift(a.groups.contact,p.centerM),balance:shift(a.residual,p.centerM),
    recoveredContact:shift(pressure.insideRecovered,pressure.centerM),pressureRecovery:pressure,
+   recoveredCut:patchVector,patchRecovery:{nodeCount:patch.nodeCount,maxNormalResidual:patch.maxNormalResidual,maxPatchRms:patch.maxPatchRms,designAllowed:false},
    interiorNodeCount:a.interiorNodes.length,
    contactNodeCount:p.discreteContact.nodeCount,solverWork:doc.resourceAudit.requestedSolverWork,designAllowed:false};
  }
