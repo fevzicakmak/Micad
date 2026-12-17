@@ -340,3 +340,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-continuous-action-recovery
 - Sürekli temas sonuçları ayrı şema, ayrık temas denetimine veya RC tasarıma verilmez. Net kısıt tepkisi gerçek MPC satır uzayına projekte edilir, artık ayrıca denetlenir. Bağımsız NumPy/SciPy KKT ve Gauss karşılaştırması, fiziksel yerel moment akısı, ağ yakınsaması, geoteknik kapasite, Node CLI/Chromium CI ve ana uygulama aktarımı açık.
+
+
+## v0.69j-live-independent-contact-kkt
+- R1 732 DOF üç yük durumu ayrı KKT algoritmasıyla doğrulandı. Referans aynı özgün elastik matrisi, yük defteri ve kabuk operatörlerini kullanır; bağımsız DKMT formülasyonu veya geoteknik kapasite kanıtı değildir. Daha büyük modeller, ağ yakınsaması, SciPy/Chromium/Node CLI CI ve ana uygulama aktarımı açık. Kesin tasarım kapalı.
