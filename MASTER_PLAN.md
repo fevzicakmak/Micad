@@ -397,3 +397,7 @@ be4e6817: 30/30 push iş akışı başarılı. Weighted signed gravity 498449474
 
 ## v0.69j-live-continuous-local-freebody
 - [x] Sürekli temas çözümünde gerçek basınç integrali, kaynak yüzey yükü ve özgün kolon/kısıt kuvvetleriyle sabit çevre serbest cisim denetimi; 6 FEM tekrar çalıştı. 60 cm ağda yama denge artığı ham momentten düşük, yakınsama kilidi sürer. 60 cm altı mevcut mesh sınırı nedeniyle denenmedi; sırada kontrollü yerel ağ inceltme ve dengeli moment akısı.
+
+
+## v0.69j-live-local-refinement
+- [x] Mevcut kolon ayak izine uyumlu yerel sıklaştırma motoru, açık beyanlı sürekli temas deneyine bağlandı. 100 cm temel ağda 0/1 kademe R1 çözümü geçti, 2 kademe işlem bütçesinde reddedildi. Sırada gereksiz ön ayrık çözümün kaldırılması ve kaynak bütçesi iyileştirme, perde bölgesi yerel inceltmesi ve dengeli moment akısı; kesin tasarım kapalı.
