@@ -357,3 +357,7 @@ Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubu
 
 ## Ürün önizlemesi 6 — devir
 PR #1 `9fcfa480` modal Chromium kabulü başarılı (50237638452). Yeni `spectrum_form.js` ürünü aynı formdan `staticGravityAssembly69j.assemble` ve `verticalIntegration69j.prepare`; `response69i.run(p,X|Y,0,profile,count,'SEMI_CENTER')`, `verticalResponse69j(p,profile,count)`. Bağımsız X/Y/Z CQC genlikleri, tam istasyon kayıtları kompakt JSON. `node product-preview/spectrum_engine_test.mjs R1 W2-offset`; `python product-preview/build.py`; yeni browser gate. Kaynak/uygunluk/temas/işaretli birleşim kilitleri korunur.
+
+
+## Ürün önizlemesi 6 — Chromium kabulü doğrulandı (18.12.2026)
+4b9e3254 PR #1 Actions 50238354209 / job 154944679680 başarı: R1/W2-offset Node statik, doğal titreşim, X/Y/Z spektrum ve bağımsız CQC kontrolü; HTML build ve 390×844 gerçek Chromium statik, modal, üç yön spektrum Worker/JSON, girdi geçersizleştirme ve önceki yaşam döngüsü regresyonu geçti. Kanıt: https://github.com/fevzicakmak/MiniCad-MASTER/actions/runs/50238354209 . Sonraki ürün kapısı gerçek saha ve taşıyıcı sistem uygunluğu, modal kapsam, gerçek bina tabanı, dışmerkezlik ve işaretli eşzamanlı birleşim. Spektrum tanısı tamamlandı, deprem tasarımı tamamlanmadı; kesin RC ve fiziksel iOS doğrulaması kilitli. PR development'a birleştirilmedi.

@@ -362,3 +362,7 @@ Statik formdan 2–18 doğal titreşim modu; mevcut modal motor ve kaynak eşle�
 
 ## Ürün önizlemesi 6 — merkezli spektrum tanısı (18.12.2026, doğrulama adayı)
 Açık SDS/SD1, kaynak, hesaplanan mod sayısı, X/Y A11/A15 ve BKS1/2/3 deney profilleri, kullanıcı kapsam onayı. Aynı statik montajdan yarı rijit X/Y merkezli ve global Z spektrum çözümleri; 3 yön CQC atalet bileşkesi (taban kesmesi değil), kütle oranı, analitik eleman/sıralama/birimli istasyon genlikleri JSON. R1/W2-offset altışar mod ve her yönde 512/1136 istasyon; 6 gerçek yön çözümü ve CQC bağımsız yeniden hesap (maks fark 8.89e-15). Motor, tasarım formülleri ve ana HTML değişmedi. Gerçek yapı sistemi uygunluğu, AFAD sahası, ± dışmerkezlik, ölçekleme, yerel düşey modlar, eşzamanlı işaretli birleşimler, normatif ve fiziksel cihaz doğrulaması açık. Yeni Chromium kabulü bekleniyor.
+
+
+## Ürün önizlemesi 6 — Chromium kabulü doğrulandı (18.12.2026)
+4b9e3254 PR #1 Actions 50238354209 / job 154944679680 başarı: R1/W2-offset Node statik, doğal titreşim, X/Y/Z spektrum ve bağımsız CQC kontrolü; HTML build ve 390×844 gerçek Chromium statik, modal, üç yön spektrum Worker/JSON, girdi geçersizleştirme ve önceki yaşam döngüsü regresyonu geçti. Kanıt: https://github.com/fevzicakmak/MiniCad-MASTER/actions/runs/50238354209 . Sonraki ürün kapısı gerçek saha ve taşıyıcı sistem uygunluğu, modal kapsam, gerçek bina tabanı, dışmerkezlik ve işaretli eşzamanlı birleşim. Spektrum tanısı tamamlandı, deprem tasarımı tamamlanmadı; kesin RC ve fiziksel iOS doğrulaması kilitli. PR development'a birleştirilmedi.

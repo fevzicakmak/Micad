@@ -7,7 +7,7 @@ Bu plan A–E teknik gereksinimlerini korur; eski C araştırma sırası artık 
 2. Deprem/dinamik: gerçek model ve kaynak verileri, yatay/düşey modal kapsam, eşzamanlı işaretli birleşimler. Kabul: aynı proje üzerinden görünür çözüm ve bağımsız karşılaştırma; normatif kilitler.
 3. Betonarme: her eleman ailesi için mevcut doğrulanmış modüllere işaretli kuvvet aktarımı, kapasite/uygunluk, açıklanabilir eksik durum. Kabul: en az bir uçtan uca bina, ardından farklı tipler.
 4. Donatı, kalıp, pafta ve metraj. 5. Bütünleşik rapor, kaynak/madde/birim ve model parmak izi. 6. ideCAD eş modelleri ve bağımsız mühendis kabulü. 7. Fiziksel iPhone/iPad, Xcode/TestFlight ve App Store.
-Sıradaki iş: merkezli X/Y ve global Z spektrum ürün önizlemesinin gerçek Chromium kabulünü doğrula; ardından gerçek modal kapsam, saha/sistem uygunluğu, dışmerkezlik, ölçekleme ve işaretli birleşim kabulü. Statik ve modal Chromium kabulü tamamlandı. Kabuk araştırması yalnız doğrudan ürün güvenliği engeli varsa devam eder.
+Sıradaki iş: gerçek modal kapsam, saha/sistem uygunluğu, gerçek bina tabanı, ± dışmerkezlik, ölçekleme ve işaretli birleşim kabulü. Statik, modal ve merkezli spektrum tanısı Chromium kabulü tamamlandı (PR #1). Kabuk araştırması yalnız doğrudan ürün güvenliği engeli varsa devam eder.
 
 ## A. Güvenlik ve gereksinimler (sürekli)
 - Yeni yerinde dökme betonarme bina; kapsam dışı yapı türleri ve yöntemler açıkça kilitli. ideCAD eşdeğer çalışma akışı hedef, matematiksel ve normatif eşdeğerlik kanıta bağlı.
@@ -490,3 +490,7 @@ Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubu
 - [x] Ürün doğal titreşim Chromium kabulü, PR #1 `9fcfa480`, Actions 50237638452 başarılı.
 - [x] Aktif model açık kaynaklı merkezli X/Y ve global Z spektrum yanıtı, desteklenen deney profilleri ve CQC genlikleri; iki model Node parite ve bağımsız istasyon CQC yeniden hesabı.
 - [ ] Yeni Chromium kabulü; gerçek bina tabanı ve mod yeterliliği, kaynak saha spektrumu/sistem uygunluğu, dışmerkezlik, ölçekleme, yerel düşey deprem, işaretli eşzamanlı birleşimler; kesin RC kilitli.
+
+
+## Ürün önizlemesi 6 — Chromium kabulü doğrulandı (18.12.2026)
+4b9e3254 PR #1 Actions 50238354209 / job 154944679680 başarı: R1/W2-offset Node statik, doğal titreşim, X/Y/Z spektrum ve bağımsız CQC kontrolü; HTML build ve 390×844 gerçek Chromium statik, modal, üç yön spektrum Worker/JSON, girdi geçersizleştirme ve önceki yaşam döngüsü regresyonu geçti. Kanıt: https://github.com/fevzicakmak/MiniCad-MASTER/actions/runs/50238354209 . Sonraki ürün kapısı gerçek saha ve taşıyıcı sistem uygunluğu, modal kapsam, gerçek bina tabanı, dışmerkezlik ve işaretli eşzamanlı birleşim. Spektrum tanısı tamamlandı, deprem tasarımı tamamlanmadı; kesin RC ve fiziksel iOS doğrulaması kilitli. PR development'a birleştirilmedi.

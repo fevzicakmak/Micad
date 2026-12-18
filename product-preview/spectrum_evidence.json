@@ -85,6 +85,11 @@
     }
   ],
   "scope": "CQC reference inertia only, not base shear or simultaneous signed design action; independent station arithmetic only; design locked.",
-  "browserStatus": "PENDING",
+  "browserStatus": {
+    "runId": 50238354209,
+    "jobId": 154944679680,
+    "testedCommit": "4b9e3254b7fcae1f383172311342d71cedccaf53",
+    "status": "PASS"
+  },
   "htmlSHA256": "c74c821ad21eeb46af48babcde484bf6e7ab09ca917b6af3a1871f58b57daf04"
 }

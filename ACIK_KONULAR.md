@@ -434,3 +434,7 @@ Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubu
 
 ## Ürün önizlemesi 6 — spektrum kapsamı
 X/Y yalnız A11/A15, BKS1/2/3 açık deney profilleri; AFAD sahasına otomatik bağlantı yok. Yarı rijit merkezli, sabit G+Q ön-çözüm teması, radye dahil brüt kütle. W2-offset altı mod Z kütle oranı yaklaşık %0.66, R1 %52.23; kesinlikle yeterlilik anlamına gelmez. CQC atalet bileşkesi gerçek taban kesmesi değil, CQC istasyon genlikleri eşzamanlı işaretli kesit vektörü değildir. ± dışmerkezlik, ölçekleme, sistem uygunluğu, yerel Z, birleşimler, kesin RC, bağımsız fiziksel/mobil cihaz doğrulaması açık. Yeni Chromium kabulü bekleniyor.
+
+
+## Ürün önizlemesi 6 — Chromium kabulü doğrulandı (18.12.2026)
+4b9e3254 PR #1 Actions 50238354209 / job 154944679680 başarı: R1/W2-offset Node statik, doğal titreşim, X/Y/Z spektrum ve bağımsız CQC kontrolü; HTML build ve 390×844 gerçek Chromium statik, modal, üç yön spektrum Worker/JSON, girdi geçersizleştirme ve önceki yaşam döngüsü regresyonu geçti. Kanıt: https://github.com/fevzicakmak/MiniCad-MASTER/actions/runs/50238354209 . Sonraki ürün kapısı gerçek saha ve taşıyıcı sistem uygunluğu, modal kapsam, gerçek bina tabanı, dışmerkezlik ve işaretli eşzamanlı birleşim. Spektrum tanısı tamamlandı, deprem tasarımı tamamlanmadı; kesin RC ve fiziksel iOS doğrulaması kilitli. PR development'a birleştirilmedi.
