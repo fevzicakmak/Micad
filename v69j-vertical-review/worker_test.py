@@ -38,7 +38,19 @@ SETUP = """() => {
     if(blob.type.startsWith('application/json'))state.blobs.push(blob);
     return create(blob);
   };
-  setInterval(()=>{if(run.disabled&&!cancel.disabled)state.ticks++},10);
+  setInterval(()=>{
+    if(run.disabled&&!cancel.disabled){
+      state.ticks++;
+      // Cancel inside the same event-loop turn as the second live tick;
+      // a fast Worker may finish before Python's next evaluation.
+      if(state.cancelOnTick&&state.ticks>=2){
+        const stopped=state.stopped;
+        state.cancelOnTick=false;
+        cancel.click();
+        state.cancelSnapshot=state.stopped===stopped+1&&load.disabled&&!run.disabled;
+      }
+    }
+  },10);
   state.start=()=>{
     const n=state.started;
     state.ticks=0;state.phases=[];
@@ -66,9 +78,9 @@ def main():
             page.wait_for_function('() => !panelTest.run.disabled', timeout=180000)
             return run('return p.out.textContent.slice(0,180)')
 
-        run('p.start()')
-        page.wait_for_function('() => panelTest.ticks>=2', timeout=10000)
-        assert run('p.cancel.click();return p.stopped>=1&&p.load.disabled&&!p.run.disabled')
+        run('p.cancelOnTick=true;p.start()')
+        page.wait_for_function('() => panelTest.cancelSnapshot!==undefined', timeout=10000)
+        assert run('return p.cancelSnapshot===true&&p.stopped>=1&&p.load.disabled&&!p.run.disabled')
         print('responsive and cancelled', flush=True)
         assert run("""p.start();p.ta.value+=' ';p.ta.dispatchEvent(new Event('input'));
                       return p.load.disabled&&!p.run.disabled&&p.stopped>=2""")
@@ -107,3 +119,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

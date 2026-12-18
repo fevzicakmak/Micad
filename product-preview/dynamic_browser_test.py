@@ -171,6 +171,10 @@ def main():
         panel.locator('input[data-dynamic="eccentric"]').uncheck()
         panel.locator('input[data-dynamic="adaptive"]').check()
         panel.locator('input[data-dynamic="maxModeCount"]').fill('8')
+        panel.locator('input[data-dynamic="reduction"]').check()
+        panel.locator('input[data-dynamic="scale"]').check()
+        for key,value in dict(I='1.2',RX='8',DX='3',RY='7',DY='2.5',reductionSource='Synthetic effective coefficients',TpX='.9',TpAX='.25',TpY='.12',TpAY='.4',scaleSource='Synthetic periods').items():
+            panel.locator(f'input[data-dynamic="{key}"]').fill(value)
         panel.get_by_role('button',name='Dinamik tanıyı çalıştır',exact=True).click()
         expect(dl).to_be_enabled(timeout=240000)
         expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Otomatik mod sayısı taraması')
@@ -185,6 +189,16 @@ def main():
         assert auto['eccentric']['status']=='NOT_REQUESTED'
         assert auto['storyResponse']['status']=='ELASTIC_STORY_RESPONSE_DIAGNOSTIC'
         assert auto['storyResponse']['modeCount']==8
+        expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Azaltılmış yatay spektrum')
+        expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Geometrik taban ölçek adayları')
+        reduced=auto['reduction']
+        assert reduced['status']=='DECLARED_REDUCED_HORIZONTAL_DIAGNOSTIC',reduced.get('reason')
+        assert reduced['elementActions']['status']=='REDUCED_MODAL_ELEMENT_STATISTICS'
+        assert reduced['scaleApplied'] is False
+        for a in reduced['directions']:
+            assert len(a['modes'])==8 and all(x['Ra']>=1 for x in a['modes'])
+            assert a['scale']['status']=='CONDITIONAL_GEOMETRIC_BASE_SCALE'
+            assert [v['gammaE'] for v in a['scale']['candidates']]==[.8,.9]
         actions=auto['modalElementActions']
         assert actions['status']=='SIGNED_MODAL_ELEMENT_ACTION_DIAGNOSTIC',actions.get('reason')
         assert actions['modeCount']==8 and actions['partCount']==396
@@ -196,6 +210,7 @@ def main():
         panel.locator('select[data-modal-inspect="mode"]').select_option('3')
         expect(panel.locator('[data-modal-action-values]')).to_contain_text('Nxx')
         expect(panel.locator('[data-modal-action-values]')).to_contain_text('Mod 4')
+        expect(panel.locator('[data-modal-action-values]')).to_contain_text('Azaltılmış CQC')
         combo=auto['combinationCandidates']
         assert combo['status']=='MATCHED_PARTIAL_ELASTIC_COMPONENT_CANDIDATES' and combo['candidateCount']==142080
         panel.locator('select[data-modal-inspect="comboCase"]').select_option('G09')
@@ -203,7 +218,7 @@ def main():
         expected=next(p for p in combo['records'] if p['id']==wall['partIds'][-1])['stations'][2]['components'][0]['baselines'][1]
         rng=panel.locator('[data-combination-values] [data-combo-max]')
         assert abs(float(rng.get_attribute('data-combo-max'))-expected['max'])<1e-8
-        expect(panel.locator('[data-combination-values]')).to_contain_text('En büyük aday')
+        expect(panel.locator('[data-combination-values]')).to_contain_text('en büyük aday')
         expect(dl).to_be_enabled()
         for ax in auto['storyResponse']['directions']:
             assert len(ax['stories'])==2
@@ -212,11 +227,11 @@ def main():
                 assert row['drift']['status']=='PAIRED_VERTICAL_ENDPOINT_ELASTIC_DIAGNOSTIC'
                 assert len(row['drift']['pairs'])==12
                 assert row['shear']['cqcKN']>0 and row['drift']['maxDeltaM']>0
-        panel.locator('input[data-dynamic="maxModeCount"]').fill('12')
+        panel.locator('input[data-dynamic="RX"]').fill('9')
         expect(dl).to_be_disabled()
         expect(panel.locator('[data-dynamic-summary]')).to_be_hidden()
         browser.close()
-        print('W2-offset Chromium: adaptive 4→8, omitted inertia, locked JSON, cap edit invalidation')
+        print('W2-offset Chromium: adaptive 4→8, reduced spectrum, conditional base candidates, locked JSON, R edit invalidation')
         print('W2-offset Chromium: 2×2 slab connection proof, five experimental modal cases and locked JSON')
         print('R1 Chromium: real modal/spectrum Worker, locked JSON download, missing-input rejection, spectrum and static edit invalidation (including non-bubbling input/change), explicit cancel and refresh/close Worker termination')
 if __name__=='__main__':main()
