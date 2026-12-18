@@ -351,3 +351,7 @@ Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubu
 
 ## Ürün önizlemesi 5 — aktif model doğal titreşim (18.12.2026, doğrulama adayı)
 Statik formdan 2–18 doğal titreşim modu; mevcut modal motor ve kaynak eşleşmeli statik montaj, ayrı G+Q ön-çözümü temasları sabit. X/Y/Z etkin kütle (t), periyot (s), yönsel birikimli oran, sayısal denetim, kaynak kimliği, JSON; ayrı Worker ve iptal/girdi değişimi/yenileme koruması. R1/W2-offset altışar mod, orijinal motor paritesi, bağımsız matris özdeğer artığı (<1e-6), normalizasyon, yönsel kütle, tekrarlanabilirlik ve Worker handler/parite; 20 olumsuz sonuç kimlik/kapsam kontrolü/model. Statik Node tekrar 4 FEM/8 inceleme geçti. Kanıt `product-preview/modal_evidence.json`. Yerel Chromium başlatılamadı (/usr/lib/chromium/chromium mevcut değil); workflow yeni browser kabulünü çalıştıracak. Ana modelleme HTML/motor değişmedi. Serbest titreşim deprem yükü/spektrum veya tasarım uygunluğu değildir; fiziksel iOS ve kesin tasarım kilitli.
+
+
+## Ürün önizlemesi 5 — Chromium ilk kabulü ve test sorgusu düzeltmesi
+1102b9e6 PR #1 Actions 50237175436 / job 154940835041: iki Node statik test, Node modal test, build başarılı. Chromium iki farklı mod sayısında gerçek Worker sonucunu ve ilk JSON indirmeyi kontrol etti; statik form girdi değişiminden sonra gizli modal indirme kontrolü satır 66 rol sorgusunda bulunamadı. `include_hidden=True` ve varlık/gizlilik kontrolleri eklendi; motor/HTML değişmedi. Yeniden gerçek Chromium kabulü bekleniyor.

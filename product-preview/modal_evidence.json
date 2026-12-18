@@ -81,7 +81,14 @@
   },
   "browser": {
     "local": "NOT_RUN_BROWSER_EXECUTABLE_MISSING",
-    "githubActions": "PENDING"
+    "githubActions": {
+      "runId": 50237175436,
+      "jobId": 154940835041,
+      "status": "FAILED_HIDDEN_CONTROL_LOCATOR",
+      "nodeAndBuild": "PASS",
+      "modalWorker6And4AndDownload": "PASS_BEFORE_FAILURE",
+      "next": "RETEST_INCLUDE_HIDDEN"
+    }
   },
   "scope": "Numerical integration tests only. No independent physical model, seismic code compliance, real iOS hardware, or design approval.",
   "htmlSHA256": "0c5ead72349a10513700bcf2e2b3b8fcd13fc6d70b5294cddcba1d87f6b801cc",
