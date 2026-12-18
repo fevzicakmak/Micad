@@ -43,6 +43,11 @@ def main():
         assert abs(doc['massPartition']['raftMassT']+doc['massPartition']['upperMassT']-doc['massPartition']['wholeMassT'])<1e-7
         expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Kaynak eleman kütle dökümü')
         expect(panel.locator('[data-dynamic-summary]')).to_contain_text('üstyapı elastik atalet')
+        assert doc['physicalLevels']['status']=='PHYSICAL_LEVEL_TRIBUTARY_DIAGNOSTIC'
+        assert doc['physicalLevels']['baseDefinition']=='RAFT_TOP_GEOMETRIC_REFERENCE_NOT_CODE_BASE'
+        assert doc['physicalLevels']['designAllowed'] is False and doc['physicalLevels']['maxNodeErrorT']<1e-7
+        expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Fiziksel kat seviyesi kütle envanteri')
+        expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Kolon')
         assert doc['modalCoverage']['adequacyConfirmed'] is False
         assert all(not v['threshold95Reached'] for v in doc['modalCoverage']['upper'])
         assert doc['eccentric']['fullShiftAuthorized'] is False
@@ -118,7 +123,14 @@ def main():
         expect(panel.locator('[data-dynamic-summary]')).to_contain_text('2 döşeme')
         with multi.expect_download() as d:
             dl.click()
-        ex=json.loads(d.value.path().read_text())['eccentric']
+        multidoc=json.loads(d.value.path().read_text())
+        ph=multidoc['physicalLevels']
+        assert ph['status']=='PHYSICAL_LEVEL_TRIBUTARY_DIAGNOSTIC',ph
+        assert ph['designAllowed'] is False and ph['levelsM']==[0,3.2,6.2]
+        assert ph['baseUpperMassT']>0 and ph['levelMassT']>0
+        assert all('wall' in r['byClass'] and 'column' in r['byClass'] and 'beam' in r['byClass'] for r in ph['rows'] if r['floor'] is not None)
+        expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Perde')
+        ex=multidoc['eccentric']
         assert ex['status']=='PARTIAL_RIGID_SLAB_ECCENTRIC_DIAGNOSTIC',ex
         assert ex['fullShiftAuthorized'] is False and ex['designAllowed'] is False
         assert len(ex['floorMass'])==2 and all(len(x['slabKeys'])==2 and x['bridges'][0]['type']=='SHARED_BEAM_MPC' for x in ex['floorMass'])

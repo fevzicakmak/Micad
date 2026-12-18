@@ -1,11 +1,599 @@
 {
-  "sourceCommit": "58fb721639a77af2d643894980c242dc0bc1d7b3",
+  "sourceCommit": "da3a9ecad9afb4768d51476717a4c2510d041ede",
   "environment": "v24.24.0 local Node CLI",
   "models": [
     {
       "model": "R1",
       "psi": 0.3,
       "topologyNegatives": [],
+      "physicalNegatives": [],
+      "independentAboveNormT": null,
+      "physicalLevels": {
+        "realDesignAllowed": false,
+        "dynamicDesignAllowed": false,
+        "rcDesignAllowed": false,
+        "combinationTransferAllowed": false,
+        "fullShiftAuthorized": false,
+        "adequacyConfirmed": false,
+        "designAllowed": false,
+        "normVerified": false,
+        "status": "PHYSICAL_LEVEL_TRIBUTARY_DIAGNOSTIC",
+        "baseZ": 0,
+        "baseDefinition": "RAFT_TOP_GEOMETRIC_REFERENCE_NOT_CODE_BASE",
+        "levelsM": [
+          0,
+          3
+        ],
+        "rows": [
+          {
+            "key": "raft",
+            "floor": null,
+            "name": "Radye (yerinde)",
+            "zM": null,
+            "massT": 35.94499650747207,
+            "GKN": 337.50000000000017,
+            "QKN": 50.00000000000004,
+            "byClass": {
+              "raft": 35.94499650747207
+            },
+            "actualCenterM": [
+              1.999999999999993,
+              1.9999999999999933,
+              -0.25
+            ],
+            "projectionMomentDeltaTM": 0
+          },
+          {
+            "key": "base",
+            "floor": null,
+            "name": "Radye üstü geometrik taban",
+            "zM": 0,
+            "massT": 2.4473189111470286,
+            "GKN": 24.000000000000004,
+            "QKN": 0,
+            "byClass": {
+              "column": 2.4473189111470286
+            },
+            "actualCenterM": [
+              2,
+              2,
+              0.2291666666666667
+            ],
+            "projectionMomentDeltaTM": -0.5608439171378609
+          },
+          {
+            "key": "level:0",
+            "floor": 0,
+            "name": "Zemin kat",
+            "zM": 3,
+            "massT": 16.03417069029691,
+            "GKN": 149.0274999999997,
+            "QKN": 27.379999999999995,
+            "byClass": {
+              "column": 2.447318911147028,
+              "beam": 6.11829727786757,
+              "slab": 7.468554501282302
+            },
+            "actualCenterM": [
+              1.9999999999999982,
+              1.9999999999999982,
+              2.8346930517706843
+            ],
+            "projectionMomentDeltaTM": 2.650559824200812
+          }
+        ],
+        "manifest": [
+          {
+            "element": "0:0:R1-0-0",
+            "cls": "column",
+            "sourceFloor": 0,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              0,
+              3
+            ],
+            "actualZM": 1.5,
+            "sourceMassT": 1.2236594555735143,
+            "GKN": 12.000000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "base",
+                "massT": 0.611829727786757,
+                "GKN": 6.000000000000002,
+                "QKN": 0
+              },
+              {
+                "key": "level:0",
+                "massT": 0.611829727786757,
+                "GKN": 6,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:1:R1-0-1",
+            "cls": "column",
+            "sourceFloor": 0,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              0,
+              3
+            ],
+            "actualZM": 1.5,
+            "sourceMassT": 1.2236594555735143,
+            "GKN": 12.000000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "base",
+                "massT": 0.611829727786757,
+                "GKN": 6.000000000000002,
+                "QKN": 0
+              },
+              {
+                "key": "level:0",
+                "massT": 0.611829727786757,
+                "GKN": 6,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:2:R1-0-2",
+            "cls": "column",
+            "sourceFloor": 0,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              0,
+              3
+            ],
+            "actualZM": 1.5,
+            "sourceMassT": 1.2236594555735143,
+            "GKN": 12.000000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "base",
+                "massT": 0.611829727786757,
+                "GKN": 6.000000000000002,
+                "QKN": 0
+              },
+              {
+                "key": "level:0",
+                "massT": 0.611829727786757,
+                "GKN": 6,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:3:R1-0-3",
+            "cls": "column",
+            "sourceFloor": 0,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              0,
+              3
+            ],
+            "actualZM": 1.5,
+            "sourceMassT": 1.2236594555735143,
+            "GKN": 12.000000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "base",
+                "massT": 0.611829727786757,
+                "GKN": 6.000000000000002,
+                "QKN": 0
+              },
+              {
+                "key": "level:0",
+                "massT": 0.611829727786757,
+                "GKN": 6,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:4:R1-0-4",
+            "cls": "raft",
+            "sourceFloor": null,
+            "rule": "RAFT_UNCHANGED",
+            "sourceBoundsM": [
+              -0.5,
+              0
+            ],
+            "actualZM": -0.25,
+            "sourceMassT": 35.94499650747207,
+            "GKN": 337.50000000000017,
+            "QKN": 50.00000000000004,
+            "allocations": [
+              {
+                "key": "raft",
+                "massT": 35.94499650747207,
+                "GKN": 337.50000000000017,
+                "QKN": 50.00000000000004
+              }
+            ]
+          },
+          {
+            "element": "0:5:R1-0-5",
+            "cls": "beam",
+            "sourceFloor": 0,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              2.5,
+              3
+            ],
+            "actualZM": 2.75,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:6:R1-0-6",
+            "cls": "beam",
+            "sourceFloor": 0,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              2.5,
+              3
+            ],
+            "actualZM": 2.75,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:7:R1-0-7",
+            "cls": "beam",
+            "sourceFloor": 0,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              2.5,
+              3
+            ],
+            "actualZM": 2.75,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:8:R1-0-8",
+            "cls": "beam",
+            "sourceFloor": 0,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              2.5,
+              3
+            ],
+            "actualZM": 2.75,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:9:R1-0-9",
+            "cls": "slab",
+            "sourceFloor": 0,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              2.85,
+              3
+            ],
+            "actualZM": 2.924999999999994,
+            "sourceMassT": 7.468554501282302,
+            "GKN": 65.02750000000002,
+            "QKN": 27.379999999999995,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 7.468554501282302,
+                "GKN": 65.02750000000002,
+                "QKN": 27.379999999999995
+              }
+            ]
+          }
+        ],
+        "raftMassT": 35.94499650747207,
+        "baseUpperMassT": 2.4473189111470286,
+        "levelMassT": 16.03417069029691,
+        "wholeMassT": 54.42648610891601,
+        "maxNodeErrorT": 4.440892098500626e-16,
+        "maxModeErrorKN": 5.684341886080802e-14,
+        "maxVerticalMomentErrorTM": 2.220446049250313e-16,
+        "actualMomentTM": [
+          108.85297221783168,
+          108.8529722178318,
+          37.02654703695971
+        ],
+        "projectedMomentZTM": 39.1162629440226,
+        "horizontalProjectionMomentTM": 2.089715907063109,
+        "aboveInfluenceNormT": 15.847222717917608,
+        "directions": [
+          {
+            "axis": "X",
+            "modes": [
+              {
+                "mode": 1,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": 2.810284192855672e-09,
+                    "inertiaKN": 1.006245925701202e-16
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": 1.930854625492584e-10,
+                    "inertiaKN": 6.9135876185139086e-18
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 1.355527363966491e-09,
+                    "inertiaKN": 4.85357989998068e-17
+                  }
+                ],
+                "totalKN": 1.5607397918844092e-16,
+                "aboveGamma": 1.355527363966491e-09,
+                "aboveKN": 4.85357989998068e-17
+              },
+              {
+                "mode": 2,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": 4.748191016369617,
+                    "inertiaKN": 292.5184463918732
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": 0.3263479748581026,
+                    "inertiaKN": 20.105088919024876
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 2.29701106551204,
+                    "inertiaKN": 141.5103364443539
+                  }
+                ],
+                "totalKN": 454.133871755252,
+                "aboveGamma": 2.29701106551204,
+                "aboveKN": 141.5103364443539
+              },
+              {
+                "mode": 3,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": 0.008256870387398663,
+                    "inertiaKN": 0.0008845610839173244
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": 0.0005675030596513121,
+                    "inertiaKN": 6.0796778684776665e-05
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 0.003994389143403203,
+                    "inertiaKN": 0.00042792014704126836
+                  }
+                ],
+                "totalKN": 0.0013732780096433696,
+                "aboveGamma": 0.003994389143403203,
+                "aboveKN": 0.00042792014704126836
+              },
+              {
+                "mode": 4,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": -3.085525590544982,
+                    "inertiaKN": 8.843993733600048
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": -0.13261120822037492,
+                    "inertiaKN": 0.3801014316977285
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 2.9258571357717233,
+                    "inertiaKN": -8.386338539361686
+                  }
+                ],
+                "totalKN": 0.8377566259360893,
+                "aboveGamma": 2.9258571357717233,
+                "aboveKN": -8.386338539361686
+              }
+            ],
+            "totalCqcKN": 454.1389143648743,
+            "aboveLevelCqcKN": 141.73009714322933,
+            "levelCqcKN": [
+              {
+                "key": "raft",
+                "valueKN": 292.68355797970895
+              },
+              {
+                "key": "base",
+                "valueKN": 20.1100563937992
+              },
+              {
+                "key": "level:0",
+                "valueKN": 141.73009714322933
+              }
+            ],
+            "aboveLevelCoverage": {
+              "cumulativeRatio": 0.8731445260456294,
+              "omittedRatioUpper": 0.12685647395437058,
+              "threshold95Reached": false,
+              "significantModes": [
+                2,
+                4
+              ],
+              "omittedAbove3Excluded": false,
+              "status": "BELOW_95"
+            }
+          },
+          {
+            "axis": "Y",
+            "modes": [
+              {
+                "mode": 1,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": 1.0168717898967339e-09,
+                    "inertiaKN": 1.317438763781139e-17
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": 6.986549793558394e-11,
+                    "inertiaKN": 9.051634251802453e-19
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 4.904635031444116e-10,
+                    "inertiaKN": 6.354347103364518e-18
+                  }
+                ],
+                "totalKN": 2.0433898166356154e-17,
+                "aboveGamma": 4.904635031444116e-10,
+                "aboveKN": 6.354347103364518e-18
+              },
+              {
+                "mode": 2,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": -0.00825687038745852,
+                    "inertiaKN": 0.0008845610839172638
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": -0.0005675030596533945,
+                    "inertiaKN": 6.0796778684554864e-05
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": -0.0039943891433466185,
+                    "inertiaKN": 0.00042792014703207503
+                  }
+                ],
+                "totalKN": 0.0013732780096338939,
+                "aboveGamma": -0.0039943891433466185,
+                "aboveKN": 0.00042792014703207503
+              },
+              {
+                "mode": 3,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": 4.748191016364069,
+                    "inertiaKN": 292.51844639377333
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": 0.3263479748578574,
+                    "inertiaKN": 20.105088919163865
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 2.2970110655173204,
+                    "inertiaKN": 141.51033644576378
+                  }
+                ],
+                "totalKN": 454.13387175870093,
+                "aboveGamma": 2.2970110655173204,
+                "aboveKN": 141.51033644576378
+              },
+              {
+                "mode": 4,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": -0.06904511185169201,
+                    "inertiaKN": 0.0044285037009277155
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": -0.0029674469296689355,
+                    "inertiaKN": 0.000190329906895841
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 0.0654721725006223,
+                    "inertiaKN": -0.0041993379466106024
+                  }
+                ],
+                "totalKN": 0.00041949566121295394,
+                "aboveGamma": 0.0654721725006223,
+                "aboveKN": -0.0041993379466106024
+              }
+            ],
+            "totalCqcKN": 454.1352464873535,
+            "aboveLevelCqcKN": 141.51074990857694,
+            "levelCqcKN": [
+              {
+                "key": "raft",
+                "valueKN": 292.51934630038375
+              },
+              {
+                "key": "base",
+                "valueKN": 20.105150374928577
+              },
+              {
+                "key": "level:0",
+                "valueKN": 141.51074990857694
+              }
+            ],
+            "aboveLevelCoverage": {
+              "cumulativeRatio": 0.3332168979776592,
+              "omittedRatioUpper": 0.6667841020223408,
+              "threshold95Reached": false,
+              "significantModes": [
+                3
+              ],
+              "omittedAbove3Excluded": false,
+              "status": "BELOW_95"
+            }
+          }
+        ],
+        "scope": "Geometrik kat seviyesi kütle envanteri. Düşey eleman düğüm payları iki kat arayüzüne doğrusal bölünür, yatay eleman üst seviyesine yazılır; fiziksel kütle ve özmodlar yerinde. Geometrik radye üst kotu yönetmelik bina tabanı değildir. Atalet CQC kat kesmesi veya tam dışmerkezlik değildir."
+      },
       "coverage": {
         "realDesignAllowed": false,
         "dynamicDesignAllowed": false,
@@ -536,6 +1124,1318 @@
           "reason": "Çoklu döşeme bağlantısı kanıtlanamadı: ortak fiziksel kenar veya doğrulanmış ortak kiriş MPC gerekli"
         }
       ],
+      "physicalNegatives": [
+        {
+          "name": "unconfirmed base",
+          "rejected": true,
+          "reason": "Bodrum veya bina taban kotu belirsiz: açık kapsam gerekli"
+        },
+        {
+          "name": "wrong story height",
+          "rejected": true,
+          "reason": "Kat/döşeme üst kotu veya kat yüksekliği uyuşmazlığı"
+        },
+        {
+          "name": "wrong beam top",
+          "rejected": true,
+          "reason": "Kiriş/döşeme üst kotu veya fiziksel ağırlık merkezi uyuşmazlığı"
+        },
+        {
+          "name": "wrong column bottom",
+          "rejected": true,
+          "reason": "Düşey eleman kat aralığı uyuşmazlığı"
+        },
+        {
+          "name": "wall mesh geometry mismatch",
+          "rejected": true,
+          "reason": "Kabuk ağ geometrisi uyuşmazlığı"
+        }
+      ],
+      "independentAboveNormT": 86.95327915241194,
+      "physicalLevels": {
+        "realDesignAllowed": false,
+        "dynamicDesignAllowed": false,
+        "rcDesignAllowed": false,
+        "combinationTransferAllowed": false,
+        "fullShiftAuthorized": false,
+        "adequacyConfirmed": false,
+        "designAllowed": false,
+        "normVerified": false,
+        "status": "PHYSICAL_LEVEL_TRIBUTARY_DIAGNOSTIC",
+        "baseZ": 0,
+        "baseDefinition": "RAFT_TOP_GEOMETRIC_REFERENCE_NOT_CODE_BASE",
+        "levelsM": [
+          0,
+          3.2,
+          6.2
+        ],
+        "rows": [
+          {
+            "key": "raft",
+            "floor": null,
+            "name": "Radye (yerinde)",
+            "zM": null,
+            "massT": 64.7009937134497,
+            "GKN": 607.4999999999961,
+            "QKN": 90.00000000000037,
+            "byClass": {
+              "raft": 64.7009937134497
+            },
+            "actualCenterM": [
+              3.999999999999986,
+              1.9999999999999938,
+              -0.25
+            ],
+            "projectionMomentDeltaTM": 0
+          },
+          {
+            "key": "base",
+            "floor": null,
+            "name": "Radye üstü geometrik taban",
+            "zM": 0,
+            "massT": 15.793364706602162,
+            "GKN": 147.20000000000002,
+            "QKN": 25.59999999999999,
+            "byClass": {
+              "column": 3.9157102578352467,
+              "wall": 11.877654448766915
+            },
+            "actualCenterM": [
+              4.75206611570248,
+              1.2479338842975203,
+              0.7340005165289246
+            ],
+            "projectionMomentDeltaTM": -11.592337852375675
+          },
+          {
+            "key": "level:0",
+            "floor": 0,
+            "name": "Zemin kat",
+            "zM": 3.2,
+            "massT": 53.18462471894065,
+            "GKN": 490.25500000000176,
+            "QKN": 104.36000000000008,
+            "byClass": {
+              "column": 7.58668862455579,
+              "beam": 10.707020236268253,
+              "wall": 19.95380685555214,
+              "slab": 14.937109002564615
+            },
+            "actualCenterM": [
+              4.371383706282854,
+              1.6286162937171547,
+              3.0545847289780825
+            ],
+            "projectionMomentDeltaTM": 7.733856617703708
+          },
+          {
+            "key": "level:1",
+            "floor": 1,
+            "name": "1. Kat",
+            "zM": 6.2,
+            "massT": 37.39126001233854,
+            "GKN": 343.0550000000012,
+            "QKN": 78.76000000000009,
+            "byClass": {
+              "column": 3.670978366720542,
+              "beam": 10.707020236268253,
+              "wall": 8.076152406785189,
+              "slab": 14.937109002564615
+            },
+            "actualCenterM": [
+              4.21059061914515,
+              1.7894093808548523,
+              5.893710302904724
+            ],
+            "projectionMomentDeltaTM": 11.452557703188916
+          }
+        ],
+        "manifest": [
+          {
+            "element": "0:0:W2-0-0",
+            "cls": "column",
+            "sourceFloor": 0,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              0,
+              3.2
+            ],
+            "actualZM": 1.5999999999999999,
+            "sourceMassT": 1.3052367526117488,
+            "GKN": 12.800000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "base",
+                "massT": 0.6526183763058743,
+                "GKN": 6.400000000000001,
+                "QKN": 0
+              },
+              {
+                "key": "level:0",
+                "massT": 0.6526183763058743,
+                "GKN": 6.400000000000001,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:1:W2-0-1",
+            "cls": "column",
+            "sourceFloor": 0,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              0,
+              3.2
+            ],
+            "actualZM": 1.5999999999999999,
+            "sourceMassT": 1.3052367526117488,
+            "GKN": 12.800000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "base",
+                "massT": 0.6526183763058743,
+                "GKN": 6.400000000000001,
+                "QKN": 0
+              },
+              {
+                "key": "level:0",
+                "massT": 0.6526183763058743,
+                "GKN": 6.400000000000001,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:2:W2-0-2",
+            "cls": "column",
+            "sourceFloor": 0,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              0,
+              3.2
+            ],
+            "actualZM": 1.5999999999999999,
+            "sourceMassT": 1.3052367526117488,
+            "GKN": 12.800000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "base",
+                "massT": 0.6526183763058743,
+                "GKN": 6.400000000000001,
+                "QKN": 0
+              },
+              {
+                "key": "level:0",
+                "massT": 0.6526183763058743,
+                "GKN": 6.400000000000001,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:3:W2-0-3",
+            "cls": "column",
+            "sourceFloor": 0,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              0,
+              3.2
+            ],
+            "actualZM": 1.5999999999999999,
+            "sourceMassT": 1.3052367526117488,
+            "GKN": 12.800000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "base",
+                "massT": 0.6526183763058743,
+                "GKN": 6.400000000000001,
+                "QKN": 0
+              },
+              {
+                "key": "level:0",
+                "massT": 0.6526183763058743,
+                "GKN": 6.400000000000001,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:4:W2-0-4",
+            "cls": "column",
+            "sourceFloor": 0,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              0,
+              3.2
+            ],
+            "actualZM": 1.5999999999999999,
+            "sourceMassT": 1.3052367526117488,
+            "GKN": 12.800000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "base",
+                "massT": 0.6526183763058743,
+                "GKN": 6.400000000000001,
+                "QKN": 0
+              },
+              {
+                "key": "level:0",
+                "massT": 0.6526183763058743,
+                "GKN": 6.400000000000001,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:5:W2-0-5",
+            "cls": "column",
+            "sourceFloor": 0,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              0,
+              3.2
+            ],
+            "actualZM": 1.5999999999999999,
+            "sourceMassT": 1.3052367526117488,
+            "GKN": 12.800000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "base",
+                "massT": 0.6526183763058743,
+                "GKN": 6.400000000000001,
+                "QKN": 0
+              },
+              {
+                "key": "level:0",
+                "massT": 0.6526183763058743,
+                "GKN": 6.400000000000001,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:6:W2-0-6",
+            "cls": "raft",
+            "sourceFloor": null,
+            "rule": "RAFT_UNCHANGED",
+            "sourceBoundsM": [
+              -0.5,
+              0
+            ],
+            "actualZM": -0.25,
+            "sourceMassT": 64.7009937134497,
+            "GKN": 607.4999999999961,
+            "QKN": 90.00000000000037,
+            "allocations": [
+              {
+                "key": "raft",
+                "massT": 64.7009937134497,
+                "GKN": 607.4999999999961,
+                "QKN": 90.00000000000037
+              }
+            ]
+          },
+          {
+            "element": "0:7:W2-0-7",
+            "cls": "beam",
+            "sourceFloor": 0,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              2.7,
+              3.2
+            ],
+            "actualZM": 2.95,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:8:W2-0-8",
+            "cls": "beam",
+            "sourceFloor": 0,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              2.7,
+              3.2
+            ],
+            "actualZM": 2.95,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:9:W2-0-9",
+            "cls": "beam",
+            "sourceFloor": 0,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              2.7,
+              3.2
+            ],
+            "actualZM": 2.95,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:10:W2-0-10",
+            "cls": "beam",
+            "sourceFloor": 0,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              2.7,
+              3.2
+            ],
+            "actualZM": 2.95,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:11:W2-0-11",
+            "cls": "beam",
+            "sourceFloor": 0,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              2.7,
+              3.2
+            ],
+            "actualZM": 2.95,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:12:W2-0-12",
+            "cls": "beam",
+            "sourceFloor": 0,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              2.7,
+              3.2
+            ],
+            "actualZM": 2.95,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:13:W2-0-13",
+            "cls": "beam",
+            "sourceFloor": 0,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              2.7,
+              3.2
+            ],
+            "actualZM": 2.95,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:14:W2-0-14",
+            "cls": "wall",
+            "sourceFloor": 0,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              0,
+              3.2
+            ],
+            "actualZM": 1.600000000000001,
+            "sourceMassT": 11.877654448766899,
+            "GKN": 108.79999999999997,
+            "QKN": 25.600000000000026,
+            "allocations": [
+              {
+                "key": "base",
+                "massT": 5.938827224383456,
+                "GKN": 54.40000000000002,
+                "QKN": 12.800000000000004
+              },
+              {
+                "key": "level:0",
+                "massT": 5.938827224383457,
+                "GKN": 54.40000000000001,
+                "QKN": 12.800000000000002
+              }
+            ]
+          },
+          {
+            "element": "0:15:W2-0-15",
+            "cls": "wall",
+            "sourceFloor": 0,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              0,
+              3.2
+            ],
+            "actualZM": 1.600000000000001,
+            "sourceMassT": 11.877654448766899,
+            "GKN": 108.79999999999997,
+            "QKN": 25.600000000000026,
+            "allocations": [
+              {
+                "key": "base",
+                "massT": 5.938827224383456,
+                "GKN": 54.40000000000002,
+                "QKN": 12.800000000000004
+              },
+              {
+                "key": "level:0",
+                "massT": 5.938827224383457,
+                "GKN": 54.40000000000001,
+                "QKN": 12.800000000000002
+              }
+            ]
+          },
+          {
+            "element": "0:16:W2-0-16",
+            "cls": "slab",
+            "sourceFloor": 0,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              3.05,
+              3.2
+            ],
+            "actualZM": 3.1249999999999996,
+            "sourceMassT": 7.468554501282302,
+            "GKN": 65.02750000000002,
+            "QKN": 27.379999999999995,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 7.468554501282302,
+                "GKN": 65.02750000000002,
+                "QKN": 27.379999999999995
+              }
+            ]
+          },
+          {
+            "element": "0:17:W2-0-17",
+            "cls": "slab",
+            "sourceFloor": 0,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              3.05,
+              3.2
+            ],
+            "actualZM": 3.1249999999999996,
+            "sourceMassT": 7.468554501282301,
+            "GKN": 65.02750000000003,
+            "QKN": 27.379999999999995,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 7.468554501282301,
+                "GKN": 65.02750000000003,
+                "QKN": 27.379999999999995
+              }
+            ]
+          },
+          {
+            "element": "1:0:W2-1-0",
+            "cls": "column",
+            "sourceFloor": 1,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              3.2,
+              6.2
+            ],
+            "actualZM": 4.7,
+            "sourceMassT": 1.2236594555735143,
+            "GKN": 12.000000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 0.611829727786757,
+                "GKN": 6.000000000000002,
+                "QKN": 0
+              },
+              {
+                "key": "level:1",
+                "massT": 0.611829727786757,
+                "GKN": 6,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "1:1:W2-1-1",
+            "cls": "column",
+            "sourceFloor": 1,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              3.2,
+              6.2
+            ],
+            "actualZM": 4.7,
+            "sourceMassT": 1.2236594555735143,
+            "GKN": 12.000000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 0.611829727786757,
+                "GKN": 6.000000000000002,
+                "QKN": 0
+              },
+              {
+                "key": "level:1",
+                "massT": 0.611829727786757,
+                "GKN": 6,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "1:2:W2-1-2",
+            "cls": "column",
+            "sourceFloor": 1,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              3.2,
+              6.2
+            ],
+            "actualZM": 4.7,
+            "sourceMassT": 1.2236594555735143,
+            "GKN": 12.000000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 0.611829727786757,
+                "GKN": 6.000000000000002,
+                "QKN": 0
+              },
+              {
+                "key": "level:1",
+                "massT": 0.611829727786757,
+                "GKN": 6,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "1:3:W2-1-3",
+            "cls": "column",
+            "sourceFloor": 1,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              3.2,
+              6.2
+            ],
+            "actualZM": 4.7,
+            "sourceMassT": 1.2236594555735143,
+            "GKN": 12.000000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 0.611829727786757,
+                "GKN": 6.000000000000002,
+                "QKN": 0
+              },
+              {
+                "key": "level:1",
+                "massT": 0.611829727786757,
+                "GKN": 6,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "1:4:W2-1-4",
+            "cls": "column",
+            "sourceFloor": 1,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              3.2,
+              6.2
+            ],
+            "actualZM": 4.7,
+            "sourceMassT": 1.2236594555735143,
+            "GKN": 12.000000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 0.611829727786757,
+                "GKN": 6.000000000000002,
+                "QKN": 0
+              },
+              {
+                "key": "level:1",
+                "massT": 0.611829727786757,
+                "GKN": 6,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "1:5:W2-1-5",
+            "cls": "column",
+            "sourceFloor": 1,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              3.2,
+              6.2
+            ],
+            "actualZM": 4.7,
+            "sourceMassT": 1.2236594555735143,
+            "GKN": 12.000000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 0.611829727786757,
+                "GKN": 6.000000000000002,
+                "QKN": 0
+              },
+              {
+                "key": "level:1",
+                "massT": 0.611829727786757,
+                "GKN": 6,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "1:6:W2-1-6",
+            "cls": "beam",
+            "sourceFloor": 1,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              5.7,
+              6.2
+            ],
+            "actualZM": 5.95,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:1",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "1:7:W2-1-7",
+            "cls": "beam",
+            "sourceFloor": 1,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              5.7,
+              6.2
+            ],
+            "actualZM": 5.95,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:1",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "1:8:W2-1-8",
+            "cls": "beam",
+            "sourceFloor": 1,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              5.7,
+              6.2
+            ],
+            "actualZM": 5.95,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:1",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "1:9:W2-1-9",
+            "cls": "beam",
+            "sourceFloor": 1,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              5.7,
+              6.2
+            ],
+            "actualZM": 5.95,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:1",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "1:10:W2-1-10",
+            "cls": "beam",
+            "sourceFloor": 1,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              5.7,
+              6.2
+            ],
+            "actualZM": 5.95,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:1",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "1:11:W2-1-11",
+            "cls": "beam",
+            "sourceFloor": 1,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              5.7,
+              6.2
+            ],
+            "actualZM": 5.95,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:1",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "1:12:W2-1-12",
+            "cls": "beam",
+            "sourceFloor": 1,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              5.7,
+              6.2
+            ],
+            "actualZM": 5.95,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:1",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "1:13:W2-1-13",
+            "cls": "wall",
+            "sourceFloor": 1,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              3.2,
+              6.2
+            ],
+            "actualZM": 4.6999999999999975,
+            "sourceMassT": 8.076152406785194,
+            "GKN": 72,
+            "QKN": 24,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 4.038076203392595,
+                "GKN": 36,
+                "QKN": 12
+              },
+              {
+                "key": "level:1",
+                "massT": 4.038076203392595,
+                "GKN": 36,
+                "QKN": 12
+              }
+            ]
+          },
+          {
+            "element": "1:14:W2-1-14",
+            "cls": "wall",
+            "sourceFloor": 1,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              3.2,
+              6.2
+            ],
+            "actualZM": 4.6999999999999975,
+            "sourceMassT": 8.076152406785194,
+            "GKN": 72,
+            "QKN": 24,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 4.038076203392595,
+                "GKN": 36,
+                "QKN": 12
+              },
+              {
+                "key": "level:1",
+                "massT": 4.038076203392595,
+                "GKN": 36,
+                "QKN": 12
+              }
+            ]
+          },
+          {
+            "element": "1:15:W2-1-15",
+            "cls": "slab",
+            "sourceFloor": 1,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              6.05,
+              6.2
+            ],
+            "actualZM": 6.124999999999987,
+            "sourceMassT": 7.468554501282302,
+            "GKN": 65.02750000000002,
+            "QKN": 27.379999999999995,
+            "allocations": [
+              {
+                "key": "level:1",
+                "massT": 7.468554501282302,
+                "GKN": 65.02750000000002,
+                "QKN": 27.379999999999995
+              }
+            ]
+          },
+          {
+            "element": "1:16:W2-1-16",
+            "cls": "slab",
+            "sourceFloor": 1,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              6.05,
+              6.2
+            ],
+            "actualZM": 6.124999999999989,
+            "sourceMassT": 7.468554501282301,
+            "GKN": 65.02750000000003,
+            "QKN": 27.379999999999995,
+            "allocations": [
+              {
+                "key": "level:1",
+                "massT": 7.468554501282301,
+                "GKN": 65.02750000000003,
+                "QKN": 27.379999999999995
+              }
+            ]
+          }
+        ],
+        "raftMassT": 64.7009937134497,
+        "baseUpperMassT": 15.793364706602162,
+        "levelMassT": 90.57588473127919,
+        "wholeMassT": 171.07024315133106,
+        "maxNodeErrorT": 4.440892098500626e-16,
+        "maxModeErrorKN": 1.1368683772161603e-13,
+        "maxVerticalMomentErrorTM": 1.4210854715202004e-14,
+        "actualMomentTM": [
+          723.78477869609,
+          302.6366802118957,
+          378.2472862802302
+        ],
+        "projectedMomentZTM": 385.8413627487456,
+        "horizontalProjectionMomentTM": 7.594076468518998,
+        "aboveInfluenceNormT": 86.95327915241192,
+        "directions": [
+          {
+            "axis": "X",
+            "modes": [
+              {
+                "mode": 1,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": 1.4832972178535486,
+                    "inertiaKN": 30.577328996760773
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": 0.5971555546453527,
+                    "inertiaKN": 12.31002231842447
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 1.631473680904933,
+                    "inertiaKN": 33.63190255475278
+                  },
+                  {
+                    "key": "level:1",
+                    "gammaPart": 1.0438770169231488,
+                    "inertiaKN": 21.518931333806236
+                  }
+                ],
+                "totalKN": 98.03818520374425,
+                "aboveGamma": 2.675350697828082,
+                "aboveKN": 55.15083388855901
+              },
+              {
+                "mode": 2,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": -2.4658120315520247,
+                    "inertiaKN": 78.50664177279354
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": -0.6564687991491365,
+                    "inertiaKN": 20.900685125369765
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": -2.1692668206710772,
+                    "inertiaKN": 69.06522112021656
+                  },
+                  {
+                    "key": "level:1",
+                    "gammaPart": -1.5325031650867458,
+                    "inertiaKN": 48.79190930113646
+                  }
+                ],
+                "totalKN": 217.26445731951634,
+                "aboveGamma": -3.701769985757823,
+                "aboveKN": 117.85713042135302
+              },
+              {
+                "mode": 3,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": 3.835681073636149,
+                    "inertiaKN": 185.13882818248103
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": 0.8073409274178475,
+                    "inertiaKN": 38.968347570201665
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 3.0877560339360226,
+                    "inertiaKN": 149.03833839719493
+                  },
+                  {
+                    "key": "level:1",
+                    "gammaPart": 2.3519233736934497,
+                    "inertiaKN": 113.52151782729202
+                  }
+                ],
+                "totalKN": 486.66703197716964,
+                "aboveGamma": 5.439679407629472,
+                "aboveKN": 262.55985622448696
+              },
+              {
+                "mode": 4,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": -1.0468564800055387,
+                    "inertiaKN": 1.9644754671417566
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": -0.13413777239853653,
+                    "inertiaKN": 0.2517158446519579
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 0.1380758093384179,
+                    "inertiaKN": -0.2591057563589132
+                  },
+                  {
+                    "key": "level:1",
+                    "gammaPart": 0.8515638952262781,
+                    "inertiaKN": -1.5979997380986224
+                  }
+                ],
+                "totalKN": 0.35908581733617906,
+                "aboveGamma": 0.989639704564696,
+                "aboveKN": -1.8571054944575356
+              }
+            ],
+            "totalCqcKN": 753.3675598282399,
+            "aboveLevelCqcKN": 408.52345122829155,
+            "levelCqcKN": [
+              {
+                "key": "raft",
+                "valueKN": 278.2944530869904
+              },
+              {
+                "key": "base",
+                "valueKN": 66.71235635893613
+              },
+              {
+                "key": "level:0",
+                "valueKN": 235.5207791870121
+              },
+              {
+                "key": "level:1",
+                "valueKN": 173.02366303468847
+              }
+            ],
+            "aboveLevelCoverage": {
+              "cumulativeRatio": 0.5914682193447689,
+              "omittedRatioUpper": 0.4085327806552311,
+              "threshold95Reached": false,
+              "significantModes": [
+                1,
+                2,
+                3
+              ],
+              "omittedAbove3Excluded": false,
+              "status": "BELOW_95"
+            }
+          },
+          {
+            "axis": "Y",
+            "modes": [
+              {
+                "mode": 1,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": 1.68677809184917,
+                    "inertiaKN": 39.54204128106906
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": 0.6512153219932464,
+                    "inertiaKN": 15.2660170709783
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 1.8463440199456655,
+                    "inertiaKN": 43.2826415095951
+                  },
+                  {
+                    "key": "level:1",
+                    "gammaPart": 1.2238740873607639,
+                    "inertiaKN": 28.69048389892026
+                  }
+                ],
+                "totalKN": 126.78118376056273,
+                "aboveGamma": 3.070218107306429,
+                "aboveKN": 71.97312540851536
+              },
+              {
+                "mode": 2,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": 3.9270487907898652,
+                    "inertiaKN": 199.12191475967091
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": 0.9288219545281867,
+                    "inertiaKN": 47.09613144869355
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 3.4144957445319575,
+                    "inertiaKN": 173.1327943224255
+                  },
+                  {
+                    "key": "level:1",
+                    "gammaPart": 2.597607291293344,
+                    "inertiaKN": 131.7122768754747
+                  }
+                ],
+                "totalKN": 551.0631174062646,
+                "aboveGamma": 6.012103035825302,
+                "aboveKN": 304.8450711979002
+              },
+              {
+                "mode": 3,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": 1.8237012752156498,
+                    "inertiaKN": 41.85235832713907
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": 0.31688760572283564,
+                    "inertiaKN": 7.272294977461708
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 1.4457410949794387,
+                    "inertiaKN": 33.17850087492806
+                  },
+                  {
+                    "key": "level:1",
+                    "gammaPart": 1.2075606173484357,
+                    "inertiaKN": 27.71246604136514
+                  }
+                ],
+                "totalKN": 110.01562022089396,
+                "aboveGamma": 2.6533017123278744,
+                "aboveKN": 60.8909669162932
+              },
+              {
+                "mode": 4,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": -4.605352993933594,
+                    "inertiaKN": 38.01878152740969
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": -0.7407391313344368,
+                    "inertiaKN": 6.115057681811495
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 0.7294950094741461,
+                    "inertiaKN": -6.022233567560736
+                  },
+                  {
+                    "key": "level:1",
+                    "gammaPart": 3.774786119498203,
+                    "inertiaKN": -31.162164763253358
+                  }
+                ],
+                "totalKN": 6.9494408784070885,
+                "aboveGamma": 4.504281128972349,
+                "aboveKN": -37.18439833081409
+              }
+            ],
+            "totalCqcKN": 741.7833847765868,
+            "aboveLevelCqcKN": 413.21565659752866,
+            "levelCqcKN": [
+              {
+                "key": "raft",
+                "valueKN": 268.311979474337
+              },
+              {
+                "key": "base",
+                "valueKN": 65.04281640162306
+              },
+              {
+                "key": "level:0",
+                "valueKN": 234.3225894115045
+              },
+              {
+                "key": "level:1",
+                "valueKN": 180.03215823207577
+              }
+            ],
+            "aboveLevelCoverage": {
+              "cumulativeRatio": 0.8383833400634715,
+              "omittedRatioUpper": 0.16161765993652852,
+              "threshold95Reached": false,
+              "significantModes": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "omittedAbove3Excluded": false,
+              "status": "BELOW_95"
+            }
+          }
+        ],
+        "scope": "Geometrik kat seviyesi kütle envanteri. Düşey eleman düğüm payları iki kat arayüzüne doğrusal bölünür, yatay eleman üst seviyesine yazılır; fiziksel kütle ve özmodlar yerinde. Geometrik radye üst kotu yönetmelik bina tabanı değildir. Atalet CQC kat kesmesi veya tam dışmerkezlik değildir."
+      },
       "coverage": {
         "realDesignAllowed": false,
         "dynamicDesignAllowed": false,
@@ -1200,6 +3100,594 @@
       "model": "R1",
       "psi": 0.6,
       "topologyNegatives": [],
+      "physicalNegatives": [],
+      "independentAboveNormT": null,
+      "physicalLevels": {
+        "realDesignAllowed": false,
+        "dynamicDesignAllowed": false,
+        "rcDesignAllowed": false,
+        "combinationTransferAllowed": false,
+        "fullShiftAuthorized": false,
+        "adequacyConfirmed": false,
+        "designAllowed": false,
+        "normVerified": false,
+        "status": "PHYSICAL_LEVEL_TRIBUTARY_DIAGNOSTIC",
+        "baseZ": 0,
+        "baseDefinition": "RAFT_TOP_GEOMETRIC_REFERENCE_NOT_CODE_BASE",
+        "levelsM": [
+          0,
+          3
+        ],
+        "rows": [
+          {
+            "key": "raft",
+            "floor": null,
+            "name": "Radye (yerinde)",
+            "zM": null,
+            "massT": 37.47457082693894,
+            "GKN": 337.50000000000017,
+            "QKN": 50.00000000000004,
+            "byClass": {
+              "raft": 37.47457082693894
+            },
+            "actualCenterM": [
+              2.000000000000001,
+              1.9999999999999996,
+              -0.25
+            ],
+            "projectionMomentDeltaTM": 0
+          },
+          {
+            "key": "base",
+            "floor": null,
+            "name": "Radye üstü geometrik taban",
+            "zM": 0,
+            "massT": 2.4473189111470286,
+            "GKN": 24.000000000000004,
+            "QKN": 0,
+            "byClass": {
+              "column": 2.4473189111470286
+            },
+            "actualCenterM": [
+              2,
+              2,
+              0.2291666666666667
+            ],
+            "projectionMomentDeltaTM": -0.5608439171378609
+          },
+          {
+            "key": "level:0",
+            "floor": 0,
+            "name": "Zemin kat",
+            "zM": 3,
+            "massT": 16.87176558763696,
+            "GKN": 149.0274999999997,
+            "QKN": 27.379999999999995,
+            "byClass": {
+              "column": 2.447318911147028,
+              "beam": 6.11829727786757,
+              "slab": 8.306149398622356
+            },
+            "actualCenterM": [
+              2.000000000000001,
+              2.0000000000000013,
+              2.839176319312439
+            ],
+            "projectionMomentDeltaTM": 2.713379441501445
+          }
+        ],
+        "manifest": [
+          {
+            "element": "0:0:R1-0-0",
+            "cls": "column",
+            "sourceFloor": 0,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              0,
+              3
+            ],
+            "actualZM": 1.5,
+            "sourceMassT": 1.2236594555735143,
+            "GKN": 12.000000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "base",
+                "massT": 0.611829727786757,
+                "GKN": 6.000000000000002,
+                "QKN": 0
+              },
+              {
+                "key": "level:0",
+                "massT": 0.611829727786757,
+                "GKN": 6,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:1:R1-0-1",
+            "cls": "column",
+            "sourceFloor": 0,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              0,
+              3
+            ],
+            "actualZM": 1.5,
+            "sourceMassT": 1.2236594555735143,
+            "GKN": 12.000000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "base",
+                "massT": 0.611829727786757,
+                "GKN": 6.000000000000002,
+                "QKN": 0
+              },
+              {
+                "key": "level:0",
+                "massT": 0.611829727786757,
+                "GKN": 6,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:2:R1-0-2",
+            "cls": "column",
+            "sourceFloor": 0,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              0,
+              3
+            ],
+            "actualZM": 1.5,
+            "sourceMassT": 1.2236594555735143,
+            "GKN": 12.000000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "base",
+                "massT": 0.611829727786757,
+                "GKN": 6.000000000000002,
+                "QKN": 0
+              },
+              {
+                "key": "level:0",
+                "massT": 0.611829727786757,
+                "GKN": 6,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:3:R1-0-3",
+            "cls": "column",
+            "sourceFloor": 0,
+            "rule": "VERTICAL_LINEAR_TRIBUTARY",
+            "sourceBoundsM": [
+              0,
+              3
+            ],
+            "actualZM": 1.5,
+            "sourceMassT": 1.2236594555735143,
+            "GKN": 12.000000000000002,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "base",
+                "massT": 0.611829727786757,
+                "GKN": 6.000000000000002,
+                "QKN": 0
+              },
+              {
+                "key": "level:0",
+                "massT": 0.611829727786757,
+                "GKN": 6,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:4:R1-0-4",
+            "cls": "raft",
+            "sourceFloor": null,
+            "rule": "RAFT_UNCHANGED",
+            "sourceBoundsM": [
+              -0.5,
+              0
+            ],
+            "actualZM": -0.25,
+            "sourceMassT": 37.47457082693894,
+            "GKN": 337.50000000000017,
+            "QKN": 50.00000000000004,
+            "allocations": [
+              {
+                "key": "raft",
+                "massT": 37.47457082693894,
+                "GKN": 337.50000000000017,
+                "QKN": 50.00000000000004
+              }
+            ]
+          },
+          {
+            "element": "0:5:R1-0-5",
+            "cls": "beam",
+            "sourceFloor": 0,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              2.5,
+              3
+            ],
+            "actualZM": 2.75,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:6:R1-0-6",
+            "cls": "beam",
+            "sourceFloor": 0,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              2.5,
+              3
+            ],
+            "actualZM": 2.75,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:7:R1-0-7",
+            "cls": "beam",
+            "sourceFloor": 0,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              2.5,
+              3
+            ],
+            "actualZM": 2.75,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:8:R1-0-8",
+            "cls": "beam",
+            "sourceFloor": 0,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              2.5,
+              3
+            ],
+            "actualZM": 2.75,
+            "sourceMassT": 1.5295743194668925,
+            "GKN": 15,
+            "QKN": 0,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 1.5295743194668925,
+                "GKN": 15,
+                "QKN": 0
+              }
+            ]
+          },
+          {
+            "element": "0:9:R1-0-9",
+            "cls": "slab",
+            "sourceFloor": 0,
+            "rule": "HORIZONTAL_TOP_INTERFACE",
+            "sourceBoundsM": [
+              2.85,
+              3
+            ],
+            "actualZM": 2.9250000000000034,
+            "sourceMassT": 8.306149398622356,
+            "GKN": 65.02750000000002,
+            "QKN": 27.379999999999995,
+            "allocations": [
+              {
+                "key": "level:0",
+                "massT": 8.306149398622356,
+                "GKN": 65.02750000000002,
+                "QKN": 27.379999999999995
+              }
+            ]
+          }
+        ],
+        "raftMassT": 37.47457082693894,
+        "baseUpperMassT": 2.4473189111470286,
+        "levelMassT": 16.87176558763696,
+        "wholeMassT": 56.79365532572292,
+        "maxNodeErrorT": 2.220446049250313e-16,
+        "maxModeErrorKN": 2.2737367544323206e-13,
+        "maxVerticalMomentErrorTM": 2.220446049250313e-16,
+        "actualMomentTM": [
+          113.58731065144592,
+          113.58731065144586,
+          39.09411853181226
+        ],
+        "projectedMomentZTM": 41.24665405617609,
+        "horizontalProjectionMomentTM": 2.1525355243635396,
+        "aboveInfluenceNormT": 16.684817615257675,
+        "directions": [
+          {
+            "axis": "X",
+            "modes": [
+              {
+                "mode": 1,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": 3.7103342824355845e-09,
+                    "inertiaKN": 1.7260565051697268e-16
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": 2.445573830250902e-10,
+                    "inertiaKN": 1.1376868759670038e-17
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 1.8087146155809641e-09,
+                    "inertiaKN": 8.41418425018497e-17
+                  }
+                ],
+                "totalKN": 2.6812436177849244e-16,
+                "aboveGamma": 1.8087146155809641e-09,
+                "aboveKN": 8.41418425018497e-17
+              },
+              {
+                "mode": 2,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": 4.843913147603779,
+                    "inertiaKN": 298.349475048567
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": 0.31936265750459114,
+                    "inertiaKN": 19.67039422739127
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 2.3667520743739576,
+                    "inertiaKN": 145.77454579442352
+                  }
+                ],
+                "totalKN": 463.7944150703818,
+                "aboveGamma": 2.3667520743739576,
+                "aboveKN": 145.77454579442352
+              },
+              {
+                "mode": 3,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": 0.008427850104510371,
+                    "inertiaKN": 0.0009031631060093733
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": 0.0005556541838004193,
+                    "inertiaKN": 5.954618939410353e-05
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 0.0041178755914478785,
+                    "inertiaKN": 0.00044128849744751343
+                  }
+                ],
+                "totalKN": 0.0014039977928509903,
+                "aboveGamma": 0.0041178755914478785,
+                "aboveKN": 0.00044128849744751343
+              },
+              {
+                "mode": 4,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": -3.1634091520909444,
+                    "inertiaKN": 9.3383237723102
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": -0.1310872695751606,
+                    "inertiaKN": 0.38696713161869406
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 2.993478131118145,
+                    "inertiaKN": -8.83669062385884
+                  }
+                ],
+                "totalKN": 0.8886002800700563,
+                "aboveGamma": 2.993478131118145,
+                "aboveKN": -8.83669062385884
+              }
+            ],
+            "totalCqcKN": 463.79975239408594,
+            "aboveLevelCqcKN": 146.01197889303245,
+            "levelCqcKN": [
+              {
+                "key": "raft",
+                "valueKN": 298.528858733112
+              },
+              {
+                "key": "base",
+                "valueKN": 19.675601595491116
+              },
+              {
+                "key": "level:0",
+                "valueKN": 146.01197889303245
+              }
+            ],
+            "aboveLevelCoverage": {
+              "cumulativeRatio": 0.8727960949731066,
+              "omittedRatioUpper": 0.12720490502689338,
+              "threshold95Reached": false,
+              "significantModes": [
+                2,
+                4
+              ],
+              "omittedAbove3Excluded": false,
+              "status": "BELOW_95"
+            }
+          },
+          {
+            "axis": "Y",
+            "modes": [
+              {
+                "mode": 1,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": 1.3426449427082765e-09,
+                    "inertiaKN": 2.2602002709963126e-17
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": 8.849664924481804e-11,
+                    "inertiaKN": 1.4897471717425056e-18
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 6.544928765617186e-10,
+                    "inertiaKN": 1.1017692987291611e-17
+                  }
+                ],
+                "totalKN": 3.5109442868997245e-17,
+                "aboveGamma": 6.544928765617186e-10,
+                "aboveKN": 1.1017692987291611e-17
+              },
+              {
+                "mode": 2,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": -0.008427850104567876,
+                    "inertiaKN": 0.0009031631060131904
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": -0.0005556541838022444,
+                    "inertiaKN": 5.954618939414451e-05
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": -0.004117875591387637,
+                    "inertiaKN": 0.0004412884974399119
+                  }
+                ],
+                "totalKN": 0.0014039977928472468,
+                "aboveGamma": -0.004117875591387637,
+                "aboveKN": 0.0004412884974399119
+              },
+              {
+                "mode": 3,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": 4.843913147598027,
+                    "inertiaKN": 298.3494750489456
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": 0.3193626575043462,
+                    "inertiaKN": 19.670394227424502
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 2.366752074379426,
+                    "inertiaKN": 145.7745457951184
+                  }
+                ],
+                "totalKN": 463.79441507148846,
+                "aboveGamma": 2.366752074379426,
+                "aboveKN": 145.7745457951184
+              },
+              {
+                "mode": 4,
+                "contributions": [
+                  {
+                    "key": "raft",
+                    "gammaPart": -0.1846514396905807,
+                    "inertiaKN": 0.03181735069868452
+                  },
+                  {
+                    "key": "base",
+                    "gammaPart": -0.00765169077357174,
+                    "inertiaKN": 0.0013184653701513475
+                  },
+                  {
+                    "key": "level:0",
+                    "gammaPart": 0.17473236664242398,
+                    "inertiaKN": -0.030108191938222544
+                  }
+                ],
+                "totalKN": 0.003027624130613322,
+                "aboveGamma": 0.17473236664242398,
+                "aboveKN": -0.030108191938222544
+              }
+            ],
+            "totalCqcKN": 463.7958295804251,
+            "aboveLevelCqcKN": 145.77488576309392,
+            "levelCqcKN": [
+              {
+                "key": "raft",
+                "valueKN": 298.3504902665285
+              },
+              {
+                "key": "base",
+                "valueKN": 19.670458390874487
+              },
+              {
+                "key": "level:0",
+                "valueKN": 145.77488576309392
+              }
+            ],
+            "aboveLevelCoverage": {
+              "cumulativeRatio": 0.33755620638494976,
+              "omittedRatioUpper": 0.6624447936150503,
+              "threshold95Reached": false,
+              "significantModes": [
+                3
+              ],
+              "omittedAbove3Excluded": false,
+              "status": "BELOW_95"
+            }
+          }
+        ],
+        "scope": "Geometrik kat seviyesi kütle envanteri. Düşey eleman düğüm payları iki kat arayüzüne doğrusal bölünür, yatay eleman üst seviyesine yazılır; fiziksel kütle ve özmodlar yerinde. Geometrik radye üst kotu yönetmelik bina tabanı değildir. Atalet CQC kat kesmesi veya tam dışmerkezlik değildir."
+      },
       "coverage": {
         "realDesignAllowed": false,
         "dynamicDesignAllowed": false,
@@ -1716,21 +4204,21 @@
     "W2-offset": "passed"
   },
   "previousCI": {
-    "commit": "58fb721639a77af2d643894980c242dc0bc1d7b3",
+    "commit": "da3a9ecad9afb4768d51476717a4c2510d041ede",
     "workflowsPassed": 31,
-    "productPreviewRun": 50296508900,
+    "productPreviewRun": 50300008781,
     "conclusion": "success"
   },
   "browser": "new R1 and W2-offset Chromium acceptance required; local Chromium binary absent",
   "normVerified": false,
   "designAllowed": false,
   "sha256": {
-    "product-preview/dynamic_form.js": "33fdc71d9d3f51607fa072d6190a39eaf73053248ff5d581f7fc8ee45eb43b9a",
-    "product-preview/dynamic_engine_test.mjs": "4312e07c20b0e2dd9090d381f02a6a1522295ce867a84f37b44658438fa50a7b",
-    "product-preview/dynamic_browser_test.py": "528b9ee433e92ee2a40d74454a5926cac6a9adfa73447c571e9a277582927e8f",
+    "product-preview/dynamic_form.js": "bd2c76807d62c1d4e77356faeb4b44238de818f56da60b0bffdea93ac31c9116",
+    "product-preview/dynamic_engine_test.mjs": "09b57f47283a1dd5db755ff32f19743c1f67d0123be70f9994ab9e352d692c7a",
+    "product-preview/dynamic_browser_test.py": "11a474985d83f7f67baa574dc58bb944af6e94eb4545b8e3b8c6a4044e14a809",
     "product-preview/build.py": "b56303620d768d41ab0916770171c1b3ef4ca73cf88a78910a07cfc687d868fe",
     "product-preview/static_form.js": "d5f5a85e14796c3cef88203e8fc19f06e5c0f6625b5e6c5fa522f8e787568bff",
-    "product-preview/index.html": "dd8d1f5188ab89930c70d409292b2479e67dc402d1ab37744f1b99c85a1a8de6",
+    "product-preview/index.html": "e507baa8e6e22bacc94d6e98353bb6d1c0b09145aff993daa1703521ad62ee0d",
     ".github/workflows/product-preview.yml": "d57169d55b8a5c0231e5f99b368179196e5394796865628b416fec10f8fadbac"
   }
 }

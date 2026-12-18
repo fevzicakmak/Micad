@@ -12225,7 +12225,7 @@ const miniCadDynamicProduct=(()=>{
   need(m.n===n&&d.fullMassDiagonal.length===n&&m.nodes.length*6===n&&finite(psi)&&psi>=0&&psi<=1&&finite(g)&&g>0,'Kütle defteri kapsamı');
   const ledger=sections68tc.ledger({...r,n},p.els,{...source,G:m.F.G,Q:m.F.Q});
   need(!ledger.points.length&&source.records.every(v=>v.mass===true),'Atanmamış nokta kütlesi veya yük kapsamı');
-  const owner=new Map(owners.map(v=>[v.key,v])),nodeByZ=new Map(),groups=new Map(),totals=new Float64Array(n);
+  const owner=new Map(owners.map(v=>[v.key,v])),nodeByZ=new Map(),groups=new Map(),entries=[],totals=new Float64Array(n);
   need(owner.size===owners.length&&Object.keys(r.classes).every(k=>owner.has(k)),'Kaynak eleman sahipliği eksik');
   for(const node of m.nodes){
    need(node.dofs.length===6&&node.dofs.every((v,i)=>Number.isInteger(v)&&v>=1&&v<=n&&d.translationAxes[v-1]===(i<3?i:-1))&&!nodeByZ.has(node.dofs[2]),'Kütle düğüm DOF kapsamı');
@@ -12245,6 +12245,7 @@ const miniCadDynamicProduct=(()=>{
     const weight=Math.max(0,G)+psi*Math.max(0,Q),mass=weight/g;
     need(finite(mass)&&mass>=0,'Kütle katkısı');
     group.G+=Math.max(0,G);group.Q+=Math.max(0,Q);group.mass+=mass;
+    entries.push({key:row.element,cls,node,G:Math.max(0,G),Q:Math.max(0,Q),mass});
     if(!group.byNode.has(node.dofs[2]))group.byNode.set(node.dofs[2],{node,mass:0});
     group.byNode.get(node.dofs[2]).mass+=mass;
     for(const dof of node.dofs.slice(0,3))totals[dof-1]+=mass;
@@ -12262,7 +12263,7 @@ const miniCadDynamicProduct=(()=>{
   for(const row of rows.filter(v=>v.key!=='raft'))for(const [id,v] of row.byNode)upperByZ.set(id,(upperByZ.get(id)||0)+v.mass);
   const upperInfluenceNormT=sum([...nodeByZ].map(([id,node])=>{const u=upperByZ.get(id)||0,t=totals[node.dofs[0]-1];return t?u*u/t:0}));
   need(upperInfluenceNormT>0&&upperInfluenceNormT<=upper+1e-8,'Üstyapı etki vektörü normu');
-  internal.upperByZ=upperByZ;internal.upperInfluenceNormT=upperInfluenceNormT;
+  internal.upperByZ=upperByZ;internal.upperInfluenceNormT=upperInfluenceNormT;internal.entries=entries;
   const report=rows.map(v=>({key:v.key,floor:v.floor,name:v.name,massT:v.mass,GKN:v.G,QKN:v.Q,weightKN:v.mass*g,
    centerM:[0,1,2].map(k=>v.mass?sum([...v.byNode.values()].map(x=>x.mass*x.node.xyzM[k]))/v.mass:null)}));
   let maxModeErrorKN=0,maxParticipationError=0;
@@ -12283,6 +12284,117 @@ const miniCadDynamicProduct=(()=>{
   });
   return {status:'SOURCE_OWNER_PARTITION_DIAGNOSTIC',...locks,psi,gravity:g,wholeMassT:whole,raftMassT:raft,upperMassT:upper,maxNodeErrorT:maxNodeError,maxModeErrorKN,maxParticipationError,upperInfluenceNormT,rows:report,directions,
    scope:'Kütle kaynak elemanın sahibi kata göre ayrılır. Kütle yeri ve diyafram değiştirilmez. Kat atalet bileşkesi kat kesmesi değildir; CQC ayrı işaretli mod toplamlarından hesaplanır, CQC büyüklükleri toplanmaz/çıkarılmaz. Normatif taban, modal yeterlilik ve dışmerkezlik doğrulanmadı.'};
+ }
+ // A physical-elevation tributary inventory, NOT a changed mass matrix:
+ // validate geometric story interfaces, horizontal member top surfaces and
+ // vertical element spans, then allocate source nodal G and Q separately.
+ // Vertical shares preserve the first moment by linear interpolation.
+ // Horizontal elements are attributed to their verified top interface;
+ // their actual center heights and projection moment difference are retained.
+ function physicalLevelMass(r,p,d,e,sp,owners,floors,internal,partition){
+  const entries=internal.entries,psi=partition.psi,g=partition.gravity,tol=1e-7,sum=a=>a.reduce((t,v)=>t+v,0);
+  const close=(a,b,t=1e-8)=>finite(a)&&finite(b)&&Math.abs(a-b)<=t*Math.max(1,Math.abs(a),Math.abs(b));
+  need(entries?.length&&partition.status==='SOURCE_OWNER_PARTITION_DIAGNOSTIC'&&d.fullDofs===p.m.n,'Doğrulanmış yük ve kütle defteri gerekli');
+  need(Array.isArray(floors)&&floors.length>0&&floors[0].ground===true&&floors.slice(1).every(f=>f.ground!==true),'Bodrum veya bina taban kotu belirsiz: açık kapsam gerekli');
+  const ownerByKey=new Map(owners.map(v=>[v.key,v])),nodeByDof=new Map(p.m.nodes.flatMap(v=>v.dofs.map(d=>[d,v]))),parts=new Map(),bySource=new Map();
+  need(ownerByKey.size===owners.length&&nodeByDof.size===p.m.n,'Kaynak/düğüm kimliği');
+  for(const el of p.els){need(ownerByKey.has(el.element),'Ağ kaynak kimliği');if(!parts.has(el.element))parts.set(el.element,[]);parts.get(el.element).push(el)}
+  for(const v of entries){need(v.node.xyzM.length===3&&v.node.xyzM.every(finite)&&v.cls===r.classes[v.key]&&close(v.mass,(v.G+psi*v.Q)/g),'Kaynak kütle kaydı');if(!bySource.has(v.key))bySource.set(v.key,[]);bySource.get(v.key).push(v)}
+  need(bySource.size===ownerByKey.size&&parts.size===ownerByKey.size,'Eleman kütle ve ağ kapsamı');
+  const sourceBounds=o=>{need(o.z?.length===2&&o.z.every(finite)&&o.z[1]>o.z[0],'Kaynak eleman düşey boyutu');return o.z.map(z=>z/100)};
+  const raft=owners.filter(v=>r.classes[v.key]==='raft');need(raft.length>0,'Radye üst kotu gerekli');
+  const baseZ=sourceBounds(raft[0])[1];need(raft.every(v=>Math.abs(sourceBounds(v)[1]-baseZ)<tol),'Çoklu radye üst kotu belirsiz');
+  const levels=[baseZ];for(const [i,f] of floors.entries()){
+   need(finite(f.h)&&f.h>0,'Kat yüksekliği');
+   const slabs=owners.filter(v=>v.floor===i&&r.classes[v.key]==='slab');need(slabs.length>0,'Her katta döşeme üst kotu gerekli');
+   const z=sourceBounds(slabs[0])[1];
+   need(slabs.every(v=>Math.abs(sourceBounds(v)[1]-z)<tol)&&Math.abs(z-levels[i]-f.h/100)<tol,'Kat/döşeme üst kotu veya kat yüksekliği uyuşmazlığı');
+   levels.push(z);
+  }
+  const bins=[{key:'raft',floor:null,name:'Radye (yerinde)',zM:null},{key:'base',floor:null,name:'Radye üstü geometrik taban',zM:baseZ},...floors.map((f,i)=>({key:'level:'+i,floor:i,name:f.name,zM:levels[i+1]}))].map(v=>({...v,massT:0,GKN:0,QKN:0,actualMoment:[0,0,0],projectedMomentZ:0,byClass:{},byNode:new Map()}));
+  const add=(bin,v,w)=>{
+   need(finite(w)&&w>=0&&w<=1+1e-12,'Kat kütle payı');if(w===0)return;
+   const mass=v.mass*w;bin.massT+=mass;bin.GKN+=v.G*w;bin.QKN+=v.Q*w;
+   for(let i=0;i<3;i++)bin.actualMoment[i]+=mass*v.node.xyzM[i];
+   bin.projectedMomentZ+=mass*(bin.zM??v.node.xyzM[2]);
+   bin.byClass[v.cls]=(bin.byClass[v.cls]||0)+mass;
+   const id=v.node.dofs[2];if(!bin.byNode.has(id))bin.byNode.set(id,{node:v.node,mass:0});bin.byNode.get(id).mass+=mass;
+  };
+  const manifest=[];let verticalError=0,horizontalProjectionMoment=0;
+  for(const o of owners){
+   const cls=r.classes[o.key],fs=parts.get(o.key),vs=bySource.get(o.key),[low,high]=sourceBounds(o);
+   need(fs?.length&&vs?.length,'Kaynak eleman kapsamı');
+   const nodes=[...new Set(fs.flatMap(f=>{
+    need(f.dofs.length===(f.kind==='frame'?12:f.kind==='shell'?18:0),'Ağ elemanı DOF kapsamı');
+    const ns=f.dofs.filter((_,i)=>i%6===0).map(id=>nodeByDof.get(id));need(ns.every((n,i)=>n&&n.dofs.every((d,j)=>d===f.dofs[i*6+j])&&n.xyzM.every(finite)),'Ağ düğüm kimliği');
+    if(f.kind==='frame')need([f.from,f.to].every((a,i)=>Array.isArray(a)&&a.length===3&&a.every((v,j)=>Math.abs(v-ns[i].xyzM[j])<tol)),'Çubuk ağ geometrisi uyuşmazlığı');
+    else need(f.xyz?.length===3&&f.xyz.every((a,i)=>a.length===3&&a.every((v,j)=>Math.abs(v/100-ns[i].xyzM[j])<tol)),'Kabuk ağ geometrisi uyuşmazlığı');
+    return ns;
+   }))];
+   need(nodes.length&&vs.every(v=>nodes.includes(v.node)),'Kaynak kütle düğümü ağda bulunamadı');
+   const zs=nodes.map(v=>v.xyzM[2]),zmin=Math.min(...zs),zmax=Math.max(...zs);
+   const sourceMass=sum(vs.map(v=>v.mass)),actualZ=sum(vs.map(v=>v.mass*v.node.xyzM[2])),sourceG=sum(vs.map(v=>v.G)),sourceQ=sum(vs.map(v=>v.Q)),shares=new Map();
+   const put=(b,v,w)=>{add(b,v,w);if(!shares.has(b.key))shares.set(b.key,{key:b.key,massT:0,GKN:0,QKN:0});const q=shares.get(b.key);q.massT+=v.mass*w;q.GKN+=v.G*w;q.QKN+=v.Q*w;};
+   let rule;
+   if(cls==='raft'){
+    need(o.type==='Temel'&&fs.every(f=>f.kind==='shell'&&Math.abs(f.tCm/100-(high-low))<tol)&&Math.abs(zmin-(low+high)/2)<tol&&Math.abs(zmax-zmin)<tol,'Radye fiziksel düzlemi');
+    rule='RAFT_UNCHANGED';for(const v of vs)put(bins[0],v,1);
+   }else{
+    need(Number.isInteger(o.floor)&&o.floor>=0&&o.floor<floors.length,'Eleman kat kapsamı');
+    const lo=levels[o.floor],hi=levels[o.floor+1],lower=bins[o.floor+1],upper=bins[o.floor+2];
+    if(cls==='beam'||cls==='slab'){
+     const thickness=high-low;
+     need(Math.abs(high-hi)<tol&&low>=lo-tol&&Math.abs(zmax-zmin)<tol&&Math.abs(zmin-(low+high)/2)<tol,'Kiriş/döşeme üst kotu veya fiziksel ağırlık merkezi uyuşmazlığı');
+     need(cls==='beam'?o.type==='Kiriş'&&fs.every(f=>f.kind==='frame'&&Math.abs(f.section?.depthM-thickness)<tol):o.type==='Döşeme'&&fs.every(f=>f.kind==='shell'&&Math.abs(f.tCm/100-thickness)<tol),'Yatay eleman kesit doğrulaması');
+     rule='HORIZONTAL_TOP_INTERFACE';for(const v of vs)put(upper,v,1);
+     horizontalProjectionMoment+=sourceMass*hi-actualZ;
+    }else if(cls==='column'||cls==='wall'){
+     need(Math.abs(low-lo)<tol&&Math.abs(high-hi)<tol&&Math.abs(zmin-lo)<tol&&Math.abs(zmax-hi)<tol,'Düşey eleman kat aralığı uyuşmazlığı');
+     if(cls==='column')need(o.type==='Kolon'&&fs.every(f=>f.kind==='frame'&&Math.hypot(f.to[0]-f.from[0],f.to[1]-f.from[1])<tol&&Math.abs(f.to[2]-f.from[2])>tol),'Düşey kolon geometrisi');
+     else{
+      need(o.type==='Perde'&&fs.every(f=>f.kind==='shell'),'Düşey perde geometrisi');
+      const a=nodes[0].xyzM,b=nodes.find(v=>Math.hypot(v.xyzM[0]-a[0],v.xyzM[1]-a[1])>tol)?.xyzM;
+      need(b,'Perde yatay izi');const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+      need(nodes.every(v=>Math.abs((v.xyzM[0]-a[0])*dy-(v.xyzM[1]-a[1])*dx)<tol*len),'Perde düşey düzlemi');
+     }
+     rule='VERTICAL_LINEAR_TRIBUTARY';
+     for(const v of vs){const t=(v.node.xyzM[2]-lo)/(hi-lo);need(t>=-tol&&t<=1+tol,'Ara kat kütlesi aralık dışında');const w=Math.max(0,Math.min(1,t));put(lower,v,1-w);put(upper,v,w)}
+     const projected=(shares.get(lower.key)?.massT??0)*lo+(shares.get(upper.key)?.massT??0)*hi;
+     verticalError=Math.max(verticalError,Math.abs(projected-actualZ));need(close(projected,actualZ),'Düşey eleman kütle momenti korunmadı');
+    }else throw Error('Kat kütlesi için doğrulanmamış eleman sınıfı: '+cls);
+   }
+   const allocations=[...shares.values()];need(close(sum(allocations.map(v=>v.massT)),sourceMass)&&close(sum(allocations.map(v=>v.GKN)),sourceG)&&close(sum(allocations.map(v=>v.QKN)),sourceQ),'Eleman kütle/G/Q kapanışı');
+   manifest.push({element:o.key,cls,sourceFloor:cls==='raft'?null:o.floor,rule,sourceBoundsM:[low,high],actualZM:sourceMass?actualZ/sourceMass:null,sourceMassT:sourceMass,GKN:sourceG,QKN:sourceQ,allocations});
+  }
+  const totalMoment=[0,1,2].map(k=>sum(entries.map(v=>v.mass*v.node.xyzM[k]))),mass=sum(bins.map(v=>v.massT)),
+   G=sum(bins.map(v=>v.GKN)),Q=sum(bins.map(v=>v.QKN)),levelMassT=sum(bins.slice(2).map(v=>v.massT));
+  need(close(mass,partition.wholeMassT)&&close(bins[0].massT,partition.raftMassT)&&close(bins[1].massT+levelMassT,partition.upperMassT)&&close(G,sum(partition.rows.map(v=>v.GKN)))&&close(Q,sum(partition.rows.map(v=>v.QKN)))&&totalMoment.every((v,k)=>close(v,sum(bins.map(b=>b.actualMoment[k])))),'Kat kütlesi/G/Q/moment korunumu');
+  const projectedZ=sum(bins.map(v=>v.projectedMomentZ));need(close(projectedZ-totalMoment[2],horizontalProjectionMoment),'Düşey moment farkı açıklanamıyor');
+  // Check conservation at every physical node, then calculate modal inertia shares
+  // from original modes, WITHOUT assigning new motion to intermediate masses.
+  const nodeMass=new Map(),aboveMass=new Map();for(const b of bins)for(const [id,v] of b.byNode){nodeMass.set(id,(nodeMass.get(id)||0)+v.mass);if(b.floor!==null)aboveMass.set(id,(aboveMass.get(id)||0)+v.mass)}
+  let maxNodeErrorT=0;
+  for(const n of p.m.nodes){const total=d.fullMassDiagonal[n.dofs[0]-1],got=nodeMass.get(n.dofs[2])||0;need(close(got,total),'Fiziksel düğüm kütlesi kapanışı');maxNodeErrorT=Math.max(maxNodeErrorT,Math.abs(got-total))}
+  const aboveNormT=sum(p.m.nodes.map(n=>{const total=d.fullMassDiagonal[n.dofs[0]-1],a=aboveMass.get(n.dofs[2])||0;return total?a*a/total:0}));
+  need(aboveNormT>0&&aboveNormT<=levelMassT+1e-8,'Kat-seviye etki normu');
+  let maxModeErrorKN=0;
+  const directions=sp.directions.map((axis,k)=>{
+   const modes=e.modes.map((mode,i)=>{
+    const gamma=mode.participation[k],Sa=axis.modes[i].SaG;
+    const contributions=bins.map(b=>{const beta=sum([...b.byNode.values()].map(v=>v.mass*mode.fullVector[v.node.dofs[k]-1]));return {key:b.key,gammaPart:beta,inertiaKN:beta*gamma*Sa*g}});
+    const totalKN=sum(contributions.map(v=>v.inertiaKN)),upper=contributions.filter(v=>v.key.startsWith('level:')),aboveGamma=sum(upper.map(v=>v.gammaPart)),aboveKN=sum(upper.map(v=>v.inertiaKN));
+    maxModeErrorKN=Math.max(maxModeErrorKN,Math.abs(totalKN-axis.modes[i].inertiaKN));
+    need(close(sum(contributions.map(v=>v.gammaPart)),gamma,1e-6)&&close(totalKN,axis.modes[i].inertiaKN,2e-6),'Kat işaretli modal atalet kapanışı');
+    return {mode:mode.mode,contributions,totalKN,aboveGamma,aboveKN};
+   });
+   const cqc=vs=>spectrum63gCombine(vs,sp.correlation).cqc,totalCqcKN=cqc(modes.map(v=>v.totalKN));
+   need(close(totalCqcKN,axis.totalModelInertiaCqcKN,2e-6),'Kat modal CQC kapanışı');
+   return {axis:axis.axis,modes,totalCqcKN,aboveLevelCqcKN:cqc(modes.map(v=>v.aboveKN)),levelCqcKN:bins.map(b=>({key:b.key,valueKN:cqc(modes.map(v=>v.contributions.find(c=>c.key===b.key).inertiaKN))})),aboveLevelCoverage:adequacy(modes.map(v=>v.aboveGamma**2/aboveNormT))};
+  });
+  const report=bins.map(({byNode,actualMoment,projectedMomentZ,...v})=>({...v,GKN:v.GKN,QKN:v.QKN,actualCenterM:v.massT?actualMoment.map(m=>m/v.massT):null,projectionMomentDeltaTM:projectedMomentZ-actualMoment[2]}));
+  return {...locks,status:'PHYSICAL_LEVEL_TRIBUTARY_DIAGNOSTIC',baseZ,baseDefinition:'RAFT_TOP_GEOMETRIC_REFERENCE_NOT_CODE_BASE',levelsM:levels,rows:report,manifest,raftMassT:bins[0].massT,baseUpperMassT:bins[1].massT,levelMassT,wholeMassT:mass,
+   maxNodeErrorT,maxModeErrorKN,maxVerticalMomentErrorTM:verticalError,actualMomentTM:totalMoment,projectedMomentZTM:projectedZ,horizontalProjectionMomentTM:horizontalProjectionMoment,aboveInfluenceNormT:aboveNormT,directions,
+   scope:'Geometrik kat seviyesi kütle envanteri. Düşey eleman düğüm payları iki kat arayüzüne doğrusal bölünür, yatay eleman üst seviyesine yazılır; fiziksel kütle ve özmodlar yerinde. Geometrik radye üst kotu yönetmelik bina tabanı değildir. Atalet CQC kat kesmesi veya tam dışmerkezlik değildir.'};
  }
  // Bessel upper bound on any omitted individual mode for a specified
  // excitation vector. This is a diagnostic, not the code's building mass.
@@ -12506,6 +12618,8 @@ const miniCadDynamicProduct=(()=>{
   try{partition=massPartition(r,p,a.source,d,e,sp,owners,M.floors,internal)}
   catch(err){partition={...locks,status:'BLOCKED',reason:err.message}}
   const coverage=modalCoverage(e,partition);
+  let physicalLevels;
+  try{physicalLevels=physicalLevelMass(r,p,d,e,sp,owners,M.floors,internal,partition)}catch(err){physicalLevels={...locks,status:'BLOCKED',reason:err.message}}
   let eccentric={...locks,fullShiftAuthorized:false,status:'NOT_REQUESTED'};
   if(o.eccentric)try{
    need(partition.status==='SOURCE_OWNER_PARTITION_DIAGNOSTIC','Kütle ayrımı doğrulanmadı');
@@ -12517,7 +12631,7 @@ const miniCadDynamicProduct=(()=>{
    fullDofs:d.fullDofs,reducedDofs:d.reducedDofs,massOrthError:e.massOrthError,stiffOrthError:e.stiffOrthError,
    totalDirectionalMassT:e.totalDirectionalMassT,cumulativeRatio:e.cumulativeRatio,
    modes:e.modes.map(({mode,lambda,periodS,frequencyHz,residual,participation,effectiveMassT,effectiveRatio,cumulativeRatio})=>({mode,lambda,periodS,frequencyHz,residual,participation,effectiveMassT,effectiveRatio,cumulativeRatio})),
-   spectrum:sp,massPartition:partition,modalCoverage:coverage,eccentric,limitations:['Kısıtlı brüt toplam model kütlesi (radye dahil); yönetmelik üstyapı kütlesi değildir.','G+Q ayrık temas teğeti sabittir; temas değiştirme ve ikinci mertebe yok.','Yatay elastik toplam atalet, tasarım taban kesmesi değildir; azaltma, dışmerkezlik, kat kesmesi ve işaretli birleşim yok.','Modal kapsam taraması normatif yeterlilik değildir; eksik-mod spektrum etkisi ve kesin tasarım kapalı.']};
+   spectrum:sp,massPartition:partition,physicalLevels,modalCoverage:coverage,eccentric,limitations:['Kısıtlı brüt toplam model kütlesi (radye dahil); yönetmelik üstyapı kütlesi değildir.','G+Q ayrık temas teğeti sabittir; temas değiştirme ve ikinci mertebe yok.','Yatay elastik toplam atalet, tasarım taban kesmesi değildir; azaltma, dışmerkezlik, kat kesmesi ve işaretli birleşim yok.','Modal kapsam taraması normatif yeterlilik değildir; eksik-mod spektrum etkisi ve kesin tasarım kapalı.']};
  }
  function mount(parent,getInput){
   const el=(tag,txt,p=parent)=>{const x=document.createElement(tag);if(txt)x.textContent=txt;p.append(x);return x};
@@ -12548,6 +12662,14 @@ const miniCadDynamicProduct=(()=>{
     for(const dir of part.directions)el('p',dir.axis+' · üstyapı elastik atalet CQC '+dir.upperCqcKN.toFixed(3)+' kN',summary);
     el('p','Sahip kata göre muhasebe; fiziksel kat kesmesi, diyafram kütlesi veya yönetmelik modal yeterliliği değildir.',summary);
    }else el('p','Kütle ayrımı doğrulanamadı: '+(part?.reason??'Kapsam eksik'),summary);
+   const ph=d.physicalLevels;
+   if(ph.status==='PHYSICAL_LEVEL_TRIBUTARY_DIAGNOSTIC'){
+    el('h4','Fiziksel kat seviyesi kütle envanteri',summary);
+    el('p','Radye üstü geometrik taban: '+ph.baseZ.toFixed(3)+' m · üstyapının tabana ait payı '+ph.baseUpperMassT.toFixed(3)+' t',summary);
+    for(const b of ph.rows.filter(v=>v.floor!==null))el('p',b.name+' · kot '+b.zM.toFixed(3)+' m · '+b.massT.toFixed(3)+' t · '+Object.entries(b.byClass).map(([c,m])=>({slab:'Döşeme',beam:'Kiriş',column:'Kolon',wall:'Perde'}[c]??c)+' '+m.toFixed(3)+' t').join(' · '),summary);
+    for(const axis of ph.directions)el('p',axis.axis+' · kat-seviye kaynak-etki vektörü %'+(100*axis.aboveLevelCoverage.cumulativeRatio).toFixed(2),summary);
+    el('p','Kütle ve mod yerinde; doğrusal düşey paylar muhasebe amaçlıdır. Yönetmelik bina tabanı veya kat kesmesi değildir.',summary);
+   }else el('p','Fiziksel kat seviyesi envanteri engellendi: '+ph.reason,summary);
    el('h4','Modal kapsam taraması · tasarım onayı değildir',summary);
    const coverageText=row=>({BELOW_95:'%95 altında',OMITTED_3_PERCENT_UNRESOLVED:'atlanan %3 üstü mod dışlanamadı',DIAGNOSTIC_THRESHOLDS_REACHED:'sayısal tarama eşikleri sağlandı'})[row.status];
    for(const row of d.modalCoverage.whole)el('p',row.axis+' · brüt %'+(100*row.cumulativeRatio).toFixed(2)+' · atlanan tek mod üst sınırı %'+(100*row.omittedRatioUpper).toFixed(2)+' · '+coverageText(row),summary);
@@ -12587,7 +12709,7 @@ const miniCadDynamicProduct=(()=>{
   function dispose(){invalidate('');clearInterval(timer)}
   return {invalidate,dispose};
  }
- return {options,request,matches,spectrum,massPartition,adequacy,modalCoverage,diaphragmTopology,eccentricDiagnostic,solve,mount};
+ return {options,request,matches,spectrum,massPartition,physicalLevelMass,adequacy,modalCoverage,diaphragmTopology,eccentricDiagnostic,solve,mount};
 })();
 const dynamicProductWorkerSource=typeof document==='undefined'?null:
  new Blob([activeGravityWorkerSource69j,'\n',document.currentScript.textContent],{type:'text/javascript'});
