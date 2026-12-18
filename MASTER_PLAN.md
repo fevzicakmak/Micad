@@ -475,3 +475,7 @@ Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubu
 
 
 Ürün önizlemesi 4 yeniden regresyon kaydı: `33a85898` kaynaklarında özgün R1 ve W2-offset form-motor test gövdeleri izole V8'de tekrar geçti (4 FEM, 8 inceleme, 10 negatif form, 2 olumlu/6 olumsuz özet kontrolü, G=0 ve eski kimlik reddi). En büyük göreli denge artığı 2.239006003502197e-13. Üretilmiş HTML kaynaklardan build.py birleştirme mantığıyla bayt içeriği eşleşti. Kanıt `product-preview/lifecycle_evidence.json`. Bu test DOM/Worker yaşam döngüsü kabulü değildir; gerçek Chromium çalışması [50127566331](https://github.com/fevzicakmak/MiniCad-MASTER/actions/runs/50127566331) sorgu sırasında sırada. Kesin tasarım kilidi korunur.
+
+
+## Ürün önizlemesi 4 — Chromium kabulü doğrulandı (18.12.2026)
+8a4c0105 kaynaklarında GitHub Actions 50186617053 / job 154772910125 başarılı: R1 ve W2-offset Node form-motor testleri, HTML build, R1 390×844 Chromium tekil/çoklu Worker, JSON indirme, durum/eleman inceleme, Q-only reddi, kapsamlı geçersizleştirme, eşzamanlı Worker sonlandırma ve temiz yeniden açma geçti. Aynı commit 31/31 CI başarılı; abe9d9d5 belge commitinde 30/30 diğer CI başarılı, ürün workflow'u tetiklenmedi. HTML SHA256 7b3dba87a1938f8352e06757372b3e83958c9e0ce9a1d745ee149b88bc5698af. Kanıt: https://github.com/fevzicakmak/MiniCad-MASTER/actions/runs/50186617053 . Statik önizleme kabulü kapandı; sonraki ürün kapısı aktif model dinamik/deprem entegrasyonu. Fiziksel iOS, bağımsız fiziksel ve normatif doğrulama açık; kesin tasarım kilitli.
