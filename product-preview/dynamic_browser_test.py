@@ -1,0 +1,76 @@
+"""Browser acceptance of live project modal + elastic-spectrum diagnostic."""
+import json, os, shutil
+from playwright.sync_api import sync_playwright, expect
+from build import build
+from browser_test import prepare_form
+
+def main():
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
+        page=browser.new_page(viewport={'width':390,'height':844},accept_downloads=True)
+        page.evaluate("()=>Object.defineProperty(window,'localStorage',{value:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}})")
+        page.set_content(build())
+        page.evaluate("()=>{activeId=null;M=validateProject(reference68a.project('R1'));fi=0;render()}")
+        page.locator('#miniProductStaticOpen').click()
+        form=page.locator('#miniStaticInputForm')
+        panel=page.locator('#miniProductDynamic')
+        expect(panel).to_be_hidden()
+        prepare_form(form)
+        expect(panel).to_be_visible()
+        run=panel.get_by_role('button',name='Dinamik tanıyı çalıştır',exact=True)
+        download=panel.get_by_role('button',name='Dinamik tanı JSON indir',exact=True)
+        status=panel.get_by_role('status')
+        run.click()
+        expect(status).to_contain_text('RED:')
+        expect(download).to_be_disabled()
+        def fill_dynamic():
+            for key,val in {'modeCount':'4','SDS':'1','SD1':'.4','source':'Sentetik spektrum tarayıcı testi'}.items():
+                panel.locator(f'input[data-dynamic="{key}"]').fill(val)
+            panel.locator('input[data-dynamic="confirm"]').check()
+        fill_dynamic()
+        run.click()
+        expect(download).to_be_enabled(timeout=120000)
+        expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Kesin tasarım kapalı')
+        expect(panel.locator('[data-dynamic-summary]')).to_contain_text('4. mod')
+        with page.expect_download() as d:
+            download.click()
+        doc=json.loads(d.value.path().read_text())
+        assert doc['scope']=='ACTIVE_PROJECT_MODAL_ELASTIC_DIAGNOSTIC'
+        assert len(doc['modes'])==4 and doc['designAllowed'] is False
+        assert [r['axis'] for r in doc['spectrum']['directions']]==['X','Y']
+        assert all(m['residual']<1e-6 for m in doc['modes'])
+        panel.locator('input[data-dynamic="SDS"]').fill('1.1')
+        expect(download).to_be_disabled()
+        expect(panel.locator('[data-dynamic-summary]')).to_be_hidden()
+        # The explicit cancel control must also synchronously terminate its Worker.
+        page.evaluate('''()=>{const p=document.querySelector('#miniProductDynamic'),b=t=>[...p.querySelectorAll('button')].find(x=>x.textContent===t);b('Dinamik tanıyı çalıştır').click();b('Dinamik hesabı iptal et').click()}''')
+        expect(download).to_be_disabled()
+        expect(status).to_contain_text('iptal')
+        # Static edits invalidate dynamic results and synchronously stop running jobs.
+        for action in ['static','refresh','close']:
+            if action!='static':
+                prepare_form(form)
+                fill_dynamic()
+            lifecycle=page.evaluate('''action=>{
+                const p=document.querySelector('#miniProductDynamic'),old=Worker.prototype.terminate;
+                let terminated=0;Worker.prototype.terminate=function(){terminated++;return old.call(this)};
+                const btn=(root,t)=>[...root.querySelectorAll('button')].find(b=>b.textContent===t);
+                try{
+                    btn(p,'Dinamik tanıyı çalıştır').click();
+                    const running=!btn(p,'Dinamik hesabı iptal et').disabled;
+                    if(action==='static'){
+                        const f=document.querySelector('#miniStaticInputForm input[data-field="psi"]');
+                        f.value='.4';f.dispatchEvent(new Event('input'));
+                    }else btn(document.querySelector('#miniProductStatic'),action==='refresh'?'Güncel projeden form oluştur':'Modele dön').click();
+                    return {running,terminated};
+                }finally{Worker.prototype.terminate=old}
+            }''',action)
+            assert lifecycle['running'] and lifecycle['terminated']>=1,lifecycle
+            expect(panel).to_be_hidden()
+            if action=='close':
+                page.locator('#miniProductStaticOpen').click()
+                expect(panel).to_be_hidden()
+                expect(form.locator('input[data-field="source"]').first).to_have_value('')
+        browser.close()
+        print('R1 Chromium: real modal/spectrum Worker, locked JSON download, missing-input rejection, spectrum and static edit invalidation, refresh/close Worker termination')
+if __name__=='__main__':main()

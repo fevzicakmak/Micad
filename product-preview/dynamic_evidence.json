@@ -1,0 +1,94 @@
+{
+  "sourceCommit": "b135a31f6dd7f653d91dfb0552a7e1fa86f24f0b",
+  "environment": "v24.24.0 local Node CLI",
+  "models": [
+    {
+      "model": "R1",
+      "periods": [
+        0.4775330100760936,
+        0.4693690075323675,
+        0.46936900752873717,
+        0.11594013737153253
+      ],
+      "residuals": [
+        7.197022663874335e-11,
+        5.6718302713219055e-11,
+        5.42315537567542e-11,
+        3.9256962547737977e-07
+      ],
+      "ratio": [
+        0.999978978105998,
+        0.9984101716138113,
+        1.425614080031602e-15
+      ],
+      "contact": {
+        "baseline": "G+Q",
+        "active": 85,
+        "open": 0,
+        "equilibriumError": 6.109868135519918e-14,
+        "fixedTangent": true
+      },
+      "forces": [
+        454.1389143648744,
+        454.1352464873535
+      ],
+      "rejected": 5,
+      "stale": true,
+      "matches": true,
+      "alteredMatches": false,
+      "designAllowed": false
+    },
+    {
+      "model": "W2-offset",
+      "periods": [
+        0.9049679578475419,
+        0.8407686046464611,
+        0.8194124382309043,
+        0.21607831268272046
+      ],
+      "residuals": [
+        1.510157304401888e-10,
+        1.2743937871523745e-10,
+        1.5446871776474819e-10,
+        2.9200936200096355e-07
+      ],
+      "ratio": [
+        0.9989044108768209,
+        0.9998912469393263,
+        0.001361141817615116
+      ],
+      "contact": {
+        "baseline": "G+Q",
+        "active": 124,
+        "open": 0,
+        "equilibriumError": 2.0698021800836676e-13,
+        "fixedTangent": true
+      },
+      "forces": [
+        753.36755982824,
+        741.7833847765869
+      ],
+      "rejected": 5,
+      "stale": true,
+      "matches": true,
+      "alteredMatches": false,
+      "designAllowed": false
+    }
+  ],
+  "staticFormRegression": {
+    "R1": "passed",
+    "W2-offset": "passed"
+  },
+  "browser": "not run: Chromium launcher exists but /usr/lib/chromium/chromium binary absent; GitHub Actions acceptance required",
+  "normVerified": false,
+  "designAllowed": false,
+  "sha256": {
+    "product-preview/dynamic_form.js": "49159fb630583702d70bfb43fdfb892d22ab911a9c0abe9bd6b98535c5efae8c",
+    "product-preview/dynamic_engine_test.mjs": "8f5727b7fa99b4803579bfc00c99a248e4c68d7acf02d70d1b9664c1e333246d",
+    "product-preview/dynamic_browser_test.py": "5d8606cf082850c0b69cefefa60b1e2a0329bdd1c2e5e230d75e25fc676f9f9b",
+    "product-preview/build.py": "b56303620d768d41ab0916770171c1b3ef4ca73cf88a78910a07cfc687d868fe",
+    "product-preview/static_form.js": "c6fe6a41018670d1a4df80e9693294517bf5ac2ac8ff746e79656248c5137bc7",
+    "product-preview/index.html": "d7456c2e9502cc8e324ef22351ceb35d5630773a4a00a61ce20137418a922fe4",
+    ".github/workflows/product-preview.yml": "b7096220572672db0aa30501a449d05a4f5b6c262e7d8dc64102b591feb518f3"
+  }
+}

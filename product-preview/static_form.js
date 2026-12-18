@@ -69,10 +69,13 @@ const miniCadStaticProduct=(()=>{
      let wall=null,wallSrc=null;if(s.elements.some(x=>x.type==='Perde')){wall=check(form,'Kaynak eşleşmeli monolitik bağlantı beyanı','connectionConfirm');wallSrc=field(form,'Bağlantı kaynağı','connectionSource','text');}
      const confirm=check(form,'Girdileri kontrol ettim; yalnız deneysel analiz','confirm'),prepare=el('button','Analiz girdilerini hazırla',form);
      const resultArea=el('div','',inner),panel=activeGravity69j.mount(resultArea),ta=panel.querySelector('textarea[aria-label="Aktif proje analiz girdileri"]');
+     let preparedInput=null;
+     const dynamic=miniCadDynamicProduct.mount(resultArea,()=>preparedInput);
      const observers=[];
      // Explicitly invalidate the engine before detaching its DOM, not on the next timer tick.
      disposeForm=()=>{
       disposeForm=()=>{};
+      preparedInput=null;dynamic.dispose();
       for(const observer of observers)observer.disconnect();
       if(ta){ta.value='';ta.dispatchEvent(new Event('input'));}
      };
@@ -119,13 +122,13 @@ const miniCadStaticProduct=(()=>{
      presets.onclick=()=>{batch.value=JSON.stringify(presetCases(),null,2);batch.dispatchEvent(new Event('input'));};
      el('p','G ve G+Q ayrı elastik deneylerdir; yönetmelik tasarım birleşimi değildir. Mevcut temas çözümü G > 0 gerektirir; yalnız Q (G=0) desteklenmez. G+Q ile G farkı, doğrusal olmayan temas nedeniyle bağımsız Q çözümü sayılmaz.',form);
      need(ta,'Analiz paneli girdi alanı bulunamadı');panel.hidden=true;resultArea.hidden=true;
-     function invalidate(){ta.value='';ta.dispatchEvent(new Event('input'));panel.hidden=true;resultArea.hidden=true;status.textContent='Girdi değişti. Yeniden hazırlayın.'}
+     function invalidate(){preparedInput=null;dynamic.invalidate();ta.value='';ta.dispatchEvent(new Event('input'));panel.hidden=true;resultArea.hidden=true;status.textContent='Girdi değişti. Yeniden hazırlayın.'}
      form.addEventListener('input',invalidate);form.addEventListener('change',invalidate);
      prepare.onclick=()=>{invalidate();try{
       const v=input({modelHash:s.modelHash,source:src.value,h:h.value,psi:psi.value,confirm:confirm.checked,connectionConfirm:wall?.checked,connectionSource:wallSrc?.value,
        elements:cards.map(({x,cl,fields})=>({key:x.key,cls:cl.value,...Object.fromEntries(Object.entries(fields).map(([k,i])=>[k,i.value])),massG:mass.checked,massQ:mass.checked})),
        foundations:foundations.map(({x,ks,kx,ky,source})=>({key:x.key,ks:ks.value,kx:kx.value,ky:ky.value,source:source.value}))});
-      ta.value=JSON.stringify(v,null,2);ta.dispatchEvent(new Event('input'));panel.hidden=false;resultArea.hidden=false;status.textContent=s.elements.length+' eleman hazır. G/Q katsayılarını seçip statik çözümü başlatın.';panel.scrollIntoView({block:'start'});
+      preparedInput=v;ta.value=JSON.stringify(v,null,2);ta.dispatchEvent(new Event('input'));panel.hidden=false;resultArea.hidden=false;status.textContent=s.elements.length+' eleman hazır. G/Q katsayılarını seçip statik çözümü başlatın.';panel.scrollIntoView({block:'start'});
      }catch(e){status.textContent='Eksik/geçersiz girdi: '+e.message;}};
     }catch(e){disposeForm();status.textContent=e.message}
    };refresh.onclick=renderForm;renderForm();
