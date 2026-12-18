@@ -37,6 +37,13 @@ def main():
             download.click()
         doc=json.loads(d.value.path().read_text())
         assert doc['scope']=='ACTIVE_PROJECT_MODAL_ELASTIC_DIAGNOSTIC'
+        story=doc['storyResponse']
+        assert story['status']=='ELASTIC_STORY_RESPONSE_DIAGNOSTIC',story
+        assert story['modeCount']==4 and story['designAllowed'] is False
+        expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Elastik kat kesiti ve göreli uç ötelemesi')
+        for ax in story['directions']:
+            assert len(ax['stories'])==1 and ax['stories'][0]['shear']['cqcKN']>0
+            assert ax['stories'][0]['drift']['maxDeltaM']>0
         assert len(doc['modes'])==4 and doc['designAllowed'] is False
         assert doc['massPartition']['status']=='SOURCE_OWNER_PARTITION_DIAGNOSTIC'
         assert doc['massPartition']['raftMassT']>0 and doc['massPartition']['upperMassT']>0
@@ -152,6 +159,15 @@ def main():
         assert auto['adaptiveModal']['status']=='MODE_LIMIT_REACHED'
         assert auto['missingMode']['thresholdsReached'] is False and auto['designAllowed'] is False
         assert auto['eccentric']['status']=='NOT_REQUESTED'
+        assert auto['storyResponse']['status']=='ELASTIC_STORY_RESPONSE_DIAGNOSTIC'
+        assert auto['storyResponse']['modeCount']==8
+        for ax in auto['storyResponse']['directions']:
+            assert len(ax['stories'])==2
+            for row in ax['stories']:
+                assert row['shear']['status']=='DISCRETE_SECTION_ELASTIC_DIAGNOSTIC'
+                assert row['drift']['status']=='PAIRED_VERTICAL_ENDPOINT_ELASTIC_DIAGNOSTIC'
+                assert len(row['drift']['pairs'])==12
+                assert row['shear']['cqcKN']>0 and row['drift']['maxDeltaM']>0
         panel.locator('input[data-dynamic="maxModeCount"]').fill('12')
         expect(dl).to_be_disabled()
         expect(panel.locator('[data-dynamic-summary]')).to_be_hidden()
