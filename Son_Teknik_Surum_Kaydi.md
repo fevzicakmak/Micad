@@ -355,3 +355,10 @@ Statik formdan 2–18 doğal titreşim modu; mevcut modal motor ve kaynak eşle�
 
 ## Ürün önizlemesi 5 — Chromium ilk kabulü ve test sorgusu düzeltmesi
 1102b9e6 PR #1 Actions 50237175436 / job 154940835041: iki Node statik test, Node modal test, build başarılı. Chromium iki farklı mod sayısında gerçek Worker sonucunu ve ilk JSON indirmeyi kontrol etti; statik form girdi değişiminden sonra gizli modal indirme kontrolü satır 66 rol sorgusunda bulunamadı. `include_hidden=True` ve varlık/gizlilik kontrolleri eklendi; motor/HTML değişmedi. Yeniden gerçek Chromium kabulü bekleniyor.
+
+
+## Ürün önizlemesi 5 — Chromium yeniden kabulü (18.12.2026)
+9fcfa480 PR #1, Actions 50237638452 / job 154942344732: tüm adımlar başarılı, Node statik R1/W2-offset, Node modal R1/W2-offset, HTML build ve Chromium 390×844. 6/4 mod gerçek Worker sonucu, JSON, girdi değiştirme, tekil/çoklu statik, iki Worker yaşam döngüsü geçti. Kanıt https://github.com/fevzicakmak/MiniCad-MASTER/actions/runs/50237638452 . PR development'a henüz birleştirilmedi.
+
+## Ürün önizlemesi 6 — merkezli spektrum tanısı (18.12.2026, doğrulama adayı)
+Açık SDS/SD1, kaynak, hesaplanan mod sayısı, X/Y A11/A15 ve BKS1/2/3 deney profilleri, kullanıcı kapsam onayı. Aynı statik montajdan yarı rijit X/Y merkezli ve global Z spektrum çözümleri; 3 yön CQC atalet bileşkesi (taban kesmesi değil), kütle oranı, analitik eleman/sıralama/birimli istasyon genlikleri JSON. R1/W2-offset altışar mod ve her yönde 512/1136 istasyon; 6 gerçek yön çözümü ve CQC bağımsız yeniden hesap (maks fark 8.89e-15). Motor, tasarım formülleri ve ana HTML değişmedi. Gerçek yapı sistemi uygunluğu, AFAD sahası, ± dışmerkezlik, ölçekleme, yerel düşey modlar, eşzamanlı işaretli birleşimler, normatif ve fiziksel cihaz doğrulaması açık. Yeni Chromium kabulü bekleniyor.

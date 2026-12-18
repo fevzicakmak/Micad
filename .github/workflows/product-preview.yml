@@ -32,11 +32,12 @@ jobs:
       - run: node product-preview/form_engine_test.mjs R1
       - run: node product-preview/form_engine_test.mjs W2-offset
       - run: node product-preview/modal_engine_test.mjs R1 W2-offset
+      - run: node product-preview/spectrum_engine_test.mjs R1 W2-offset
       - run: python -m pip install playwright
       - run: python -m playwright install --with-deps chromium
       - run: python product-preview/build.py
       - run: python product-preview/browser_test.py
       - uses: actions/upload-artifact@v4
         with:
-          name: minicad-static-modal-preview
+          name: minicad-static-modal-spectrum-preview
           path: product-preview/index.html

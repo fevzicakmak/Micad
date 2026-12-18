@@ -1,0 +1,51 @@
+/* Active model spectral response candidate. Existing solver, explicit profile;
+   no normative suitability, signed combination, eccentricity or design approval. */
+const miniCadSpectrumProduct=(()=>{
+ const need=(x,m)=>{if(!x)throw Error(m)},F=Number.isFinite,hash=v=>hash65a(center65a.canonical(v)),scope='ACTIVE_PROJECT_CENTERED_SPECTRUM_DIAGNOSTIC',axes=['X','Y','Z'],
+ locks=Object.freeze({designAllowed:false,realDesignAllowed:false,rcDesignAllowed:false,dynamicDesignAllowed:false,combinationTransferAllowed:false,modalAdequacyConfirmed:false,scaleApplied:false,fullShiftAuthorized:false}),
+ note='Deneysel X/Y merkezli ve global Z CQC genlikleri. Radye dahil atalet bileşkesi gerçek taban kesmesi değildir. ± dışmerkezlik, ölçekleme, sistem uygunluğu, yerel Z çözümü, normatif yeterlilik ve eşzamanlı işaretli birleşim yok.';
+ function request(input,form){
+  const req=miniCadModalProduct.request(input,form.modeCount);
+  need(form.confirm===true&&typeof form.source==='string'&&form.source.trim()&&form.source.trim().length<=300,'Spektrum ve sistem kaynağı ile deney onayı gerekli.');
+  const profile={SDS:form.SDS,SD1:form.SD1,systemX:form.systemX,systemY:form.systemY,BKS:form.BKS};
+  spectrum68uh.parameters(profile);vertical69j.parameters(profile.SDS,profile.SD1);
+  return {...req,scope,spectrumHash:hash({profile,source:form.source.trim(),confirm:true}),profile,source:form.source.trim()};
+ }
+ function matches(a,b){try{return !!a&&!!b&&['modelHash','inputHash','modeCount','scope','connectionProfile','spectrumHash'].every(k=>a[k]===b[k])&&hash(a.profile)===hash(b.profile)&&a.source===b.source;}catch{return false;}}
+ function solve(input,form){
+  const req=request(input,form),a=staticGravityAssembly69j.assemble(input),p=verticalIntegration69j.prepare(a.r,a.raw,a.source),inventory=new Map(p.els.map(e=>[e.id,e])),dirs=[];
+  for(const axis of axes){const r=axis==='Z'?verticalResponse69j(p,req.profile,req.modeCount):response69i.run(p,axis,0,req.profile,req.modeCount,'SEMI_CENTER');
+   need(r.axis===axis&&r.model===a.r.id&&r.method==='SEMI_CENTER'&&r.sign===0&&r.scaleApplied===false&&['realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed','combinationTransferAllowed','fullShiftAuthorized'].every(k=>r[k]===false),'Spektrum çözümü kapsamı veya kilit.');
+   need(r.records.length===inventory.size&&new Set(r.records.map(x=>x.id)).size===inventory.size,'Eleman kapsamı');
+   const parts=r.records.map(rec=>{const e=inventory.get(rec.id);need(e&&e.element===rec.element&&rec.parent===(e.parent??e.id)&&rec.kind===e.kind&&rec.dofs.join()===e.dofs.join(),'Eleman kimliği uyuşmadı.');return {id:rec.id,parent:rec.parent,element:rec.element,kind:rec.kind,cls:rec.cls,order:rec.order,units:rec.units,stations:rec.stations.map(s=>({at:s.at,cqc:s.cqc}))}});
+   dirs.push({axis,referenceInertiaKN:r.referenceInertiaKN,referenceMassRatio:r.referenceMassRatio,maxAssemblyError:Math.max(...r.assembly),modal:r.modal.map(m=>({periodS:m.periodS,SaR:m.SaR,inertialKN:m.inertialKN,residual:m.residual})),parts});
+  }
+  const result={...req,...locks,note,model:a.r.id,dirs};need(matches(req,request(input,form))&&valid(result,req),'Sonuç veya kimlik geçersiz.');return result;
+ }
+ function valid(r,req){const nonneg=x=>F(x)&&x>=0;if(!matches(r,req)||r.model!=='active:'+req.modelHash||r.note!==note||!Object.keys(locks).every(k=>r[k]===false)||!Array.isArray(r.dirs)||r.dirs.length!==3)return false;
+  const ok=r.dirs.every((d,k)=>d?.axis===axes[k]&&nonneg(d.referenceInertiaKN)&&nonneg(d.referenceMassRatio)&&d.referenceMassRatio<=1+1e-6&&nonneg(d.maxAssemblyError)&&d.maxAssemblyError<1e-7&&Array.isArray(d.modal)&&d.modal.length===req.modeCount&&d.modal.every(m=>m&&F(m.periodS)&&m.periodS>0&&nonneg(m.SaR)&&nonneg(m.inertialKN)&&nonneg(m.residual)&&m.residual<2e-5)&&Array.isArray(d.parts)&&d.parts.length>0&&new Set(d.parts.map(p=>p?.id)).size===d.parts.length&&d.parts.every(p=>{
+   const n=p?.kind==='frame'?6:p?.kind==='shell'?8:0,stations=p?.kind==='frame'?['I','J']:[1,2,3];return !!n&&['id','element','parent','cls'].every(a=>typeof p[a]==='string'&&p[a])&&Array.isArray(p.order)&&p.order.length===n&&Array.isArray(p.units)&&p.units.length===n&&p.order.every(s=>typeof s==='string')&&p.units.every(s=>typeof s==='string')&&Array.isArray(p.stations)&&p.stations.length===stations.length&&p.stations.every((s,i)=>s?.at===stations[i]&&Array.isArray(s.cqc)&&s.cqc.length===n&&s.cqc.every(nonneg));}));
+  if(!ok)return false;const identity=d=>d.parts.map(p=>[p.id,p.parent,p.element,p.kind,p.cls,p.order,p.units,p.stations.map(s=>s.at)]);const base=hash(identity(r.dirs[0]));return r.dirs.slice(1).every(d=>hash(identity(d))===base);
+ }
+ function mount(parent){
+  const el=(tag,txt,p)=>{const x=document.createElement(tag);if(txt)x.textContent=txt;p.append(x);return x},s=el('section','',parent);s.id='miniProductSpectrum';s.style.cssText='padding:12px;border:1px solid #9aa4ae;border-radius:10px;margin:12px';el('h3','Deprem spektrumu · merkezli tanı',s);el('p',note,s);
+  const field=(label,type='number')=>{let l=el('label',label+' ',s);l.style.display='block';let v=el('input','',l);v.type=type;v.setAttribute('aria-label',label);if(type==='number')v.step='any';return v;},select=(label,options)=>{const l=el('label',label+' ',s);l.style.display='block';const v=el('select','',l);v.setAttribute('aria-label',label);v.add(new Option('Seçin',''));for(const o of options)v.add(new Option(o,o));return v;};
+  const source=field('Spektrum ve sistem veri kaynağı','text'),SDS=field('SDS'),SD1=field('SD1'),count=field('Spektrum mod sayısı'),systemX=select('X sistemi',['A11','A15']),systemY=select('Y sistemi',['A11','A15']),BKS=select('BKS',['BKS1','BKS2','BKS3']);
+  const l=el('label','',s),confirm=el('input','',l);confirm.type='checkbox';confirm.style.width='auto';l.append(document.createTextNode(' Yalnız deneysel spektrum; uygunluk onayı değildir.'));
+  const run=el('button','X/Y/Z spektrum tanısını çöz',s),cancel=el('button','Spektrum hesabını iptal et',s),download=el('button','Spektrum tanı JSON indir',s),status=el('p','',s),summary=el('div','',s);status.setAttribute('role','status');summary.id='miniSpectrumResults';
+  let input=null,job=null,receipt=null;
+  function stop(){if(job){job.worker.terminate();URL.revokeObjectURL(job.url);job=null;}cancel.disabled=true;run.disabled=!input;}
+  function clear(msg){stop();receipt=null;download.disabled=true;summary.hidden=true;summary.replaceChildren();status.textContent=msg;}
+  function setInput(v){input=v;clear(v?'Kaynak ve spektrum parametrelerini girin.':'Önce ortak analiz girdilerini hazırlayın.');}
+  function form(){const num=v=>v.value.trim()?Number(v.value):NaN;return {source:source.value,SDS:num(SDS),SD1:num(SD1),modeCount:num(count),systemX:systemX.value,systemY:systemY.value,BKS:BKS.value,confirm:confirm.checked};}
+  const current=()=>request(input,form());for(const x of [source,SDS,SD1,count,systemX,systemY,BKS,confirm]){x.oninput=x.onchange=()=>clear('Spektrum girdisi değişti; sonuç iptal.');}cancel.onclick=()=>clear('Spektrum hesap iptal edildi.');
+  function show(r){summary.replaceChildren();el('strong','Spektrum tanısı · Kesin tasarım kapalı',summary);for(const d of r.dirs){el('h4',d.axis+' doğrultusu',summary);el('p','CQC atalet bileşkesi (taban kesmesi değil): '+d.referenceInertiaKN.toPrecision(6)+' kN',summary);el('p','Hesaplanan kütle oranı: %'+(100*d.referenceMassRatio).toFixed(2)+' · '+d.parts.length+' analitik eleman kaydı',summary);}el('p',note,summary);summary.hidden=false;}
+  run.onclick=()=>{clear('Spektrum hazırlanıyor…');let url=null;try{const req=current(),f=form();need(typeof Worker==='function'&&miniCadSpectrumWorkerSource instanceof Blob,'Web Worker desteği gerekli.');need(new Blob([JSON.stringify({model:M,input,f})]).size<=8*1024*1024,'Girdi boyut sınırı');url=URL.createObjectURL(miniCadSpectrumWorkerSource);const worker=new Worker(url);job={worker,url,req,started:performance.now()};run.disabled=true;cancel.disabled=false;const fail=m=>{if(job?.worker===worker)clear('RED: '+m)};worker.onerror=e=>fail(e.message||'Spektrum Worker hatası');worker.onmessageerror=()=>fail('Spektrum sonucu okunamadı');worker.onmessage=({data})=>{if(job?.worker!==worker)return;try{need(s.isConnected&&matches(req,current())&&performance.now()-job.started<limits69j.timeMs,'Proje, girdi veya zaman sınırı değişti.');if(data.error)throw Error(data.error);if(data.stage){status.textContent='Spektrum hesaplanıyor…';return;}need(valid(data,req),'Eksik/uyumsuz spektrum sonucu.');show(data);stop();receipt=data;download.disabled=false;status.textContent='Spektrum tanısı tamamlandı.';}catch(e){fail(e.message);}};worker.postMessage({model:M,floor:fi,input,form:f,req});}catch(e){if(!job&&url)URL.revokeObjectURL(url);clear('RED: '+e.message);}};
+  download.onclick=()=>{try{need(valid(receipt,current()),'Sonuç eski/geçersiz.');const b=new Blob([JSON.stringify(receipt)],{type:'application/json'});need(b.size<=limits69j.outputBytes,'Sonuç boyutu');const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='active-spectrum-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);}catch(e){clear('RED: '+e.message);}};
+  const timer=setInterval(()=>{if(!s.isConnected){dispose();return;}if(job||receipt){try{need(matches(job?.req??receipt,current()),'Proje veya girdi değişti.');if(job)need(performance.now()-job.started<limits69j.timeMs,'Spektrum zaman sınırı aşıldı.');}catch(e){clear('RED: '+e.message);}}},250);
+  function dispose(){clearInterval(timer);setInput(null);}setInput(null);return {setInput,dispose};
+ }
+ return {request,matches,solve,valid,mount};
+})();
+const miniCadSpectrumWorkerSource=typeof document==='undefined'?null:new Blob([miniCadModalWorkerSource,'\n',document.currentScript.textContent],{type:'text/javascript'});
+if(typeof document==='undefined'&&typeof self!=='undefined')self.onmessage=({data})=>{try{M=data.model;fi=data.floor;const req=miniCadSpectrumProduct.request(data.input,data.form);if(!miniCadSpectrumProduct.matches(req,data.req))throw Error('Spektrum istek kimliği uyuşmadı');const result=miniCadSpectrumProduct.solve(data.input,data.form);if(new Blob([JSON.stringify(result)]).size>limits69j.outputBytes)throw Error('Sonuç boyut sınırı');postMessage(result);}catch(e){postMessage({error:e.message||String(e)})}};

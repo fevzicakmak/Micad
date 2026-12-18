@@ -9,7 +9,7 @@ def build():
     i=engine.rfind('</html>')
     assert i>=0
     modules=[(ROOT/'v69j-vertical-shell-gravity'/p).read_text(encoding='utf-8') for p in ('live_gravity.js','active_gravity.js')]
-    forms=[(HERE/p).read_text(encoding='utf-8') for p in ('modal_form.js','static_form.js')]
+    forms=[(HERE/p).read_text(encoding='utf-8') for p in ('modal_form.js','spectrum_form.js','static_form.js')]
     for s in [*modules,*forms]:
         assert '</script' not in s.lower(), 'Unexpected script terminator'
     # Worker captures its own current script, so both solver files must share one script.

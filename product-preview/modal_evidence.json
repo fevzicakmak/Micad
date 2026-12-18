@@ -87,7 +87,13 @@
       "status": "FAILED_HIDDEN_CONTROL_LOCATOR",
       "nodeAndBuild": "PASS",
       "modalWorker6And4AndDownload": "PASS_BEFORE_FAILURE",
-      "next": "RETEST_INCLUDE_HIDDEN"
+      "next": "RETEST_INCLUDE_HIDDEN",
+      "retest": {
+        "runId": 50237638452,
+        "jobId": 154942344732,
+        "commit": "9fcfa480ae1a670ae8a2ba3141a67d5c2a0b2c03",
+        "status": "PASS"
+      }
     }
   },
   "scope": "Numerical integration tests only. No independent physical model, seismic code compliance, real iOS hardware, or design approval.",

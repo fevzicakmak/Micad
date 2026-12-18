@@ -7,7 +7,7 @@ Bu plan A–E teknik gereksinimlerini korur; eski C araştırma sırası artık 
 2. Deprem/dinamik: gerçek model ve kaynak verileri, yatay/düşey modal kapsam, eşzamanlı işaretli birleşimler. Kabul: aynı proje üzerinden görünür çözüm ve bağımsız karşılaştırma; normatif kilitler.
 3. Betonarme: her eleman ailesi için mevcut doğrulanmış modüllere işaretli kuvvet aktarımı, kapasite/uygunluk, açıklanabilir eksik durum. Kabul: en az bir uçtan uca bina, ardından farklı tipler.
 4. Donatı, kalıp, pafta ve metraj. 5. Bütünleşik rapor, kaynak/madde/birim ve model parmak izi. 6. ideCAD eş modelleri ve bağımsız mühendis kabulü. 7. Fiziksel iPhone/iPad, Xcode/TestFlight ve App Store.
-Sıradaki iş: aktif model doğal titreşim önizlemesinin gerçek Chromium kabulünü doğrula; ardından açık saha spektrumu ile yatay/düşey deprem yanıtı, gerçek modal kapsam ve işaretli birleşim kabulü. Statik kabul tamamlandı; serbest titreşim spektrum çözümü değildir. Kabuk araştırması yalnız doğrudan ürün güvenliği engeli varsa devam eder.
+Sıradaki iş: merkezli X/Y ve global Z spektrum ürün önizlemesinin gerçek Chromium kabulünü doğrula; ardından gerçek modal kapsam, saha/sistem uygunluğu, dışmerkezlik, ölçekleme ve işaretli birleşim kabulü. Statik ve modal Chromium kabulü tamamlandı. Kabuk araştırması yalnız doğrudan ürün güvenliği engeli varsa devam eder.
 
 ## A. Güvenlik ve gereksinimler (sürekli)
 - Yeni yerinde dökme betonarme bina; kapsam dışı yapı türleri ve yöntemler açıkça kilitli. ideCAD eşdeğer çalışma akışı hedef, matematiksel ve normatif eşdeğerlik kanıta bağlı.
@@ -484,3 +484,9 @@ Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubu
 ## Ürün önizlemesi 5 — aktif model doğal titreşim (18.12.2026)
 - [x] Hazırlanmış ürün formundan aynı malzeme, yük, kütle, temel ve açık bağlantı kapsamı ile 2–18 serbest titreşim modu; mevcut statik ön-montaj, yarı rijit ağ, sabit G+Q ön-çözüm teması ve özgün seyrek modal motor. Periyotlar, X/Y/Z etkin kütle, oranlar, sayısal artıklar, kaynak kimliği ve kilitli JSON. R1 ve W2-offset Node testleri; bağımsız matris artık ve etkin kütle yeniden hesabı, Worker mesaj kökeni.
 - [ ] Gerçek Chromium kabulü, saha spektrumu ile yatay/düşey yanıt, mod yeterliliği, işaretli birleşimler, bağımsız fiziksel karşılaştırma ve yönetmelik doğrulaması. Kesin tasarım kilitli.
+
+
+## Ürün önizlemesi 6 — spektrum tanısı
+- [x] Ürün doğal titreşim Chromium kabulü, PR #1 `9fcfa480`, Actions 50237638452 başarılı.
+- [x] Aktif model açık kaynaklı merkezli X/Y ve global Z spektrum yanıtı, desteklenen deney profilleri ve CQC genlikleri; iki model Node parite ve bağımsız istasyon CQC yeniden hesabı.
+- [ ] Yeni Chromium kabulü; gerçek bina tabanı ve mod yeterliliği, kaynak saha spektrumu/sistem uygunluğu, dışmerkezlik, ölçekleme, yerel düşey deprem, işaretli eşzamanlı birleşimler; kesin RC kilitli.

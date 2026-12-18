@@ -430,3 +430,7 @@ Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubu
 ## Ürün önizlemesi 5 — doğal titreşim kapsam sınırı
 - Bağımsız G+Q ön-çözümü ile sabitlenmiş temas kullanılır; önceki statik yük-durumu sonucu ile birebir temas eşitliği varsayılmaz. Radye dahil brüt yönsel kütle paydası gerçek üst yapı kütlesi değildir. 2–18 hesaplanan mod tam modal baz değildir; yeterlilik onaylanmaz. Perde bağlantı profili kaynak eşleşmeli deneydir, fiziksel kapasite doğrulanmadı.
 - R1 ve W2-offset gerçek Node sayısal/Worker mesaj testi geçti. Yerel Chromium yürütülemiyor (eksik tarayıcı çalıştırılabilir dosyası); GitHub browser gate bekleniyor. Deprem spektrumları, ± dışmerkezlik, gerçek taban kapsamı, yerel düşey E_z, eşzamanlı işaretli birleşimler, fiziksel cihaz, mühendis/normatif doğrulama ve kesin betonarme kilidi açık.
+
+
+## Ürün önizlemesi 6 — spektrum kapsamı
+X/Y yalnız A11/A15, BKS1/2/3 açık deney profilleri; AFAD sahasına otomatik bağlantı yok. Yarı rijit merkezli, sabit G+Q ön-çözüm teması, radye dahil brüt kütle. W2-offset altı mod Z kütle oranı yaklaşık %0.66, R1 %52.23; kesinlikle yeterlilik anlamına gelmez. CQC atalet bileşkesi gerçek taban kesmesi değil, CQC istasyon genlikleri eşzamanlı işaretli kesit vektörü değildir. ± dışmerkezlik, ölçekleme, sistem uygunluğu, yerel Z, birleşimler, kesin RC, bağımsız fiziksel/mobil cihaz doğrulaması açık. Yeni Chromium kabulü bekleniyor.

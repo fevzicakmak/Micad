@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-18",
+  "runtime": "Node v24.24.0",
+  "command": "node product-preview/spectrum_engine_test.mjs R1 W2-offset",
+  "sourceModalGate": "https://github.com/fevzicakmak/MiniCad-MASTER/actions/runs/50237638452",
+  "profile": {
+    "SDS": 1,
+    "SD1": 0.4,
+    "systemX": "A11",
+    "systemY": "A15",
+    "BKS": "BKS3",
+    "modeCount": 6,
+    "source": "synthetic test spectrum, not a real site"
+  },
+  "results": [
+    {
+      "name": "R1",
+      "dirs": [
+        {
+          "axis": "X",
+          "inertiaKN": 56.767869571477135,
+          "ratio": 0.9999797640703264,
+          "parts": 176,
+          "stations": 512,
+          "maxAssemblyError": 3.014476789983577e-11,
+          "maxResidual": 1.3210956637194789e-06
+        },
+        {
+          "axis": "Y",
+          "inertiaKN": 64.87759946027309,
+          "ratio": 0.9999797640699754,
+          "parts": 176,
+          "stations": 512,
+          "maxAssemblyError": 2.170888145467515e-10,
+          "maxResidual": 1.321095671465269e-06
+        },
+        {
+          "axis": "Z",
+          "inertiaKN": 223.02511251409092,
+          "ratio": 0.5223153729710233,
+          "parts": 176,
+          "stations": 512,
+          "maxAssemblyError": 6.074461011782518e-13,
+          "maxResidual": 1.3210956715229156e-06
+        }
+      ],
+      "maxCqcError": 2.220446049250313e-16,
+      "rejected": 7,
+      "designAllowed": false
+    },
+    {
+      "name": "W2-offset",
+      "dirs": [
+        {
+          "axis": "X",
+          "inertiaKN": 94.17258516589492,
+          "ratio": 0.9999902508856329,
+          "parts": 396,
+          "stations": 1136,
+          "maxAssemblyError": 1.5988996223241407e-11,
+          "maxResidual": 1.0410658481093493e-06
+        },
+        {
+          "axis": "Y",
+          "inertiaKN": 105.97554988074334,
+          "ratio": 0.9999898949139636,
+          "parts": 396,
+          "stations": 1136,
+          "maxAssemblyError": 1.731072691642797e-11,
+          "maxResidual": 1.0410657954614479e-06
+        },
+        {
+          "axis": "Z",
+          "inertiaKN": 5.9209324776483845,
+          "ratio": 0.006595604668978229,
+          "parts": 396,
+          "stations": 1136,
+          "maxAssemblyError": 1.524552972492128e-11,
+          "maxResidual": 1.0410657651798413e-06
+        }
+      ],
+      "maxCqcError": 8.881784197001252e-15,
+      "rejected": 7,
+      "designAllowed": false
+    }
+  ],
+  "scope": "CQC reference inertia only, not base shear or simultaneous signed design action; independent station arithmetic only; design locked.",
+  "browserStatus": "PENDING",
+  "htmlSHA256": "c74c821ad21eeb46af48babcde484bf6e7ab09ca917b6af3a1871f58b57daf04"
+}

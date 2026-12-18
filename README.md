@@ -265,3 +265,7 @@ Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubu
 
 ## Ürün önizlemesi 5 — doğal titreşim
 [MiniCad ürün önizlemesi](product-preview/index.html): **Canlı statik** → kullanıcı modeli için formu hazırla → **Dinamik analize geç** → mod sayısını gir (2–18) → **Aktif projeyi modal çöz**. Doğal periyotları, X/Y/Z etkin kütleleri, birikimli oranları gör ve kilitli modal JSON indir. Kaynak form değişirse sonuç yeniden hesaplanır. G+Q ön-çözüm teması sabittir; spektrum/deprem tasarımı değildir. R1/W2-offset Node modal ve statik regresyon geçti; yeni Chromium kabulü bekleniyor.
+
+
+## Ürün önizlemesi 6 — spektrum tanısı
+Doğal titreşim Chromium kabulü PR #1 (50237638452) başarılı. Ürün formunda **Spektrum tanısına geç**: açık kaynak, SDS, SD1, X/Y deney sistemi (A11/A15), BKS, 2–18 mod ve kapsam onayı ile merkezli X/Y ve global Z tanısını çalıştır. Her yön ayrı CQC atalet bileşkesi ve kütle oranı, kompakt JSON. Normatif/gerçek tasarım uygunluğu yok; atalet bileşkesi taban kesmesi değildir. Yeni Chromium kabulü bekleniyor.

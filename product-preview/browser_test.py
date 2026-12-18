@@ -61,6 +61,34 @@ def main():
         modal_run.click()
         expect(modal_download).to_be_enabled(timeout=120000)
         expect(modal_results.locator('tbody tr')).to_have_count(4)
+        # Explicit source spectrum form, actual X/Y/Z worker and compact CQC download.
+        spectrum=page.locator('#miniProductSpectrum')
+        sd=spectrum.get_by_role('button',name='Spektrum tanı JSON indir',exact=True,include_hidden=True)
+        sr=spectrum.get_by_role('button',name='X/Y/Z spektrum tanısını çöz',exact=True)
+        result=spectrum.locator('#miniSpectrumResults')
+        sr.click()
+        expect(spectrum.get_by_role('status')).to_contain_text('RED:')
+        expect(sd).to_be_disabled()
+        for key,value in [('Spektrum ve sistem veri kaynağı','Sentetik kabul profili'),('SDS','1'),('SD1','.4'),('Spektrum mod sayısı','6')]:
+            spectrum.get_by_label(key,exact=True).fill(value)
+        for key,value in [('X sistemi','A11'),('Y sistemi','A15'),('BKS','BKS3')]:
+            spectrum.get_by_label(key,exact=True).select_option(value)
+        spectrum.get_by_role('checkbox').check()
+        sr.click()
+        expect(sd).to_be_enabled(timeout=180000)
+        expect(result).to_contain_text('Kesin tasarım kapalı')
+        for axis in ['X','Y','Z']:
+            expect(result).to_contain_text(axis+' doğrultusu')
+        with page.expect_download() as d:
+            sd.click()
+        spectrum_doc=json.loads(d.value.path().read_text())
+        assert [x['axis'] for x in spectrum_doc['dirs']]==['X','Y','Z']
+        assert spectrum_doc['designAllowed'] is False and spectrum_doc['combinationTransferAllowed'] is False
+        assert all(x['referenceInertiaKN']>=0 and len(x['parts'])>0 for x in spectrum_doc['dirs'])
+        spectrum.get_by_label('SD1',exact=True).fill('.45')
+        expect(sd).to_be_disabled()
+        expect(result).to_be_hidden()
+        expect(modal_download).to_be_enabled()
         # Editing static source data invalidates the modal result too.
         form.locator('input[data-field="psi"]').fill('.4')
         expect(modal_download).to_be_disabled()
@@ -68,6 +96,8 @@ def main():
         expect(modal_download).to_have_count(1)
         expect(modal_download).to_be_hidden()
         expect(modal).to_be_hidden()
+        expect(spectrum).to_be_hidden()
+        expect(sd).to_be_disabled()
         prepare_form(form)
         p.get_by_role('button',name='G / G+Q deney durumlarını hazırla',exact=True).click()
         cases=json.loads(p.get_by_role('textbox',name='Aktif statik yük durumları JSON').input_value())
