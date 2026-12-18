@@ -99,6 +99,32 @@ def main():
                 page.locator('#miniProductStaticOpen').click()
                 expect(panel).to_be_hidden()
                 expect(form.locator('input[data-field="source"]').first).to_have_value('')
+        # A separate real Worker on a wall-frame model with two slabs per story.
+        multi=browser.new_page(viewport={'width':390,'height':844},accept_downloads=True)
+        multi.evaluate("()=>Object.defineProperty(window,'localStorage',{value:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}})")
+        multi.set_content(build())
+        multi.evaluate("()=>{activeId=null;M=validateProject(reference68e.project('W2-offset'));fi=0;render()}")
+        multi.locator('#miniProductStaticOpen').click()
+        multi_form=multi.locator('#miniStaticInputForm')
+        multi_form.locator('input[data-field="connectionConfirm"]').check()
+        multi_form.locator('input[data-field="connectionSource"]').fill('Sentetik monolitik referans')
+        prepare_form(multi_form)
+        panel=multi.locator('#miniProductDynamic')
+        expect(panel).to_be_visible()
+        fill_dynamic()
+        panel.get_by_role('button',name='Dinamik tanıyı çalıştır',exact=True).click()
+        dl=panel.get_by_role('button',name='Dinamik tanı JSON indir',exact=True)
+        expect(dl).to_be_enabled(timeout=240000)
+        expect(panel.locator('[data-dynamic-summary]')).to_contain_text('2 döşeme')
+        with multi.expect_download() as d:
+            dl.click()
+        ex=json.loads(d.value.path().read_text())['eccentric']
+        assert ex['status']=='PARTIAL_RIGID_SLAB_ECCENTRIC_DIAGNOSTIC',ex
+        assert ex['fullShiftAuthorized'] is False and ex['designAllowed'] is False
+        assert len(ex['floorMass'])==2 and all(len(x['slabKeys'])==2 and x['bridges'][0]['type']=='SHARED_BEAM_MPC' for x in ex['floorMass'])
+        assert len(ex['cases'])==5 and ex['physicalConstraintError']<1e-9
+        assert 0<ex['massAudit']['matchedUpperRatio']<1
         browser.close()
+        print('W2-offset Chromium: 2×2 slab connection proof, five experimental modal cases and locked JSON')
         print('R1 Chromium: real modal/spectrum Worker, locked JSON download, missing-input rejection, spectrum and static edit invalidation (including non-bubbling input/change), explicit cancel and refresh/close Worker termination')
 if __name__=='__main__':main()
