@@ -1,4 +1,4 @@
-"""Build a self-contained MiniCad static product preview without altering the legacy engine."""
+"""Build a self-contained MiniCad static/modal product preview without altering the legacy engine."""
 from pathlib import Path
 import hashlib
 ROOT=Path(__file__).resolve().parents[1]
@@ -9,11 +9,11 @@ def build():
     i=engine.rfind('</html>')
     assert i>=0
     modules=[(ROOT/'v69j-vertical-shell-gravity'/p).read_text(encoding='utf-8') for p in ('live_gravity.js','active_gravity.js')]
-    form=(HERE/'static_form.js').read_text(encoding='utf-8')
-    for s in [*modules,form]:
+    forms=[(HERE/p).read_text(encoding='utf-8') for p in ('modal_form.js','static_form.js')]
+    for s in [*modules,*forms]:
         assert '</script' not in s.lower(), 'Unexpected script terminator'
     # Worker captures its own current script, so both solver files must share one script.
-    html=engine[:i]+'<script>'+ '\n'.join(modules)+'\n</script>\n<script>'+form+'\n</script>\n'+engine[i:]
+    html=engine[:i]+'<script>'+ '\n'.join(modules)+'\n</script>\n'+''.join('<script>'+form+'\n</script>\n' for form in forms)+engine[i:]
     return html
 if __name__=='__main__':
     p=HERE/'index.html'

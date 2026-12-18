@@ -1,0 +1,98 @@
+{
+  "baseCommit": "b135a31f6dd7f653d91dfb0552a7e1fa86f24f0b",
+  "date": "2026-12-18",
+  "runtime": "Node v24.24.0",
+  "command": "node product-preview/modal_engine_test.mjs R1 W2-offset",
+  "results": [
+    {
+      "name": "R1",
+      "modeCount": 6,
+      "fullDofs": 732,
+      "reducedDofs": 546,
+      "activeContacts": 85,
+      "wallProfile": null,
+      "periodsS": [
+        0.4775330100762509,
+        0.46936900753453614,
+        0.4693690075317134,
+        0.1159401373715397,
+        0.11594013737153322,
+        0.08044743911522807
+      ],
+      "totalDirectionalMassT": [
+        54.42648610891588,
+        54.42648610891588,
+        54.42648610891588
+      ],
+      "cumulativeRatio": [
+        0.9999797640703265,
+        0.999979764069975,
+        0.5223153729710238
+      ],
+      "maxIndependentResidual": 6.605478327458775e-07,
+      "maxDirectMassError": 1.1102230246251565e-15,
+      "massOrthError": 4.363983618575007e-15,
+      "stiffOrthError": 1.42094237385927e-11,
+      "receiptNegativeChecks": 20,
+      "designAllowed": false
+    },
+    {
+      "name": "W2-offset",
+      "modeCount": 6,
+      "fullDofs": 1836,
+      "reducedDofs": 1192,
+      "activeContacts": 124,
+      "wallProfile": "SOURCE_MATCHED_MONOLITHIC_DIAGNOSTIC",
+      "periodsS": [
+        0.904967957845228,
+        0.840768604644415,
+        0.8194124382309049,
+        0.21607831268270292,
+        0.1614155271177242,
+        0.11139681282616598
+      ],
+      "totalDirectionalMassT": [
+        171.07024315133137,
+        171.07024315133137,
+        171.07024315133137
+      ],
+      "cumulativeRatio": [
+        0.999990250885633,
+        0.9999898949139628,
+        0.0065956046689782406
+      ],
+      "maxIndependentResidual": 5.20532884493961e-07,
+      "maxDirectMassError": 2.886579864025407e-15,
+      "massOrthError": 1.3254425768743916e-14,
+      "stiffOrthError": 1.857389556142744e-11,
+      "receiptNegativeChecks": 20,
+      "designAllowed": false
+    }
+  ],
+  "staticRegression": {
+    "models": [
+      "R1",
+      "W2-offset"
+    ],
+    "solves": 4,
+    "inspections": 8,
+    "maxRelativeEquilibriumError": 2.239006003502197e-13,
+    "status": "PASS"
+  },
+  "browser": {
+    "local": "NOT_RUN_BROWSER_EXECUTABLE_MISSING",
+    "githubActions": "PENDING"
+  },
+  "scope": "Numerical integration tests only. No independent physical model, seismic code compliance, real iOS hardware, or design approval.",
+  "htmlSHA256": "0c5ead72349a10513700bcf2e2b3b8fcd13fc6d70b5294cddcba1d87f6b801cc",
+  "workerMessageHandler": "PASS_PARITY_AND_WRONG_IDENTITY_REJECTION",
+  "browserFixtureNumericalCheck": {
+    "model": "R1",
+    "modeCounts": [
+      4,
+      6
+    ],
+    "status": "PASS_NODE_ONLY",
+    "fourModeMaxIndependentResidual": 3.9256962548e-07
+  }
+}

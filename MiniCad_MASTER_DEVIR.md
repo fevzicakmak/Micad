@@ -349,3 +349,7 @@ Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubu
 
 
 Ürün önizlemesi 4 yeniden regresyon kaydı: `33a85898` kaynaklarında özgün R1 ve W2-offset form-motor test gövdeleri izole V8'de tekrar geçti (4 FEM, 8 inceleme, 10 negatif form, 2 olumlu/6 olumsuz özet kontrolü, G=0 ve eski kimlik reddi). En büyük göreli denge artığı 2.239006003502197e-13. Üretilmiş HTML kaynaklardan build.py birleştirme mantığıyla bayt içeriği eşleşti. Kanıt `product-preview/lifecycle_evidence.json`. Bu test DOM/Worker yaşam döngüsü kabulü değildir; gerçek Chromium çalışması [50127566331](https://github.com/fevzicakmak/MiniCad-MASTER/actions/runs/50127566331) sorgu sırasında sırada. Kesin tasarım kilidi korunur.
+
+
+## Ürün önizlemesi 5 — devir
+`product-preview/modal_form.js`: miniCadModalProduct.request/matches/solve/valid/mount. Hazırlanmış `miniCadStaticProduct.input()` verisinden `staticGravityAssembly69j.assemble -> verticalIntegration69j.prepare -> modal69e.prepare -> sparse68tnSolve`; mevcut static connectionProfile kullanılır. Blob, aynı özgün engine Worker kaynağını kullanır. Mod sayısı, kaynak veri, model, kapatma/yenileme değişirse iptal; ayrı JSON ve sonuç özeti. `node product-preview/modal_engine_test.mjs R1 W2-offset`, `node product-preview/form_engine_test.mjs R1` ve `W2-offset`, `python product-preview/build.py`, `python product-preview/browser_test.py`. Kanıt `product-preview/modal_evidence.json`, Chromium kabul CI bekliyor. Sonraki adım gerçek Chromium sonucu; sonra açık kullanıcı saha verileri ile spektrum yanıtı.

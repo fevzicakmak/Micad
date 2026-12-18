@@ -425,3 +425,8 @@ Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubu
 
 
 Ürün önizlemesi 4 yeniden regresyon kaydı: `33a85898` kaynaklarında özgün R1 ve W2-offset form-motor test gövdeleri izole V8'de tekrar geçti (4 FEM, 8 inceleme, 10 negatif form, 2 olumlu/6 olumsuz özet kontrolü, G=0 ve eski kimlik reddi). En büyük göreli denge artığı 2.239006003502197e-13. Üretilmiş HTML kaynaklardan build.py birleştirme mantığıyla bayt içeriği eşleşti. Kanıt `product-preview/lifecycle_evidence.json`. Bu test DOM/Worker yaşam döngüsü kabulü değildir; gerçek Chromium çalışması [50127566331](https://github.com/fevzicakmak/MiniCad-MASTER/actions/runs/50127566331) sorgu sırasında sırada. Kesin tasarım kilidi korunur.
+
+
+## Ürün önizlemesi 5 — doğal titreşim kapsam sınırı
+- Bağımsız G+Q ön-çözümü ile sabitlenmiş temas kullanılır; önceki statik yük-durumu sonucu ile birebir temas eşitliği varsayılmaz. Radye dahil brüt yönsel kütle paydası gerçek üst yapı kütlesi değildir. 2–18 hesaplanan mod tam modal baz değildir; yeterlilik onaylanmaz. Perde bağlantı profili kaynak eşleşmeli deneydir, fiziksel kapasite doğrulanmadı.
+- R1 ve W2-offset gerçek Node sayısal/Worker mesaj testi geçti. Yerel Chromium yürütülemiyor (eksik tarayıcı çalıştırılabilir dosyası); GitHub browser gate bekleniyor. Deprem spektrumları, ± dışmerkezlik, gerçek taban kapsamı, yerel düşey E_z, eşzamanlı işaretli birleşimler, fiziksel cihaz, mühendis/normatif doğrulama ve kesin betonarme kilidi açık.

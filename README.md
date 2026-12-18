@@ -261,3 +261,7 @@ Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubu
 
 
 Ürün önizlemesi 4 yeniden regresyon kaydı: `33a85898` kaynaklarında özgün R1 ve W2-offset form-motor test gövdeleri izole V8'de tekrar geçti (4 FEM, 8 inceleme, 10 negatif form, 2 olumlu/6 olumsuz özet kontrolü, G=0 ve eski kimlik reddi). En büyük göreli denge artığı 2.239006003502197e-13. Üretilmiş HTML kaynaklardan build.py birleştirme mantığıyla bayt içeriği eşleşti. Kanıt `product-preview/lifecycle_evidence.json`. Bu test DOM/Worker yaşam döngüsü kabulü değildir; gerçek Chromium çalışması [50127566331](https://github.com/fevzicakmak/MiniCad-MASTER/actions/runs/50127566331) sorgu sırasında sırada. Kesin tasarım kilidi korunur.
+
+
+## Ürün önizlemesi 5 — doğal titreşim
+[MiniCad ürün önizlemesi](product-preview/index.html): **Canlı statik** → kullanıcı modeli için formu hazırla → **Dinamik analize geç** → mod sayısını gir (2–18) → **Aktif projeyi modal çöz**. Doğal periyotları, X/Y/Z etkin kütleleri, birikimli oranları gör ve kilitli modal JSON indir. Kaynak form değişirse sonuç yeniden hesaplanır. G+Q ön-çözüm teması sabittir; spektrum/deprem tasarımı değildir. R1/W2-offset Node modal ve statik regresyon geçti; yeni Chromium kabulü bekleniyor.

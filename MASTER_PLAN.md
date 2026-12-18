@@ -3,11 +3,11 @@ Bu plan 15.12.2026'da kurtarılan v0.33 yol haritası, kontrol matrisi, tarihî 
 
 ## Ürün tamamlama planı — kullanıcı önceliği (17.12.2026)
 Bu plan A–E teknik gereksinimlerini korur; eski C araştırma sırası artık ürün kabul kapılarının önüne geçmez.
-1. Canlı statik: aktif kullanıcı modeli, normal giriş formu, G/Q, sonuç ve eleman incelemesi, çıktı, güncellik/iptal. **Aday** `product-preview/index.html`: 10/35 eleman iki modelde form-motor 4 çözüm ve 10 negatif test izole V8 geçti; gerçek tarayıcı/Worker kabulü bekliyor. Ayrık tek yönlü radye temaslı deney, sürekli temas entegrasyonu ayrıca değerlendirilecek.
+1. Canlı statik: aktif kullanıcı modeli, normal giriş formu, G/Q, sonuç ve eleman incelemesi, çıktı, güncellik/iptal. **Statik önizleme kabulü tamamlandı** (`8a4c0105`, GitHub Actions 50186617053): R1 ve W2-offset Node form-motor; R1 Chromium Worker/indirme/inceleme/geçersizleştirme geçti. Ayrık tek yönlü radye temaslı deney, sürekli temas entegrasyonu ayrıca değerlendirilecek.
 2. Deprem/dinamik: gerçek model ve kaynak verileri, yatay/düşey modal kapsam, eşzamanlı işaretli birleşimler. Kabul: aynı proje üzerinden görünür çözüm ve bağımsız karşılaştırma; normatif kilitler.
 3. Betonarme: her eleman ailesi için mevcut doğrulanmış modüllere işaretli kuvvet aktarımı, kapasite/uygunluk, açıklanabilir eksik durum. Kabul: en az bir uçtan uca bina, ardından farklı tipler.
 4. Donatı, kalıp, pafta ve metraj. 5. Bütünleşik rapor, kaynak/madde/birim ve model parmak izi. 6. ideCAD eş modelleri ve bağımsız mühendis kabulü. 7. Fiziksel iPhone/iPad, Xcode/TestFlight ve App Store.
-Sıradaki iş: `product-preview` gerçek Chromium kabul sonucunu (tekil/çoklu Worker, yük/eleman incelemesi, indirme ve geçersizleştirme) kapatmak; ardından dinamik entegrasyon. Statik özet ve pozitif-G uyumlu hazır durumlar aday olarak mevcut. Kabuk araştırması yalnız doğrudan ürün güvenliği engeli varsa devam eder.
+Sıradaki iş: aktif model doğal titreşim önizlemesinin gerçek Chromium kabulünü doğrula; ardından açık saha spektrumu ile yatay/düşey deprem yanıtı, gerçek modal kapsam ve işaretli birleşim kabulü. Statik kabul tamamlandı; serbest titreşim spektrum çözümü değildir. Kabuk araştırması yalnız doğrudan ürün güvenliği engeli varsa devam eder.
 
 ## A. Güvenlik ve gereksinimler (sürekli)
 - Yeni yerinde dökme betonarme bina; kapsam dışı yapı türleri ve yöntemler açıkça kilitli. ideCAD eşdeğer çalışma akışı hedef, matematiksel ve normatif eşdeğerlik kanıta bağlı.
@@ -479,3 +479,8 @@ Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubu
 
 ## Ürün önizlemesi 4 — Chromium kabulü doğrulandı (18.12.2026)
 8a4c0105 kaynaklarında GitHub Actions 50186617053 / job 154772910125 başarılı: R1 ve W2-offset Node form-motor testleri, HTML build, R1 390×844 Chromium tekil/çoklu Worker, JSON indirme, durum/eleman inceleme, Q-only reddi, kapsamlı geçersizleştirme, eşzamanlı Worker sonlandırma ve temiz yeniden açma geçti. Aynı commit 31/31 CI başarılı; abe9d9d5 belge commitinde 30/30 diğer CI başarılı, ürün workflow'u tetiklenmedi. HTML SHA256 7b3dba87a1938f8352e06757372b3e83958c9e0ce9a1d745ee149b88bc5698af. Kanıt: https://github.com/fevzicakmak/MiniCad-MASTER/actions/runs/50186617053 . Statik önizleme kabulü kapandı; sonraki ürün kapısı aktif model dinamik/deprem entegrasyonu. Fiziksel iOS, bağımsız fiziksel ve normatif doğrulama açık; kesin tasarım kilitli.
+
+
+## Ürün önizlemesi 5 — aktif model doğal titreşim (18.12.2026)
+- [x] Hazırlanmış ürün formundan aynı malzeme, yük, kütle, temel ve açık bağlantı kapsamı ile 2–18 serbest titreşim modu; mevcut statik ön-montaj, yarı rijit ağ, sabit G+Q ön-çözüm teması ve özgün seyrek modal motor. Periyotlar, X/Y/Z etkin kütle, oranlar, sayısal artıklar, kaynak kimliği ve kilitli JSON. R1 ve W2-offset Node testleri; bağımsız matris artık ve etkin kütle yeniden hesabı, Worker mesaj kökeni.
+- [ ] Gerçek Chromium kabulü, saha spektrumu ile yatay/düşey yanıt, mod yeterliliği, işaretli birleşimler, bağımsız fiziksel karşılaştırma ve yönetmelik doğrulaması. Kesin tasarım kilitli.
