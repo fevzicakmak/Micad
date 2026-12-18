@@ -79,17 +79,17 @@
     "R1": "passed",
     "W2-offset": "passed"
   },
-  "browser": "8da92650 CI: real Chromium static + dynamic calculation/download passed; dynamic lifecycle assertion failed (running true, terminated 0). Corrected capture listeners and expanded acceptance test; new browser CI pending.",
+  "browser": "e0110775 fixed product acceptance passed (50292837978, job 155127061008), including real Chromium static and dynamic worker lifecycle. New mass partition browser acceptance pending.",
   "normVerified": false,
   "designAllowed": false,
   "sha256": {
-    "product-preview/dynamic_form.js": "e60b1b3f518cb57445a470b24e81e44d94bb9f8792aa49ec1d304f202cad6de1",
-    "product-preview/dynamic_engine_test.mjs": "8f5727b7fa99b4803579bfc00c99a248e4c68d7acf02d70d1b9664c1e333246d",
-    "product-preview/dynamic_browser_test.py": "08ee8dc46e05b28558ca58a94d06cf68d64f46e71a29583b249fe1ff38fbf132",
+    "product-preview/dynamic_form.js": "981204d67029c16241dfd59b3e9913691f8bf3d8f26e8c101fb50bd6b87d7480",
+    "product-preview/dynamic_engine_test.mjs": "3645170b817a31eade595d54610c107dfe08f43b3ceba840c958c60ce2de9897",
+    "product-preview/dynamic_browser_test.py": "ad704ef370bc42b4ef4401b15af51ced43f39741328b4d2a7912e92a3f31d33e",
     "product-preview/build.py": "b56303620d768d41ab0916770171c1b3ef4ca73cf88a78910a07cfc687d868fe",
     "product-preview/static_form.js": "d5f5a85e14796c3cef88203e8fc19f06e5c0f6625b5e6c5fa522f8e787568bff",
-    "product-preview/index.html": "c79a4e73907c8e50f7781aabc377b2a58c2c0e0a7d11f46bd467a7f9664bf66e",
-    ".github/workflows/product-preview.yml": "b7096220572672db0aa30501a449d05a4f5b6c262e7d8dc64102b591feb518f3"
+    "product-preview/index.html": "adb81d418bc8fcdbfe5d93b37c706ea2ec46e161ae09be5a0c686d519cd3ff41",
+    ".github/workflows/product-preview.yml": "d57169d55b8a5c0231e5f99b368179196e5394796865628b416fec10f8fadbac"
   },
   "lifecycleFix": {
     "baseCommit": "8da92650dda97a6032bb7322509283f41a727ce9",
@@ -107,6 +107,308 @@
       "dynamic W2-offset"
     ],
     "browserLocal": "Chromium executable absent; corrected test not executed locally",
-    "browserAcceptance": "pending"
+    "browserAcceptance": {
+      "commit": "e011077592f4811813adffa01f672863241343d4",
+      "run": 50292837978,
+      "job": 155127061008,
+      "conclusion": "success"
+    }
+  },
+  "massPartition": {
+    "sourceCommit": "e011077592f4811813adffa01f672863241343d4",
+    "environment": "Node v24.24.0 local",
+    "models": [
+      {
+        "model": "R1",
+        "psi": 0.3,
+        "partition": {
+          "status": "SOURCE_OWNER_PARTITION_DIAGNOSTIC",
+          "raftMassT": 35.94499650747207,
+          "upperMassT": 18.48148960144394,
+          "wholeMassT": 54.42648610891601,
+          "maxNodeErrorT": 4.440892098500626e-16,
+          "maxModeErrorKN": 5.684341886080802e-14,
+          "rows": [
+            {
+              "key": "raft",
+              "floor": null,
+              "name": "Radye",
+              "massT": 35.94499650747207,
+              "GKN": 337.50000000000017,
+              "QKN": 50.00000000000004,
+              "weightKN": 352.50000000000097,
+              "centerM": [
+                1.9999999999999938,
+                1.999999999999994,
+                -0.24999999999999936
+              ]
+            },
+            {
+              "key": "floor:0",
+              "floor": 0,
+              "name": "Zemin kat",
+              "massT": 18.48148960144394,
+              "GKN": 173.0274999999997,
+              "QKN": 27.379999999999995,
+              "weightKN": 181.2415000000002,
+              "centerM": [
+                1.9999999999999978,
+                1.999999999999998,
+                2.4896692396608904
+              ]
+            }
+          ],
+          "directions": [
+            {
+              "axis": "X",
+              "upperCqcKN": 161.7864508816436,
+              "raftCqcKN": 292.68355797970895,
+              "totalModelCqcKN": 454.1389143648744
+            },
+            {
+              "axis": "Y",
+              "upperCqcKN": 161.6159002700203,
+              "raftCqcKN": 292.51934630038375,
+              "totalModelCqcKN": 454.1352464873536
+            }
+          ]
+        },
+        "periods": [
+          0.4775330100760936,
+          0.4693690075323675,
+          0.46936900752873717,
+          0.11594013737153253
+        ],
+        "residuals": [
+          7.197022663874335e-11,
+          5.6718302713219055e-11,
+          5.42315537567542e-11,
+          3.9256962547737977e-7
+        ],
+        "ratio": [
+          0.999978978105998,
+          0.9984101716138113,
+          1.425614080031602e-15
+        ],
+        "contact": {
+          "baseline": "G+Q",
+          "active": 85,
+          "open": 0,
+          "equilibriumError": 6.109868135519918e-14,
+          "fixedTangent": true
+        },
+        "forces": [
+          454.1389143648744,
+          454.1352464873535
+        ],
+        "rejected": 5,
+        "stale": true,
+        "matches": true,
+        "alteredMatches": false,
+        "designAllowed": false
+      },
+      {
+        "model": "W2-offset",
+        "psi": 0.3,
+        "partition": {
+          "status": "SOURCE_OWNER_PARTITION_DIAGNOSTIC",
+          "raftMassT": 64.7009937134497,
+          "upperMassT": 106.36924943788107,
+          "wholeMassT": 171.07024315133077,
+          "maxNodeErrorT": 4.440892098500626e-16,
+          "maxModeErrorKN": 1.7053025658242404e-13,
+          "rows": [
+            {
+              "key": "raft",
+              "floor": null,
+              "name": "Radye",
+              "massT": 64.7009937134497,
+              "GKN": 607.4999999999961,
+              "QKN": 90.00000000000037,
+              "weightKN": 634.5000000000015,
+              "centerM": [
+                3.9999999999999902,
+                1.9999999999999942,
+                -0.24999999999999944
+              ]
+            },
+            {
+              "key": "floor:0",
+              "floor": 0,
+              "name": "Zemin kat",
+              "massT": 57.23085865203697,
+              "GKN": 529.455000000001,
+              "QKN": 105.96,
+              "weightKN": 561.2429999999983,
+              "centerM": [
+                4.4150786735870335,
+                1.5849213264129842,
+                2.250585530688141
+              ]
+            },
+            {
+              "key": "floor:1",
+              "floor": 1,
+              "name": "1. Kat",
+              "massT": 49.138390785844095,
+              "GKN": 451.0550000000021,
+              "QKN": 102.75999999999998,
+              "weightKN": 481.882999999998,
+              "centerM": [
+                4.3204927337133885,
+                1.6795072662866364,
+                5.405541127203097
+              ]
+            }
+          ],
+          "directions": [
+            {
+              "axis": "X",
+              "upperCqcKN": 475.16355116922006,
+              "raftCqcKN": 278.2944530869904,
+              "totalModelCqcKN": 753.3675598282399
+            },
+            {
+              "axis": "Y",
+              "upperCqcKN": 477.2275717523585,
+              "raftCqcKN": 268.311979474337,
+              "totalModelCqcKN": 741.7833847765869
+            }
+          ]
+        },
+        "periods": [
+          0.9049679578475419,
+          0.8407686046464611,
+          0.8194124382309043,
+          0.21607831268272046
+        ],
+        "residuals": [
+          1.510157304401888e-10,
+          1.2743937871523745e-10,
+          1.5446871776474819e-10,
+          2.9200936200096355e-7
+        ],
+        "ratio": [
+          0.9989044108768209,
+          0.9998912469393263,
+          0.001361141817615116
+        ],
+        "contact": {
+          "baseline": "G+Q",
+          "active": 124,
+          "open": 0,
+          "equilibriumError": 2.0698021800836676e-13,
+          "fixedTangent": true
+        },
+        "forces": [
+          753.36755982824,
+          741.7833847765869
+        ],
+        "rejected": 5,
+        "stale": true,
+        "matches": true,
+        "alteredMatches": false,
+        "designAllowed": false
+      },
+      {
+        "model": "R1",
+        "psi": 0.6,
+        "partition": {
+          "status": "SOURCE_OWNER_PARTITION_DIAGNOSTIC",
+          "raftMassT": 37.47457082693894,
+          "upperMassT": 19.319084498784015,
+          "wholeMassT": 56.79365532572295,
+          "maxNodeErrorT": 2.220446049250313e-16,
+          "maxModeErrorKN": 2.2737367544323206e-13,
+          "rows": [
+            {
+              "key": "raft",
+              "floor": null,
+              "name": "Radye",
+              "massT": 37.47457082693894,
+              "GKN": 337.50000000000017,
+              "QKN": 50.00000000000004,
+              "weightKN": 367.5000000000007,
+              "centerM": [
+                1.9999999999999962,
+                1.9999999999999962,
+                -0.24999999999999953
+              ]
+            },
+            {
+              "key": "floor:0",
+              "floor": 0,
+              "name": "Zemin kat",
+              "massT": 19.319084498784015,
+              "GKN": 173.0274999999997,
+              "QKN": 27.379999999999995,
+              "weightKN": 189.45550000000026,
+              "centerM": [
+                1.9999999999999978,
+                1.9999999999999971,
+                2.5085433650646163
+              ]
+            }
+          ],
+          "directions": [
+            {
+              "axis": "X",
+              "upperCqcKN": 165.63180271365434,
+              "raftCqcKN": 298.528858733112,
+              "totalModelCqcKN": 463.79975239408594
+            },
+            {
+              "axis": "Y",
+              "upperCqcKN": 165.445343505433,
+              "raftCqcKN": 298.3504902665285,
+              "totalModelCqcKN": 463.7958295804251
+            }
+          ]
+        },
+        "periods": [
+          0.4859963407617907,
+          0.4795659286905216,
+          0.47956592868931003,
+          0.11864978581584171
+        ],
+        "residuals": [
+          7.17850714510839e-11,
+          5.665946470912048e-11,
+          5.3094548060686955e-11,
+          4.396931542819904e-7
+        ],
+        "ratio": [
+          0.9999726764806091,
+          0.9983826524014544,
+          2.4973216114810065e-15
+        ],
+        "contact": {
+          "baseline": "G+Q",
+          "active": 85,
+          "open": 0,
+          "equilibriumError": 6.109868135519918e-14,
+          "fixedTangent": true
+        },
+        "forces": [
+          463.7997523940858,
+          463.7958295804249
+        ],
+        "rejected": 5,
+        "stale": true,
+        "matches": true,
+        "alteredMatches": false,
+        "designAllowed": false
+      }
+    ],
+    "checks": [
+      "independent rectangular raft weight/center-source geometry and user psi mass arithmetic (weight tested)",
+      "source owner floor coverage",
+      "per-node full mass diagonal conservation",
+      "signed per-mode contributions and independent CQC multiplication",
+      "static regressions R1 and W2-offset"
+    ],
+    "browser": "new partition test pending in CI",
+    "normVerified": false,
+    "designAllowed": false
   }
 }

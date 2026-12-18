@@ -37,6 +37,11 @@ def main():
         doc=json.loads(d.value.path().read_text())
         assert doc['scope']=='ACTIVE_PROJECT_MODAL_ELASTIC_DIAGNOSTIC'
         assert len(doc['modes'])==4 and doc['designAllowed'] is False
+        assert doc['massPartition']['status']=='SOURCE_OWNER_PARTITION_DIAGNOSTIC'
+        assert doc['massPartition']['raftMassT']>0 and doc['massPartition']['upperMassT']>0
+        assert abs(doc['massPartition']['raftMassT']+doc['massPartition']['upperMassT']-doc['massPartition']['wholeMassT'])<1e-7
+        expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Kaynak eleman kütle dökümü')
+        expect(panel.locator('[data-dynamic-summary]')).to_contain_text('üstyapı elastik atalet')
         assert [r['axis'] for r in doc['spectrum']['directions']]==['X','Y']
         assert all(m['residual']<1e-6 for m in doc['modes'])
         panel.locator('input[data-dynamic="SDS"]').fill('1.1')
