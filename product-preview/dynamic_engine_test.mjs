@@ -68,6 +68,7 @@ const name=process.argv[2]??'R1',psi=Number(process.argv[3]??.3);
 const {doc,topologyNegatives,physicalNegatives,independentAboveNormT,checks,invalidCoverage,eccentricOptionChanged,rejected,stale,matches,alteredMatches,simple}=new Function('self','postMessage','caseName','casePsi',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name,psi);
 assert.equal(rejected,5);assert.equal(stale,true);assert.equal(matches,true);assert.equal(alteredMatches,false);
 for(const k of ['designAllowed','realDesignAllowed','dynamicDesignAllowed','rcDesignAllowed','combinationTransferAllowed','adequacyConfirmed','normVerified'])assert.equal(doc[k],false);
+assert.equal(doc.modalElementActions.status,"SIGNED_MODAL_ELEMENT_ACTION_DIAGNOSTIC",doc.modalElementActions.reason);assert.equal(doc.modalElementActions.modeCount,4);
 assert.equal(doc.storyResponse.status,"ELASTIC_STORY_RESPONSE_DIAGNOSTIC");assert.equal(doc.storyResponse.modeCount,4);
 assert.equal(doc.adaptiveModal.status,"NOT_REQUESTED");assert.equal(doc.missingMode.allAvailable,true);assert.equal(doc.eccentric.modeCount,4);
 assert.equal(doc.modes.length,4);assert.ok(doc.contact.equilibriumError<1e-7);assert.ok(doc.contact.active>0);assert.ok(doc.modes.every(m=>m.residual<1e-6));

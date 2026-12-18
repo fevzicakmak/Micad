@@ -40,6 +40,18 @@ def main():
         story=doc['storyResponse']
         assert story['status']=='ELASTIC_STORY_RESPONSE_DIAGNOSTIC',story
         assert story['modeCount']==4 and story['designAllowed'] is False
+        acts=doc['modalElementActions']
+        assert acts['status']=='SIGNED_MODAL_ELEMENT_ACTION_DIAGNOSTIC' and acts['modeCount']==4,acts.get('reason')
+        assert acts['partCount']==176 and acts['elementCount']==10
+        expect(panel.locator('[data-modal-action-panel]')).to_be_visible()
+        column=next(v for v in acts['elements'] if v['cls']=='column')
+        panel.locator('select[data-modal-inspect="element"]').select_option(column['key'])
+        panel.locator('select[data-modal-inspect="station"]').select_option('1')
+        panel.locator('select[data-modal-inspect="axis"]').select_option('Y')
+        panel.locator('select[data-modal-inspect="mode"]').select_option('1')
+        expect(panel.locator('[data-modal-action-values]')).to_contain_text('Mz')
+        expect(panel.locator('[data-modal-action-values]')).to_contain_text('Mod 2')
+        expect(download).to_be_enabled()
         expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Elastik kat kesiti ve göreli uç ötelemesi')
         for ax in story['directions']:
             assert len(ax['stories'])==1 and ax['stories'][0]['shear']['cqcKN']>0
@@ -161,6 +173,18 @@ def main():
         assert auto['eccentric']['status']=='NOT_REQUESTED'
         assert auto['storyResponse']['status']=='ELASTIC_STORY_RESPONSE_DIAGNOSTIC'
         assert auto['storyResponse']['modeCount']==8
+        actions=auto['modalElementActions']
+        assert actions['status']=='SIGNED_MODAL_ELEMENT_ACTION_DIAGNOSTIC',actions.get('reason')
+        assert actions['modeCount']==8 and actions['partCount']==396
+        wall=next(v for v in actions['elements'] if v['cls']=='wall')
+        panel.locator('select[data-modal-inspect="element"]').select_option(wall['key'])
+        panel.locator('select[data-modal-inspect="part"]').select_option(wall['partIds'][-1])
+        panel.locator('select[data-modal-inspect="station"]').select_option('2')
+        panel.locator('select[data-modal-inspect="axis"]').select_option('Y')
+        panel.locator('select[data-modal-inspect="mode"]').select_option('3')
+        expect(panel.locator('[data-modal-action-values]')).to_contain_text('Nxx')
+        expect(panel.locator('[data-modal-action-values]')).to_contain_text('Mod 4')
+        expect(dl).to_be_enabled()
         for ax in auto['storyResponse']['directions']:
             assert len(ax['stories'])==2
             for row in ax['stories']:
