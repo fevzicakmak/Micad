@@ -12199,7 +12199,9 @@ const miniCadDynamicProduct=(()=>{
   vertical69j.parameters(SDS,SD1);
   need(typeof raw.source==='string'&&raw.source.trim()&&raw.source.trim().length<=300,'Spektrum veri kaynağı gerekli');
   need(raw.confirm===true,'Deneysel kapsam onayı gerekli');
-  return {modeCount,SDS,SD1,source:raw.source.trim(),confirm:true,eccentric:raw.eccentric===true};
+  const adaptive=raw.adaptive===true,maxModeCount=adaptive?num(raw.maxModeCount,'Otomatik mod üst sınırı'):null;
+  need(!adaptive||(Number.isInteger(maxModeCount)&&maxModeCount>=modeCount&&maxModeCount<=32),'Otomatik mod üst sınırı başlangıç ile 32 arasında olmalı');
+  return {modeCount,SDS,SD1,source:raw.source.trim(),confirm:true,eccentric:raw.eccentric===true,adaptive,maxModeCount};
  }
  function request(input,raw){
   need(input?.confirm===true,'Hazırlanmış proje girdileri gerekli');
@@ -12207,9 +12209,9 @@ const miniCadDynamicProduct=(()=>{
   return {modelHash:hash(M),inputHash:hash(input),optionHash:hash(options(raw))};
  }
  function matches(a,b){return !!a&&!!b&&['modelHash','inputHash','optionHash'].every(k=>a[k]===b[k])}
- function spectrum(e,raw,g){
-  const o=options(raw),p={SDS:o.SDS,SD1:o.SD1,TA:.2*o.SD1/o.SDS,TB:o.SD1/o.SDS,TL:6,damping:.05};
-  need(finite(g)&&g>0&&e.modes.length===o.modeCount&&e.modes.every((m,i)=>m.mode===i+1&&finite(m.periodS)&&m.periodS>0&&m.effectiveMassT.length===3&&m.effectiveMassT.every(x=>finite(x)&&x>=0)),'Modal spektrum girdisi');
+ function spectrum(e,raw,g,expectedCount){
+  const o=options(raw),p={SDS:o.SDS,SD1:o.SD1,TA:.2*o.SD1/o.SDS,TB:o.SD1/o.SDS,TL:6,damping:.05};expectedCount=expectedCount??o.modeCount;
+  need(finite(g)&&g>0&&Number.isInteger(expectedCount)&&expectedCount>=2&&expectedCount<=32&&e.modes.length===expectedCount&&e.modes.every((m,i)=>m.mode===i+1&&finite(m.periodS)&&m.periodS>0&&m.effectiveMassT.length===3&&m.effectiveMassT.every(x=>finite(x)&&x>=0)),'Modal spektrum girdisi');
   const C=e.modes.map(a=>e.modes.map(b=>spectrum63gRho(a.periodS,b.periodS)));
   const directions=['X','Y'].map((axis,k)=>{
    const modes=e.modes.map(m=>{const SaG=spectrum63gSa(p,m.periodS,k),inertiaKN=m.effectiveMassT[k]*SaG*g;need(finite(SaG)&&finite(inertiaKN),'Spektrum taşması');return {mode:m.mode,SaG,inertiaKN}});
@@ -12415,6 +12417,78 @@ const miniCadDynamicProduct=(()=>{
   return {...locks,status:'DIAGNOSTIC_ONLY',whole,upper,upperInfluenceNormT:partition?.upperInfluenceNormT??null,
    scope:'Brüt model ve ayrı G+ψQ üstyapı kaynak-etki vektörü taraması. Kalan ortogonal kütle payı (sayısal toleransla) tek atlanan modun teorik üst sınırıdır; %95 ve %3 eşikleri yönetmelik yeterlilik onayı değildir. Bina tabanı, fiziksel kat üyeliği ve eksik-mod spektrum etkisi ve kesilen yakın özdeğer grubu açık.'};
  }
+ // Compare a retained prefix to an independently solved next Ritz pair.
+ // The relative gap is deliberately a diagnostic, not eigenvalue counting.
+ function cutoff(e,count,tol=1e-5){
+  need(Number.isInteger(count)&&count>=2&&e.modes.length>=count+1&&finite(tol)&&tol>0,'Komşu özdeğer gerekli');
+  const ms=e.modes,gap=(a,b)=>{need(finite(a)&&finite(b)&&a>0&&b>=a*(1-1e-9),'Özdeğer sırası');return Math.max(0,b-a)/Math.max(a,b)};
+  let first=count;while(first>1&&gap(ms[first-2].lambda,ms[first-1].lambda)<=tol)first--;
+  const relativeGap=gap(ms[count-1].lambda,ms[count].lambda);
+  return {retained:count,lookaheadMode:count+1,lastLambda:ms[count-1].lambda,nextLambda:ms[count].lambda,relativeGap,tolerance:tol,groupFirst:first,closed:relativeGap>tol};
+ }
+ function validatedModes(d,e,count){
+  need(e.modes.length===count&&e.modes.every((m,i)=>m.mode===i+1&&finite(m.lambda)&&m.lambda>0&&finite(m.periodS)&&m.periodS>0&&finite(m.residual)&&m.residual>=0&&m.residual<1e-6&&(!i||m.lambda>=e.modes[i-1].lambda*(1-1e-9)))&&finite(e.massOrthError)&&e.massOrthError<1e-6&&finite(e.stiffOrthError)&&e.stiffOrthError<1e-6,'Modal çözüm denetimi');
+  need(e.cumulativeRatio.length===3&&e.cumulativeRatio.every(x=>finite(x)&&x>=0&&x<=1.000001)&&e.fullDofs===d.fullDofs&&e.reducedDofs===d.reducedDofs,'Yönsel kütle kapsamı');
+  return e;
+ }
+ function modalPrefix(e,count){
+  need(Number.isInteger(count)&&count>=2&&count<=e.modes.length,'Modal kesim sayısı');
+  const modes=e.modes.slice(0,count);
+  return {...e,requested:count,modes,cumulativeRatio:modes.at(-1).cumulativeRatio};
+ }
+ // Bessel + Cauchy-Schwarz: sum of absolute omitted elastic modal inertia
+ // for a source projection is <= g*SDS*sqrt(R_global*R_source), under an
+ // exact complete M-orthonormal expansion, with numerical padding here.
+ // This is not a certified error in element force, displacement or design CQC.
+ function omittedInertiaBound(normGlobalT,globalCoverage,normSourceT,sourceCoverage,SDS,g){
+  need([normGlobalT,normSourceT,SDS,g].every(x=>finite(x)&&x>0),'Eksik mod kütle/spektrum kapsamı');
+  const residual=(norm,c)=>{need(c&&finite(c.cumulativeRatio)&&c.cumulativeRatio>=0&&c.cumulativeRatio<=1.000001,'Eksik mod katılımı');return norm*(Math.max(0,1-c.cumulativeRatio)+1e-6)};
+  const globalResidualT=residual(normGlobalT,globalCoverage),sourceResidualT=residual(normSourceT,sourceCoverage);
+  const upperKN=g*SDS*Math.sqrt(globalResidualT)*Math.sqrt(sourceResidualT);need(finite(upperKN),'Eksik mod atalet sınırı taşması');
+  return {globalResidualT,sourceResidualT,absoluteOmittedInertiaUpperKN:upperKN};
+ }
+ function missingModeDiagnostic(e,sp,coverage,partition,physicalLevels,g){
+  const upper=partition?.status==='SOURCE_OWNER_PARTITION_DIAGNOSTIC',above=physicalLevels?.status==='PHYSICAL_LEVEL_TRIBUTARY_DIAGNOSTIC';
+  const directions=coverage.whole.map((row,k)=>{
+   const wholeNormT=e.totalDirectionalMassT[k],whole={coverage:row,retainedCqcKN:sp.directions[k].totalModelInertiaCqcKN,...omittedInertiaBound(wholeNormT,row,wholeNormT,row,sp.parameters.SDS,g)};
+   const u=upper?{coverage:coverage.upper[k],retainedCqcKN:partition.directions[k].upperCqcKN,...omittedInertiaBound(wholeNormT,row,partition.upperInfluenceNormT,coverage.upper[k],sp.parameters.SDS,g)}:null;
+   const v=above?{coverage:physicalLevels.directions[k].aboveLevelCoverage,retainedCqcKN:physicalLevels.directions[k].aboveLevelCqcKN,...omittedInertiaBound(wholeNormT,row,physicalLevels.aboveInfluenceNormT,physicalLevels.directions[k].aboveLevelCoverage,sp.parameters.SDS,g)}:null;
+   return {axis:row.axis,whole,upper:u,aboveLevel:v};
+  });
+  const allAvailable=upper&&above,thresholdsReached=allAvailable&&directions.every(d=>[d.whole,d.upper,d.aboveLevel].every(v=>v.coverage.threshold95Reached&&v.coverage.omittedAbove3Excluded));
+  return {...locks,status:allAvailable?'THEORETICAL_OMITTED_ELASTIC_INERTIA_DIAGNOSTIC':'MASS_SCOPE_INCOMPLETE',allAvailable,thresholdsReached,directions,
+   scope:'G+ψQ fiziksel kütle metriğinde ideal ortonormal tam mod açılımı için Bessel/Cauchy-Schwarz ve Sa≤SDS ile atlanan modların mutlak yatay elastik atalet toplamı sayısal üst sınırı (+1e-6 pay). Normatif bina tabanı/element kuvveti/öteleme/CQC tasarım hatası değildir.'};
+ }
+ // Bounded adaptive loop. Retain only validated complete-prefix diagnostics;
+ // if no closed cluster was computed, return the last validated but explicitly
+ // open prefix (or fixed-count fallback) with no adequacy authorization.
+ function adaptiveScan(d,o,evaluate,progress=()=>{},solver=sparse68tnSolve){
+  const attempts=[],cap=Math.min(o.maxModeCount,d.reducedDofs-1);let last=null,closed=null,stop='MODE_LIMIT_REACHED',failure=null;
+  const describe=(result,boundary,computed)=>({retained:result.e.modes.length,computed,boundary,
+   maxResidual:Math.max(...result.e.modes.map(v=>v.residual)),massOrthError:result.e.massOrthError,stiffOrthError:result.e.stiffOrthError,
+   thresholdsReached:result.missing.thresholdsReached,allAvailable:result.missing.allAvailable,
+   directions:result.missing.directions,iterations:result.e.iterations});
+  if(cap>=o.modeCount){
+   for(let count=o.modeCount;;count=Math.min(cap,count+4)){
+    progress('Otomatik mod taraması: '+count+' + 1 kontrol modu');
+    try{
+     const all=validatedModes(d,solver(d,count+1),count+1),boundary=cutoff(all,count),result=evaluate(modalPrefix(all,count));
+     const attempt=describe(result,boundary,count+1);attempts.push(attempt);last={result,attempt};if(boundary.closed)closed=last;
+     if(!result.missing.allAvailable){stop='MASS_SCOPE_BLOCKED';break}
+     if(boundary.closed&&result.missing.thresholdsReached){stop='DIAGNOSTIC_THRESHOLDS_AND_GAP_REACHED';break}
+     if(count===cap)break;
+    }catch(err){failure=err.message;attempts.push({retained:count,computed:count+1,status:'BLOCKED',reason:failure});stop='SOLVER_OR_REVIEW_BLOCKED';break}
+   }
+  }else{stop='LOOKAHEAD_UNAVAILABLE';failure='Boyut veya mod üst sınırında komşu kontrol modu yok'}
+  let selected=closed??last;
+  if(!selected){
+   const result=evaluate(validatedModes(d,solver(d,o.modeCount),o.modeCount)),attempt=describe(result,null,o.modeCount);
+   attempts.push({...attempt,status:'FIXED_FALLBACK_NO_LOOKAHEAD'});selected={result,attempt};
+  }
+  const s=selected.attempt,status=stop==='DIAGNOSTIC_THRESHOLDS_AND_GAP_REACHED'?stop:!s.boundary?.closed&&stop==='MODE_LIMIT_REACHED'?'MODE_LIMIT_OPEN_GROUP':stop;
+  return {result:selected.result,audit:{...locks,status,requestedStart:o.modeCount,requestedMax:o.maxModeCount,effectiveCap:cap,selectedCount:s.retained,selectedBoundary:s.boundary,thresholdsReached:s.thresholdsReached,attempts,failure,
+    scope:'Otomatik X/Y tanı: brüt, üstyapı kaynak ve fiziksel kat-seviye etki payları; her adayda bir ek özmod, yakın grup kesimini engeller. Tam özdeğer sayımı, normatif bina tabanı ve tasarım yeterliliği doğrulanmadı.'}};
+ }
  // Prove each owner mesh is edge-connected. Join different owners only
  // across a shared physical FE edge, or a source-declared shared beam with
  // two opposite-side boundary nodes at the same real beam station. The
@@ -12609,21 +12683,22 @@ const miniCadDynamicProduct=(()=>{
   // Only the contact state from the exact remeshed static baseline is used.
   const r={...a.r,solutions:[{name:'G+Q',contacts:base.contacts}]};
   progress('Doğal titreşim modları hesaplanıyor');
-  const d=modal69e.prepare(r,p.m),e=sparse68tnSolve(d,o.modeCount);
-  need(e.modes.length===o.modeCount&&e.modes.every((m,i)=>m.mode===i+1&&finite(m.periodS)&&m.periodS>0&&finite(m.residual)&&m.residual>=0&&m.residual<1e-6&&(!i||m.lambda>=e.modes[i-1].lambda*(1-1e-9)))&&e.massOrthError<1e-6&&e.stiffOrthError<1e-6,'Modal çözüm denetimi');
-  need(e.cumulativeRatio.length===3&&e.cumulativeRatio.every(x=>finite(x)&&x>=0&&x<=1.000001),'Yönsel kütle kapsamı');
+  const d=modal69e.prepare(r,p.m),owners=amBuild().elements;
   need(d.activeContacts===base.contactActiveDofs.length&&matches(req,request(input,o)),'Proje, girdi veya temas değişti');
-  const sp=spectrum(e,o,a.r.mass.gravity);
-  let partition;const internal={},owners=amBuild().elements;
-  try{partition=massPartition(r,p,a.source,d,e,sp,owners,M.floors,internal)}
-  catch(err){partition={...locks,status:'BLOCKED',reason:err.message}}
-  const coverage=modalCoverage(e,partition);
-  let physicalLevels;
-  try{physicalLevels=physicalLevelMass(r,p,d,e,sp,owners,M.floors,internal,partition)}catch(err){physicalLevels={...locks,status:'BLOCKED',reason:err.message}}
+  const evaluate=e=>{
+   const sp=spectrum(e,o,a.r.mass.gravity,e.modes.length),internal={};let partition,physicalLevels;
+   try{partition=massPartition(r,p,a.source,d,e,sp,owners,M.floors,internal)}catch(err){partition={...locks,status:'BLOCKED',reason:err.message}}
+   const coverage=modalCoverage(e,partition);
+   try{physicalLevels=physicalLevelMass(r,p,d,e,sp,owners,M.floors,internal,partition)}catch(err){physicalLevels={...locks,status:'BLOCKED',reason:err.message}}
+   const missing=missingModeDiagnostic(e,sp,coverage,partition,physicalLevels,a.r.mass.gravity);
+   return {e,sp,internal,partition,coverage,physicalLevels,missing};
+  };
+  const scan=o.adaptive?adaptiveScan(d,o,evaluate,progress):{result:evaluate(validatedModes(d,sparse68tnSolve(d,o.modeCount),o.modeCount)),audit:{...locks,status:'NOT_REQUESTED',selectedCount:o.modeCount,selectedBoundary:null,attempts:[]}};
+  const {e,sp,internal,partition,coverage,physicalLevels,missing}=scan.result;
   let eccentric={...locks,fullShiftAuthorized:false,status:'NOT_REQUESTED'};
   if(o.eccentric)try{
    need(partition.status==='SOURCE_OWNER_PARTITION_DIAGNOSTIC','Kütle ayrımı doğrulanmadı');
-   eccentric=eccentricDiagnostic(r,p,base,owners,M.floors,internal,o,progress,d);
+   eccentric={...eccentricDiagnostic(r,p,base,owners,M.floors,internal,o,progress,d),modeCount:o.modeCount};
   }catch(err){eccentric={...locks,fullShiftAuthorized:false,status:'BLOCKED',reason:err.message}}
   need(matches(req,request(input,o)),'Proje veya girdi değişti');
   return {...locks,...req,scope:'ACTIVE_PROJECT_MODAL_ELASTIC_DIAGNOSTIC',options:o,
@@ -12631,7 +12706,7 @@ const miniCadDynamicProduct=(()=>{
    fullDofs:d.fullDofs,reducedDofs:d.reducedDofs,massOrthError:e.massOrthError,stiffOrthError:e.stiffOrthError,
    totalDirectionalMassT:e.totalDirectionalMassT,cumulativeRatio:e.cumulativeRatio,
    modes:e.modes.map(({mode,lambda,periodS,frequencyHz,residual,participation,effectiveMassT,effectiveRatio,cumulativeRatio})=>({mode,lambda,periodS,frequencyHz,residual,participation,effectiveMassT,effectiveRatio,cumulativeRatio})),
-   spectrum:sp,massPartition:partition,physicalLevels,modalCoverage:coverage,eccentric,limitations:['Kısıtlı brüt toplam model kütlesi (radye dahil); yönetmelik üstyapı kütlesi değildir.','G+Q ayrık temas teğeti sabittir; temas değiştirme ve ikinci mertebe yok.','Yatay elastik toplam atalet, tasarım taban kesmesi değildir; azaltma, dışmerkezlik, kat kesmesi ve işaretli birleşim yok.','Modal kapsam taraması normatif yeterlilik değildir; eksik-mod spektrum etkisi ve kesin tasarım kapalı.']};
+   spectrum:sp,massPartition:partition,physicalLevels,modalCoverage:coverage,adaptiveModal:scan.audit,missingMode:missing,eccentric,limitations:['Kısıtlı brüt toplam model kütlesi (radye dahil); yönetmelik üstyapı kütlesi değildir.','G+Q ayrık temas teğeti sabittir; temas değiştirme ve ikinci mertebe yok.','Yatay elastik toplam atalet, tasarım taban kesmesi değildir; azaltma, dışmerkezlik, kat kesmesi ve işaretli birleşim yok.','Modal kapsam taraması normatif yeterlilik değildir; eksik mod için yalnız teorik elastik atalet sınırı, kesin tasarım kapalı.']};
  }
  function mount(parent,getInput){
   const el=(tag,txt,p=parent)=>{const x=document.createElement(tag);if(txt)x.textContent=txt;p.append(x);return x};
@@ -12640,10 +12715,11 @@ const miniCadDynamicProduct=(()=>{
   el('p','Güncel statik formdan doğal titreşim ve %5 sönümlü azaltılmamış X/Y elastik spektrum tanısı. AFAD değerlerini kaynağıyla kendiniz girin; sahaya özel spektrum otomatik alınmaz.',root);
   const field=(label,key,type='number')=>{const l=el('label',label+' ',root);l.style.display='block';const i=el('input','',l);i.type=type;i.step='any';i.dataset.dynamic=key;i.setAttribute('aria-label',label);return i};
   const count=field('İstenen mod sayısı (2–16)','modeCount'),sds=field('SDS','SDS'),sd1=field('SD1','SD1'),source=field('Spektrum veri kaynağı','source','text'),confirm=field('Yalnız deneysel kapsamı onaylıyorum','confirm','checkbox'),ecc=field('Ayrı deneysel rijit döşeme ve kısmi ±%5 dışmerkezlik tanısı','eccentric','checkbox');
+  const adaptive=field('Yetersizse mod sayısını otomatik artır','adaptive','checkbox'),maxModes=field('Otomatik mod üst sınırı (en fazla 32)','maxModeCount');maxModes.value='16';
   const run=el('button','Dinamik tanıyı çalıştır',root),cancel=el('button','Dinamik hesabı iptal et',root),download=el('button','Dinamik tanı JSON indir',root),status=el('p','',root),summary=el('section','',root);
   status.setAttribute('role','status');summary.dataset.dynamicSummary='true';cancel.disabled=download.disabled=true;
   let job=null,last=null;
-  const read=()=>({modeCount:count.value,SDS:sds.value,SD1:sd1.value,source:source.value,confirm:confirm.checked,eccentric:ecc.checked});
+  const read=()=>({modeCount:count.value,SDS:sds.value,SD1:sd1.value,source:source.value,confirm:confirm.checked,eccentric:ecc.checked,adaptive:adaptive.checked,maxModeCount:maxModes.value});
   const current=()=>request(getInput(),read());
   function stop(){if(job){clearTimeout(job.timer);job.worker.terminate();URL.revokeObjectURL(job.url);job=null}cancel.disabled=true;run.disabled=false}
   function invalidate(msg='Girdi değişti; yeniden çözün.'){stop();last=null;download.disabled=true;summary.replaceChildren();summary.hidden=true;status.textContent=msg}
@@ -12674,9 +12750,20 @@ const miniCadDynamicProduct=(()=>{
    const coverageText=row=>({BELOW_95:'%95 altında',OMITTED_3_PERCENT_UNRESOLVED:'atlanan %3 üstü mod dışlanamadı',DIAGNOSTIC_THRESHOLDS_REACHED:'sayısal tarama eşikleri sağlandı'})[row.status];
    for(const row of d.modalCoverage.whole)el('p',row.axis+' · brüt %'+(100*row.cumulativeRatio).toFixed(2)+' · atlanan tek mod üst sınırı %'+(100*row.omittedRatioUpper).toFixed(2)+' · '+coverageText(row),summary);
    for(const row of d.modalCoverage.upper??[])el('p',row.axis+' · üstyapı kaynak-etki vektörü %'+(100*row.cumulativeRatio).toFixed(2)+' · '+coverageText(row),summary);
+   const scan=d.adaptiveModal;
+   if(scan.status!=='NOT_REQUESTED'){
+    el('h4','Otomatik mod sayısı taraması',summary);
+    const labels={DIAGNOSTIC_THRESHOLDS_AND_GAP_REACHED:'Sayısal tarama eşikleri ve komşu mod aralığı sağlandı',MODE_LIMIT_REACHED:'Mod sınırı: sayısal kapsam yetersiz',MODE_LIMIT_OPEN_GROUP:'Mod sınırı: yakın mod grubu açık',MASS_SCOPE_BLOCKED:'Kütle kapsamı belirsiz',SOLVER_OR_REVIEW_BLOCKED:'Daha fazla mod çözümü engellendi',LOOKAHEAD_UNAVAILABLE:'Komşu mod denetimi yapılamadı'};
+    el('p','Başlangıç '+scan.requestedStart+' · sınır '+scan.requestedMax+' · kullanılan '+scan.selectedCount+' · '+labels[scan.status],summary);
+    for(const a of scan.attempts)el('p',a.retained+' mod + kontrol: '+(a.status==='BLOCKED'?a.reason:a.boundary?.closed?'Grup aralığı açık (kesim uygun)':a.boundary?'Yakın grup kesiliyor':'Kontrol modu yok')+(a.directions?' · '+a.directions.map(v=>v.axis+' kat-seviye %'+(v.aboveLevel?(100*v.aboveLevel.coverage.cumulativeRatio).toFixed(2):'—')).join(' / '):''),summary);
+   }
+   el('h4','Eksik mod elastik atalet sınırı · teorik',summary);
+   for(const q of d.missingMode.directions)el('p',q.axis+' · brüt ≤ '+q.whole.absoluteOmittedInertiaUpperKN.toFixed(3)+' kN'+(q.aboveLevel?' · kat-seviye ≤ '+q.aboveLevel.absoluteOmittedInertiaUpperKN.toFixed(3)+' kN':''),summary);
+   el('p','Bu sınır eleman kuvveti, CQC tasarım hatası veya kesin mod yeterliliği değildir.',summary);
    const ex=d.eccentric;
    if(ex.status==='PARTIAL_RIGID_SLAB_ECCENTRIC_DIAGNOSTIC'){
     el('h4','Kısmi ±%5 dışmerkezlik · deneysel rijit döşeme',summary);
+    el('p','Dışmerkezlik ayrı sabit '+ex.modeCount+' mod ile çözüldü.',summary);
     el('p','Kaydırılan '+ex.movedMassT.toFixed(3)+' t · yerinde kalan '+ex.unshiftedMassT.toFixed(3)+' t',summary);
     for(const f of ex.floorMass)el('p',f.name+' · '+f.slabKeys.length+' döşeme · '+f.bridges.length+' doğrulanmış bağlantı · ağ '+f.widthXM.toFixed(3)+' × '+f.widthYM.toFixed(3)+' m',summary);
     el('p','Üstyapı kaynak kütlesinin %'+(100*ex.massAudit.matchedUpperRatio).toFixed(2)+' bölümü doğrudan kinematik uyumlu; '+ex.massAudit.unassignedUpperT.toFixed(3)+' t üstyapı kütlesi kaydırılmadı.',summary);
@@ -12709,7 +12796,7 @@ const miniCadDynamicProduct=(()=>{
   function dispose(){invalidate('');clearInterval(timer)}
   return {invalidate,dispose};
  }
- return {options,request,matches,spectrum,massPartition,physicalLevelMass,adequacy,modalCoverage,diaphragmTopology,eccentricDiagnostic,solve,mount};
+ return {options,request,matches,spectrum,massPartition,physicalLevelMass,adequacy,modalCoverage,cutoff,modalPrefix,omittedInertiaBound,missingModeDiagnostic,adaptiveScan,diaphragmTopology,eccentricDiagnostic,solve,mount};
 })();
 const dynamicProductWorkerSource=typeof document==='undefined'?null:
  new Blob([activeGravityWorkerSource69j,'\n',document.currentScript.textContent],{type:'text/javascript'});

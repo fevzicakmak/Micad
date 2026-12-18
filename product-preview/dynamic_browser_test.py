@@ -136,7 +136,27 @@ def main():
         assert len(ex['floorMass'])==2 and all(len(x['slabKeys'])==2 and x['bridges'][0]['type']=='SHARED_BEAM_MPC' for x in ex['floorMass'])
         assert len(ex['cases'])==5 and ex['physicalConstraintError']<1e-9
         assert 0<ex['massAudit']['matchedUpperRatio']<1
+        # Adaptive mode uses a real Worker and invalidates downloads on cap edit.
+        panel.locator('input[data-dynamic="eccentric"]').uncheck()
+        panel.locator('input[data-dynamic="adaptive"]').check()
+        panel.locator('input[data-dynamic="maxModeCount"]').fill('8')
+        panel.get_by_role('button',name='Dinamik tanıyı çalıştır',exact=True).click()
+        expect(dl).to_be_enabled(timeout=240000)
+        expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Otomatik mod sayısı taraması')
+        expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Eksik mod elastik atalet sınırı')
+        with multi.expect_download() as d:
+            dl.click()
+        auto=json.loads(d.value.path().read_text())
+        assert auto['adaptiveModal']['selectedCount']==8 and len(auto['modes'])==8,auto['adaptiveModal']
+        assert [a['retained'] for a in auto['adaptiveModal']['attempts']]==[4,8]
+        assert auto['adaptiveModal']['status']=='MODE_LIMIT_REACHED'
+        assert auto['missingMode']['thresholdsReached'] is False and auto['designAllowed'] is False
+        assert auto['eccentric']['status']=='NOT_REQUESTED'
+        panel.locator('input[data-dynamic="maxModeCount"]').fill('12')
+        expect(dl).to_be_disabled()
+        expect(panel.locator('[data-dynamic-summary]')).to_be_hidden()
         browser.close()
+        print('W2-offset Chromium: adaptive 4→8, omitted inertia, locked JSON, cap edit invalidation')
         print('W2-offset Chromium: 2×2 slab connection proof, five experimental modal cases and locked JSON')
         print('R1 Chromium: real modal/spectrum Worker, locked JSON download, missing-input rejection, spectrum and static edit invalidation (including non-bubbling input/change), explicit cancel and refresh/close Worker termination')
 if __name__=='__main__':main()
