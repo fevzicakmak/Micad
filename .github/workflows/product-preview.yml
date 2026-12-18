@@ -41,6 +41,9 @@ jobs:
       - run: node product-preview/physical_base_engine_test.mjs W2-offset
       - run: node product-preview/additional_effects_engine_test.mjs R1
       - run: node product-preview/additional_effects_engine_test.mjs W2-offset
+      - run: node product-preview/eccentric_candidates_test.mjs
+      - run: node product-preview/full_eccentric_engine_test.mjs R1
+      - run: node product-preview/full_eccentric_engine_test.mjs W2-offset
       - run: python -m pip install playwright
       - run: python -m playwright install --with-deps chromium
       - run: python product-preview/build.py

@@ -275,7 +275,44 @@ def main():
         panel.locator('input[data-dynamic^="snow:"]').first.fill('.1')
         expect(dl).to_be_disabled()
         expect(panel.locator('[data-dynamic-summary]')).to_be_hidden()
+        # Real Worker: six direction records, matched 4.11/4.12 envelope,
+        # direct selection in station inspector, excluded beam, stale input.
+        panel.locator('input[data-dynamic="eccentric"]').check()
+        panel.locator('input[data-dynamic="fullEccentric"]').check()
+        panel.locator('input[data-dynamic="fullEccentricSource"]').fill('Synthetic confirmed footprint and tributary mass')
+        panel.get_by_role('button',name='Dinamik tanıyı çalıştır',exact=True).click()
+        expect(dl).to_be_enabled(timeout=240000)
+        expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Tüm kat paylarıyla ±%5')
+        with multi.expect_download() as d:
+            dl.click()
+        final=json.loads(d.value.path().read_text())
+        fe=final['fullEccentric']
+        ee=final['eccentricEnvelope']
+        assert fe['status']=='CONDITIONAL_FULL_LEVEL_ECCENTRIC_DIAGNOSTIC',fe.get('reason')
+        assert ee['status']=='CONDITIONAL_ECCENTRIC_COMPONENT_ENVELOPE',ee.get('reason')
+        assert ee['basis']=='EXTENDED_4_11_4_12' and ee['matchedCaseCount']==2
+        assert len(fe['caseSummaries'])==5 and fe['modeCount']==len(final['modes'])==8
+        assert {v['id'] for v in fe['caseDirections']}=={'EX0','EY0','EX+','EX-','EY+','EY-'}
+        assert all(v['cls'] in ('column','wall') for v in ee['records'])
+        assert not ee['designAllowed'] and not ee['simultaneousVector']
+        panel.locator('select[data-modal-inspect="element"]').select_option(wall['key'])
+        panel.locator('select[data-modal-inspect="part"]').select_option(wall['partIds'][-1])
+        panel.locator('select[data-modal-inspect="station"]').select_option('2')
+        panel.locator('select[data-modal-inspect="comboCase"]').select_option('G09')
+        panel.locator('select[data-modal-inspect="comboComponent"]').select_option('Nxx')
+        panel.locator('select[data-modal-inspect="comboScale"]').select_option('ECC:gamma-0.9')
+        ev=next(p for p in ee['records'] if p['id']==wall['partIds'][-1])['stations'][2]['components'][0]['baselines'][1]['branches'][1]
+        rng=panel.locator('[data-combination-values] [data-combo-max]')
+        assert abs(float(rng.get_attribute('data-combo-max'))-ev['max'])<1e-8
+        expect(panel.locator('[data-combination-values]')).to_contain_text('Koşullu ±%5 zarfı')
+        beam=next(v for v in actions['elements'] if v['cls']=='beam')
+        panel.locator('select[data-modal-inspect="element"]').select_option(beam['key'])
+        expect(panel.locator('[data-combination-values]')).to_contain_text('özgün esnek çözümü kullanın')
+        panel.locator('input[data-dynamic="fullEccentricSource"]').fill('Changed source')
+        expect(dl).to_be_disabled()
+        expect(panel.locator('[data-dynamic-summary]')).to_be_hidden()
         browser.close()
+        print('W2-offset Chromium: full tributary eccentricity, 5 modal solves, 6 directions, locked 4.11/4.12 column/wall envelope, beam exclusion, stale source invalidation')
         print('W2-offset Chromium: adaptive 4→8, reduced spectrum, conditional base and additional 4.11/4.12 candidates, locked JSON, snow edit invalidation')
         print('W2-offset Chromium: 2×2 slab connection proof, five experimental modal cases and locked JSON')
         print('R1 Chromium: real modal/spectrum Worker, locked JSON download, missing-input rejection, spectrum and static edit invalidation (including non-bubbling input/change), explicit cancel and refresh/close Worker termination')
