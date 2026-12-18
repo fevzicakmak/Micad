@@ -27,9 +27,10 @@ def main():
             for key,val in {'modeCount':'4','SDS':'1','SD1':'.4','source':'Sentetik spektrum tarayıcı testi'}.items():
                 panel.locator(f'input[data-dynamic="{key}"]').fill(val)
             panel.locator('input[data-dynamic="confirm"]').check()
+            panel.locator('input[data-dynamic="eccentric"]').check()
         fill_dynamic()
         run.click()
-        expect(download).to_be_enabled(timeout=120000)
+        expect(download).to_be_enabled(timeout=240000)
         expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Kesin tasarım kapalı')
         expect(panel.locator('[data-dynamic-summary]')).to_contain_text('4. mod')
         with page.expect_download() as d:
@@ -42,6 +43,14 @@ def main():
         assert abs(doc['massPartition']['raftMassT']+doc['massPartition']['upperMassT']-doc['massPartition']['wholeMassT'])<1e-7
         expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Kaynak eleman kütle dökümü')
         expect(panel.locator('[data-dynamic-summary]')).to_contain_text('üstyapı elastik atalet')
+        assert doc['modalCoverage']['adequacyConfirmed'] is False
+        assert all(not v['threshold95Reached'] for v in doc['modalCoverage']['upper'])
+        assert doc['eccentric']['fullShiftAuthorized'] is False
+        assert doc['eccentric']['status']=='PARTIAL_RIGID_SLAB_ECCENTRIC_DIAGNOSTIC', doc['eccentric']
+        assert [v['id'] for v in doc['eccentric']['cases']]==['RIGID_ZERO','EX+','EX-','EY+','EY-']
+        expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Modal kapsam taraması')
+        expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Kısmi ±%5 dışmerkezlik')
+        expect(panel.locator('[data-dynamic-summary]')).to_contain_text('EX+')
         assert [r['axis'] for r in doc['spectrum']['directions']]==['X','Y']
         assert all(m['residual']<1e-6 for m in doc['modes'])
         panel.locator('input[data-dynamic="SDS"]').fill('1.1')

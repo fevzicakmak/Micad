@@ -1,9 +1,468 @@
 {
-  "sourceCommit": "b135a31f6dd7f653d91dfb0552a7e1fa86f24f0b",
+  "sourceCommit": "c1c745eb0a321db6e4861c2ccff2b8a02cca4534",
   "environment": "v24.24.0 local Node CLI",
   "models": [
     {
       "model": "R1",
+      "psi": 0.3,
+      "coverage": {
+        "realDesignAllowed": false,
+        "dynamicDesignAllowed": false,
+        "rcDesignAllowed": false,
+        "combinationTransferAllowed": false,
+        "fullShiftAuthorized": false,
+        "adequacyConfirmed": false,
+        "designAllowed": false,
+        "normVerified": false,
+        "status": "DIAGNOSTIC_ONLY",
+        "whole": [
+          {
+            "axis": "X",
+            "cumulativeRatio": 0.999978978105998,
+            "omittedRatioUpper": 2.2021894001993502e-05,
+            "threshold95Reached": true,
+            "significantModes": [
+              2
+            ],
+            "omittedAbove3Excluded": true,
+            "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+          },
+          {
+            "axis": "Y",
+            "cumulativeRatio": 0.9984101716138114,
+            "omittedRatioUpper": 0.0015908283861885964,
+            "threshold95Reached": true,
+            "significantModes": [
+              3
+            ],
+            "omittedAbove3Excluded": true,
+            "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+          }
+        ],
+        "upper": [
+          {
+            "axis": "X",
+            "cumulativeRatio": 0.7945385677238473,
+            "omittedRatioUpper": 0.20546243227615266,
+            "threshold95Reached": false,
+            "significantModes": [
+              2,
+              4
+            ],
+            "omittedAbove3Excluded": false,
+            "status": "BELOW_95"
+          },
+          {
+            "axis": "Y",
+            "cumulativeRatio": 0.37258578473887527,
+            "omittedRatioUpper": 0.6274152152611248,
+            "threshold95Reached": false,
+            "significantModes": [
+              3
+            ],
+            "omittedAbove3Excluded": false,
+            "status": "BELOW_95"
+          }
+        ],
+        "upperInfluenceNormT": 18.481489601443915,
+        "scope": "Brüt model ve ayrı G+ψQ üstyapı kaynak-etki vektörü taraması. Kalan ortogonal kütle payı (sayısal toleransla) tek atlanan modun teorik üst sınırıdır; %95 ve %3 eşikleri yönetmelik yeterlilik onayı değildir. Bina tabanı, fiziksel kat üyeliği ve eksik-mod spektrum etkisi ve kesilen yakın özdeğer grubu açık."
+      },
+      "eccentric": {
+        "realDesignAllowed": false,
+        "dynamicDesignAllowed": false,
+        "rcDesignAllowed": false,
+        "combinationTransferAllowed": false,
+        "fullShiftAuthorized": false,
+        "adequacyConfirmed": false,
+        "designAllowed": false,
+        "normVerified": false,
+        "status": "PARTIAL_RIGID_SLAB_ECCENTRIC_DIAGNOSTIC",
+        "floorMass": [
+          {
+            "floor": 0,
+            "name": "Zemin kat",
+            "widthXM": 3.7,
+            "widthYM": 3.7,
+            "movedMassT": 7.468554501282292,
+            "centerM": [
+              2.0000000000000004,
+              2.0000000000000004
+            ]
+          }
+        ],
+        "movedMassT": 7.468554501282292,
+        "unshiftedMassT": 46.95793160763359,
+        "wholeMassT": 54.42648610891588,
+        "cases": [
+          {
+            "id": "RIGID_ZERO",
+            "axis": "NONE",
+            "sign": 0,
+            "offsets": [
+              {
+                "floor": 0,
+                "dxM": 0,
+                "dyM": 0,
+                "shiftedCenterM": [
+                  2.0000000000000004,
+                  2.0000000000000004
+                ]
+              }
+            ],
+            "periodsS": [
+              0.4775314570224565,
+              0.4693424908555297,
+              0.46934249085246593,
+              0.1157658815478609
+            ],
+            "residuals": [
+              2.8501684072130593e-11,
+              2.1249204162075844e-11,
+              1.5929346950338203e-11,
+              3.188459971859508e-07
+            ],
+            "coverage": [
+              {
+                "axis": "X",
+                "cumulativeRatio": 0.9984309226224697,
+                "omittedRatioUpper": 0.0015700773775303145,
+                "threshold95Reached": true,
+                "significantModes": [
+                  2
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              },
+              {
+                "axis": "Y",
+                "cumulativeRatio": 0.9999708215052093,
+                "omittedRatioUpper": 3.0178494790671473e-05,
+                "threshold95Reached": true,
+                "significantModes": [
+                  3
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              }
+            ],
+            "elasticInertiaCqcKN": [
+              {
+                "axis": "X",
+                "valueKN": 454.16669428988706
+              },
+              {
+                "axis": "Y",
+                "valueKN": 454.170280342083
+              }
+            ]
+          },
+          {
+            "id": "EX+",
+            "axis": "X",
+            "sign": 1,
+            "offsets": [
+              {
+                "floor": 0,
+                "dxM": 0,
+                "dyM": 0.18500000000000003,
+                "shiftedCenterM": [
+                  2.0000000000000004,
+                  2.1850000000000005
+                ]
+              }
+            ],
+            "periodsS": [
+              0.4787037887250624,
+              0.4693424908534466,
+              0.4684006209000781,
+              0.11576649639051034
+            ],
+            "residuals": [
+              3.924895594230935e-11,
+              1.608368797515055e-11,
+              2.032373820767765e-11,
+              4.5432671844756006e-07
+            ],
+            "coverage": [
+              {
+                "axis": "X",
+                "cumulativeRatio": 0.9999796758515361,
+                "omittedRatioUpper": 2.132414846386832e-05,
+                "threshold95Reached": true,
+                "significantModes": [
+                  1,
+                  3
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              },
+              {
+                "axis": "Y",
+                "cumulativeRatio": 0.9984220821995322,
+                "omittedRatioUpper": 0.0015789178004677873,
+                "threshold95Reached": true,
+                "significantModes": [
+                  2
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              }
+            ],
+            "elasticInertiaCqcKN": [
+              {
+                "axis": "X",
+                "valueKN": 452.44237694853757
+              },
+              {
+                "axis": "Y",
+                "valueKN": 454.16667799864786
+              }
+            ]
+          },
+          {
+            "id": "EX-",
+            "axis": "X",
+            "sign": -1,
+            "offsets": [
+              {
+                "floor": 0,
+                "dxM": 0,
+                "dyM": -0.18500000000000003,
+                "shiftedCenterM": [
+                  2.0000000000000004,
+                  1.8150000000000004
+                ]
+              }
+            ],
+            "periodsS": [
+              0.47870378872181635,
+              0.46934249085535273,
+              0.46840062090019857,
+              0.11576649639051911
+            ],
+            "residuals": [
+              2.15244636444827e-11,
+              1.5806432578100578e-11,
+              2.5755667382751985e-11,
+              3.429583962440629e-07
+            ],
+            "coverage": [
+              {
+                "axis": "X",
+                "cumulativeRatio": 0.9999796758446354,
+                "omittedRatioUpper": 2.132415536457055e-05,
+                "threshold95Reached": true,
+                "significantModes": [
+                  1,
+                  3
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              },
+              {
+                "axis": "Y",
+                "cumulativeRatio": 0.9984220821995322,
+                "omittedRatioUpper": 0.0015789178004677873,
+                "threshold95Reached": true,
+                "significantModes": [
+                  2
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              }
+            ],
+            "elasticInertiaCqcKN": [
+              {
+                "axis": "X",
+                "valueKN": 452.44237695425875
+              },
+              {
+                "axis": "Y",
+                "valueKN": 454.16667799680334
+              }
+            ]
+          },
+          {
+            "id": "EY+",
+            "axis": "Y",
+            "sign": 1,
+            "offsets": [
+              {
+                "floor": 0,
+                "dxM": 0.18500000000000003,
+                "dyM": 0,
+                "shiftedCenterM": [
+                  2.1850000000000005,
+                  2.0000000000000004
+                ]
+              }
+            ],
+            "periodsS": [
+              0.4787037887240374,
+              0.4693424908552795,
+              0.46840062089841944,
+              0.11576649639049386
+            ],
+            "residuals": [
+              1.9702887487780833e-11,
+              2.0935105784313195e-11,
+              2.0702393256748912e-11,
+              3.649347840664303e-07
+            ],
+            "coverage": [
+              {
+                "axis": "X",
+                "cumulativeRatio": 0.9984220821996168,
+                "omittedRatioUpper": 0.0015789178003831883,
+                "threshold95Reached": true,
+                "significantModes": [
+                  2
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              },
+              {
+                "axis": "Y",
+                "cumulativeRatio": 0.9999796757473818,
+                "omittedRatioUpper": 2.132425261822013e-05,
+                "threshold95Reached": true,
+                "significantModes": [
+                  1,
+                  3
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              }
+            ],
+            "elasticInertiaCqcKN": [
+              {
+                "axis": "X",
+                "valueKN": 454.1666779969126
+              },
+              {
+                "axis": "Y",
+                "valueKN": 452.4423769529451
+              }
+            ]
+          },
+          {
+            "id": "EY-",
+            "axis": "Y",
+            "sign": -1,
+            "offsets": [
+              {
+                "floor": 0,
+                "dxM": -0.18500000000000003,
+                "dyM": 0,
+                "shiftedCenterM": [
+                  1.8150000000000004,
+                  2.0000000000000004
+                ]
+              }
+            ],
+            "periodsS": [
+              0.4787037887215713,
+              0.46934249085564583,
+              0.4684006208981331,
+              0.11576649639036238
+            ],
+            "residuals": [
+              3.378995897443199e-11,
+              2.0679159106579452e-11,
+              2.162432591408655e-11,
+              7.446385628254743e-07
+            ],
+            "coverage": [
+              {
+                "axis": "X",
+                "cumulativeRatio": 0.9984220821996231,
+                "omittedRatioUpper": 0.00157891780037686,
+                "threshold95Reached": true,
+                "significantModes": [
+                  2
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              },
+              {
+                "axis": "Y",
+                "cumulativeRatio": 0.999979675811832,
+                "omittedRatioUpper": 2.1324188167997193e-05,
+                "threshold95Reached": true,
+                "significantModes": [
+                  1,
+                  3
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              }
+            ],
+            "elasticInertiaCqcKN": [
+              {
+                "axis": "X",
+                "valueKN": 454.1666779965583
+              },
+              {
+                "axis": "Y",
+                "valueKN": 452.44237695715344
+              }
+            ]
+          }
+        ],
+        "scope": "Ayrı deneysel rijit döşeme modeli; slab ağ izdüşümünün ±%5 boyutu. Sadece doğrudan kinematik uyumlu saf üstyapı kaynak kütlesinin yatay hareketi kaydırıldı; radye, ara kot ve diğer kalan kütle yerinde. K ve temas sabit; fiziksel T ve düşey kütle değişmez. Tam yönetmelik dışmerkezliği değildir."
+      },
+      "partition": {
+        "status": "SOURCE_OWNER_PARTITION_DIAGNOSTIC",
+        "raftMassT": 35.94499650747207,
+        "upperMassT": 18.48148960144394,
+        "wholeMassT": 54.42648610891601,
+        "maxNodeErrorT": 4.440892098500626e-16,
+        "maxModeErrorKN": 5.684341886080802e-14,
+        "rows": [
+          {
+            "key": "raft",
+            "floor": null,
+            "name": "Radye",
+            "massT": 35.94499650747207,
+            "GKN": 337.50000000000017,
+            "QKN": 50.00000000000004,
+            "weightKN": 352.50000000000097,
+            "centerM": [
+              1.9999999999999938,
+              1.999999999999994,
+              -0.24999999999999936
+            ]
+          },
+          {
+            "key": "floor:0",
+            "floor": 0,
+            "name": "Zemin kat",
+            "massT": 18.48148960144394,
+            "GKN": 173.0274999999997,
+            "QKN": 27.379999999999995,
+            "weightKN": 181.2415000000002,
+            "centerM": [
+              1.9999999999999978,
+              1.999999999999998,
+              2.4896692396608904
+            ]
+          }
+        ],
+        "directions": [
+          {
+            "axis": "X",
+            "upperCqcKN": 161.7864508816436,
+            "raftCqcKN": 292.68355797970895,
+            "totalModelCqcKN": 454.1389143648744
+          },
+          {
+            "axis": "Y",
+            "upperCqcKN": 161.6159002700203,
+            "raftCqcKN": 292.51934630038375,
+            "totalModelCqcKN": 454.1352464873536
+          }
+        ]
+      },
       "periods": [
         0.4775330100760936,
         0.4693690075323675,
@@ -14,7 +473,7 @@
         7.197022663874335e-11,
         5.6718302713219055e-11,
         5.42315537567542e-11,
-        3.9256962547737977e-7
+        3.9256962547737977e-07
       ],
       "ratio": [
         0.999978978105998,
@@ -40,6 +499,155 @@
     },
     {
       "model": "W2-offset",
+      "psi": 0.3,
+      "coverage": {
+        "realDesignAllowed": false,
+        "dynamicDesignAllowed": false,
+        "rcDesignAllowed": false,
+        "combinationTransferAllowed": false,
+        "fullShiftAuthorized": false,
+        "adequacyConfirmed": false,
+        "designAllowed": false,
+        "normVerified": false,
+        "status": "DIAGNOSTIC_ONLY",
+        "whole": [
+          {
+            "axis": "X",
+            "cumulativeRatio": 0.9989044108768209,
+            "omittedRatioUpper": 0.0010965891231790859,
+            "threshold95Reached": true,
+            "significantModes": [
+              1,
+              2,
+              3
+            ],
+            "omittedAbove3Excluded": true,
+            "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+          },
+          {
+            "axis": "Y",
+            "cumulativeRatio": 0.9998912469393262,
+            "omittedRatioUpper": 0.00010975306067381629,
+            "threshold95Reached": true,
+            "significantModes": [
+              1,
+              2,
+              3
+            ],
+            "omittedAbove3Excluded": true,
+            "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+          }
+        ],
+        "upper": [
+          {
+            "axis": "X",
+            "cumulativeRatio": 0.6530147525553808,
+            "omittedRatioUpper": 0.3469862474446192,
+            "threshold95Reached": false,
+            "significantModes": [
+              1,
+              2,
+              3
+            ],
+            "omittedAbove3Excluded": false,
+            "status": "BELOW_95"
+          },
+          {
+            "axis": "Y",
+            "cumulativeRatio": 0.7992138695414557,
+            "omittedRatioUpper": 0.20078713045854432,
+            "threshold95Reached": false,
+            "significantModes": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "omittedAbove3Excluded": false,
+            "status": "BELOW_95"
+          }
+        ],
+        "upperInfluenceNormT": 106.36924943788154,
+        "scope": "Brüt model ve ayrı G+ψQ üstyapı kaynak-etki vektörü taraması. Kalan ortogonal kütle payı (sayısal toleransla) tek atlanan modun teorik üst sınırıdır; %95 ve %3 eşikleri yönetmelik yeterlilik onayı değildir. Bina tabanı, fiziksel kat üyeliği ve eksik-mod spektrum etkisi ve kesilen yakın özdeğer grubu açık."
+      },
+      "eccentric": {
+        "realDesignAllowed": false,
+        "dynamicDesignAllowed": false,
+        "rcDesignAllowed": false,
+        "combinationTransferAllowed": false,
+        "fullShiftAuthorized": false,
+        "adequacyConfirmed": false,
+        "designAllowed": false,
+        "normVerified": false,
+        "status": "BLOCKED",
+        "reason": "Bir katta birden fazla döşeme: diyafram sınırı onayı gerekli"
+      },
+      "partition": {
+        "status": "SOURCE_OWNER_PARTITION_DIAGNOSTIC",
+        "raftMassT": 64.7009937134497,
+        "upperMassT": 106.36924943788107,
+        "wholeMassT": 171.07024315133077,
+        "maxNodeErrorT": 4.440892098500626e-16,
+        "maxModeErrorKN": 1.7053025658242404e-13,
+        "rows": [
+          {
+            "key": "raft",
+            "floor": null,
+            "name": "Radye",
+            "massT": 64.7009937134497,
+            "GKN": 607.4999999999961,
+            "QKN": 90.00000000000037,
+            "weightKN": 634.5000000000015,
+            "centerM": [
+              3.9999999999999902,
+              1.9999999999999942,
+              -0.24999999999999944
+            ]
+          },
+          {
+            "key": "floor:0",
+            "floor": 0,
+            "name": "Zemin kat",
+            "massT": 57.23085865203697,
+            "GKN": 529.455000000001,
+            "QKN": 105.96,
+            "weightKN": 561.2429999999983,
+            "centerM": [
+              4.4150786735870335,
+              1.5849213264129842,
+              2.250585530688141
+            ]
+          },
+          {
+            "key": "floor:1",
+            "floor": 1,
+            "name": "1. Kat",
+            "massT": 49.138390785844095,
+            "GKN": 451.0550000000021,
+            "QKN": 102.75999999999998,
+            "weightKN": 481.882999999998,
+            "centerM": [
+              4.3204927337133885,
+              1.6795072662866364,
+              5.405541127203097
+            ]
+          }
+        ],
+        "directions": [
+          {
+            "axis": "X",
+            "upperCqcKN": 475.16355116922006,
+            "raftCqcKN": 278.2944530869904,
+            "totalModelCqcKN": 753.3675598282399
+          },
+          {
+            "axis": "Y",
+            "upperCqcKN": 477.2275717523585,
+            "raftCqcKN": 268.311979474337,
+            "totalModelCqcKN": 741.7833847765869
+          }
+        ]
+      },
       "periods": [
         0.9049679578475419,
         0.8407686046464611,
@@ -50,7 +658,7 @@
         1.510157304401888e-10,
         1.2743937871523745e-10,
         1.5446871776474819e-10,
-        2.9200936200096355e-7
+        2.9200936200096355e-07
       ],
       "ratio": [
         0.9989044108768209,
@@ -73,342 +681,523 @@
       "matches": true,
       "alteredMatches": false,
       "designAllowed": false
+    },
+    {
+      "model": "R1",
+      "psi": 0.6,
+      "coverage": {
+        "realDesignAllowed": false,
+        "dynamicDesignAllowed": false,
+        "rcDesignAllowed": false,
+        "combinationTransferAllowed": false,
+        "fullShiftAuthorized": false,
+        "adequacyConfirmed": false,
+        "designAllowed": false,
+        "normVerified": false,
+        "status": "DIAGNOSTIC_ONLY",
+        "whole": [
+          {
+            "axis": "X",
+            "cumulativeRatio": 0.9999726764806092,
+            "omittedRatioUpper": 2.8323519390831664e-05,
+            "threshold95Reached": true,
+            "significantModes": [
+              2
+            ],
+            "omittedAbove3Excluded": true,
+            "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+          },
+          {
+            "axis": "Y",
+            "cumulativeRatio": 0.9983826524014544,
+            "omittedRatioUpper": 0.001618347598545593,
+            "threshold95Reached": true,
+            "significantModes": [
+              3
+            ],
+            "omittedAbove3Excluded": true,
+            "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+          }
+        ],
+        "upper": [
+          {
+            "axis": "X",
+            "cumulativeRatio": 0.7975800116154667,
+            "omittedRatioUpper": 0.20242098838453335,
+            "threshold95Reached": false,
+            "significantModes": [
+              2,
+              4
+            ],
+            "omittedAbove3Excluded": false,
+            "status": "BELOW_95"
+          },
+          {
+            "axis": "Y",
+            "cumulativeRatio": 0.37492201804015557,
+            "omittedRatioUpper": 0.6250789819598445,
+            "threshold95Reached": false,
+            "significantModes": [
+              3
+            ],
+            "omittedAbove3Excluded": false,
+            "status": "BELOW_95"
+          }
+        ],
+        "upperInfluenceNormT": 19.31908449878399,
+        "scope": "Brüt model ve ayrı G+ψQ üstyapı kaynak-etki vektörü taraması. Kalan ortogonal kütle payı (sayısal toleransla) tek atlanan modun teorik üst sınırıdır; %95 ve %3 eşikleri yönetmelik yeterlilik onayı değildir. Bina tabanı, fiziksel kat üyeliği ve eksik-mod spektrum etkisi ve kesilen yakın özdeğer grubu açık."
+      },
+      "eccentric": {
+        "realDesignAllowed": false,
+        "dynamicDesignAllowed": false,
+        "rcDesignAllowed": false,
+        "combinationTransferAllowed": false,
+        "fullShiftAuthorized": false,
+        "adequacyConfirmed": false,
+        "designAllowed": false,
+        "normVerified": false,
+        "status": "PARTIAL_RIGID_SLAB_ECCENTRIC_DIAGNOSTIC",
+        "floorMass": [
+          {
+            "floor": 0,
+            "name": "Zemin kat",
+            "widthXM": 3.7,
+            "widthYM": 3.7,
+            "movedMassT": 8.306149398622363,
+            "centerM": [
+              2,
+              2.0000000000000004
+            ]
+          }
+        ],
+        "movedMassT": 8.306149398622363,
+        "unshiftedMassT": 48.48750592710047,
+        "wholeMassT": 56.79365532572283,
+        "cases": [
+          {
+            "id": "RIGID_ZERO",
+            "axis": "NONE",
+            "sign": 0,
+            "offsets": [
+              {
+                "floor": 0,
+                "dxM": 0,
+                "dyM": 0,
+                "shiftedCenterM": [
+                  2,
+                  2.0000000000000004
+                ]
+              }
+            ],
+            "periodsS": [
+              0.48599451878126965,
+              0.4795367579717144,
+              0.47953675797076445,
+              0.11846046393925182
+            ],
+            "residuals": [
+              2.9439824116694284e-11,
+              2.451677890823025e-11,
+              1.853383678511223e-11,
+              6.68725498688262e-07
+            ],
+            "coverage": [
+              {
+                "axis": "X",
+                "cumulativeRatio": 0.9983916452934797,
+                "omittedRatioUpper": 0.0016093547065203207,
+                "threshold95Reached": true,
+                "significantModes": [
+                  2
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              },
+              {
+                "axis": "Y",
+                "cumulativeRatio": 0.9999772932826907,
+                "omittedRatioUpper": 2.3706717309306513e-05,
+                "threshold95Reached": true,
+                "significantModes": [
+                  3
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              }
+            ],
+            "elasticInertiaCqcKN": [
+              {
+                "axis": "X",
+                "valueKN": 463.8304182469427
+              },
+              {
+                "axis": "Y",
+                "valueKN": 463.83431367752644
+              }
+            ]
+          },
+          {
+            "id": "EX+",
+            "axis": "X",
+            "sign": 1,
+            "offsets": [
+              {
+                "floor": 0,
+                "dxM": 0,
+                "dyM": 0.18500000000000003,
+                "shiftedCenterM": [
+                  2,
+                  2.1850000000000005
+                ]
+              }
+            ],
+            "periodsS": [
+              0.48755255965324445,
+              0.4795367579708526,
+              0.4782295449917621,
+              0.11846092519180364
+            ],
+            "residuals": [
+              4.377870166601437e-11,
+              2.0075701500753277e-11,
+              1.8253672218904278e-11,
+              5.259581492000928e-07
+            ],
+            "coverage": [
+              {
+                "axis": "X",
+                "cumulativeRatio": 0.9999779969671686,
+                "omittedRatioUpper": 2.300303283139693e-05,
+                "threshold95Reached": true,
+                "significantModes": [
+                  1,
+                  3
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              },
+              {
+                "axis": "Y",
+                "cumulativeRatio": 0.9983909593368075,
+                "omittedRatioUpper": 0.0016100406631924513,
+                "threshold95Reached": true,
+                "significantModes": [
+                  2
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              }
+            ],
+            "elasticInertiaCqcKN": [
+              {
+                "axis": "X",
+                "valueKN": 461.80040709030175
+              },
+              {
+                "axis": "Y",
+                "valueKN": 463.83041692642024
+              }
+            ]
+          },
+          {
+            "id": "EX-",
+            "axis": "X",
+            "sign": -1,
+            "offsets": [
+              {
+                "floor": 0,
+                "dxM": 0,
+                "dyM": -0.18500000000000003,
+                "shiftedCenterM": [
+                  2,
+                  1.8150000000000004
+                ]
+              }
+            ],
+            "periodsS": [
+              0.4875525596506797,
+              0.4795367579693875,
+              0.4782295449970971,
+              0.11846092519182579
+            ],
+            "residuals": [
+              2.1108687781321425e-11,
+              2.181269073371369e-11,
+              2.694003621459768e-11,
+              3.92294735404211e-07
+            ],
+            "coverage": [
+              {
+                "axis": "X",
+                "cumulativeRatio": 0.9999779969568735,
+                "omittedRatioUpper": 2.3003043126495037e-05,
+                "threshold95Reached": true,
+                "significantModes": [
+                  1,
+                  3
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              },
+              {
+                "axis": "Y",
+                "cumulativeRatio": 0.9983909593368079,
+                "omittedRatioUpper": 0.0016100406631921183,
+                "threshold95Reached": true,
+                "significantModes": [
+                  2
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              }
+            ],
+            "elasticInertiaCqcKN": [
+              {
+                "axis": "X",
+                "valueKN": 461.8004070937342
+              },
+              {
+                "axis": "Y",
+                "valueKN": 463.8304169278375
+              }
+            ]
+          },
+          {
+            "id": "EY+",
+            "axis": "Y",
+            "sign": 1,
+            "offsets": [
+              {
+                "floor": 0,
+                "dxM": 0.18500000000000003,
+                "dyM": 0,
+                "shiftedCenterM": [
+                  2.185,
+                  2.0000000000000004
+                ]
+              }
+            ],
+            "periodsS": [
+              0.4875525596528654,
+              0.47953675797333745,
+              0.47822954499217113,
+              0.11846092519180972
+            ],
+            "residuals": [
+              1.7826333363713064e-11,
+              2.2547059634359475e-11,
+              2.0062060407005832e-11,
+              3.2778607183799954e-07
+            ],
+            "coverage": [
+              {
+                "axis": "X",
+                "cumulativeRatio": 0.9983909593368929,
+                "omittedRatioUpper": 0.0016100406631070752,
+                "threshold95Reached": true,
+                "significantModes": [
+                  2
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              },
+              {
+                "axis": "Y",
+                "cumulativeRatio": 0.9999779968448781,
+                "omittedRatioUpper": 2.300315512190798e-05,
+                "threshold95Reached": true,
+                "significantModes": [
+                  1,
+                  3
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              }
+            ],
+            "elasticInertiaCqcKN": [
+              {
+                "axis": "X",
+                "valueKN": 463.8304169240563
+              },
+              {
+                "axis": "Y",
+                "valueKN": 461.8004070940361
+              }
+            ]
+          },
+          {
+            "id": "EY-",
+            "axis": "Y",
+            "sign": -1,
+            "offsets": [
+              {
+                "floor": 0,
+                "dxM": -0.18500000000000003,
+                "dyM": 0,
+                "shiftedCenterM": [
+                  1.815,
+                  2.0000000000000004
+                ]
+              }
+            ],
+            "periodsS": [
+              0.4875525596502022,
+              0.4795367579730601,
+              0.47822954499501247,
+              0.11846092519180013
+            ],
+            "residuals": [
+              4.625597591076022e-11,
+              2.147756238060233e-11,
+              1.7631532704233686e-11,
+              3.202956907247573e-07
+            ],
+            "coverage": [
+              {
+                "axis": "X",
+                "cumulativeRatio": 0.9983909593368933,
+                "omittedRatioUpper": 0.0016100406631067421,
+                "threshold95Reached": true,
+                "significantModes": [
+                  2
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              },
+              {
+                "axis": "Y",
+                "cumulativeRatio": 0.9999779969226574,
+                "omittedRatioUpper": 2.3003077342569455e-05,
+                "threshold95Reached": true,
+                "significantModes": [
+                  1,
+                  3
+                ],
+                "omittedAbove3Excluded": true,
+                "status": "DIAGNOSTIC_THRESHOLDS_REACHED"
+              }
+            ],
+            "elasticInertiaCqcKN": [
+              {
+                "axis": "X",
+                "valueKN": 463.83041692432477
+              },
+              {
+                "axis": "Y",
+                "valueKN": 461.80040709727535
+              }
+            ]
+          }
+        ],
+        "scope": "Ayrı deneysel rijit döşeme modeli; slab ağ izdüşümünün ±%5 boyutu. Sadece doğrudan kinematik uyumlu saf üstyapı kaynak kütlesinin yatay hareketi kaydırıldı; radye, ara kot ve diğer kalan kütle yerinde. K ve temas sabit; fiziksel T ve düşey kütle değişmez. Tam yönetmelik dışmerkezliği değildir."
+      },
+      "partition": {
+        "status": "SOURCE_OWNER_PARTITION_DIAGNOSTIC",
+        "raftMassT": 37.47457082693894,
+        "upperMassT": 19.319084498784015,
+        "wholeMassT": 56.79365532572295,
+        "maxNodeErrorT": 2.220446049250313e-16,
+        "maxModeErrorKN": 2.2737367544323206e-13,
+        "rows": [
+          {
+            "key": "raft",
+            "floor": null,
+            "name": "Radye",
+            "massT": 37.47457082693894,
+            "GKN": 337.50000000000017,
+            "QKN": 50.00000000000004,
+            "weightKN": 367.5000000000007,
+            "centerM": [
+              1.9999999999999962,
+              1.9999999999999962,
+              -0.24999999999999953
+            ]
+          },
+          {
+            "key": "floor:0",
+            "floor": 0,
+            "name": "Zemin kat",
+            "massT": 19.319084498784015,
+            "GKN": 173.0274999999997,
+            "QKN": 27.379999999999995,
+            "weightKN": 189.45550000000026,
+            "centerM": [
+              1.9999999999999978,
+              1.9999999999999971,
+              2.5085433650646163
+            ]
+          }
+        ],
+        "directions": [
+          {
+            "axis": "X",
+            "upperCqcKN": 165.63180271365434,
+            "raftCqcKN": 298.528858733112,
+            "totalModelCqcKN": 463.79975239408594
+          },
+          {
+            "axis": "Y",
+            "upperCqcKN": 165.445343505433,
+            "raftCqcKN": 298.3504902665285,
+            "totalModelCqcKN": 463.7958295804251
+          }
+        ]
+      },
+      "periods": [
+        0.4859963407617907,
+        0.4795659286905216,
+        0.47956592868931003,
+        0.11864978581584171
+      ],
+      "residuals": [
+        7.17850714510839e-11,
+        5.665946470912048e-11,
+        5.3094548060686955e-11,
+        4.396931542819904e-07
+      ],
+      "ratio": [
+        0.9999726764806091,
+        0.9983826524014544,
+        2.4973216114810065e-15
+      ],
+      "contact": {
+        "baseline": "G+Q",
+        "active": 85,
+        "open": 0,
+        "equilibriumError": 6.109868135519918e-14,
+        "fixedTangent": true
+      },
+      "forces": [
+        463.7997523940858,
+        463.7958295804249
+      ],
+      "rejected": 5,
+      "stale": true,
+      "matches": true,
+      "alteredMatches": false,
+      "designAllowed": false
     }
   ],
   "staticFormRegression": {
     "R1": "passed",
     "W2-offset": "passed"
   },
-  "browser": "e0110775 fixed product acceptance passed (50292837978, job 155127061008), including real Chromium static and dynamic worker lifecycle. New mass partition browser acceptance pending.",
+  "previousCI": {
+    "commit": "c1c745eb0a321db6e4861c2ccff2b8a02cca4534",
+    "workflowsPassed": 31,
+    "productPreviewRun": 50293870106,
+    "conclusion": "success"
+  },
+  "browser": "new Chromium acceptance required; local Chromium binary absent",
   "normVerified": false,
   "designAllowed": false,
   "sha256": {
-    "product-preview/dynamic_form.js": "981204d67029c16241dfd59b3e9913691f8bf3d8f26e8c101fb50bd6b87d7480",
-    "product-preview/dynamic_engine_test.mjs": "3645170b817a31eade595d54610c107dfe08f43b3ceba840c958c60ce2de9897",
-    "product-preview/dynamic_browser_test.py": "ad704ef370bc42b4ef4401b15af51ced43f39741328b4d2a7912e92a3f31d33e",
+    "product-preview/dynamic_form.js": "494561a63bc16a5a6c17001d6e521fef55f71db4fff960f744eb86ec4ff36a69",
+    "product-preview/dynamic_engine_test.mjs": "6350dfe96f4043a063c7e575fc65811819d6b56927fc66e5762efcb6bb2c4451",
+    "product-preview/dynamic_browser_test.py": "1ec2cc3d8c8336aa25b245b62bfc28b7557e9c06adcc129c630395d09f1a3acb",
     "product-preview/build.py": "b56303620d768d41ab0916770171c1b3ef4ca73cf88a78910a07cfc687d868fe",
     "product-preview/static_form.js": "d5f5a85e14796c3cef88203e8fc19f06e5c0f6625b5e6c5fa522f8e787568bff",
-    "product-preview/index.html": "adb81d418bc8fcdbfe5d93b37c706ea2ec46e161ae09be5a0c686d519cd3ff41",
+    "product-preview/index.html": "5b94021ba8a83fc9b47c7d79b04e8df4ff49a2dbd6b9c703b5f7e5f474c7c0a5",
     ".github/workflows/product-preview.yml": "d57169d55b8a5c0231e5f99b368179196e5394796865628b416fec10f8fadbac"
-  },
-  "lifecycleFix": {
-    "baseCommit": "8da92650dda97a6032bb7322509283f41a727ce9",
-    "failedRun": 50291332784,
-    "failedJob": 155121951668,
-    "priorCI": {
-      "success": 30,
-      "failure": 1
-    },
-    "reason": "Synthetic non-bubbling input event did not reach delegated bubble listener. Capture input/change on static and dynamic forms. Preserve synchronous invalidation assertions.",
-    "localNodeRegression": [
-      "form R1",
-      "form W2-offset",
-      "dynamic R1",
-      "dynamic W2-offset"
-    ],
-    "browserLocal": "Chromium executable absent; corrected test not executed locally",
-    "browserAcceptance": {
-      "commit": "e011077592f4811813adffa01f672863241343d4",
-      "run": 50292837978,
-      "job": 155127061008,
-      "conclusion": "success"
-    }
-  },
-  "massPartition": {
-    "sourceCommit": "e011077592f4811813adffa01f672863241343d4",
-    "environment": "Node v24.24.0 local",
-    "models": [
-      {
-        "model": "R1",
-        "psi": 0.3,
-        "partition": {
-          "status": "SOURCE_OWNER_PARTITION_DIAGNOSTIC",
-          "raftMassT": 35.94499650747207,
-          "upperMassT": 18.48148960144394,
-          "wholeMassT": 54.42648610891601,
-          "maxNodeErrorT": 4.440892098500626e-16,
-          "maxModeErrorKN": 5.684341886080802e-14,
-          "rows": [
-            {
-              "key": "raft",
-              "floor": null,
-              "name": "Radye",
-              "massT": 35.94499650747207,
-              "GKN": 337.50000000000017,
-              "QKN": 50.00000000000004,
-              "weightKN": 352.50000000000097,
-              "centerM": [
-                1.9999999999999938,
-                1.999999999999994,
-                -0.24999999999999936
-              ]
-            },
-            {
-              "key": "floor:0",
-              "floor": 0,
-              "name": "Zemin kat",
-              "massT": 18.48148960144394,
-              "GKN": 173.0274999999997,
-              "QKN": 27.379999999999995,
-              "weightKN": 181.2415000000002,
-              "centerM": [
-                1.9999999999999978,
-                1.999999999999998,
-                2.4896692396608904
-              ]
-            }
-          ],
-          "directions": [
-            {
-              "axis": "X",
-              "upperCqcKN": 161.7864508816436,
-              "raftCqcKN": 292.68355797970895,
-              "totalModelCqcKN": 454.1389143648744
-            },
-            {
-              "axis": "Y",
-              "upperCqcKN": 161.6159002700203,
-              "raftCqcKN": 292.51934630038375,
-              "totalModelCqcKN": 454.1352464873536
-            }
-          ]
-        },
-        "periods": [
-          0.4775330100760936,
-          0.4693690075323675,
-          0.46936900752873717,
-          0.11594013737153253
-        ],
-        "residuals": [
-          7.197022663874335e-11,
-          5.6718302713219055e-11,
-          5.42315537567542e-11,
-          3.9256962547737977e-7
-        ],
-        "ratio": [
-          0.999978978105998,
-          0.9984101716138113,
-          1.425614080031602e-15
-        ],
-        "contact": {
-          "baseline": "G+Q",
-          "active": 85,
-          "open": 0,
-          "equilibriumError": 6.109868135519918e-14,
-          "fixedTangent": true
-        },
-        "forces": [
-          454.1389143648744,
-          454.1352464873535
-        ],
-        "rejected": 5,
-        "stale": true,
-        "matches": true,
-        "alteredMatches": false,
-        "designAllowed": false
-      },
-      {
-        "model": "W2-offset",
-        "psi": 0.3,
-        "partition": {
-          "status": "SOURCE_OWNER_PARTITION_DIAGNOSTIC",
-          "raftMassT": 64.7009937134497,
-          "upperMassT": 106.36924943788107,
-          "wholeMassT": 171.07024315133077,
-          "maxNodeErrorT": 4.440892098500626e-16,
-          "maxModeErrorKN": 1.7053025658242404e-13,
-          "rows": [
-            {
-              "key": "raft",
-              "floor": null,
-              "name": "Radye",
-              "massT": 64.7009937134497,
-              "GKN": 607.4999999999961,
-              "QKN": 90.00000000000037,
-              "weightKN": 634.5000000000015,
-              "centerM": [
-                3.9999999999999902,
-                1.9999999999999942,
-                -0.24999999999999944
-              ]
-            },
-            {
-              "key": "floor:0",
-              "floor": 0,
-              "name": "Zemin kat",
-              "massT": 57.23085865203697,
-              "GKN": 529.455000000001,
-              "QKN": 105.96,
-              "weightKN": 561.2429999999983,
-              "centerM": [
-                4.4150786735870335,
-                1.5849213264129842,
-                2.250585530688141
-              ]
-            },
-            {
-              "key": "floor:1",
-              "floor": 1,
-              "name": "1. Kat",
-              "massT": 49.138390785844095,
-              "GKN": 451.0550000000021,
-              "QKN": 102.75999999999998,
-              "weightKN": 481.882999999998,
-              "centerM": [
-                4.3204927337133885,
-                1.6795072662866364,
-                5.405541127203097
-              ]
-            }
-          ],
-          "directions": [
-            {
-              "axis": "X",
-              "upperCqcKN": 475.16355116922006,
-              "raftCqcKN": 278.2944530869904,
-              "totalModelCqcKN": 753.3675598282399
-            },
-            {
-              "axis": "Y",
-              "upperCqcKN": 477.2275717523585,
-              "raftCqcKN": 268.311979474337,
-              "totalModelCqcKN": 741.7833847765869
-            }
-          ]
-        },
-        "periods": [
-          0.9049679578475419,
-          0.8407686046464611,
-          0.8194124382309043,
-          0.21607831268272046
-        ],
-        "residuals": [
-          1.510157304401888e-10,
-          1.2743937871523745e-10,
-          1.5446871776474819e-10,
-          2.9200936200096355e-7
-        ],
-        "ratio": [
-          0.9989044108768209,
-          0.9998912469393263,
-          0.001361141817615116
-        ],
-        "contact": {
-          "baseline": "G+Q",
-          "active": 124,
-          "open": 0,
-          "equilibriumError": 2.0698021800836676e-13,
-          "fixedTangent": true
-        },
-        "forces": [
-          753.36755982824,
-          741.7833847765869
-        ],
-        "rejected": 5,
-        "stale": true,
-        "matches": true,
-        "alteredMatches": false,
-        "designAllowed": false
-      },
-      {
-        "model": "R1",
-        "psi": 0.6,
-        "partition": {
-          "status": "SOURCE_OWNER_PARTITION_DIAGNOSTIC",
-          "raftMassT": 37.47457082693894,
-          "upperMassT": 19.319084498784015,
-          "wholeMassT": 56.79365532572295,
-          "maxNodeErrorT": 2.220446049250313e-16,
-          "maxModeErrorKN": 2.2737367544323206e-13,
-          "rows": [
-            {
-              "key": "raft",
-              "floor": null,
-              "name": "Radye",
-              "massT": 37.47457082693894,
-              "GKN": 337.50000000000017,
-              "QKN": 50.00000000000004,
-              "weightKN": 367.5000000000007,
-              "centerM": [
-                1.9999999999999962,
-                1.9999999999999962,
-                -0.24999999999999953
-              ]
-            },
-            {
-              "key": "floor:0",
-              "floor": 0,
-              "name": "Zemin kat",
-              "massT": 19.319084498784015,
-              "GKN": 173.0274999999997,
-              "QKN": 27.379999999999995,
-              "weightKN": 189.45550000000026,
-              "centerM": [
-                1.9999999999999978,
-                1.9999999999999971,
-                2.5085433650646163
-              ]
-            }
-          ],
-          "directions": [
-            {
-              "axis": "X",
-              "upperCqcKN": 165.63180271365434,
-              "raftCqcKN": 298.528858733112,
-              "totalModelCqcKN": 463.79975239408594
-            },
-            {
-              "axis": "Y",
-              "upperCqcKN": 165.445343505433,
-              "raftCqcKN": 298.3504902665285,
-              "totalModelCqcKN": 463.7958295804251
-            }
-          ]
-        },
-        "periods": [
-          0.4859963407617907,
-          0.4795659286905216,
-          0.47956592868931003,
-          0.11864978581584171
-        ],
-        "residuals": [
-          7.17850714510839e-11,
-          5.665946470912048e-11,
-          5.3094548060686955e-11,
-          4.396931542819904e-7
-        ],
-        "ratio": [
-          0.9999726764806091,
-          0.9983826524014544,
-          2.4973216114810065e-15
-        ],
-        "contact": {
-          "baseline": "G+Q",
-          "active": 85,
-          "open": 0,
-          "equilibriumError": 6.109868135519918e-14,
-          "fixedTangent": true
-        },
-        "forces": [
-          463.7997523940858,
-          463.7958295804249
-        ],
-        "rejected": 5,
-        "stale": true,
-        "matches": true,
-        "alteredMatches": false,
-        "designAllowed": false
-      }
-    ],
-    "checks": [
-      "independent rectangular raft weight/center-source geometry and user psi mass arithmetic (weight tested)",
-      "source owner floor coverage",
-      "per-node full mass diagonal conservation",
-      "signed per-mode contributions and independent CQC multiplication",
-      "static regressions R1 and W2-offset"
-    ],
-    "browser": "new partition test pending in CI",
-    "normVerified": false,
-    "designAllowed": false
   }
 }
