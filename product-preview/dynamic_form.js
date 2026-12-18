@@ -78,7 +78,8 @@ const miniCadDynamicProduct=(()=>{
    el('p','Bu değerler yönetmelik taban kesmesi veya eleman tasarım kuvveti değildir.',summary);
    summary.hidden=false;
   }
-  root.addEventListener('input',()=>invalidate());root.addEventListener('change',()=>invalidate());cancel.onclick=()=>invalidate('Hesap iptal edildi.');
+  // Capture field events even when programmatic updates do not bubble.
+  root.addEventListener('input',()=>invalidate(),true);root.addEventListener('change',()=>invalidate(),true);cancel.onclick=()=>invalidate('Hesap iptal edildi.');
   run.onclick=()=>{invalidate('');let url=null;try{
    const input=getInput(),o=options(read()),req=request(input,o);
    url=URL.createObjectURL(dynamicProductWorkerSource);

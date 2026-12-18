@@ -14,7 +14,7 @@
         7.197022663874335e-11,
         5.6718302713219055e-11,
         5.42315537567542e-11,
-        3.9256962547737977e-07
+        3.9256962547737977e-7
       ],
       "ratio": [
         0.999978978105998,
@@ -50,7 +50,7 @@
         1.510157304401888e-10,
         1.2743937871523745e-10,
         1.5446871776474819e-10,
-        2.9200936200096355e-07
+        2.9200936200096355e-7
       ],
       "ratio": [
         0.9989044108768209,
@@ -79,16 +79,34 @@
     "R1": "passed",
     "W2-offset": "passed"
   },
-  "browser": "not run: Chromium launcher exists but /usr/lib/chromium/chromium binary absent; GitHub Actions acceptance required",
+  "browser": "8da92650 CI: real Chromium static + dynamic calculation/download passed; dynamic lifecycle assertion failed (running true, terminated 0). Corrected capture listeners and expanded acceptance test; new browser CI pending.",
   "normVerified": false,
   "designAllowed": false,
   "sha256": {
-    "product-preview/dynamic_form.js": "49159fb630583702d70bfb43fdfb892d22ab911a9c0abe9bd6b98535c5efae8c",
+    "product-preview/dynamic_form.js": "e60b1b3f518cb57445a470b24e81e44d94bb9f8792aa49ec1d304f202cad6de1",
     "product-preview/dynamic_engine_test.mjs": "8f5727b7fa99b4803579bfc00c99a248e4c68d7acf02d70d1b9664c1e333246d",
-    "product-preview/dynamic_browser_test.py": "5d8606cf082850c0b69cefefa60b1e2a0329bdd1c2e5e230d75e25fc676f9f9b",
+    "product-preview/dynamic_browser_test.py": "08ee8dc46e05b28558ca58a94d06cf68d64f46e71a29583b249fe1ff38fbf132",
     "product-preview/build.py": "b56303620d768d41ab0916770171c1b3ef4ca73cf88a78910a07cfc687d868fe",
-    "product-preview/static_form.js": "c6fe6a41018670d1a4df80e9693294517bf5ac2ac8ff746e79656248c5137bc7",
-    "product-preview/index.html": "d7456c2e9502cc8e324ef22351ceb35d5630773a4a00a61ce20137418a922fe4",
+    "product-preview/static_form.js": "d5f5a85e14796c3cef88203e8fc19f06e5c0f6625b5e6c5fa522f8e787568bff",
+    "product-preview/index.html": "c79a4e73907c8e50f7781aabc377b2a58c2c0e0a7d11f46bd467a7f9664bf66e",
     ".github/workflows/product-preview.yml": "b7096220572672db0aa30501a449d05a4f5b6c262e7d8dc64102b591feb518f3"
+  },
+  "lifecycleFix": {
+    "baseCommit": "8da92650dda97a6032bb7322509283f41a727ce9",
+    "failedRun": 50291332784,
+    "failedJob": 155121951668,
+    "priorCI": {
+      "success": 30,
+      "failure": 1
+    },
+    "reason": "Synthetic non-bubbling input event did not reach delegated bubble listener. Capture input/change on static and dynamic forms. Preserve synchronous invalidation assertions.",
+    "localNodeRegression": [
+      "form R1",
+      "form W2-offset",
+      "dynamic R1",
+      "dynamic W2-offset"
+    ],
+    "browserLocal": "Chromium executable absent; corrected test not executed locally",
+    "browserAcceptance": "pending"
   }
 }

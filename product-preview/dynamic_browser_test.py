@@ -43,12 +43,18 @@ def main():
         expect(download).to_be_disabled()
         expect(panel.locator('[data-dynamic-summary]')).to_be_hidden()
         # The explicit cancel control must also synchronously terminate its Worker.
-        page.evaluate('''()=>{const p=document.querySelector('#miniProductDynamic'),b=t=>[...p.querySelectorAll('button')].find(x=>x.textContent===t);b('Dinamik tanıyı çalıştır').click();b('Dinamik hesabı iptal et').click()}''')
+        canceled=page.evaluate('''()=>{
+            const p=document.querySelector('#miniProductDynamic'),b=t=>[...p.querySelectorAll('button')].find(x=>x.textContent===t),old=Worker.prototype.terminate;
+            let terminated=0;Worker.prototype.terminate=function(){terminated++;return old.call(this)};
+            try{b('Dinamik tanıyı çalıştır').click();const running=!b('Dinamik hesabı iptal et').disabled;b('Dinamik hesabı iptal et').click();return {running,terminated}}
+            finally{Worker.prototype.terminate=old}
+        }''')
+        assert canceled['running'] and canceled['terminated']==1,canceled
         expect(download).to_be_disabled()
         expect(status).to_contain_text('iptal')
         # Static edits invalidate dynamic results and synchronously stop running jobs.
-        for action in ['static','refresh','close']:
-            if action!='static':
+        for action in ['dynamic','static','static-bubbling','static-change','refresh','close']:
+            if action!='dynamic':
                 prepare_form(form)
                 fill_dynamic()
             lifecycle=page.evaluate('''action=>{
@@ -58,19 +64,27 @@ def main():
                 try{
                     btn(p,'Dinamik tanıyı çalıştır').click();
                     const running=!btn(p,'Dinamik hesabı iptal et').disabled;
-                    if(action==='static'){
+                    if(action==='dynamic'){
+                        const f=p.querySelector('input[data-dynamic="SDS"]');
+                        f.value='1.2';f.dispatchEvent(new Event('input'));
+                    }else if(action.startsWith('static')){
                         const f=document.querySelector('#miniStaticInputForm input[data-field="psi"]');
-                        f.value='.4';f.dispatchEvent(new Event('input'));
+                        f.value='.4';f.dispatchEvent(new Event(action==='static-change'?'change':'input',{bubbles:action==='static-bubbling'}));
                     }else btn(document.querySelector('#miniProductStatic'),action==='refresh'?'Güncel projeden form oluştur':'Modele dön').click();
-                    return {running,terminated};
+                    return {action,running,terminated};
                 }finally{Worker.prototype.terminate=old}
             }''',action)
             assert lifecycle['running'] and lifecycle['terminated']>=1,lifecycle
-            expect(panel).to_be_hidden()
+            if action=='dynamic':
+                expect(panel).to_be_visible()
+                expect(panel.locator('[data-dynamic-summary]')).to_be_hidden()
+                expect(download).to_be_disabled()
+            else:
+                expect(panel).to_be_hidden()
             if action=='close':
                 page.locator('#miniProductStaticOpen').click()
                 expect(panel).to_be_hidden()
                 expect(form.locator('input[data-field="source"]').first).to_have_value('')
         browser.close()
-        print('R1 Chromium: real modal/spectrum Worker, locked JSON download, missing-input rejection, spectrum and static edit invalidation, refresh/close Worker termination')
+        print('R1 Chromium: real modal/spectrum Worker, locked JSON download, missing-input rejection, spectrum and static edit invalidation (including non-bubbling input/change), explicit cancel and refresh/close Worker termination')
 if __name__=='__main__':main()

@@ -123,7 +123,8 @@ const miniCadStaticProduct=(()=>{
      el('p','G ve G+Q ayrı elastik deneylerdir; yönetmelik tasarım birleşimi değildir. Mevcut temas çözümü G > 0 gerektirir; yalnız Q (G=0) desteklenmez. G+Q ile G farkı, doğrusal olmayan temas nedeniyle bağımsız Q çözümü sayılmaz.',form);
      need(ta,'Analiz paneli girdi alanı bulunamadı');panel.hidden=true;resultArea.hidden=true;
      function invalidate(){preparedInput=null;dynamic.invalidate();ta.value='';ta.dispatchEvent(new Event('input'));panel.hidden=true;resultArea.hidden=true;status.textContent='Girdi değişti. Yeniden hazırlayın.'}
-     form.addEventListener('input',invalidate);form.addEventListener('change',invalidate);
+     // Capture also receives synthetic non-bubbling events dispatched on form fields.
+     form.addEventListener('input',invalidate,true);form.addEventListener('change',invalidate,true);
      prepare.onclick=()=>{invalidate();try{
       const v=input({modelHash:s.modelHash,source:src.value,h:h.value,psi:psi.value,confirm:confirm.checked,connectionConfirm:wall?.checked,connectionSource:wallSrc?.value,
        elements:cards.map(({x,cl,fields})=>({key:x.key,cls:cl.value,...Object.fromEntries(Object.entries(fields).map(([k,i])=>[k,i.value])),massG:mass.checked,massQ:mass.checked})),
