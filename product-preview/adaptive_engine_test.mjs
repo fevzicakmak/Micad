@@ -34,6 +34,7 @@ assert.equal(missingScope.status,'MASS_SCOPE_BLOCKED');
 assert.ok(Math.abs(omitted.absoluteOmittedInertiaUpperKN-10*Math.sqrt((2+1e-5)*(2+5e-6)))<1e-10);
 assert.equal(first.retained,4);assert.ok(a.selectedCount>4&&a.selectedCount<=cap);assert.ok(last.boundary.closed);
 assert.equal(doc.modes.length,a.selectedCount);assert.equal(doc.spectrum.correlation.length,a.selectedCount);
+assert.ok(doc.combinationCandidates.matchedCaseCount>=1,doc.combinationCandidates.reason);assert.equal(doc.combinationCandidates.cases[0].status,'MATCHED_PARTIAL_ELASTIC_CANDIDATES');
 assert.equal(doc.modalElementActions.status,'SIGNED_MODAL_ELEMENT_ACTION_DIAGNOSTIC',doc.modalElementActions.reason);assert.equal(doc.modalElementActions.modeCount,a.selectedCount);
 assert.equal(doc.storyResponse.status,'ELASTIC_STORY_RESPONSE_DIAGNOSTIC');assert.equal(doc.storyResponse.modeCount,a.selectedCount);
 assert.equal(doc.eccentric.status,'NOT_REQUESTED');assert.equal(doc.missingMode.allAvailable,true);
