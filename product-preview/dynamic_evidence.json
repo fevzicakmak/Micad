@@ -1,6 +1,6 @@
 {
-  "sourceCommit": "5a269be821456dc719931ab9c3c4455f2fcfd9d4",
-  "environment": "v24.24.0 local Node CLI; prior model metrics retained from previous evidence, 15 previous cases rerun successfully",
+  "sourceCommit": "8ea3db4624c008e180fa5bdfa372e8edc24a58d0",
+  "environment": "Node v24.24.0 local CLI; previous metrics retained, previous 17 cases rerun successfully",
   "models": [
     {
       "model": "R1",
@@ -33373,219 +33373,219 @@
     "W2-offset": "passed"
   },
   "previousCI": {
-    "commit": "5a269be821456dc719931ab9c3c4455f2fcfd9d4",
-    "workflowsPassed": 29,
+    "commit": "8ea3db4624c008e180fa5bdfa372e8edc24a58d0",
+    "workflowsPassed": 31,
     "workflowsTotal": 31,
-    "productPreviewRun": 50322202264,
-    "conclusion": "failure: case-sensitive label assertion, numeric comparison had passed",
-    "webkitRun": 50322202065,
-    "webkitConclusion": "failure: cancellation race suspected; test changed to cancel in live timer callback",
+    "productPreviewRun": 50324709397,
+    "webkitRun": 50324709124,
+    "conclusion": "success",
     "runs": [
       {
-        "id": 50322202657,
-        "name": "Vertical expansion",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50322201970,
-        "name": "Vertical conditional modal bound",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50322202209,
-        "name": "Vertical station matching",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50322202345,
-        "name": "Vertical physical partition",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50322202026,
-        "name": "Vertical modal inertia",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50322202296,
-        "name": "Vertical frequency envelopes",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50322202194,
-        "name": "Vertical dynamic subspace projection",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50322202065,
-        "name": "Vertical modal review",
-        "status": "completed",
-        "conclusion": "failure"
-      },
-      {
-        "id": 50322202152,
-        "name": "Separate gravity contact cases",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50322202278,
-        "name": "Remeshed gravity contact and station equilibrium",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50322202101,
-        "name": "Vertical 3D substructure",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50322202139,
-        "name": "Signed shell gravity resultants",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50322202242,
-        "name": "Vertical frame-end diagnostics",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50322202160,
-        "name": "Vertical adaptive response",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50322201972,
-        "name": "Vertical spectrum clusters",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50322202275,
-        "name": "Vertical sparse shifts",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50322202177,
-        "name": "Vertical condensation and mass",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50322202071,
-        "name": "Vertical solver profile",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50322202404,
+        "id": 50324709354,
         "name": "Vertical background worker",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50322202299,
-        "name": "Vertical complex damping",
+        "id": 50324709462,
+        "name": "Vertical expansion",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50322202342,
-        "name": "Vertical resource limits",
+        "id": 50324709197,
+        "name": "Vertical frequency envelopes",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50322202043,
-        "name": "Vertical dynamic condensation",
+        "id": 50324709381,
+        "name": "Remeshed gravity contact and station equilibrium",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50322202217,
-        "name": "Vertical eccentric matching",
+        "id": 50324709085,
+        "name": "Vertical modal inertia",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50322202309,
-        "name": "Vertical active-project diagnostic",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50322202175,
+        "id": 50324709191,
         "name": "Vertical factor reuse",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50322202211,
-        "name": "Vertical modal tail",
+        "id": 50324709210,
+        "name": "Vertical 3D substructure",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50322202206,
+        "id": 50324709048,
         "name": "Vertical retained response",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50322202264,
-        "name": "MiniCad product preview acceptance",
+        "id": 50324709206,
+        "name": "Vertical active-project diagnostic",
         "status": "completed",
-        "conclusion": "failure"
+        "conclusion": "success"
       },
       {
-        "id": 50322202228,
+        "id": 50324709253,
+        "name": "Vertical physical partition",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50324709091,
+        "name": "Vertical dynamic subspace projection",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50324709702,
+        "name": "Vertical sparse shifts",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50324709040,
+        "name": "Vertical conditional modal bound",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50324709676,
+        "name": "Vertical resource limits",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50324709032,
+        "name": "Vertical spectrum clusters",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50324709834,
+        "name": "Vertical solver profile",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50324709126,
+        "name": "Vertical complex damping",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50324709175,
+        "name": "Separate gravity contact cases",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50324709296,
+        "name": "Vertical frame-end diagnostics",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50324709002,
         "name": "Vertical local Ritz diagnostics",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50322202255,
+        "id": 50324709444,
+        "name": "Vertical adaptive response",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50324709124,
+        "name": "Vertical modal review",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50324709486,
+        "name": "Vertical eccentric matching",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50324709662,
+        "name": "Vertical station matching",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50324709534,
+        "name": "Vertical condensation and mass",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50324709558,
+        "name": "Vertical dynamic condensation",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50324709120,
+        "name": "Vertical modal tail",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50324709474,
         "name": "Vertical spectrum inputs",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50322202285,
+        "id": 50324709397,
+        "name": "MiniCad product preview acceptance",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50324709896,
+        "name": "Signed shell gravity resultants",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50324709492,
         "name": "Weighted signed gravity diagnostics",
         "status": "completed",
         "conclusion": "success"
       }
     ]
   },
-  "browser": "new reduced spectrum controls, JSON, inspector and input invalidation included in real Chromium test; WebKit legacy cancellation test timing hardened; local browser binaries unavailable; CI pending",
+  "browser": "New physical base controls, scaled candidate station selector, raft blocked, locked JSON and base elevation edit invalidation included in real Chromium test; local browser binaries unavailable; CI pending",
   "normVerified": false,
   "designAllowed": false,
   "sha256": {
-    "product-preview/dynamic_form.js": "fad1b76ab04307d54b7317da9dfcb002e9d7ed80e6cf0f030e9661a683c21735",
+    "product-preview/dynamic_form.js": "57db11bf7effa64dba5e7f72f75d86be1daffab534941f9c5aae144d347c876f",
     "product-preview/reduction_engine_test.mjs": "3a1152f60b158f0e0fbe473b1ed3caedf35fcf53d812a179b94226d5dc964374",
-    "product-preview/dynamic_browser_test.py": "5aa376f3ce08c27685eb297fa2f34ca538e0a95b58aade3d5ffc25c886eaeb90",
-    ".github/workflows/product-preview.yml": "470dd9a4b4e8479cddd940f3ad2f74c303f6a66a53b9fa6a0f291e73f65f3994",
+    "product-preview/dynamic_browser_test.py": "eedaf5994a2366e9e3d9956cec042fbdb75d40df5222dc58fffd9c48e4c2989b",
+    ".github/workflows/product-preview.yml": "c33cbabd9994dc1eaf34e040b5bdbb5c75409e27679c6510bc86aeb3c8b773df",
     "v69j-vertical-review/worker_test.py": "c50d415311a57a609e18b9f4aa177d6fd76709af594cd66a6bb3b09b433dd3cc",
-    "product-preview/index.html": "ab5a558ccecd84b4bc4f2d18fe4d9b313822115200faf462095a93ae23448d57",
+    "product-preview/index.html": "de7cb2afb0edbbca7a3f2e15b2c341882e7b32c18ac8f1d602bab86f9ce1288e",
     "product-preview/build.py": "b56303620d768d41ab0916770171c1b3ef4ca73cf88a78910a07cfc687d868fe",
     "product-preview/static_form.js": "d5f5a85e14796c3cef88203e8fc19f06e5c0f6625b5e6c5fa522f8e787568bff",
     "product-preview/dynamic_engine_test.mjs": "8ad43b6386105c651b007bad170f556e0d7c29c63c890f80ac0e270ac1dc9316",
     "product-preview/adaptive_engine_test.mjs": "d4560f026bb829e2ee99d69cf8a214cb37164d9b69da7b30319a6fc9c0100d4c",
     "product-preview/story_engine_test.mjs": "18a4832600b15ab1d8b8be263f76acd6487a90130d66edd7fca53422467ab9b5",
     "product-preview/modal_actions_engine_test.mjs": "d7bec073537e1e713d88666f2625ff12dc1f7ebde048ca86cef03f7719581dbc",
-    "product-preview/combination_engine_test.mjs": "79785b901f7ea070a2befaa7008e25d0cf06d4b1ea98e1b05d4f462393e070ba"
+    "product-preview/combination_engine_test.mjs": "79785b901f7ea070a2befaa7008e25d0cf06d4b1ea98e1b05d4f462393e070ba",
+    "product-preview/physical_base_engine_test.mjs": "3e887bb7dbba130a5b9158017dbc6f2e150f480b177ff316ceb688fa2ec73658"
   },
   "previousModelEvidenceSource": "20963272d3aaa6c104cb60c24d227516c02a3f52",
   "reductionModels": [
@@ -34569,7 +34569,7 @@
     }
   ],
   "localRegression": {
-    "passed": 17,
+    "passed": 19,
     "failed": 0,
     "previousCases": [
       "static R1",
@@ -34586,13 +34586,3083 @@
       "actions R1",
       "actions W2-offset",
       "combinations R1",
-      "combinations W2-offset"
-    ],
-    "newCases": [
+      "combinations W2-offset",
       "reduction R1",
       "reduction W2-offset"
     ],
+    "newCases": [
+      "physical base R1",
+      "physical base W2-offset"
+    ],
+    "newCasesRerunAfterFinalStoryScaling": true,
+    "correctedFixtureExpectation": "W2-offset actual height 6.2 m not 6 m; rerun passed",
     "build": "success",
-    "pythonSyntax": "success"
-  }
+    "pythonSyntax": "success",
+    "javascriptSyntax": "success"
+  },
+  "previousEvidenceCommit": "5a269be821456dc719931ab9c3c4455f2fcfd9d4",
+  "physicalBaseModels": [
+    {
+      "model": "R1",
+      "checked": 11520,
+      "caseCount": 18432,
+      "partCount": 32,
+      "componentCount": 576,
+      "base": {
+        "realDesignAllowed": false,
+        "dynamicDesignAllowed": false,
+        "rcDesignAllowed": false,
+        "combinationTransferAllowed": false,
+        "fullShiftAuthorized": false,
+        "adequacyConfirmed": false,
+        "designAllowed": false,
+        "normVerified": false,
+        "modelHash": "ff78955570a6dcc6d5ab20dfe3b47614dd0815af2b81b0287b207f0812c29c40",
+        "inputHash": "23d3056808ac94a41059b3b2d7757e5a62194f6147ae5f29735cdb997cbd672e",
+        "optionHash": "3bdb9dd747b1f6e218f1e92dea2cee5d46094c66702861ee8cbce718f962a84f",
+        "status": "DECLARED_NO_BASEMENT_PHYSICAL_CUT",
+        "declaration": {
+          "confirm": true,
+          "kind": "NO_BASEMENT_DECLARED",
+          "baseZM": 0,
+          "source": "Synthetic no basement model"
+        },
+        "baseZ": 0,
+        "cutZ": 1.375,
+        "massT": 16.238113932892478,
+        "baseUpperMassT": 2.2433756685514425,
+        "raftMassT": 35.94499650747207,
+        "upperMassT": 18.48148960144394,
+        "wholeMassT": 54.42648610891601,
+        "buildingHeightM": 3,
+        "nodeCountAbove": 33,
+        "cutElements": [
+          "0:0:R1-0-0",
+          "0:1:R1-0-1",
+          "0:2:R1-0-2",
+          "0:3:R1-0-3"
+        ],
+        "directions": [
+          {
+            "axis": "X",
+            "modes": [
+              {
+                "mode": 1,
+                "periodS": 0.47753301007802024,
+                "gammaPart": 1.3727965014753707e-9,
+                "inertiaKN": 7.373338094682887e-18,
+                "restoringKN": 7.367061015300093e-18,
+                "error": 6.2770793827941886e-21
+              },
+              {
+                "mode": 2,
+                "periodS": 0.4693690075352187,
+                "gammaPart": 2.326205352145375,
+                "inertiaKN": 21.496334249622592,
+                "restoringKN": 21.496334249483677,
+                "error": 6.462248676525733e-12
+              },
+              {
+                "mode": 3,
+                "periodS": 0.46936900753209654,
+                "gammaPart": 0.003981353445246281,
+                "inertiaKN": 0.0000629694315617706,
+                "restoringKN": 0.00006296943156328927,
+                "error": 1.5186690880547582e-15
+              },
+              {
+                "mode": 4,
+                "periodS": 0.1159401373715409,
+                "gammaPart": 2.96300726191809,
+                "inertiaKN": -2.0908464430485636,
+                "restoringKN": -2.0908464430449127,
+                "error": 1.7461145491173534e-12
+              },
+              {
+                "mode": 5,
+                "periodS": 0.11594013737152879,
+                "gammaPart": -0.024430912836984384,
+                "inertiaKN": -0.00014214647523410807,
+                "restoringKN": -0.00014214647521599148,
+                "error": 1.8116584621363785e-14
+              },
+              {
+                "mode": 6,
+                "periodS": 0.08044743911523959,
+                "gammaPart": -9.633588851231008e-11,
+                "inertiaKN": -1.5682232486808775e-22,
+                "restoringKN": -9.810904993739738e-22,
+                "error": 8.242681745058861e-22
+              },
+              {
+                "mode": 7,
+                "periodS": 0.07401005962428954,
+                "gammaPart": -0.4728760759347961,
+                "inertiaKN": -0.021274698583724973,
+                "restoringKN": -0.021274698588636738,
+                "error": 4.911765438819771e-12
+              },
+              {
+                "mode": 8,
+                "periodS": 0.0740100596242895,
+                "gammaPart": -0.527359556074519,
+                "inertiaKN": -0.026459545078586423,
+                "restoringKN": -0.02645954446066559,
+                "error": 6.179208325574059e-10
+              }
+            ],
+            "modalKN": 21.590847923643214,
+            "restoringCqcKN": 21.59084792350148,
+            "maxConstraintError": 0,
+            "coverage": {
+              "cumulativeRatio": 0.9048449863391116,
+              "omittedRatioUpper": 0.09515601366088841,
+              "threshold95Reached": false,
+              "significantModes": [
+                2,
+                4
+              ],
+              "omittedAbove3Excluded": false,
+              "status": "BELOW_95"
+            },
+            "scaledStories": [
+              {
+                "gammaE": 0.8,
+                "beta": 1,
+                "stories": [
+                  {
+                    "floor": 0,
+                    "name": "Zemin kat",
+                    "heightM": 3,
+                    "shear": {
+                      "status": "CONDITIONAL_SCALED_SECTION",
+                      "zM": 1.375,
+                      "cqcKN": 21.59084792364321,
+                      "restoringCqcKN": 21.590847923501475
+                    },
+                    "drift": {
+                      "status": "CONDITIONAL_SCALED_ENDPOINT",
+                      "maxDeltaM": 0.0005971176075645895,
+                      "maxRatio": 0.00019903920252152985,
+                      "pairs": [
+                        {
+                          "element": "0:0:R1-0-0",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            0
+                          ],
+                          "lowerDofs": [
+                            1,
+                            2
+                          ],
+                          "upperDofs": [
+                            7,
+                            8
+                          ],
+                          "deltaCqcM": 0.0005971176075645895,
+                          "ratio": 0.00019903920252152985
+                        },
+                        {
+                          "element": "0:1:R1-0-1",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            0
+                          ],
+                          "lowerDofs": [
+                            13,
+                            14
+                          ],
+                          "upperDofs": [
+                            19,
+                            20
+                          ],
+                          "deltaCqcM": 0.0005971176075645646,
+                          "ratio": 0.00019903920252152153
+                        },
+                        {
+                          "element": "0:2:R1-0-2",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            4
+                          ],
+                          "lowerDofs": [
+                            25,
+                            26
+                          ],
+                          "upperDofs": [
+                            31,
+                            32
+                          ],
+                          "deltaCqcM": 0.0005971176075533136,
+                          "ratio": 0.00019903920251777122
+                        },
+                        {
+                          "element": "0:3:R1-0-3",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            4
+                          ],
+                          "lowerDofs": [
+                            37,
+                            38
+                          ],
+                          "upperDofs": [
+                            43,
+                            44
+                          ],
+                          "deltaCqcM": 0.0005971176075532157,
+                          "ratio": 0.00019903920251773858
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "gammaE": 0.9,
+                "beta": 1.0691879219909801,
+                "stories": [
+                  {
+                    "floor": 0,
+                    "name": "Zemin kat",
+                    "heightM": 3,
+                    "shear": {
+                      "status": "CONDITIONAL_SCALED_SECTION",
+                      "zM": 1.375,
+                      "cqcKN": 23.08467382550335,
+                      "restoringCqcKN": 23.08467382535181
+                    },
+                    "drift": {
+                      "status": "CONDITIONAL_SCALED_ENDPOINT",
+                      "maxDeltaM": 0.000638430934016209,
+                      "maxRatio": 0.00021281031133873636,
+                      "pairs": [
+                        {
+                          "element": "0:0:R1-0-0",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            0
+                          ],
+                          "lowerDofs": [
+                            1,
+                            2
+                          ],
+                          "upperDofs": [
+                            7,
+                            8
+                          ],
+                          "deltaCqcM": 0.000638430934016209,
+                          "ratio": 0.00021281031133873636
+                        },
+                        {
+                          "element": "0:1:R1-0-1",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            0
+                          ],
+                          "lowerDofs": [
+                            13,
+                            14
+                          ],
+                          "upperDofs": [
+                            19,
+                            20
+                          ],
+                          "deltaCqcM": 0.0006384309340161824,
+                          "ratio": 0.00021281031133872744
+                        },
+                        {
+                          "element": "0:2:R1-0-2",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            4
+                          ],
+                          "lowerDofs": [
+                            25,
+                            26
+                          ],
+                          "upperDofs": [
+                            31,
+                            32
+                          ],
+                          "deltaCqcM": 0.0006384309340041529,
+                          "ratio": 0.00021281031133471768
+                        },
+                        {
+                          "element": "0:3:R1-0-3",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            4
+                          ],
+                          "lowerDofs": [
+                            37,
+                            38
+                          ],
+                          "upperDofs": [
+                            43,
+                            44
+                          ],
+                          "deltaCqcM": 0.0006384309340040483,
+                          "ratio": 0.00021281031133468277
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "retainedDominant": {
+              "mode": 2,
+              "periodS": 0.4693690075352187
+            },
+            "projectedLevelMassT": 16.03417069029691,
+            "projectedLevelCqcKN": 21.31992385602693,
+            "scale": {
+              "realDesignAllowed": false,
+              "dynamicDesignAllowed": false,
+              "rcDesignAllowed": false,
+              "combinationTransferAllowed": false,
+              "fullShiftAuthorized": false,
+              "adequacyConfirmed": false,
+              "designAllowed": false,
+              "normVerified": false,
+              "status": "CONDITIONAL_PHYSICAL_BASE_SCALE",
+              "scaleApplied": false,
+              "axis": "X",
+              "massT": 16.238113932892478,
+              "modalKN": 21.590847923643214,
+              "Tp": 0.9,
+              "TpA": 0.25,
+              "limitS": 0.35,
+              "periodS": 0.35,
+              "periodClipped": true,
+              "spec": {
+                "T": 0.35,
+                "Sae": 1,
+                "Ra": 6.208333333333334,
+                "SaR": 0.1610738255033557
+              },
+              "minKN": 7.643592,
+              "spectralKN": 25.649637583892616,
+              "equivalentKN": 25.649637583892616,
+              "candidates": [
+                {
+                  "gammaE": 0.8,
+                  "beta": 1,
+                  "scaledModalKN": 21.590847923643214
+                },
+                {
+                  "gammaE": 0.9,
+                  "beta": 1.0691879219909801,
+                  "scaledModalKN": 23.084673825503355
+                }
+              ],
+              "irregularity": "UNKNOWN",
+              "scope": "Beyanlı bodrumsuz temel üst kotunda eşleşmiş gerçek ayrık FE kütlesi ve kesit ataletinden koşullu ölçek; normatif bina kütlesi ve periyot onayı değildir."
+            }
+          },
+          {
+            "axis": "Y",
+            "modes": [
+              {
+                "mode": 1,
+                "periodS": 0.47753301007802024,
+                "gammaPart": 4.967040528880418e-10,
+                "inertiaKN": 1.1031937033964023e-18,
+                "restoringKN": 1.1024508419759023e-18,
+                "error": 7.428614205000251e-22
+              },
+              {
+                "mode": 2,
+                "periodS": 0.4693690075352187,
+                "gammaPart": -0.003981353445191575,
+                "inertiaKN": 0.0000719650646406465,
+                "restoringKN": 0.0000719650646392724,
+                "error": 1.3741042808809723e-15
+              },
+              {
+                "mode": 3,
+                "periodS": 0.46936900753209654,
+                "gammaPart": 2.326205352150723,
+                "inertiaKN": 24.56723914264402,
+                "restoringKN": 24.56723914316257,
+                "error": 2.110739968875838e-11
+              },
+              {
+                "mode": 4,
+                "periodS": 0.1159401373715409,
+                "gammaPart": 0.02443091283722758,
+                "inertiaKN": -0.0001666135458413285,
+                "restoringKN": -0.0001666135458478724,
+                "error": 6.543919052470759e-15
+              },
+              {
+                "mode": 5,
+                "periodS": 0.11594013737152879,
+                "gammaPart": 2.963007261914165,
+                "inertiaKN": -2.4507349836318886,
+                "restoringKN": -2.450734983632321,
+                "error": 1.7649517115590926e-13
+              },
+              {
+                "mode": 6,
+                "periodS": 0.08044743911523959,
+                "gammaPart": 1.4661695495925622e-11,
+                "inertiaKN": -4.261005952672336e-24,
+                "restoringKN": -2.6671234177556426e-23,
+                "error": 2.241022822488409e-23
+              },
+              {
+                "mode": 7,
+                "periodS": 0.07401005962428954,
+                "gammaPart": -0.5273595589565258,
+                "inertiaKN": -0.031227866103979235,
+                "restoringKN": -0.03122786610984009,
+                "error": 5.8608534692083936e-12
+              },
+              {
+                "mode": 8,
+                "periodS": 0.0740100596242895,
+                "gammaPart": 0.47287607536679693,
+                "inertiaKN": -0.025108649132186807,
+                "restoringKN": -0.02510864900947128,
+                "error": 1.227155252414569e-10
+              }
+            ],
+            "modalKN": 24.68106180006102,
+            "restoringCqcKN": 24.68106180057643,
+            "maxConstraintError": 0,
+            "coverage": {
+              "cumulativeRatio": 0.9048449864933263,
+              "omittedRatioUpper": 0.09515601350667366,
+              "threshold95Reached": false,
+              "significantModes": [
+                3,
+                5
+              ],
+              "omittedAbove3Excluded": false,
+              "status": "BELOW_95"
+            },
+            "scaledStories": [
+              {
+                "gammaE": 0.8,
+                "beta": 1.4747362750320228,
+                "stories": [
+                  {
+                    "floor": 0,
+                    "name": "Zemin kat",
+                    "heightM": 3,
+                    "shear": {
+                      "status": "CONDITIONAL_SCALED_SECTION",
+                      "zM": 1.375,
+                      "cqcKN": 36.39805714285713,
+                      "restoringCqcKN": 36.39805714361723
+                    },
+                    "drift": {
+                      "status": "CONDITIONAL_SCALED_ENDPOINT",
+                      "maxDeltaM": 0.0010066985105480078,
+                      "maxRatio": 0.00033556617018266926,
+                      "pairs": [
+                        {
+                          "element": "0:0:R1-0-0",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            0
+                          ],
+                          "lowerDofs": [
+                            1,
+                            2
+                          ],
+                          "upperDofs": [
+                            7,
+                            8
+                          ],
+                          "deltaCqcM": 0.0010066985105408825,
+                          "ratio": 0.00033556617018029415
+                        },
+                        {
+                          "element": "0:1:R1-0-1",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            0
+                          ],
+                          "lowerDofs": [
+                            13,
+                            14
+                          ],
+                          "upperDofs": [
+                            19,
+                            20
+                          ],
+                          "deltaCqcM": 0.0010066985105477919,
+                          "ratio": 0.00033556617018259727
+                        },
+                        {
+                          "element": "0:2:R1-0-2",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            4
+                          ],
+                          "lowerDofs": [
+                            25,
+                            26
+                          ],
+                          "upperDofs": [
+                            31,
+                            32
+                          ],
+                          "deltaCqcM": 0.0010066985105480078,
+                          "ratio": 0.00033556617018266926
+                        },
+                        {
+                          "element": "0:3:R1-0-3",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            4
+                          ],
+                          "lowerDofs": [
+                            37,
+                            38
+                          ],
+                          "upperDofs": [
+                            43,
+                            44
+                          ],
+                          "deltaCqcM": 0.0010066985105409967,
+                          "ratio": 0.00033556617018033226
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "gammaE": 0.9,
+                "beta": 1.6590783094110257,
+                "stories": [
+                  {
+                    "floor": 0,
+                    "name": "Zemin kat",
+                    "heightM": 3,
+                    "shear": {
+                      "status": "CONDITIONAL_SCALED_SECTION",
+                      "zM": 1.375,
+                      "cqcKN": 40.94781428571427,
+                      "restoringCqcKN": 40.94781428656939
+                    },
+                    "drift": {
+                      "status": "CONDITIONAL_SCALED_ENDPOINT",
+                      "maxDeltaM": 0.0011325358243665087,
+                      "maxRatio": 0.00037751194145550294,
+                      "pairs": [
+                        {
+                          "element": "0:0:R1-0-0",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            0
+                          ],
+                          "lowerDofs": [
+                            1,
+                            2
+                          ],
+                          "upperDofs": [
+                            7,
+                            8
+                          ],
+                          "deltaCqcM": 0.001132535824358493,
+                          "ratio": 0.000377511941452831
+                        },
+                        {
+                          "element": "0:1:R1-0-1",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            0
+                          ],
+                          "lowerDofs": [
+                            13,
+                            14
+                          ],
+                          "upperDofs": [
+                            19,
+                            20
+                          ],
+                          "deltaCqcM": 0.001132535824366266,
+                          "ratio": 0.000377511941455422
+                        },
+                        {
+                          "element": "0:2:R1-0-2",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            4
+                          ],
+                          "lowerDofs": [
+                            25,
+                            26
+                          ],
+                          "upperDofs": [
+                            31,
+                            32
+                          ],
+                          "deltaCqcM": 0.0011325358243665087,
+                          "ratio": 0.00037751194145550294
+                        },
+                        {
+                          "element": "0:3:R1-0-3",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            4
+                          ],
+                          "lowerDofs": [
+                            37,
+                            38
+                          ],
+                          "upperDofs": [
+                            43,
+                            44
+                          ],
+                          "deltaCqcM": 0.0011325358243586216,
+                          "ratio": 0.00037751194145287385
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "retainedDominant": {
+              "mode": 3,
+              "periodS": 0.46936900753209654
+            },
+            "projectedLevelMassT": 16.03417069029691,
+            "projectedLevelCqcKN": 24.371364046654655,
+            "scale": {
+              "realDesignAllowed": false,
+              "dynamicDesignAllowed": false,
+              "rcDesignAllowed": false,
+              "combinationTransferAllowed": false,
+              "fullShiftAuthorized": false,
+              "adequacyConfirmed": false,
+              "designAllowed": false,
+              "normVerified": false,
+              "status": "CONDITIONAL_PHYSICAL_BASE_SCALE",
+              "scaleApplied": false,
+              "axis": "Y",
+              "massT": 16.238113932892478,
+              "modalKN": 24.68106180006102,
+              "Tp": 0.12,
+              "TpA": 0.4,
+              "limitS": 0.5599999999999999,
+              "periodS": 0.12,
+              "periodClipped": false,
+              "spec": {
+                "T": 0.12,
+                "Sae": 1,
+                "Ra": 3.5,
+                "SaR": 0.2857142857142857
+              },
+              "minKN": 7.643592,
+              "spectralKN": 45.497571428571426,
+              "equivalentKN": 45.497571428571426,
+              "candidates": [
+                {
+                  "gammaE": 0.8,
+                  "beta": 1.4747362750320228,
+                  "scaledModalKN": 36.39805714285714
+                },
+                {
+                  "gammaE": 0.9,
+                  "beta": 1.6590783094110257,
+                  "scaledModalKN": 40.94781428571429
+                }
+              ],
+              "irregularity": "UNKNOWN",
+              "scope": "Beyanlı bodrumsuz temel üst kotunda eşleşmiş gerçek ayrık FE kütlesi ve kesit ataletinden koşullu ölçek; normatif bina kütlesi ve periyot onayı değildir."
+            }
+          }
+        ],
+        "scaleApplied": false,
+        "scope": "Beyan edilmiş bodrumsuz modelde temel üst kotu geometrisi ve fiziksel ayrık kesit doğrulaması. Kat-seviye projeksiyonundan ayrı gerçek düğüm kütlesi kullanılır. Normatif kütle, yeterlilik, R/D/I ve periyotlar bağımsız doğrulanmadı."
+      },
+      "branches": [
+        {
+          "id": "gamma-0.8",
+          "gammaE": 0.8,
+          "betaX": 1,
+          "betaY": 1.4747362750320228
+        },
+        {
+          "id": "gamma-0.9",
+          "gammaE": 0.9,
+          "betaX": 1.0691879219909801,
+          "betaY": 1.6590783094110257
+        }
+      ],
+      "negatives": [
+        {
+          "name": "wrong base level",
+          "rejected": true,
+          "reason": "Bodrumsuz zemin kat/tek temel üst kotu beyanı modelle uyuşmuyor"
+        },
+        {
+          "name": "ground not first",
+          "rejected": true,
+          "reason": "Bodrumsuz zemin kat/tek temel üst kotu beyanı modelle uyuşmuyor"
+        },
+        {
+          "name": "missing mass",
+          "rejected": true,
+          "reason": "Aynı azaltılmış spektrum ve kütle/kot defteri gerekli"
+        },
+        {
+          "name": "wrong source identity",
+          "rejected": true,
+          "reason": "Aynı azaltılmış spektrum ve kütle/kot defteri gerekli"
+        },
+        {
+          "name": "unknown basement declaration",
+          "rejected": true,
+          "reason": "Yalnız bodrumsuz bina beyanı destekleniyor"
+        },
+        {
+          "name": "empty base source",
+          "rejected": true,
+          "reason": "Bina tabanı beyan kaynağı gerekli"
+        },
+        {
+          "name": "stale reduced transfer",
+          "rejected": true,
+          "reason": "Aktarım kimliği veya güvenlik kilidi"
+        },
+        {
+          "name": "tampered beta",
+          "rejected": true,
+          "reason": "Fiziksel β aday aritmetiği uyuşmuyor"
+        },
+        {
+          "name": "wrong contact",
+          "rejected": true,
+          "reason": "Aktarım kimliği veya güvenlik kilidi"
+        },
+        {
+          "name": "raft in upper scope",
+          "rejected": true,
+          "reason": "Radye kuvveti ölçeklenemez"
+        },
+        {
+          "name": "unmatched static case",
+          "rejected": true,
+          "reason": "Koşullu aday çıktı sınırı"
+        }
+      ],
+      "changedHash": true,
+      "documentBytes": 8273466
+    },
+    {
+      "model": "W2-offset",
+      "checked": 73920,
+      "caseCount": 118272,
+      "partCount": 180,
+      "componentCount": 3696,
+      "base": {
+        "realDesignAllowed": false,
+        "dynamicDesignAllowed": false,
+        "rcDesignAllowed": false,
+        "combinationTransferAllowed": false,
+        "fullShiftAuthorized": false,
+        "adequacyConfirmed": false,
+        "designAllowed": false,
+        "normVerified": false,
+        "modelHash": "2da2204bf256922fc2653e06fa79f3698935c8ae063702fb5713d32dff49ed79",
+        "inputHash": "80d0dbf5c2740f1b61a6f424988f2bc07f4b6e8e4d818bd30bb4316478770964",
+        "optionHash": "3bdb9dd747b1f6e218f1e92dea2cee5d46094c66702861ee8cbce718f962a84f",
+        "status": "DECLARED_NO_BASEMENT_PHYSICAL_CUT",
+        "declaration": {
+          "confirm": true,
+          "kind": "NO_BASEMENT_DECLARED",
+          "baseZM": 0,
+          "source": "Synthetic no basement model"
+        },
+        "baseZ": 0,
+        "cutZ": 0.4,
+        "massT": 98.80023589435065,
+        "baseUpperMassT": 7.569013543530831,
+        "raftMassT": 64.7009937134497,
+        "upperMassT": 106.36924943788107,
+        "wholeMassT": 171.07024315133077,
+        "buildingHeightM": 6.2,
+        "nodeCountAbove": 170,
+        "cutElements": [
+          "0:14:W2-0-14",
+          "0:15:W2-0-15",
+          "0:0:W2-0-0",
+          "0:1:W2-0-1",
+          "0:2:W2-0-2",
+          "0:3:W2-0-3",
+          "0:4:W2-0-4",
+          "0:5:W2-0-5"
+        ],
+        "directions": [
+          {
+            "axis": "X",
+            "modes": [
+              {
+                "mode": 1,
+                "periodS": 0.9049679578352096,
+                "gammaPart": 3.021214661053335,
+                "inertiaKN": 9.342093433823678,
+                "restoringKN": 9.342093433773412,
+                "error": 5.380546645200423e-12
+              },
+              {
+                "mode": 2,
+                "periodS": 0.8407686046393646,
+                "gammaPart": -4.052887946953226,
+                "inertiaKN": 19.355406137698505,
+                "restoringKN": 19.355406138074702,
+                "error": 1.9436267509166596e-11
+              },
+              {
+                "mode": 3,
+                "periodS": 0.8194124382301953,
+                "gammaPart": 5.843991176968758,
+                "inertiaKN": 42.311247636707854,
+                "restoringKN": 42.3112476384824,
+                "error": 4.194026540144139e-11
+              },
+              {
+                "mode": 4,
+                "periodS": 0.21607831268271424,
+                "gammaPart": 0.9487229337807056,
+                "inertiaKN": -0.35744309943752756,
+                "restoringKN": -0.35744309943865393,
+                "error": 1.1263767696334526e-12
+              },
+              {
+                "mode": 5,
+                "periodS": 0.16141552711774437,
+                "gammaPart": 4.221897280660198,
+                "inertiaKN": -3.9678389438915107,
+                "restoringKN": -3.9678389438952015,
+                "error": 9.301852910996966e-13
+              },
+              {
+                "mode": 6,
+                "periodS": 0.11139681282626637,
+                "gammaPart": -0.8857683116662548,
+                "inertiaKN": -0.08224365601693813,
+                "restoringKN": -0.08224365601695377,
+                "error": 1.5640266859406893e-14
+              },
+              {
+                "mode": 7,
+                "periodS": 0.09563712909687277,
+                "gammaPart": 0.33078300978542113,
+                "inertiaKN": -0.008954098264876002,
+                "restoringKN": -0.00895409826472381,
+                "error": 1.5219249471787322e-13
+              },
+              {
+                "mode": 8,
+                "periodS": 0.08049422326412244,
+                "gammaPart": -1.1741788495146348,
+                "inertiaKN": -0.08147313288607423,
+                "restoringKN": -0.08147300636986547,
+                "error": 1.265162087593641e-7
+              }
+            ],
+            "modalKN": 66.59419803459679,
+            "restoringCqcKN": 66.59419803644201,
+            "maxConstraintError": 0,
+            "coverage": {
+              "cumulativeRatio": 0.8168306645259271,
+              "omittedRatioUpper": 0.18317033547407288,
+              "threshold95Reached": false,
+              "significantModes": [
+                1,
+                2,
+                3,
+                5
+              ],
+              "omittedAbove3Excluded": false,
+              "status": "BELOW_95"
+            },
+            "scaledStories": [
+              {
+                "gammaE": 0.8,
+                "beta": 1.874809839338533,
+                "stories": [
+                  {
+                    "floor": 0,
+                    "name": "Zemin kat",
+                    "heightM": 3.2,
+                    "shear": {
+                      "status": "CONDITIONAL_SCALED_SECTION",
+                      "zM": 1.2000000000000002,
+                      "cqcKN": 119.07130601153608,
+                      "restoringCqcKN": 119.07130601460695
+                    },
+                    "drift": {
+                      "status": "CONDITIONAL_SCALED_ENDPOINT",
+                      "maxDeltaM": 0.0012845329031740515,
+                      "maxRatio": 0.00040141653224189106,
+                      "pairs": [
+                        {
+                          "element": "0:0:W2-0-0",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            0
+                          ],
+                          "lowerDofs": [
+                            1,
+                            2
+                          ],
+                          "upperDofs": [
+                            7,
+                            8
+                          ],
+                          "deltaCqcM": 0.000742689559564846,
+                          "ratio": 0.00023209048736401436
+                        },
+                        {
+                          "element": "0:1:W2-0-1",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            0
+                          ],
+                          "lowerDofs": [
+                            13,
+                            14
+                          ],
+                          "upperDofs": [
+                            19,
+                            20
+                          ],
+                          "deltaCqcM": 0.0007580784056479131,
+                          "ratio": 0.00023689950176497283
+                        },
+                        {
+                          "element": "0:2:W2-0-2",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            4
+                          ],
+                          "lowerDofs": [
+                            25,
+                            26
+                          ],
+                          "upperDofs": [
+                            31,
+                            32
+                          ],
+                          "deltaCqcM": 0.0012804748078557426,
+                          "ratio": 0.00040014837745491955
+                        },
+                        {
+                          "element": "0:3:W2-0-3",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            4
+                          ],
+                          "lowerDofs": [
+                            37,
+                            38
+                          ],
+                          "upperDofs": [
+                            43,
+                            44
+                          ],
+                          "deltaCqcM": 0.0012718131474891148,
+                          "ratio": 0.00039744160859034837
+                        },
+                        {
+                          "element": "0:4:W2-0-4",
+                          "cls": "column",
+                          "xyM": [
+                            8,
+                            0
+                          ],
+                          "lowerDofs": [
+                            49,
+                            50
+                          ],
+                          "upperDofs": [
+                            55,
+                            56
+                          ],
+                          "deltaCqcM": 0.0007891250718857142,
+                          "ratio": 0.00024660158496428566
+                        },
+                        {
+                          "element": "0:5:W2-0-5",
+                          "cls": "column",
+                          "xyM": [
+                            8,
+                            4
+                          ],
+                          "lowerDofs": [
+                            61,
+                            62
+                          ],
+                          "upperDofs": [
+                            67,
+                            68
+                          ],
+                          "deltaCqcM": 0.0012845329031740515,
+                          "ratio": 0.00040141653224189106
+                        },
+                        {
+                          "element": "0:14:W2-0-14",
+                          "cls": "wall",
+                          "xyM": [
+                            2,
+                            0
+                          ],
+                          "lowerDofs": [
+                            325,
+                            326
+                          ],
+                          "upperDofs": [
+                            349,
+                            350
+                          ],
+                          "deltaCqcM": 0.0007092139339507668,
+                          "ratio": 0.00022162935435961458
+                        },
+                        {
+                          "element": "0:14:W2-0-14",
+                          "cls": "wall",
+                          "xyM": [
+                            0,
+                            0
+                          ],
+                          "lowerDofs": [
+                            319,
+                            320
+                          ],
+                          "upperDofs": [
+                            355,
+                            356
+                          ],
+                          "deltaCqcM": 0.0007100913458432753,
+                          "ratio": 0.00022190354557602353
+                        },
+                        {
+                          "element": "0:14:W2-0-14",
+                          "cls": "wall",
+                          "xyM": [
+                            4,
+                            0
+                          ],
+                          "lowerDofs": [
+                            367,
+                            368
+                          ],
+                          "upperDofs": [
+                            385,
+                            386
+                          ],
+                          "deltaCqcM": 0.0007212629531057931,
+                          "ratio": 0.00022539467284556035
+                        },
+                        {
+                          "element": "0:15:W2-0-15",
+                          "cls": "wall",
+                          "xyM": [
+                            8,
+                            2
+                          ],
+                          "lowerDofs": [
+                            403,
+                            404
+                          ],
+                          "upperDofs": [
+                            427,
+                            428
+                          ],
+                          "deltaCqcM": 0.0009931105102624442,
+                          "ratio": 0.0003103470344570138
+                        },
+                        {
+                          "element": "0:15:W2-0-15",
+                          "cls": "wall",
+                          "xyM": [
+                            8,
+                            0
+                          ],
+                          "lowerDofs": [
+                            397,
+                            398
+                          ],
+                          "upperDofs": [
+                            433,
+                            434
+                          ],
+                          "deltaCqcM": 0.0007742851834181786,
+                          "ratio": 0.00024196411981818077
+                        },
+                        {
+                          "element": "0:15:W2-0-15",
+                          "cls": "wall",
+                          "xyM": [
+                            8,
+                            4
+                          ],
+                          "lowerDofs": [
+                            445,
+                            446
+                          ],
+                          "upperDofs": [
+                            463,
+                            464
+                          ],
+                          "deltaCqcM": 0.0012062338268050662,
+                          "ratio": 0.00037694807087658314
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "floor": 1,
+                    "name": "1. Kat",
+                    "heightM": 3,
+                    "shear": {
+                      "status": "CONDITIONAL_SCALED_SECTION",
+                      "zM": 4.325,
+                      "cqcKN": 52.003116181151086,
+                      "restoringCqcKN": 52.00311618227279
+                    },
+                    "drift": {
+                      "status": "CONDITIONAL_SCALED_ENDPOINT",
+                      "maxDeltaM": 0.0010741575626323756,
+                      "maxRatio": 0.00035805252087745855,
+                      "pairs": [
+                        {
+                          "element": "1:0:W2-1-0",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            0
+                          ],
+                          "lowerDofs": [
+                            157,
+                            158
+                          ],
+                          "upperDofs": [
+                            163,
+                            164
+                          ],
+                          "deltaCqcM": 0.0006833794664792661,
+                          "ratio": 0.0002277931554930887
+                        },
+                        {
+                          "element": "1:1:W2-1-1",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            0
+                          ],
+                          "lowerDofs": [
+                            169,
+                            170
+                          ],
+                          "upperDofs": [
+                            175,
+                            176
+                          ],
+                          "deltaCqcM": 0.0006754947711461305,
+                          "ratio": 0.0002251649237153768
+                        },
+                        {
+                          "element": "1:2:W2-1-2",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            4
+                          ],
+                          "lowerDofs": [
+                            181,
+                            182
+                          ],
+                          "upperDofs": [
+                            187,
+                            188
+                          ],
+                          "deltaCqcM": 0.0010411595115325943,
+                          "ratio": 0.00034705317051086476
+                        },
+                        {
+                          "element": "1:3:W2-1-3",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            4
+                          ],
+                          "lowerDofs": [
+                            193,
+                            194
+                          ],
+                          "upperDofs": [
+                            199,
+                            200
+                          ],
+                          "deltaCqcM": 0.0010473892678308076,
+                          "ratio": 0.0003491297559436025
+                        },
+                        {
+                          "element": "1:4:W2-1-4",
+                          "cls": "column",
+                          "xyM": [
+                            8,
+                            0
+                          ],
+                          "lowerDofs": [
+                            205,
+                            206
+                          ],
+                          "upperDofs": [
+                            211,
+                            212
+                          ],
+                          "deltaCqcM": 0.0006615350229630985,
+                          "ratio": 0.00022051167432103283
+                        },
+                        {
+                          "element": "1:5:W2-1-5",
+                          "cls": "column",
+                          "xyM": [
+                            8,
+                            4
+                          ],
+                          "lowerDofs": [
+                            217,
+                            218
+                          ],
+                          "upperDofs": [
+                            223,
+                            224
+                          ],
+                          "deltaCqcM": 0.0010378254189147892,
+                          "ratio": 0.0003459418063049298
+                        },
+                        {
+                          "element": "1:13:W2-1-13",
+                          "cls": "wall",
+                          "xyM": [
+                            2,
+                            0.05
+                          ],
+                          "lowerDofs": [
+                            637,
+                            638
+                          ],
+                          "upperDofs": [
+                            661,
+                            662
+                          ],
+                          "deltaCqcM": 0.0006948866870617347,
+                          "ratio": 0.0002316288956872449
+                        },
+                        {
+                          "element": "1:13:W2-1-13",
+                          "cls": "wall",
+                          "xyM": [
+                            0,
+                            0.05
+                          ],
+                          "lowerDofs": [
+                            631,
+                            632
+                          ],
+                          "upperDofs": [
+                            667,
+                            668
+                          ],
+                          "deltaCqcM": 0.000694212778146445,
+                          "ratio": 0.00023140425938214835
+                        },
+                        {
+                          "element": "1:13:W2-1-13",
+                          "cls": "wall",
+                          "xyM": [
+                            4,
+                            0.05
+                          ],
+                          "lowerDofs": [
+                            679,
+                            680
+                          ],
+                          "upperDofs": [
+                            697,
+                            698
+                          ],
+                          "deltaCqcM": 0.0006948874551241168,
+                          "ratio": 0.00023162915170803897
+                        },
+                        {
+                          "element": "1:14:W2-1-14",
+                          "cls": "wall",
+                          "xyM": [
+                            7.95,
+                            2
+                          ],
+                          "lowerDofs": [
+                            715,
+                            716
+                          ],
+                          "upperDofs": [
+                            739,
+                            740
+                          ],
+                          "deltaCqcM": 0.0008725910097015963,
+                          "ratio": 0.0002908636699005321
+                        },
+                        {
+                          "element": "1:14:W2-1-14",
+                          "cls": "wall",
+                          "xyM": [
+                            7.95,
+                            0
+                          ],
+                          "lowerDofs": [
+                            709,
+                            710
+                          ],
+                          "upperDofs": [
+                            745,
+                            746
+                          ],
+                          "deltaCqcM": 0.0006732124955242303,
+                          "ratio": 0.00022440416517474342
+                        },
+                        {
+                          "element": "1:14:W2-1-14",
+                          "cls": "wall",
+                          "xyM": [
+                            7.95,
+                            4
+                          ],
+                          "lowerDofs": [
+                            757,
+                            758
+                          ],
+                          "upperDofs": [
+                            775,
+                            776
+                          ],
+                          "deltaCqcM": 0.0010741575626323756,
+                          "ratio": 0.00035805252087745855
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "gammaE": 0.9,
+                "beta": 2.10916106925585,
+                "stories": [
+                  {
+                    "floor": 0,
+                    "name": "Zemin kat",
+                    "heightM": 3.2,
+                    "shear": {
+                      "status": "CONDITIONAL_SCALED_SECTION",
+                      "zM": 1.2000000000000002,
+                      "cqcKN": 133.9552192629781,
+                      "restoringCqcKN": 133.95521926643283
+                    },
+                    "drift": {
+                      "status": "CONDITIONAL_SCALED_ENDPOINT",
+                      "maxDeltaM": 0.0014450995160708079,
+                      "maxRatio": 0.00045159359877212745,
+                      "pairs": [
+                        {
+                          "element": "0:0:W2-0-0",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            0
+                          ],
+                          "lowerDofs": [
+                            1,
+                            2
+                          ],
+                          "upperDofs": [
+                            7,
+                            8
+                          ],
+                          "deltaCqcM": 0.0008355257545104518,
+                          "ratio": 0.00026110179828451615
+                        },
+                        {
+                          "element": "0:1:W2-0-1",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            0
+                          ],
+                          "lowerDofs": [
+                            13,
+                            14
+                          ],
+                          "upperDofs": [
+                            19,
+                            20
+                          ],
+                          "deltaCqcM": 0.0008528382063539023,
+                          "ratio": 0.00026651193948559445
+                        },
+                        {
+                          "element": "0:2:W2-0-2",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            4
+                          ],
+                          "lowerDofs": [
+                            25,
+                            26
+                          ],
+                          "upperDofs": [
+                            31,
+                            32
+                          ],
+                          "deltaCqcM": 0.0014405341588377104,
+                          "ratio": 0.0004501669246367845
+                        },
+                        {
+                          "element": "0:3:W2-0-3",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            4
+                          ],
+                          "lowerDofs": [
+                            37,
+                            38
+                          ],
+                          "upperDofs": [
+                            43,
+                            44
+                          ],
+                          "deltaCqcM": 0.0014307897909252541,
+                          "ratio": 0.0004471218096641419
+                        },
+                        {
+                          "element": "0:4:W2-0-4",
+                          "cls": "column",
+                          "xyM": [
+                            8,
+                            0
+                          ],
+                          "lowerDofs": [
+                            49,
+                            50
+                          ],
+                          "upperDofs": [
+                            55,
+                            56
+                          ],
+                          "deltaCqcM": 0.0008877657058714285,
+                          "ratio": 0.0002774267830848214
+                        },
+                        {
+                          "element": "0:5:W2-0-5",
+                          "cls": "column",
+                          "xyM": [
+                            8,
+                            4
+                          ],
+                          "lowerDofs": [
+                            61,
+                            62
+                          ],
+                          "upperDofs": [
+                            67,
+                            68
+                          ],
+                          "deltaCqcM": 0.0014450995160708079,
+                          "ratio": 0.00045159359877212745
+                        },
+                        {
+                          "element": "0:14:W2-0-14",
+                          "cls": "wall",
+                          "xyM": [
+                            2,
+                            0
+                          ],
+                          "lowerDofs": [
+                            325,
+                            326
+                          ],
+                          "upperDofs": [
+                            349,
+                            350
+                          ],
+                          "deltaCqcM": 0.0007978656756946126,
+                          "ratio": 0.00024933302365456644
+                        },
+                        {
+                          "element": "0:14:W2-0-14",
+                          "cls": "wall",
+                          "xyM": [
+                            0,
+                            0
+                          ],
+                          "lowerDofs": [
+                            319,
+                            320
+                          ],
+                          "upperDofs": [
+                            355,
+                            356
+                          ],
+                          "deltaCqcM": 0.0007988527640736847,
+                          "ratio": 0.0002496414887730265
+                        },
+                        {
+                          "element": "0:14:W2-0-14",
+                          "cls": "wall",
+                          "xyM": [
+                            4,
+                            0
+                          ],
+                          "lowerDofs": [
+                            367,
+                            368
+                          ],
+                          "upperDofs": [
+                            385,
+                            386
+                          ],
+                          "deltaCqcM": 0.0008114208222440173,
+                          "ratio": 0.0002535690069512554
+                        },
+                        {
+                          "element": "0:15:W2-0-15",
+                          "cls": "wall",
+                          "xyM": [
+                            8,
+                            2
+                          ],
+                          "lowerDofs": [
+                            403,
+                            404
+                          ],
+                          "upperDofs": [
+                            427,
+                            428
+                          ],
+                          "deltaCqcM": 0.0011172493240452497,
+                          "ratio": 0.0003491404137641405
+                        },
+                        {
+                          "element": "0:15:W2-0-15",
+                          "cls": "wall",
+                          "xyM": [
+                            8,
+                            0
+                          ],
+                          "lowerDofs": [
+                            397,
+                            398
+                          ],
+                          "upperDofs": [
+                            433,
+                            434
+                          ],
+                          "deltaCqcM": 0.000871070831345451,
+                          "ratio": 0.0002722096347954534
+                        },
+                        {
+                          "element": "0:15:W2-0-15",
+                          "cls": "wall",
+                          "xyM": [
+                            8,
+                            4
+                          ],
+                          "lowerDofs": [
+                            445,
+                            446
+                          ],
+                          "upperDofs": [
+                            463,
+                            464
+                          ],
+                          "deltaCqcM": 0.0013570130551556995,
+                          "ratio": 0.00042406657973615607
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "floor": 1,
+                    "name": "1. Kat",
+                    "heightM": 3,
+                    "shear": {
+                      "status": "CONDITIONAL_SCALED_SECTION",
+                      "zM": 4.325,
+                      "cqcKN": 58.50350570379497,
+                      "restoringCqcKN": 58.50350570505689
+                    },
+                    "drift": {
+                      "status": "CONDITIONAL_SCALED_ENDPOINT",
+                      "maxDeltaM": 0.0012084272579614226,
+                      "maxRatio": 0.0004028090859871409,
+                      "pairs": [
+                        {
+                          "element": "1:0:W2-1-0",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            0
+                          ],
+                          "lowerDofs": [
+                            157,
+                            158
+                          ],
+                          "upperDofs": [
+                            163,
+                            164
+                          ],
+                          "deltaCqcM": 0.0007688018997891745,
+                          "ratio": 0.0002562672999297248
+                        },
+                        {
+                          "element": "1:1:W2-1-1",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            0
+                          ],
+                          "lowerDofs": [
+                            169,
+                            170
+                          ],
+                          "upperDofs": [
+                            175,
+                            176
+                          ],
+                          "deltaCqcM": 0.0007599316175393968,
+                          "ratio": 0.0002533105391797989
+                        },
+                        {
+                          "element": "1:2:W2-1-2",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            4
+                          ],
+                          "lowerDofs": [
+                            181,
+                            182
+                          ],
+                          "upperDofs": [
+                            187,
+                            188
+                          ],
+                          "deltaCqcM": 0.0011713044504741686,
+                          "ratio": 0.0003904348168247229
+                        },
+                        {
+                          "element": "1:3:W2-1-3",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            4
+                          ],
+                          "lowerDofs": [
+                            193,
+                            194
+                          ],
+                          "upperDofs": [
+                            199,
+                            200
+                          ],
+                          "deltaCqcM": 0.0011783129263096585,
+                          "ratio": 0.00039277097543655284
+                        },
+                        {
+                          "element": "1:4:W2-1-4",
+                          "cls": "column",
+                          "xyM": [
+                            8,
+                            0
+                          ],
+                          "lowerDofs": [
+                            205,
+                            206
+                          ],
+                          "upperDofs": [
+                            211,
+                            212
+                          ],
+                          "deltaCqcM": 0.0007442269008334858,
+                          "ratio": 0.00024807563361116196
+                        },
+                        {
+                          "element": "1:5:W2-1-5",
+                          "cls": "column",
+                          "xyM": [
+                            8,
+                            4
+                          ],
+                          "lowerDofs": [
+                            217,
+                            218
+                          ],
+                          "upperDofs": [
+                            223,
+                            224
+                          ],
+                          "deltaCqcM": 0.001167553596279138,
+                          "ratio": 0.000389184532093046
+                        },
+                        {
+                          "element": "1:13:W2-1-13",
+                          "cls": "wall",
+                          "xyM": [
+                            2,
+                            0.05
+                          ],
+                          "lowerDofs": [
+                            637,
+                            638
+                          ],
+                          "upperDofs": [
+                            661,
+                            662
+                          ],
+                          "deltaCqcM": 0.0007817475229444516,
+                          "ratio": 0.00026058250764815055
+                        },
+                        {
+                          "element": "1:13:W2-1-13",
+                          "cls": "wall",
+                          "xyM": [
+                            0,
+                            0.05
+                          ],
+                          "lowerDofs": [
+                            631,
+                            632
+                          ],
+                          "upperDofs": [
+                            667,
+                            668
+                          ],
+                          "deltaCqcM": 0.0007809893754147507,
+                          "ratio": 0.0002603297918049169
+                        },
+                        {
+                          "element": "1:13:W2-1-13",
+                          "cls": "wall",
+                          "xyM": [
+                            4,
+                            0.05
+                          ],
+                          "lowerDofs": [
+                            679,
+                            680
+                          ],
+                          "upperDofs": [
+                            697,
+                            698
+                          ],
+                          "deltaCqcM": 0.0007817483870146315,
+                          "ratio": 0.0002605827956715438
+                        },
+                        {
+                          "element": "1:14:W2-1-14",
+                          "cls": "wall",
+                          "xyM": [
+                            7.95,
+                            2
+                          ],
+                          "lowerDofs": [
+                            715,
+                            716
+                          ],
+                          "upperDofs": [
+                            739,
+                            740
+                          ],
+                          "deltaCqcM": 0.0009816648859142958,
+                          "ratio": 0.0003272216286380986
+                        },
+                        {
+                          "element": "1:14:W2-1-14",
+                          "cls": "wall",
+                          "xyM": [
+                            7.95,
+                            0
+                          ],
+                          "lowerDofs": [
+                            709,
+                            710
+                          ],
+                          "upperDofs": [
+                            745,
+                            746
+                          ],
+                          "deltaCqcM": 0.0007573640574647591,
+                          "ratio": 0.00025245468582158636
+                        },
+                        {
+                          "element": "1:14:W2-1-14",
+                          "cls": "wall",
+                          "xyM": [
+                            7.95,
+                            4
+                          ],
+                          "lowerDofs": [
+                            757,
+                            758
+                          ],
+                          "upperDofs": [
+                            775,
+                            776
+                          ],
+                          "deltaCqcM": 0.0012084272579614226,
+                          "ratio": 0.0004028090859871409
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "retainedDominant": {
+              "mode": 3,
+              "periodS": 0.8194124382301953
+            },
+            "projectedLevelMassT": 90.57588473127919,
+            "projectedLevelCqcKN": 61.41440494393652,
+            "scale": {
+              "realDesignAllowed": false,
+              "dynamicDesignAllowed": false,
+              "rcDesignAllowed": false,
+              "combinationTransferAllowed": false,
+              "fullShiftAuthorized": false,
+              "adequacyConfirmed": false,
+              "designAllowed": false,
+              "normVerified": false,
+              "status": "CONDITIONAL_PHYSICAL_BASE_SCALE",
+              "scaleApplied": false,
+              "axis": "X",
+              "massT": 98.80023589435065,
+              "modalKN": 66.59419803459679,
+              "Tp": 0.9,
+              "TpA": 0.25,
+              "limitS": 0.35,
+              "periodS": 0.35,
+              "periodClipped": true,
+              "spec": {
+                "T": 0.35,
+                "Sae": 1,
+                "Ra": 6.208333333333334,
+                "SaR": 0.1610738255033557
+              },
+              "minKN": 46.50716800000002,
+              "spectralKN": 156.06432214765107,
+              "equivalentKN": 156.06432214765107,
+              "candidates": [
+                {
+                  "gammaE": 0.8,
+                  "beta": 1.874809839338533,
+                  "scaledModalKN": 124.85145771812086
+                },
+                {
+                  "gammaE": 0.9,
+                  "beta": 2.10916106925585,
+                  "scaledModalKN": 140.45788993288596
+                }
+              ],
+              "irregularity": "UNKNOWN",
+              "scope": "Beyanlı bodrumsuz temel üst kotunda eşleşmiş gerçek ayrık FE kütlesi ve kesit ataletinden koşullu ölçek; normatif bina kütlesi ve periyot onayı değildir."
+            }
+          },
+          {
+            "axis": "Y",
+            "modes": [
+              {
+                "mode": 1,
+                "periodS": 0.9049679578352096,
+                "gammaPart": 3.4457595486836228,
+                "inertiaKN": 13.847434126018815,
+                "restoringKN": 13.847434125832018,
+                "error": 1.3489600633653041e-11
+              },
+              {
+                "mode": 2,
+                "periodS": 0.8407686046393646,
+                "gammaPart": 6.496228804262661,
+                "inertiaKN": 56.467333707244826,
+                "restoringKN": 56.467333708390456,
+                "error": 2.0288356008880472e-11
+              },
+              {
+                "mode": 3,
+                "periodS": 0.8194124382301953,
+                "gammaPart": 2.80244590288061,
+                "inertiaKN": 11.025205095391971,
+                "restoringKN": 11.025205095928836,
+                "error": 4.869431182341464e-11
+              },
+              {
+                "mode": 4,
+                "periodS": 0.21607831268271424,
+                "gammaPart": 4.24754665315907,
+                "inertiaKN": -8.153405925321907,
+                "restoringKN": -8.153405925349356,
+                "error": 3.366478516306248e-12
+              },
+              {
+                "mode": 5,
+                "periodS": 0.16141552711774437,
+                "gammaPart": -1.2779124807653215,
+                "inertiaKN": -0.41539384457977047,
+                "restoringKN": -0.41539384458007644,
+                "error": 3.0597746558669314e-13
+              },
+              {
+                "mode": 6,
+                "periodS": 0.11139681282626637,
+                "gammaPart": -0.5869907154034137,
+                "inertiaKN": -0.04219574819563743,
+                "restoringKN": -0.04219574819561119,
+                "error": 2.623595785067323e-14
+              },
+              {
+                "mode": 7,
+                "periodS": 0.09563712909687277,
+                "gammaPart": -0.21201988504677896,
+                "inertiaKN": -0.004261317017907736,
+                "restoringKN": -0.004261317018044528,
+                "error": 1.367924870598891e-13
+              },
+              {
+                "mode": 8,
+                "periodS": 0.08049422326412244,
+                "gammaPart": 0.024039902929223034,
+                "inertiaKN": -0.00004121883139297095,
+                "restoringKN": -0.00004122250914362566,
+                "error": 3.6777506547111863e-9
+              }
+            ],
+            "modalKN": 76.80552338271858,
+            "restoringCqcKN": 76.80552338421214,
+            "maxConstraintError": 0,
+            "coverage": {
+              "cumulativeRatio": 0.8298841715190012,
+              "omittedRatioUpper": 0.17011682848099882,
+              "threshold95Reached": false,
+              "significantModes": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "omittedAbove3Excluded": false,
+              "status": "BELOW_95"
+            },
+            "scaledStories": [
+              {
+                "gammaE": 0.8,
+                "beta": 2.883421595324152,
+                "stories": [
+                  {
+                    "floor": 0,
+                    "name": "Zemin kat",
+                    "heightM": 3.2,
+                    "shear": {
+                      "status": "CONDITIONAL_SCALED_SECTION",
+                      "zM": 1.2000000000000002,
+                      "cqcKN": 211.72716626463122,
+                      "restoringCqcKN": 211.7271662687019
+                    },
+                    "drift": {
+                      "status": "CONDITIONAL_SCALED_ENDPOINT",
+                      "maxDeltaM": 0.004415350944287977,
+                      "maxRatio": 0.0013797971700899928,
+                      "pairs": [
+                        {
+                          "element": "0:0:W2-0-0",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            0
+                          ],
+                          "lowerDofs": [
+                            1,
+                            2
+                          ],
+                          "upperDofs": [
+                            7,
+                            8
+                          ],
+                          "deltaCqcM": 0.004409867683687568,
+                          "ratio": 0.0013780836511523649
+                        },
+                        {
+                          "element": "0:1:W2-0-1",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            0
+                          ],
+                          "lowerDofs": [
+                            13,
+                            14
+                          ],
+                          "upperDofs": [
+                            19,
+                            20
+                          ],
+                          "deltaCqcM": 0.003381561128219994,
+                          "ratio": 0.0010567378525687479
+                        },
+                        {
+                          "element": "0:2:W2-0-2",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            4
+                          ],
+                          "lowerDofs": [
+                            25,
+                            26
+                          ],
+                          "upperDofs": [
+                            31,
+                            32
+                          ],
+                          "deltaCqcM": 0.0033881368082346063,
+                          "ratio": 0.0010587927525733145
+                        },
+                        {
+                          "element": "0:3:W2-0-3",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            4
+                          ],
+                          "lowerDofs": [
+                            37,
+                            38
+                          ],
+                          "upperDofs": [
+                            43,
+                            44
+                          ],
+                          "deltaCqcM": 0.004415350944287977,
+                          "ratio": 0.0013797971700899928
+                        },
+                        {
+                          "element": "0:4:W2-0-4",
+                          "cls": "column",
+                          "xyM": [
+                            8,
+                            0
+                          ],
+                          "lowerDofs": [
+                            49,
+                            50
+                          ],
+                          "upperDofs": [
+                            55,
+                            56
+                          ],
+                          "deltaCqcM": 0.002190854298493442,
+                          "ratio": 0.0006846419682792007
+                        },
+                        {
+                          "element": "0:5:W2-0-5",
+                          "cls": "column",
+                          "xyM": [
+                            8,
+                            4
+                          ],
+                          "lowerDofs": [
+                            61,
+                            62
+                          ],
+                          "upperDofs": [
+                            67,
+                            68
+                          ],
+                          "deltaCqcM": 0.0021912729560682556,
+                          "ratio": 0.0006847727987713297
+                        },
+                        {
+                          "element": "0:14:W2-0-14",
+                          "cls": "wall",
+                          "xyM": [
+                            2,
+                            0
+                          ],
+                          "lowerDofs": [
+                            325,
+                            326
+                          ],
+                          "upperDofs": [
+                            349,
+                            350
+                          ],
+                          "deltaCqcM": 0.003762985895157155,
+                          "ratio": 0.001175933092236611
+                        },
+                        {
+                          "element": "0:14:W2-0-14",
+                          "cls": "wall",
+                          "xyM": [
+                            0,
+                            0
+                          ],
+                          "lowerDofs": [
+                            319,
+                            320
+                          ],
+                          "upperDofs": [
+                            355,
+                            356
+                          ],
+                          "deltaCqcM": 0.004207202386003742,
+                          "ratio": 0.0013147507456261693
+                        },
+                        {
+                          "element": "0:14:W2-0-14",
+                          "cls": "wall",
+                          "xyM": [
+                            4,
+                            0
+                          ],
+                          "lowerDofs": [
+                            367,
+                            368
+                          ],
+                          "upperDofs": [
+                            385,
+                            386
+                          ],
+                          "deltaCqcM": 0.003278481643072774,
+                          "ratio": 0.0010245255134602419
+                        },
+                        {
+                          "element": "0:15:W2-0-15",
+                          "cls": "wall",
+                          "xyM": [
+                            8,
+                            2
+                          ],
+                          "lowerDofs": [
+                            403,
+                            404
+                          ],
+                          "upperDofs": [
+                            427,
+                            428
+                          ],
+                          "deltaCqcM": 0.0021580477691878937,
+                          "ratio": 0.0006743899278712169
+                        },
+                        {
+                          "element": "0:15:W2-0-15",
+                          "cls": "wall",
+                          "xyM": [
+                            8,
+                            0
+                          ],
+                          "lowerDofs": [
+                            397,
+                            398
+                          ],
+                          "upperDofs": [
+                            433,
+                            434
+                          ],
+                          "deltaCqcM": 0.002158873308932468,
+                          "ratio": 0.0006746479090413963
+                        },
+                        {
+                          "element": "0:15:W2-0-15",
+                          "cls": "wall",
+                          "xyM": [
+                            8,
+                            4
+                          ],
+                          "lowerDofs": [
+                            445,
+                            446
+                          ],
+                          "upperDofs": [
+                            463,
+                            464
+                          ],
+                          "deltaCqcM": 0.002159194622119279,
+                          "ratio": 0.0006747483194122746
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "floor": 1,
+                    "name": "1. Kat",
+                    "heightM": 3,
+                    "shear": {
+                      "status": "CONDITIONAL_SCALED_SECTION",
+                      "zM": 4.325,
+                      "cqcKN": 95.47861459092626,
+                      "restoringCqcKN": 95.47861459265283
+                    },
+                    "drift": {
+                      "status": "CONDITIONAL_SCALED_ENDPOINT",
+                      "maxDeltaM": 0.00401798938833723,
+                      "maxRatio": 0.0013393297961124102,
+                      "pairs": [
+                        {
+                          "element": "1:0:W2-1-0",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            0
+                          ],
+                          "lowerDofs": [
+                            157,
+                            158
+                          ],
+                          "upperDofs": [
+                            163,
+                            164
+                          ],
+                          "deltaCqcM": 0.003921590778112576,
+                          "ratio": 0.0013071969260375254
+                        },
+                        {
+                          "element": "1:1:W2-1-1",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            0
+                          ],
+                          "lowerDofs": [
+                            169,
+                            170
+                          ],
+                          "upperDofs": [
+                            175,
+                            176
+                          ],
+                          "deltaCqcM": 0.0029633505957440747,
+                          "ratio": 0.0009877835319146914
+                        },
+                        {
+                          "element": "1:2:W2-1-2",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            4
+                          ],
+                          "lowerDofs": [
+                            181,
+                            182
+                          ],
+                          "upperDofs": [
+                            187,
+                            188
+                          ],
+                          "deltaCqcM": 0.00296605568404114,
+                          "ratio": 0.0009886852280137134
+                        },
+                        {
+                          "element": "1:3:W2-1-3",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            4
+                          ],
+                          "lowerDofs": [
+                            193,
+                            194
+                          ],
+                          "upperDofs": [
+                            199,
+                            200
+                          ],
+                          "deltaCqcM": 0.0039239842600719,
+                          "ratio": 0.0013079947533573002
+                        },
+                        {
+                          "element": "1:4:W2-1-4",
+                          "cls": "column",
+                          "xyM": [
+                            8,
+                            0
+                          ],
+                          "lowerDofs": [
+                            205,
+                            206
+                          ],
+                          "upperDofs": [
+                            211,
+                            212
+                          ],
+                          "deltaCqcM": 0.0020445932570088998,
+                          "ratio": 0.0006815310856696333
+                        },
+                        {
+                          "element": "1:5:W2-1-5",
+                          "cls": "column",
+                          "xyM": [
+                            8,
+                            4
+                          ],
+                          "lowerDofs": [
+                            217,
+                            218
+                          ],
+                          "upperDofs": [
+                            223,
+                            224
+                          ],
+                          "deltaCqcM": 0.0020448623785461403,
+                          "ratio": 0.0006816207928487134
+                        },
+                        {
+                          "element": "1:13:W2-1-13",
+                          "cls": "wall",
+                          "xyM": [
+                            2,
+                            0.05
+                          ],
+                          "lowerDofs": [
+                            637,
+                            638
+                          ],
+                          "upperDofs": [
+                            661,
+                            662
+                          ],
+                          "deltaCqcM": 0.0035281485325535118,
+                          "ratio": 0.0011760495108511706
+                        },
+                        {
+                          "element": "1:13:W2-1-13",
+                          "cls": "wall",
+                          "xyM": [
+                            0,
+                            0.05
+                          ],
+                          "lowerDofs": [
+                            631,
+                            632
+                          ],
+                          "upperDofs": [
+                            667,
+                            668
+                          ],
+                          "deltaCqcM": 0.00401798938833723,
+                          "ratio": 0.0013393297961124102
+                        },
+                        {
+                          "element": "1:13:W2-1-13",
+                          "cls": "wall",
+                          "xyM": [
+                            4,
+                            0.05
+                          ],
+                          "lowerDofs": [
+                            679,
+                            680
+                          ],
+                          "upperDofs": [
+                            697,
+                            698
+                          ],
+                          "deltaCqcM": 0.003022908993551042,
+                          "ratio": 0.0010076363311836806
+                        },
+                        {
+                          "element": "1:14:W2-1-14",
+                          "cls": "wall",
+                          "xyM": [
+                            7.95,
+                            2
+                          ],
+                          "lowerDofs": [
+                            715,
+                            716
+                          ],
+                          "upperDofs": [
+                            739,
+                            740
+                          ],
+                          "deltaCqcM": 0.00206467204865305,
+                          "ratio": 0.0006882240162176833
+                        },
+                        {
+                          "element": "1:14:W2-1-14",
+                          "cls": "wall",
+                          "xyM": [
+                            7.95,
+                            0
+                          ],
+                          "lowerDofs": [
+                            709,
+                            710
+                          ],
+                          "upperDofs": [
+                            745,
+                            746
+                          ],
+                          "deltaCqcM": 0.0020632233064519214,
+                          "ratio": 0.0006877411021506404
+                        },
+                        {
+                          "element": "1:14:W2-1-14",
+                          "cls": "wall",
+                          "xyM": [
+                            7.95,
+                            4
+                          ],
+                          "lowerDofs": [
+                            757,
+                            758
+                          ],
+                          "upperDofs": [
+                            775,
+                            776
+                          ],
+                          "deltaCqcM": 0.0020628801955238207,
+                          "ratio": 0.0006876267318412736
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "gammaE": 0.9,
+                "beta": 3.243849294739671,
+                "stories": [
+                  {
+                    "floor": 0,
+                    "name": "Zemin kat",
+                    "heightM": 3.2,
+                    "shear": {
+                      "status": "CONDITIONAL_SCALED_SECTION",
+                      "zM": 1.2000000000000002,
+                      "cqcKN": 238.19306204771013,
+                      "restoringCqcKN": 238.19306205228963
+                    },
+                    "drift": {
+                      "status": "CONDITIONAL_SCALED_ENDPOINT",
+                      "maxDeltaM": 0.004967269812323974,
+                      "maxRatio": 0.0015522718163512418,
+                      "pairs": [
+                        {
+                          "element": "0:0:W2-0-0",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            0
+                          ],
+                          "lowerDofs": [
+                            1,
+                            2
+                          ],
+                          "upperDofs": [
+                            7,
+                            8
+                          ],
+                          "deltaCqcM": 0.004961101144148514,
+                          "ratio": 0.0015503441075464105
+                        },
+                        {
+                          "element": "0:1:W2-0-1",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            0
+                          ],
+                          "lowerDofs": [
+                            13,
+                            14
+                          ],
+                          "upperDofs": [
+                            19,
+                            20
+                          ],
+                          "deltaCqcM": 0.003804256269247493,
+                          "ratio": 0.0011888300841398415
+                        },
+                        {
+                          "element": "0:2:W2-0-2",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            4
+                          ],
+                          "lowerDofs": [
+                            25,
+                            26
+                          ],
+                          "upperDofs": [
+                            31,
+                            32
+                          ],
+                          "deltaCqcM": 0.003811653909263932,
+                          "ratio": 0.0011911418466449787
+                        },
+                        {
+                          "element": "0:3:W2-0-3",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            4
+                          ],
+                          "lowerDofs": [
+                            37,
+                            38
+                          ],
+                          "upperDofs": [
+                            43,
+                            44
+                          ],
+                          "deltaCqcM": 0.004967269812323974,
+                          "ratio": 0.0015522718163512418
+                        },
+                        {
+                          "element": "0:4:W2-0-4",
+                          "cls": "column",
+                          "xyM": [
+                            8,
+                            0
+                          ],
+                          "lowerDofs": [
+                            49,
+                            50
+                          ],
+                          "upperDofs": [
+                            55,
+                            56
+                          ],
+                          "deltaCqcM": 0.0024647110858051226,
+                          "ratio": 0.0007702222143141007
+                        },
+                        {
+                          "element": "0:5:W2-0-5",
+                          "cls": "column",
+                          "xyM": [
+                            8,
+                            4
+                          ],
+                          "lowerDofs": [
+                            61,
+                            62
+                          ],
+                          "upperDofs": [
+                            67,
+                            68
+                          ],
+                          "deltaCqcM": 0.0024651820755767872,
+                          "ratio": 0.0007703693986177459
+                        },
+                        {
+                          "element": "0:14:W2-0-14",
+                          "cls": "wall",
+                          "xyM": [
+                            2,
+                            0
+                          ],
+                          "lowerDofs": [
+                            325,
+                            326
+                          ],
+                          "upperDofs": [
+                            349,
+                            350
+                          ],
+                          "deltaCqcM": 0.004233359132051799,
+                          "ratio": 0.0013229247287661872
+                        },
+                        {
+                          "element": "0:14:W2-0-14",
+                          "cls": "wall",
+                          "xyM": [
+                            0,
+                            0
+                          ],
+                          "lowerDofs": [
+                            319,
+                            320
+                          ],
+                          "upperDofs": [
+                            355,
+                            356
+                          ],
+                          "deltaCqcM": 0.00473310268425421,
+                          "ratio": 0.0014790945888294405
+                        },
+                        {
+                          "element": "0:14:W2-0-14",
+                          "cls": "wall",
+                          "xyM": [
+                            4,
+                            0
+                          ],
+                          "lowerDofs": [
+                            367,
+                            368
+                          ],
+                          "upperDofs": [
+                            385,
+                            386
+                          ],
+                          "deltaCqcM": 0.0036882918484568705,
+                          "ratio": 0.001152591202642772
+                        },
+                        {
+                          "element": "0:15:W2-0-15",
+                          "cls": "wall",
+                          "xyM": [
+                            8,
+                            2
+                          ],
+                          "lowerDofs": [
+                            403,
+                            404
+                          ],
+                          "upperDofs": [
+                            427,
+                            428
+                          ],
+                          "deltaCqcM": 0.0024278037403363804,
+                          "ratio": 0.000758688668855119
+                        },
+                        {
+                          "element": "0:15:W2-0-15",
+                          "cls": "wall",
+                          "xyM": [
+                            8,
+                            0
+                          ],
+                          "lowerDofs": [
+                            397,
+                            398
+                          ],
+                          "upperDofs": [
+                            433,
+                            434
+                          ],
+                          "deltaCqcM": 0.0024287324725490267,
+                          "ratio": 0.0007589788976715708
+                        },
+                        {
+                          "element": "0:15:W2-0-15",
+                          "cls": "wall",
+                          "xyM": [
+                            8,
+                            4
+                          ],
+                          "lowerDofs": [
+                            445,
+                            446
+                          ],
+                          "upperDofs": [
+                            463,
+                            464
+                          ],
+                          "deltaCqcM": 0.0024290939498841885,
+                          "ratio": 0.0007590918593388089
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "floor": 1,
+                    "name": "1. Kat",
+                    "heightM": 3,
+                    "shear": {
+                      "status": "CONDITIONAL_SCALED_SECTION",
+                      "zM": 4.325,
+                      "cqcKN": 107.41344141479203,
+                      "restoringCqcKN": 107.41344141673443
+                    },
+                    "drift": {
+                      "status": "CONDITIONAL_SCALED_ENDPOINT",
+                      "maxDeltaM": 0.004520238061879384,
+                      "maxRatio": 0.0015067460206264613,
+                      "pairs": [
+                        {
+                          "element": "1:0:W2-1-0",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            0
+                          ],
+                          "lowerDofs": [
+                            157,
+                            158
+                          ],
+                          "upperDofs": [
+                            163,
+                            164
+                          ],
+                          "deltaCqcM": 0.004411789625376648,
+                          "ratio": 0.001470596541792216
+                        },
+                        {
+                          "element": "1:1:W2-1-1",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            0
+                          ],
+                          "lowerDofs": [
+                            169,
+                            170
+                          ],
+                          "upperDofs": [
+                            175,
+                            176
+                          ],
+                          "deltaCqcM": 0.0033337694202120838,
+                          "ratio": 0.001111256473404028
+                        },
+                        {
+                          "element": "1:2:W2-1-2",
+                          "cls": "column",
+                          "xyM": [
+                            4,
+                            4
+                          ],
+                          "lowerDofs": [
+                            181,
+                            182
+                          ],
+                          "upperDofs": [
+                            187,
+                            188
+                          ],
+                          "deltaCqcM": 0.0033368126445462824,
+                          "ratio": 0.0011122708815154275
+                        },
+                        {
+                          "element": "1:3:W2-1-3",
+                          "cls": "column",
+                          "xyM": [
+                            0,
+                            4
+                          ],
+                          "lowerDofs": [
+                            193,
+                            194
+                          ],
+                          "upperDofs": [
+                            199,
+                            200
+                          ],
+                          "deltaCqcM": 0.004414482292580887,
+                          "ratio": 0.0014714940975269625
+                        },
+                        {
+                          "element": "1:4:W2-1-4",
+                          "cls": "column",
+                          "xyM": [
+                            8,
+                            0
+                          ],
+                          "lowerDofs": [
+                            205,
+                            206
+                          ],
+                          "upperDofs": [
+                            211,
+                            212
+                          ],
+                          "deltaCqcM": 0.0023001674141350124,
+                          "ratio": 0.0007667224713783374
+                        },
+                        {
+                          "element": "1:5:W2-1-5",
+                          "cls": "column",
+                          "xyM": [
+                            8,
+                            4
+                          ],
+                          "lowerDofs": [
+                            217,
+                            218
+                          ],
+                          "upperDofs": [
+                            223,
+                            224
+                          ],
+                          "deltaCqcM": 0.002300470175864408,
+                          "ratio": 0.0007668233919548026
+                        },
+                        {
+                          "element": "1:13:W2-1-13",
+                          "cls": "wall",
+                          "xyM": [
+                            2,
+                            0.05
+                          ],
+                          "lowerDofs": [
+                            637,
+                            638
+                          ],
+                          "upperDofs": [
+                            661,
+                            662
+                          ],
+                          "deltaCqcM": 0.0039691670991227005,
+                          "ratio": 0.001323055699707567
+                        },
+                        {
+                          "element": "1:13:W2-1-13",
+                          "cls": "wall",
+                          "xyM": [
+                            0,
+                            0.05
+                          ],
+                          "lowerDofs": [
+                            631,
+                            632
+                          ],
+                          "upperDofs": [
+                            667,
+                            668
+                          ],
+                          "deltaCqcM": 0.004520238061879384,
+                          "ratio": 0.0015067460206264613
+                        },
+                        {
+                          "element": "1:13:W2-1-13",
+                          "cls": "wall",
+                          "xyM": [
+                            4,
+                            0.05
+                          ],
+                          "lowerDofs": [
+                            679,
+                            680
+                          ],
+                          "upperDofs": [
+                            697,
+                            698
+                          ],
+                          "deltaCqcM": 0.003400772617744922,
+                          "ratio": 0.0011335908725816407
+                        },
+                        {
+                          "element": "1:14:W2-1-14",
+                          "cls": "wall",
+                          "xyM": [
+                            7.95,
+                            2
+                          ],
+                          "lowerDofs": [
+                            715,
+                            716
+                          ],
+                          "upperDofs": [
+                            739,
+                            740
+                          ],
+                          "deltaCqcM": 0.0023227560547346812,
+                          "ratio": 0.0007742520182448937
+                        },
+                        {
+                          "element": "1:14:W2-1-14",
+                          "cls": "wall",
+                          "xyM": [
+                            7.95,
+                            0
+                          ],
+                          "lowerDofs": [
+                            709,
+                            710
+                          ],
+                          "upperDofs": [
+                            745,
+                            746
+                          ],
+                          "deltaCqcM": 0.0023211262197584113,
+                          "ratio": 0.0007737087399194704
+                        },
+                        {
+                          "element": "1:14:W2-1-14",
+                          "cls": "wall",
+                          "xyM": [
+                            7.95,
+                            4
+                          ],
+                          "lowerDofs": [
+                            757,
+                            758
+                          ],
+                          "upperDofs": [
+                            775,
+                            776
+                          ],
+                          "deltaCqcM": 0.002320740219964298,
+                          "ratio": 0.0007735800733214328
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "retainedDominant": {
+              "mode": 2,
+              "periodS": 0.8407686046393646
+            },
+            "projectedLevelMassT": 90.57588473127919,
+            "projectedLevelCqcKN": 71.07461024948684,
+            "scale": {
+              "realDesignAllowed": false,
+              "dynamicDesignAllowed": false,
+              "rcDesignAllowed": false,
+              "combinationTransferAllowed": false,
+              "fullShiftAuthorized": false,
+              "adequacyConfirmed": false,
+              "designAllowed": false,
+              "normVerified": false,
+              "status": "CONDITIONAL_PHYSICAL_BASE_SCALE",
+              "scaleApplied": false,
+              "axis": "Y",
+              "massT": 98.80023589435065,
+              "modalKN": 76.80552338271858,
+              "Tp": 0.12,
+              "TpA": 0.4,
+              "limitS": 0.5599999999999999,
+              "periodS": 0.12,
+              "periodClipped": false,
+              "spec": {
+                "T": 0.12,
+                "Sae": 1,
+                "Ra": 3.5,
+                "SaR": 0.2857142857142857
+              },
+              "minKN": 46.50716800000002,
+              "spectralKN": 276.82838095238105,
+              "equivalentKN": 276.82838095238105,
+              "candidates": [
+                {
+                  "gammaE": 0.8,
+                  "beta": 2.883421595324152,
+                  "scaledModalKN": 221.46270476190486
+                },
+                {
+                  "gammaE": 0.9,
+                  "beta": 3.243849294739671,
+                  "scaledModalKN": 249.14554285714294
+                }
+              ],
+              "irregularity": "UNKNOWN",
+              "scope": "Beyanlı bodrumsuz temel üst kotunda eşleşmiş gerçek ayrık FE kütlesi ve kesit ataletinden koşullu ölçek; normatif bina kütlesi ve periyot onayı değildir."
+            }
+          }
+        ],
+        "scaleApplied": false,
+        "scope": "Beyan edilmiş bodrumsuz modelde temel üst kotu geometrisi ve fiziksel ayrık kesit doğrulaması. Kat-seviye projeksiyonundan ayrı gerçek düğüm kütlesi kullanılır. Normatif kütle, yeterlilik, R/D/I ve periyotlar bağımsız doğrulanmadı."
+      },
+      "branches": [
+        {
+          "id": "gamma-0.8",
+          "gammaE": 0.8,
+          "betaX": 1.874809839338533,
+          "betaY": 2.883421595324152
+        },
+        {
+          "id": "gamma-0.9",
+          "gammaE": 0.9,
+          "betaX": 2.10916106925585,
+          "betaY": 3.243849294739671
+        }
+      ],
+      "negatives": [
+        {
+          "name": "wrong base level",
+          "rejected": true,
+          "reason": "Bodrumsuz zemin kat/tek temel üst kotu beyanı modelle uyuşmuyor"
+        },
+        {
+          "name": "ground not first",
+          "rejected": true,
+          "reason": "Bodrumsuz zemin kat/tek temel üst kotu beyanı modelle uyuşmuyor"
+        },
+        {
+          "name": "missing mass",
+          "rejected": true,
+          "reason": "Aynı azaltılmış spektrum ve kütle/kot defteri gerekli"
+        },
+        {
+          "name": "wrong source identity",
+          "rejected": true,
+          "reason": "Aynı azaltılmış spektrum ve kütle/kot defteri gerekli"
+        },
+        {
+          "name": "unknown basement declaration",
+          "rejected": true,
+          "reason": "Yalnız bodrumsuz bina beyanı destekleniyor"
+        },
+        {
+          "name": "empty base source",
+          "rejected": true,
+          "reason": "Bina tabanı beyan kaynağı gerekli"
+        },
+        {
+          "name": "stale reduced transfer",
+          "rejected": true,
+          "reason": "Aktarım kimliği veya güvenlik kilidi"
+        },
+        {
+          "name": "tampered beta",
+          "rejected": true,
+          "reason": "Fiziksel β aday aritmetiği uyuşmuyor"
+        },
+        {
+          "name": "wrong contact",
+          "rejected": true,
+          "reason": "Aktarım kimliği veya güvenlik kilidi"
+        },
+        {
+          "name": "raft in upper scope",
+          "rejected": true,
+          "reason": "Radye kuvveti ölçeklenemez"
+        },
+        {
+          "name": "unmatched static case",
+          "rejected": true,
+          "reason": "Koşullu aday çıktı sınırı"
+        }
+      ],
+      "changedHash": true,
+      "documentBytes": 20012261
+    }
+  ]
 }

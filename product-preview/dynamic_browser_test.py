@@ -173,6 +173,9 @@ def main():
         panel.locator('input[data-dynamic="maxModeCount"]').fill('8')
         panel.locator('input[data-dynamic="reduction"]').check()
         panel.locator('input[data-dynamic="scale"]').check()
+        panel.locator('input[data-dynamic="physicalBase"]').check()
+        panel.locator('input[data-dynamic="baseZM"]').fill('0')
+        panel.locator('input[data-dynamic="baseSource"]').fill('Synthetic no-basement reference')
         for key,value in dict(I='1.2',RX='8',DX='3',RY='7',DY='2.5',reductionSource='Synthetic effective coefficients',TpX='.9',TpAX='.25',TpY='.12',TpAY='.4',scaleSource='Synthetic periods').items():
             panel.locator(f'input[data-dynamic="{key}"]').fill(value)
         panel.get_by_role('button',name='Dinamik tanıyı çalıştır',exact=True).click()
@@ -199,6 +202,13 @@ def main():
             assert len(a['modes'])==8 and all(x['Ra']>=1 for x in a['modes'])
             assert a['scale']['status']=='CONDITIONAL_GEOMETRIC_BASE_SCALE'
             assert [v['gammaE'] for v in a['scale']['candidates']]==[.8,.9]
+        base=auto['physicalBase']
+        scaled=auto['scaledCombinationCandidates']
+        assert base['status']=='DECLARED_NO_BASEMENT_PHYSICAL_CUT',base.get('reason')
+        assert scaled['status']=='CONDITIONAL_SCALED_PARTIAL_COMPONENT_CANDIDATES',scaled.get('reason')
+        assert not scaled['designAllowed'] and not scaled['combinationTransferAllowed']
+        assert all(p['cls']!='raft' for p in scaled['records'])
+        expect(panel.locator('[data-dynamic-summary]')).to_contain_text('fiziksel taban kesiti')
         actions=auto['modalElementActions']
         assert actions['status']=='SIGNED_MODAL_ELEMENT_ACTION_DIAGNOSTIC',actions.get('reason')
         assert actions['modeCount']==8 and actions['partCount']==396
@@ -219,6 +229,15 @@ def main():
         rng=panel.locator('[data-combination-values] [data-combo-max]')
         assert abs(float(rng.get_attribute('data-combo-max'))-expected['max'])<1e-8
         expect(panel.locator('[data-combination-values]')).to_contain_text('en büyük aday')
+        panel.locator('select[data-modal-inspect="comboScale"]').select_option('gamma-0.9')
+        val=next(p for p in scaled['records'] if p['id']==wall['partIds'][-1])['stations'][2]['components'][0]['baselines'][1]['branches'][1]
+        assert abs(float(rng.get_attribute('data-combo-max'))-val['max'])<1e-8
+        expect(panel.locator('[data-combination-values]')).to_contain_text('Koşullu azaltılmış')
+        raft=next(v for v in actions['elements'] if v['cls']=='raft')
+        panel.locator('select[data-modal-inspect="element"]').select_option(raft['key'])
+        expect(panel.locator('[data-combination-values]')).to_contain_text('Koşullu ölçekli aday yok')
+        panel.locator('select[data-modal-inspect="element"]').select_option(wall['key'])
+        panel.locator('select[data-modal-inspect="comboScale"]').select_option('ELASTIC')
         expect(dl).to_be_enabled()
         for ax in auto['storyResponse']['directions']:
             assert len(ax['stories'])==2
@@ -227,7 +246,7 @@ def main():
                 assert row['drift']['status']=='PAIRED_VERTICAL_ENDPOINT_ELASTIC_DIAGNOSTIC'
                 assert len(row['drift']['pairs'])==12
                 assert row['shear']['cqcKN']>0 and row['drift']['maxDeltaM']>0
-        panel.locator('input[data-dynamic="RX"]').fill('9')
+        panel.locator('input[data-dynamic="baseZM"]').fill('.1')
         expect(dl).to_be_disabled()
         expect(panel.locator('[data-dynamic-summary]')).to_be_hidden()
         browser.close()
