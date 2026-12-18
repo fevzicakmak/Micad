@@ -176,6 +176,16 @@ def main():
         panel.locator('input[data-dynamic="physicalBase"]').check()
         panel.locator('input[data-dynamic="baseZM"]').fill('0')
         panel.locator('input[data-dynamic="baseSource"]').fill('Synthetic no-basement reference')
+        panel.locator('input[data-dynamic="effects"]').check()
+        panel.locator('input[data-dynamic="separateEffects"]').check()
+        panel.locator('select[data-dynamic="effectsDTS"]').select_option('3')
+        for key,value in dict(verticalSource='Synthetic DTS 3',snowSource='Synthetic roof pressure',earthSource='Synthetic normal earth pressure').items():
+            panel.locator(f'input[data-dynamic="{key}"]').fill(value)
+        for field in panel.locator('input[data-dynamic^="snow:"]').all():
+            field.fill('.6' if field.get_attribute('data-dynamic').startswith('snow:1:') else '0')
+        for field in panel.locator('input[data-dynamic^="hx:"], input[data-dynamic^="hy:"]').all():
+            field.fill('0')
+        panel.locator('input[data-dynamic^="hy:"]').first.fill('-.05')
         for key,value in dict(I='1.2',RX='8',DX='3',RY='7',DY='2.5',reductionSource='Synthetic effective coefficients',TpX='.9',TpAX='.25',TpY='.12',TpAY='.4',scaleSource='Synthetic periods').items():
             panel.locator(f'input[data-dynamic="{key}"]').fill(value)
         panel.get_by_role('button',name='Dinamik tanıyı çalıştır',exact=True).click()
@@ -209,6 +219,15 @@ def main():
         assert not scaled['designAllowed'] and not scaled['combinationTransferAllowed']
         assert all(p['cls']!='raft' for p in scaled['records'])
         expect(panel.locator('[data-dynamic-summary]')).to_contain_text('fiziksel taban kesiti')
+        effects=auto['additionalEffects']
+        extended=auto['extendedEffectCandidates']
+        assert effects['status']=='DECLARED_ADDITIONAL_STATIC_EFFECTS',effects.get('reason')
+        assert effects['sourceAudit']['resultS'][2]<0 and effects['sourceAudit']['resultH'][1]<0
+        assert auto['snowMass']['status']=='DECLARED_SNOW_MASS_DIAGNOSTIC' and auto['snowMass']['addedMassT']>0
+        assert all(c['status']=='STATIC_EFFECTS_CONTACT_MATCHED' for c in effects['cases'])
+        assert extended['status']=='CONDITIONAL_4_11_4_12_COMPONENT_CANDIDATES',extended.get('reason')
+        assert extended['matchedCaseCount']==2 and not extended['designAllowed']
+        expect(panel.locator('[data-dynamic-summary]')).to_contain_text('yaklaşık düşey deprem')
         actions=auto['modalElementActions']
         assert actions['status']=='SIGNED_MODAL_ELEMENT_ACTION_DIAGNOSTIC',actions.get('reason')
         assert actions['modeCount']==8 and actions['partCount']==396
@@ -233,6 +252,13 @@ def main():
         val=next(p for p in scaled['records'] if p['id']==wall['partIds'][-1])['stations'][2]['components'][0]['baselines'][1]['branches'][1]
         assert abs(float(rng.get_attribute('data-combo-max'))-val['max'])<1e-8
         expect(panel.locator('[data-combination-values]')).to_contain_text('Koşullu azaltılmış')
+        panel.locator('select[data-modal-inspect="comboScale"]').select_option('EXT:gamma-0.9')
+        ev=next(p for p in extended['records'] if p['id']==wall['partIds'][-1])['stations'][2]['components'][0]['baselines'][1]['branches'][1]
+        assert abs(float(rng.get_attribute('data-combo-max'))-ev['max'])<1e-8
+        expect(panel.locator('[data-combination-values]')).to_contain_text('4.11/4.12 ek statik etkilerle')
+        panel.locator('select[data-modal-inspect="comboScale"]').select_option('EFFECT_STATIC')
+        expect(panel.locator('[data-combination-values]')).to_contain_text('yatay deprem hariç')
+        panel.locator('select[data-modal-inspect="comboScale"]').select_option('EXT:gamma-0.9')
         raft=next(v for v in actions['elements'] if v['cls']=='raft')
         panel.locator('select[data-modal-inspect="element"]').select_option(raft['key'])
         expect(panel.locator('[data-combination-values]')).to_contain_text('Koşullu ölçekli aday yok')
@@ -246,11 +272,11 @@ def main():
                 assert row['drift']['status']=='PAIRED_VERTICAL_ENDPOINT_ELASTIC_DIAGNOSTIC'
                 assert len(row['drift']['pairs'])==12
                 assert row['shear']['cqcKN']>0 and row['drift']['maxDeltaM']>0
-        panel.locator('input[data-dynamic="baseZM"]').fill('.1')
+        panel.locator('input[data-dynamic^="snow:"]').first.fill('.1')
         expect(dl).to_be_disabled()
         expect(panel.locator('[data-dynamic-summary]')).to_be_hidden()
         browser.close()
-        print('W2-offset Chromium: adaptive 4→8, reduced spectrum, conditional base candidates, locked JSON, R edit invalidation')
+        print('W2-offset Chromium: adaptive 4→8, reduced spectrum, conditional base and additional 4.11/4.12 candidates, locked JSON, snow edit invalidation')
         print('W2-offset Chromium: 2×2 slab connection proof, five experimental modal cases and locked JSON')
         print('R1 Chromium: real modal/spectrum Worker, locked JSON download, missing-input rejection, spectrum and static edit invalidation (including non-bubbling input/change), explicit cancel and refresh/close Worker termination')
 if __name__=='__main__':main()

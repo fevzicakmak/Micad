@@ -1,6 +1,6 @@
 {
-  "sourceCommit": "8ea3db4624c008e180fa5bdfa372e8edc24a58d0",
-  "environment": "Node v24.24.0 local CLI; previous metrics retained, previous 17 cases rerun successfully",
+  "sourceCommit": "3794bd06f90543fe17d225f8dc98a212f647279c",
+  "environment": "Node v24.24.0 local CLI; previous metrics retained, all previous 19 cases rerun with new snow-capable solver",
   "models": [
     {
       "model": "R1",
@@ -33373,211 +33373,210 @@
     "W2-offset": "passed"
   },
   "previousCI": {
-    "commit": "8ea3db4624c008e180fa5bdfa372e8edc24a58d0",
+    "commit": "3794bd06f90543fe17d225f8dc98a212f647279c",
     "workflowsPassed": 31,
     "workflowsTotal": 31,
-    "productPreviewRun": 50324709397,
-    "webkitRun": 50324709124,
+    "productPreviewRun": 50326739864,
     "conclusion": "success",
     "runs": [
       {
-        "id": 50324709354,
-        "name": "Vertical background worker",
+        "id": 50326740191,
+        "name": "Weighted signed gravity diagnostics",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50324709462,
-        "name": "Vertical expansion",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50324709197,
-        "name": "Vertical frequency envelopes",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50324709381,
-        "name": "Remeshed gravity contact and station equilibrium",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50324709085,
-        "name": "Vertical modal inertia",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50324709191,
-        "name": "Vertical factor reuse",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50324709210,
-        "name": "Vertical 3D substructure",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50324709048,
-        "name": "Vertical retained response",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50324709206,
-        "name": "Vertical active-project diagnostic",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50324709253,
+        "id": 50326740303,
         "name": "Vertical physical partition",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50324709091,
-        "name": "Vertical dynamic subspace projection",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50324709702,
-        "name": "Vertical sparse shifts",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50324709040,
-        "name": "Vertical conditional modal bound",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50324709676,
-        "name": "Vertical resource limits",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50324709032,
-        "name": "Vertical spectrum clusters",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50324709834,
-        "name": "Vertical solver profile",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50324709126,
-        "name": "Vertical complex damping",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50324709175,
-        "name": "Separate gravity contact cases",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50324709296,
-        "name": "Vertical frame-end diagnostics",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50324709002,
+        "id": 50326739726,
         "name": "Vertical local Ritz diagnostics",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50324709444,
-        "name": "Vertical adaptive response",
+        "id": 50326740192,
+        "name": "Vertical complex damping",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50324709124,
-        "name": "Vertical modal review",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "id": 50324709486,
+        "id": 50326740337,
         "name": "Vertical eccentric matching",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50324709662,
+        "id": 50326739765,
+        "name": "Vertical frequency envelopes",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50326739835,
+        "name": "Vertical adaptive response",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50326739718,
+        "name": "Vertical retained response",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50326739832,
         "name": "Vertical station matching",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50324709534,
+        "id": 50326739993,
         "name": "Vertical condensation and mass",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50324709558,
-        "name": "Vertical dynamic condensation",
+        "id": 50326740182,
+        "name": "Vertical sparse shifts",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50324709120,
-        "name": "Vertical modal tail",
+        "id": 50326739874,
+        "name": "Vertical 3D substructure",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50324709474,
+        "id": 50326740373,
+        "name": "Vertical spectrum clusters",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50326740026,
         "name": "Vertical spectrum inputs",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50324709397,
+        "id": 50326740083,
+        "name": "Vertical frame-end diagnostics",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50326740073,
+        "name": "Vertical expansion",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50326739776,
+        "name": "Remeshed gravity contact and station equilibrium",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50326740388,
+        "name": "Vertical conditional modal bound",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50326739864,
         "name": "MiniCad product preview acceptance",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50324709896,
+        "id": 50326740146,
+        "name": "Vertical resource limits",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50326739927,
+        "name": "Vertical solver profile",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50326739938,
         "name": "Signed shell gravity resultants",
         "status": "completed",
         "conclusion": "success"
       },
       {
-        "id": 50324709492,
-        "name": "Weighted signed gravity diagnostics",
+        "id": 50326740314,
+        "name": "Vertical modal review",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50326740054,
+        "name": "Vertical factor reuse",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50326740096,
+        "name": "Vertical background worker",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50326739842,
+        "name": "Vertical dynamic subspace projection",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50326740058,
+        "name": "Vertical modal inertia",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50326740011,
+        "name": "Vertical active-project diagnostic",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50326740062,
+        "name": "Separate gravity contact cases",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50326740189,
+        "name": "Vertical modal tail",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 50326740321,
+        "name": "Vertical dynamic condensation",
         "status": "completed",
         "conclusion": "success"
       }
     ]
   },
-  "browser": "New physical base controls, scaled candidate station selector, raft blocked, locked JSON and base elevation edit invalidation included in real Chromium test; local browser binaries unavailable; CI pending",
+  "browser": "New actual Chromium test includes separate snow/earth inputs, snow mass, additional static and conditional 4.11/4.12 selectors, raft block and snow edit invalidation; local browser binaries unavailable; CI pending",
   "normVerified": false,
   "designAllowed": false,
   "sha256": {
-    "product-preview/dynamic_form.js": "57db11bf7effa64dba5e7f72f75d86be1daffab534941f9c5aae144d347c876f",
+    "product-preview/dynamic_form.js": "4c6eca228b5a5566ce44e8651fc9a8788920d795ea47b721f4d7d236870ba914",
     "product-preview/reduction_engine_test.mjs": "3a1152f60b158f0e0fbe473b1ed3caedf35fcf53d812a179b94226d5dc964374",
-    "product-preview/dynamic_browser_test.py": "eedaf5994a2366e9e3d9956cec042fbdb75d40df5222dc58fffd9c48e4c2989b",
-    ".github/workflows/product-preview.yml": "c33cbabd9994dc1eaf34e040b5bdbb5c75409e27679c6510bc86aeb3c8b773df",
+    "product-preview/dynamic_browser_test.py": "91eafdb71d5cb8a53d09be2a00fbf1d91b9639dee3aa3403c6b1f10f619d1527",
+    ".github/workflows/product-preview.yml": "f504264021f5794adc9df20c552884f8bbd2bef1faed0e6a5a458949ad859bbd",
     "v69j-vertical-review/worker_test.py": "c50d415311a57a609e18b9f4aa177d6fd76709af594cd66a6bb3b09b433dd3cc",
-    "product-preview/index.html": "de7cb2afb0edbbca7a3f2e15b2c341882e7b32c18ac8f1d602bab86f9ce1288e",
+    "product-preview/index.html": "84b98601e8cb8de746556f501575c69acb3f8b6fc47e08987c4bf453a9f8ae84",
     "product-preview/build.py": "b56303620d768d41ab0916770171c1b3ef4ca73cf88a78910a07cfc687d868fe",
     "product-preview/static_form.js": "d5f5a85e14796c3cef88203e8fc19f06e5c0f6625b5e6c5fa522f8e787568bff",
     "product-preview/dynamic_engine_test.mjs": "8ad43b6386105c651b007bad170f556e0d7c29c63c890f80ac0e270ac1dc9316",
@@ -33585,7 +33584,9 @@
     "product-preview/story_engine_test.mjs": "18a4832600b15ab1d8b8be263f76acd6487a90130d66edd7fca53422467ab9b5",
     "product-preview/modal_actions_engine_test.mjs": "d7bec073537e1e713d88666f2625ff12dc1f7ebde048ca86cef03f7719581dbc",
     "product-preview/combination_engine_test.mjs": "79785b901f7ea070a2befaa7008e25d0cf06d4b1ea98e1b05d4f462393e070ba",
-    "product-preview/physical_base_engine_test.mjs": "3e887bb7dbba130a5b9158017dbc6f2e150f480b177ff316ceb688fa2ec73658"
+    "product-preview/physical_base_engine_test.mjs": "3e887bb7dbba130a5b9158017dbc6f2e150f480b177ff316ceb688fa2ec73658",
+    "product-preview/additional_effects_engine_test.mjs": "897aab1c1f0b784b152ce8f3f27a2104a91dcbe8cf167f97909f113652cfa779",
+    "v69j-vertical-shell-gravity/live_gravity.js": "ec2084b30d3b2a7959bcb5a7a1d878be6183040a53d0f123f09f47690125bbb8"
   },
   "previousModelEvidenceSource": "20963272d3aaa6c104cb60c24d227516c02a3f52",
   "reductionModels": [
@@ -34569,7 +34570,7 @@
     }
   ],
   "localRegression": {
-    "passed": 19,
+    "passed": 21,
     "failed": 0,
     "previousCases": [
       "static R1",
@@ -34588,19 +34589,19 @@
       "combinations R1",
       "combinations W2-offset",
       "reduction R1",
-      "reduction W2-offset"
-    ],
-    "newCases": [
+      "reduction W2-offset",
       "physical base R1",
       "physical base W2-offset"
     ],
-    "newCasesRerunAfterFinalStoryScaling": true,
-    "correctedFixtureExpectation": "W2-offset actual height 6.2 m not 6 m; rerun passed",
+    "newCases": [
+      "additional effects and snow mass R1",
+      "additional effects and snow mass W2-offset"
+    ],
     "build": "success",
     "pythonSyntax": "success",
     "javascriptSyntax": "success"
   },
-  "previousEvidenceCommit": "5a269be821456dc719931ab9c3c4455f2fcfd9d4",
+  "previousEvidenceCommit": "8ea3db4624c008e180fa5bdfa372e8edc24a58d0",
   "physicalBaseModels": [
     {
       "model": "R1",
@@ -37664,5 +37665,535 @@
       "changedHash": true,
       "documentBytes": 20012261
     }
+  ],
+  "additionalEffectsModels": [
+    {
+      "model": "R1",
+      "checked": 14448,
+      "candidateCount": 18432,
+      "partCount": 32,
+      "matchedCaseCount": 2,
+      "maxUError": 1.6882425429962274e-18,
+      "sourceAudit": {
+        "entries": [
+          {
+            "element": "0:9:R1-0-9",
+            "kind": "S",
+            "q": [
+              0,
+              0,
+              -0.6
+            ],
+            "areaM2": 13.69,
+            "parts": 16,
+            "resultant": [
+              0,
+              0,
+              -8.213999999999999,
+              -16.427999999999997,
+              16.427999999999997,
+              0
+            ]
+          }
+        ],
+        "resultS": [
+          0,
+          0,
+          -8.213999999999999,
+          -16.428,
+          16.428,
+          0
+        ],
+        "resultH": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "G": [
+          0,
+          0,
+          -510.52750000000026,
+          -1021.0550000000003,
+          1021.0550000000004,
+          0
+        ],
+        "Q": [
+          0,
+          0,
+          -77.37999999999997,
+          -154.76000000000005,
+          154.76000000000005,
+          0
+        ]
+      },
+      "verticalFactor": 0.6666666666666666,
+      "snowMass": {
+        "realDesignAllowed": false,
+        "dynamicDesignAllowed": false,
+        "rcDesignAllowed": false,
+        "combinationTransferAllowed": false,
+        "fullShiftAuthorized": false,
+        "adequacyConfirmed": false,
+        "designAllowed": false,
+        "normVerified": false,
+        "status": "DECLARED_SNOW_MASS_DIAGNOSTIC",
+        "factor": 0.3,
+        "totalSnowKN": 8.213999999999999,
+        "addedMassT": 0.251278469202021,
+        "beforeMassT": 54.42648610891588,
+        "afterMassT": 54.6777645781179
+      },
+      "independentMass": {
+        "addedMassT": 0.251278469202021,
+        "wholeMassT": [
+          54.6777645781179,
+          54.6777645781179,
+          54.6777645781179
+        ],
+        "periods": [
+          0.47821457715281374,
+          0.4705808615548254,
+          0.470580861550353,
+          0.1164841090254656,
+          0.11648410902544463,
+          0.08145230069962414,
+          0.07515837443992972,
+          0.07515837443992339
+        ]
+      },
+      "cases": [
+        {
+          "id": "GQ",
+          "equation": "4.11",
+          "label": "G + Q + 0,2S + 0,3EZ",
+          "weights": {
+            "G": 1.2,
+            "Q": 1,
+            "S": 0.2,
+            "H": 0
+          },
+          "verticalSign": 0.3,
+          "status": "STATIC_EFFECTS_CONTACT_MATCHED",
+          "reason": null,
+          "contactHash": "cdb71cef5744b6f33516bee1731905780deeb3dcaee84a102c4a7fe0d2b160d6",
+          "activeContacts": 85,
+          "equilibriumError": 6.467330586281931e-14,
+          "globalError": 4.6269900170913645e-14
+        },
+        {
+          "id": "G09",
+          "equation": "4.12",
+          "label": "0,9G + H − 0,3EZ",
+          "weights": {
+            "G": 0.7000000000000001,
+            "Q": 0,
+            "S": 0,
+            "H": 1
+          },
+          "verticalSign": -0.3,
+          "status": "STATIC_EFFECTS_CONTACT_MATCHED",
+          "reason": null,
+          "contactHash": "cdb71cef5744b6f33516bee1731905780deeb3dcaee84a102c4a7fe0d2b160d6",
+          "activeContacts": 85,
+          "equilibriumError": 9.368566327971366e-14,
+          "globalError": 1.2551533603970006e-13
+        }
+      ],
+      "negatives": [
+        {
+          "name": "missing S entry",
+          "rejected": true,
+          "reason": "Her döşeme ve perde için açık S/H yükü (sıfır dahil) gerekli"
+        },
+        {
+          "name": "blank snow",
+          "rejected": true,
+          "reason": "Kar basıncı gerekli"
+        },
+        {
+          "name": "negative snow",
+          "rejected": true,
+          "reason": "Kar basıncı negatif olamaz"
+        },
+        {
+          "name": "missing provenance",
+          "rejected": true,
+          "reason": "Yatay zemin itkisi kaynağı gerekli"
+        },
+        {
+          "name": "high DTS missing special check",
+          "rejected": true,
+          "reason": "DTS 1/2 için özel düşey modal eleman bulunmadığına ilişkin kaynaklı beyan gerekli"
+        },
+        {
+          "name": "stale G+Q base",
+          "rejected": true,
+          "reason": "Aynı G+Q statik taban kimliği gerekli"
+        },
+        {
+          "name": "tampered extra contact",
+          "rejected": true,
+          "reason": "Ek statik durum kimliği/denge"
+        },
+        {
+          "name": "stale source",
+          "rejected": true,
+          "reason": "Ek birleşim model/girdi/temas kimliği"
+        },
+        {
+          "name": "wrong surface kind",
+          "rejected": true,
+          "reason": "Ek yük yalnız ilgili döşeme/perde kabuğunda"
+        }
+      ],
+      "special": {
+        "status": "BLOCKED_SPECIAL_VERTICAL_MODAL_REQUIRED",
+        "reason": "4.4.3.1 özel yerel düşey modal adayları: 0:5:R1-0-5"
+      },
+      "blockedEvery": "BLOCKED",
+      "changedHash": true,
+      "documentBytes": 9026763
+    },
+    {
+      "model": "W2-offset",
+      "checked": 81264,
+      "candidateCount": 118272,
+      "partCount": 180,
+      "matchedCaseCount": 2,
+      "maxUError": 9.107298248878237e-18,
+      "sourceAudit": {
+        "entries": [
+          {
+            "element": "0:14:W2-0-14",
+            "kind": "H",
+            "q": [
+              0,
+              -0.05,
+              0
+            ],
+            "areaM2": 12.800000000000004,
+            "parts": 16,
+            "resultant": [
+              0,
+              -0.6400000000000001,
+              0,
+              1.024,
+              0,
+              -1.2800000000000002
+            ]
+          },
+          {
+            "element": "0:15:W2-0-15",
+            "kind": "H",
+            "q": [
+              0,
+              0,
+              0
+            ],
+            "areaM2": 12.800000000000004,
+            "parts": 16,
+            "resultant": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "element": "0:16:W2-0-16",
+            "kind": "S",
+            "q": [
+              0,
+              0,
+              0
+            ],
+            "areaM2": 13.69,
+            "parts": 16,
+            "resultant": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "element": "0:17:W2-0-17",
+            "kind": "S",
+            "q": [
+              0,
+              0,
+              0
+            ],
+            "areaM2": 13.689999999999998,
+            "parts": 16,
+            "resultant": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "element": "1:13:W2-1-13",
+            "kind": "H",
+            "q": [
+              0,
+              0,
+              0
+            ],
+            "areaM2": 12,
+            "parts": 16,
+            "resultant": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "element": "1:14:W2-1-14",
+            "kind": "H",
+            "q": [
+              0,
+              0,
+              0
+            ],
+            "areaM2": 12,
+            "parts": 16,
+            "resultant": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "element": "1:15:W2-1-15",
+            "kind": "S",
+            "q": [
+              0,
+              0,
+              -0.6
+            ],
+            "areaM2": 13.69,
+            "parts": 16,
+            "resultant": [
+              0,
+              0,
+              -8.213999999999999,
+              -16.427999999999997,
+              16.427999999999997,
+              0
+            ]
+          },
+          {
+            "element": "1:16:W2-1-16",
+            "kind": "S",
+            "q": [
+              0,
+              0,
+              -0.6
+            ],
+            "areaM2": 13.689999999999998,
+            "parts": 16,
+            "resultant": [
+              0,
+              0,
+              -8.213999999999999,
+              -16.427999999999997,
+              49.283999999999985,
+              0
+            ]
+          }
+        ],
+        "resultS": [
+          0,
+          0,
+          -16.427999999999997,
+          -32.855999999999995,
+          65.71199999999999,
+          0
+        ],
+        "resultH": [
+          0,
+          -0.6400000000000001,
+          0,
+          1.0240000000000002,
+          0,
+          -1.2800000000000002
+        ],
+        "G": [
+          0,
+          0,
+          -1588.0099999999995,
+          -2818.02,
+          6710.04,
+          0
+        ],
+        "Q": [
+          0,
+          0,
+          -298.7200000000002,
+          -499.44,
+          1292.88,
+          0
+        ]
+      },
+      "verticalFactor": 0.6666666666666666,
+      "snowMass": {
+        "realDesignAllowed": false,
+        "dynamicDesignAllowed": false,
+        "rcDesignAllowed": false,
+        "combinationTransferAllowed": false,
+        "fullShiftAuthorized": false,
+        "adequacyConfirmed": false,
+        "designAllowed": false,
+        "normVerified": false,
+        "status": "DECLARED_SNOW_MASS_DIAGNOSTIC",
+        "factor": 0.3,
+        "totalSnowKN": 16.427999999999997,
+        "addedMassT": 0.502556938404042,
+        "beforeMassT": 171.07024315133137,
+        "afterMassT": 171.5728000897354
+      },
+      "independentMass": {
+        "addedMassT": 0.502556938404042,
+        "wholeMassT": [
+          171.5728000897354,
+          171.5728000897354,
+          171.5728000897354
+        ],
+        "periods": [
+          0.9059063216478657,
+          0.8421983528492119,
+          0.8208038336733905,
+          0.2168155785215623,
+          0.1619330331781626,
+          0.1116387216158119,
+          0.09590161848886067,
+          0.08095320578743806
+        ]
+      },
+      "cases": [
+        {
+          "id": "GQ",
+          "equation": "4.11",
+          "label": "G + Q + 0,2S + 0,3EZ",
+          "weights": {
+            "G": 1.2,
+            "Q": 1,
+            "S": 0.2,
+            "H": 0
+          },
+          "verticalSign": 0.3,
+          "status": "STATIC_EFFECTS_CONTACT_MATCHED",
+          "reason": null,
+          "contactHash": "05935fbe008923bd5ad8af5e779d8b172af047722509bdf84fbb399ea71374a7",
+          "activeContacts": 124,
+          "equilibriumError": 1.9037542104125442e-13,
+          "globalError": 4.408174713486045e-11
+        },
+        {
+          "id": "G09",
+          "equation": "4.12",
+          "label": "0,9G + H − 0,3EZ",
+          "weights": {
+            "G": 0.7000000000000001,
+            "Q": 0,
+            "S": 0,
+            "H": 1
+          },
+          "verticalSign": -0.3,
+          "status": "STATIC_EFFECTS_CONTACT_MATCHED",
+          "reason": null,
+          "contactHash": "05935fbe008923bd5ad8af5e779d8b172af047722509bdf84fbb399ea71374a7",
+          "activeContacts": 124,
+          "equilibriumError": 2.0211063512513755e-13,
+          "globalError": 5.553309548631285e-11
+        }
+      ],
+      "negatives": [
+        {
+          "name": "missing S entry",
+          "rejected": true,
+          "reason": "Her döşeme ve perde için açık S/H yükü (sıfır dahil) gerekli"
+        },
+        {
+          "name": "blank snow",
+          "rejected": true,
+          "reason": "Kar basıncı gerekli"
+        },
+        {
+          "name": "negative snow",
+          "rejected": true,
+          "reason": "Kar basıncı negatif olamaz"
+        },
+        {
+          "name": "missing provenance",
+          "rejected": true,
+          "reason": "Yatay zemin itkisi kaynağı gerekli"
+        },
+        {
+          "name": "high DTS missing special check",
+          "rejected": true,
+          "reason": "DTS 1/2 için özel düşey modal eleman bulunmadığına ilişkin kaynaklı beyan gerekli"
+        },
+        {
+          "name": "stale G+Q base",
+          "rejected": true,
+          "reason": "Aynı G+Q statik taban kimliği gerekli"
+        },
+        {
+          "name": "tampered extra contact",
+          "rejected": true,
+          "reason": "Ek statik durum kimliği/denge"
+        },
+        {
+          "name": "stale source",
+          "rejected": true,
+          "reason": "Ek birleşim model/girdi/temas kimliği"
+        },
+        {
+          "name": "wrong surface kind",
+          "rejected": true,
+          "reason": "Ek yük yalnız ilgili döşeme/perde kabuğunda"
+        },
+        {
+          "name": "missing H entry",
+          "rejected": true,
+          "reason": "Her döşeme ve perde için açık S/H yükü (sıfır dahil) gerekli"
+        },
+        {
+          "name": "tangential earth force",
+          "rejected": true,
+          "reason": "Yatay zemin itkisi düşey perdeye normal olmalı"
+        }
+      ],
+      "special": {
+        "status": "BLOCKED_SPECIAL_VERTICAL_MODAL_REQUIRED",
+        "reason": "4.4.3.1 özel yerel düşey modal adayları: 0:7:W2-0-7"
+      },
+      "blockedEvery": "BLOCKED",
+      "changedHash": true,
+      "documentBytes": 23584800
+    }
+  ],
+  "limitations": [
+    "No local special vertical modal design transfer",
+    "Uniform user-declared surface loads only; no auto geotechnical or snow design values",
+    "Unverified combined contact, full eccentricity, normative adequacy and design; mobile memory not verified"
   ]
 }

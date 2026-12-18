@@ -172,6 +172,58 @@ const liveGravity69j=(()=>{
   const surfaceLoads=ledger.shells.map(l=>({id:l.id,element:l.element,qG:l.qG.slice(),qQ:l.qQ.slice()}));
   return Object.freeze({surfaceLoads,solve:(g,q)=>solveCase(r,m,els,ledger,elasticRows,fl,g,q)});
  }
+ // Additional uniform shell surface loads on the SAME remeshed model.
+ // Keep the mass ledger and existing G/Q case solver unchanged. Each static
+ // weighted effect case is independently assembled and contact-solved.
+ function prepareEffectBatch(r,source,a,loads){
+  const {m,els}=a,finite=Number.isFinite;
+  need(['realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed'].every(k=>r[k]===false&&m[k]===false),'Kilitli ağ gerekli');
+  need(Array.isArray(loads)&&loads.length<=600&&new Set(loads.map(v=>v.element)).size===loads.length&&loads.every(v=>typeof v.element==='string'&&['S','H'].includes(v.kind)&&v.q?.length===3&&v.q.every(finite)),'Ek yüzey yükü kimliği');
+  const base=sections68tc.ledger({...r,n:m.n},els,{...source,G:m.F.G,Q:m.F.Q}),elasticRows=sparse63eRows(m.upper,m.n),byId=new Map(loads.map(v=>[v.element,v])),used=new Set(),surface=new Map(),S=Array(m.n).fill(0),H=Array(m.n).fill(0),manifest=new Map();
+  const scatter=(v,dofs,f)=>{need(dofs.length===f.length&&f.every(finite),'Ek yük DOF boyutu');dofs.forEach((id,i)=>{need(Number.isInteger(id)&&id>=1&&id<=m.n,'Ek yük DOF');v[id-1]+=f[i]})};
+  for(const f of els){
+   const l=byId.get(f.element);if(!l)continue;
+   need(f.kind==='shell'&&((l.kind==='S'&&r.classes[f.element]==='slab')||(l.kind==='H'&&['wall','basementWall'].includes(r.classes[f.element]))),'Ek yük yalnız ilgili döşeme/perde kabuğunda');
+   const xyz=f.xyz.map(v=>v.map(x=>x/100)),n=cross(minus(xyz[1],xyz[0]),minus(xyz[2],xyz[0])),len=Math.hypot(...n);need(finite(len)&&len>0,'Ek yük kabuk alanı');
+   const unit=n.map(v=>v/len),q=l.q;
+   if(l.kind==='S')need(Math.abs(unit[2])>1-1e-9&&q[0]===0&&q[1]===0&&q[2]<=0,'Kar yükü yatay döşeme ve aşağı yönlü olmalı');
+   else{
+    const mag=Math.hypot(...q);
+    need(Math.abs(unit[2])<1e-9&&q[2]===0&&Math.hypot(...cross(unit,q))<=1e-8*Math.max(1,mag),'Yatay zemin itkisi düşey perdeye normal olmalı');
+   }
+   const eq=load52Tri(xyz,q),v=eq.nodal.flat();need(Math.abs(eq.area-len/2)<=1e-9*Math.max(1,eq.area),'Ek yük alanı uyuşmuyor');
+   scatter(l.kind==='S'?S:H,f.dofs,v);surface.set(f.id,{kind:l.kind,q:q.slice(),v});used.add(l.element);
+   if(!manifest.has(l.element))manifest.set(l.element,{element:l.element,kind:l.kind,q:q.slice(),areaM2:0,parts:0,resultant:[0,0,0,0,0,0]});
+   const row=manifest.get(l.element);row.areaM2+=eq.area;row.parts++;addAt(row.resultant,scale(add(add(xyz[0],xyz[1]),xyz[2]),1/3),scale(q,eq.area));
+  }
+  need(used.size===byId.size,'Atanmamış ek yüzey yükü');
+  const frameIds=new Set(base.frames.map(v=>v.id));
+  const entries=[...manifest.values()],resultS=resultants(m.nodes,S),resultH=resultants(m.nodes,H);
+  for(const [kind,result] of [['S',resultS],['H',resultH]]){
+   const integrated=entries.filter(v=>v.kind===kind).reduce((a,b)=>add(a,b.resultant),zero6());
+   need(max(minus(integrated,result))<=1e-8*Math.max(1,max(integrated),max(result)),'Ek yük kaynak kuvvet/moment kapanışı');
+  }
+  const audit={entries,resultS,resultH,G:resultants(m.nodes,base.G),Q:resultants(m.nodes,base.Q)};
+  function solve(weights){
+   const {G,Q,S:s,H:h}=weights;
+   need([G,Q,s,h].every(v=>finite(v)&&Math.abs(v)<=10)&&Q>=0&&s>=0&&h>=0,'Ek yük birleşim katsayı sınırı');
+   const combine=(x,y,z,k)=>add(add(scale(x,G),scale(y,Q)),z?scale(z,k):Array(x.length).fill(0));
+   const ledger={frames:[],shells:[],points:[],G:Array(m.n).fill(0),Q:Array(m.n).fill(0)};
+   for(const row of [...base.frames,...base.shells]){
+    const extra=surface.get(row.id),k=extra?.kind==='S'?s:h;
+    const v=combine(row.G,row.Q,extra?.v,k),density=combine(row.qG,row.qQ,extra?.q,k);
+    const t={...row,G:v,Q:Array(v.length).fill(0),qG:density,qQ:[0,0,0]};
+    (frameIds.has(row.id)?ledger.frames:ledger.shells).push(t);scatter(ledger.G,row.dofs,v);
+   }
+   for(const row of base.points){const v=scale(row.v,row.case==='G'?G:Q);ledger.points.push({...row,case:'G',v});scatter(ledger.G,row.dofs,v)}
+   const expected=base.G.map((v,i)=>G*v+Q*base.Q[i]+s*S[i]+h*H[i]);
+   need(max(minus(ledger.G,expected))<=1e-9*Math.max(1,max(expected)),'Ek yük birleşik montaj farkı');
+   const fl=new Map([...ledger.frames,...ledger.shells].map(v=>[v.id,v]));
+   const result=solveCase(r,m,els,ledger,elasticRows,fl,1,0);
+   return {...result,scope:'LIVE_ADDITIONAL_EFFECTS_STATIC_DIAGNOSTIC',weights:{G,Q,S:s,H:h},sourceAudit:audit};
+  }
+  return Object.freeze({audit,solve});
+ }
  function prepared(r,source,a,g,q){
   need([g,q].every(Number.isFinite)&&g>0&&g<=10&&Math.abs(q)<=10,'G/Q katsayı sınırı');
   return prepareBatch(r,source,a).solve(g,q);
@@ -281,5 +333,5 @@ const liveGravity69j=(()=>{
    const a=document.createElement('a');a.href=url;a.download='live-gravity-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};
   return p;
  }
- return {run,prepared,prepareBatch,recoverContinuous,sectionDiagram,auditNodal,globalBalance,constraintRowsAudit,mount};
+ return {run,prepared,prepareBatch,prepareEffectBatch,recoverContinuous,sectionDiagram,auditNodal,globalBalance,constraintRowsAudit,mount};
 })();
