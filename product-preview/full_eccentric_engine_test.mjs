@@ -35,7 +35,7 @@ function directStation(f,q){
  const [[,],[L],[xx,yy]]=b.localXYM,ex=(uv[2]-uv[0])/L,ey=((uv[5]-uv[1])-xx*(uv[3]-uv[1])/L)/yy,gamma=((uv[4]-uv[0])-xx*(uv[2]-uv[0])/L)/yy+(uv[3]-uv[1])/L,E=f.E*1000/(1-f.nu*f.nu)*b.thicknessM,N=[E*f.effective[0]*(ex+f.nu*ey),E*f.effective[0]*(ey+f.nu*ex),E*(1-f.nu)/2*f.effective[1]*gamma];
  return [0,1,2].map(i=>[...N,...mv(t.bendingD,mv(t.curvatureBAtGauss[i],w)),...mv(t.shearBAtGauss[i],w).map(v=>v*t.shearS)]);
 }
-const observations=[],casesIndependent={};let storyChecks=0,observedGravity;
+const observations=[],casesIndependent={};let storyChecks=0,observedGravity,ampContext;
 function observe({basis,massModel,e,offsets,floorMass,levelBins,axis,sign,r,p,caseDirections}){
  const {m,n,groups,T,diag,axes,K,reducedDofs}=basis,g=r.mass.gravity;observedGravity=g;
  assert.ok(levelBins.length===M.floors.length+2&&groups.length===M.floors.length&&floorMass.length===groups.length);
@@ -113,6 +113,7 @@ function observe({basis,massModel,e,offsets,floorMass,levelBins,axis,sign,r,p,ca
   }
   casesIndependent[cd.id]={axis:cd.axis,parts:independentParts,beta,story:sc};
  }
+ if(axis==='NONE')ampContext={basis,independentFloors,contacts:r.solutions[0].contacts};
  observations.push({axis,sign,periods,floorMass:independentFloors,total,maxMatrixError,independentModes:caseName==='R1'});
 }
 const doc=api.solve(input,opts,()=>{},observe),env=doc.eccentricEnvelope;
@@ -154,6 +155,39 @@ for(const d of dl.directions){
  driftChecks+=checked-before;
 }
 assert.equal(dl.exceededCount,driftExceeded);assert.equal(dl.normVerified,false);assert.equal(dl.designAllowed,false);assert.equal(dl.adequacyConfirmed,false);
+// Independently derive Dbi from the four initial static results, then
+// rebuild each changed COM moment RHS and check physical K forces and signed
+// endpoint drifts. This is not an eigensolve or modal amplification.
+const aa=doc.fullEccentric.a1Amplification,b3=doc.b3;assert.equal(aa.status,'CONDITIONAL_AMPLIFIED_EQUIVALENT_STATIC_DIAGNOSTIC',aa.reason);assert.equal(aa.cases.length,4);assert.equal(aa.modalAmplificationApplied,false);assert.equal(aa.designAllowed,false);assert.equal(aa.normVerified,false);
+assert.equal(b3.status,'CONDITIONAL_B3_GEOMETRY_DIAGNOSTIC',b3.reason);assert.equal(b3.candidateCount,0);assert.equal(b3.unresolvedCount,0);assert.equal(b3.checkedCount,caseName==='R1'?4:16);assert.equal(b3.normativeIrregularityVerified,false);
+const pre=api.b3Preflight(input,api.request(input,opts));assert.deepEqual(pre,b3);
+const cid=['EX+','EX-','EY+','EY-'],initial=cid.map(id=>doc.fullEccentric.caseDirections.find(v=>v.id===id).storyCase.eql);
+assert.equal(aa.initialContactCompatible,initial.every(x=>x.conditionalContactCompatible));
+const ampBefore=checked,ampFactors=[];
+for(const [i,f] of aa.plan.rows.entries()){
+ const rows=initial.map(e=>{const v=e.stories[i].pairs.map(p=>Math.abs(p.deltaM)),max=Math.max(...v),avg=(max+Math.min(...v))/2;return {eta:max/avg,avg:avg/e.stories[i].heightM}}),eta=Math.max(...rows.map(v=>v.eta)),fac=eta>1.2?(eta/1.2)**2:1;
+ close(f.eta,eta);close(f.factor,fac);ampFactors.push(fac);assert.equal(f.sourceCase,cid[rows.findIndex(v=>v.eta===eta)]);
+ const neighbors=[i-1,i+1].filter(j=>j>=0&&j<aa.plan.rows.length);
+ if(neighbors.length){const ratios=neighbors.flatMap(j=>initial.map((e,k)=>{const x=e.stories[j].pairs.map(p=>Math.abs(p.deltaM));return rows[k].avg/((Math.max(...x)+Math.min(...x))/2/e.stories[j].heightM)}));close(f.b2.eta,Math.max(...ratios));}else assert.equal(f.b2.status,'NOT_APPLICABLE');
+}
+const {basis:ab,independentFloors:ifloors,contacts:acontacts}=ampContext,{m:am,n:an,groups:ag,T:at,K:ak,reducedDofs:ar}=ab;
+const ah=sparse63eRows(ak,ar),ad=Float64Array.from(ah,(r,i)=>1/Math.sqrt(r.get(i))),aA=ah.map((r,i)=>new Map([...r].map(([j,v])=>[j,v*ad[i]*ad[j]]))),af=contact61rFactor(aA,0,{work:0,limit:240000000,stored:0,factors:0,peak:0});assert.ok(af);
+for(const c of aa.cases){
+ const ix=cid.indexOf(c.initialId),e=initial[ix],k=c.axis==='X'?0:1,sgn=c.initialId.endsWith('+')?1:-1,rhs=new Float64Array(ar);
+ close(c.V,e.V);
+ for(const [i,f] of c.forces.entries()){
+  const fl=ag[i],fc=ifloors[i],dx=k===1?sgn*.05*fc.widthXM*ampFactors[i]:0,dy=k===0?sgn*.05*fc.widthYM*ampFactors[i]:0;
+  close(f.dxM,dx);close(f.dyM,dy);close(f.shiftedCenterM[0],fc.centerM[0]+dx);close(f.shiftedCenterM[1],fc.centerM[1]+dy);close(f.forceKN,e.forces[i].forceKN);close(f.addedTorsionKNM,f.forceKN*(k===0?-dy:dx));
+  const rot=at[fl.rot],row=k===0?pointRow(at[fl.ix],rot,-fc.centerM[1]-dy+fl.xyz[1]):pointRow(at[fl.iy],rot,fc.centerM[0]+dx-fl.xyz[0]);for(const [j,a] of row)rhs[j]+=a*f.forceKN;
+ }
+ const q=Array.from(contact61rBack(af,Float64Array.from(rhs,(v,i)=>v*ad[i])),(v,i)=>v*ad[i]),u=at.slice(0,an).map(row=>rowDot(row,q)),ku=matvec(am.upper,u);
+ for(const st of c.stories){const above=am.nodes.filter(v=>v.xyzM[2]>st.cutZM).map(v=>v.dofs[k]-1);close(st.restoringKN,sum(above.map(j=>ku[j])),1e-7);close(st.appliedKN,sum(c.forces.filter(f=>ag[f.floor].z>st.cutZM).map(v=>v.forceKN)));
+  for(const p of st.pairs)close(p.deltaM,u[p.upperDofs[k]-1]-u[p.lowerDofs[k]-1],1e-7);
+ }
+ const changed=acontacts.filter(c=>[c.downM-u[c.dof-1],c.downM+u[c.dof-1]].some(v=>Math.abs(v)<=1e-8||(v>0)!==(c.state==='COMPRESSION'))).map(c=>c.dof);
+ assert.deepEqual(c.contactChangeDofs,changed);assert.equal(c.conditionalContactCompatible,changed.length===0);
+}
+const ampChecks=checked-ampBefore;if(caseName==='W2-offset')assert.ok(ampFactors.some(v=>v>1));else assert.ok(ampFactors.every(v=>v===1));
 assert.equal(env.basis,'EXTENDED_4_11_4_12');assert.equal(env.matchedCaseCount,2);
 const statMap=new Map(doc.additionalEffects.cases.map(v=>[v.id,new Map([...v.staticResult.frames,...v.staticResult.shells].map(f=>[f.id,f]))])),flexMap=new Map(doc.reduction.elementActions.parts.map(v=>[v.id,v])),targets=doc.modalElementActions.parts.filter(v=>v.cls==='column'||v.cls==='wall');
 assert.equal(env.records.length,targets.length);assert.deepEqual(env.records.map(v=>v.id).sort(),targets.map(v=>v.id).sort());
@@ -180,6 +214,6 @@ assert.equal(env.combinedContactVerified,false);assert.equal(env.simultaneousVec
 const req=api.request(input,opts),reject=(name,fn)=>{try{fn();return {name,rejected:false}}catch(err){return {name,rejected:true,reason:err.message}}},negatives=[reject('no eccentric opt in',()=>api.options({...opts,eccentric:false})),reject('no explicit full proof',()=>api.options({...opts,fullEccentric:{...opts.fullEccentric,confirm:false}})),reject('blank proof source',()=>api.options({...opts,fullEccentric:{...opts.fullEccentric,source:''}})),reject('missing base declaration',()=>api.options({...opts,reduction:{...profile,scale:{...profile.scale,base:null}}}))];
 negatives.push(reject('missing DD2 identity',()=>api.options({...opts,driftLimit:{...driftInput,DD2Confirmed:false}})),reject('missing DD3 source',()=>api.options({...opts,driftLimit:{...driftInput,DD3:{...driftInput.DD3,source:''}}})),reject('missing flexible proof',()=>api.options({...opts,driftLimit:{...driftInput,connection:'FLEXIBLE_DOCUMENTED',flexibleTestConfirmed:false}})),reject('drift without full eccentricity',()=>api.options({...opts,fullEccentric:null})));
 assert.ok(negatives.every(v=>v.rejected),JSON.stringify(negatives));assert.ok(!api.matches(req,api.request(input,{...opts,driftLimit:{...driftInput,DD3:{...driftInput.DD3,SD1:.11}}})));assert.equal(api.options({...opts,driftLimit:null}).driftLimit,null);assert.ok(!api.matches(req,api.request(input,{...opts,fullEccentric:{...opts.fullEccentric,source:'Changed source'}})));
-console.log(JSON.stringify({model:caseName,checked,storyChecks,driftChecks,driftExceeded,maxUtilization,driftLimit:dl.directions.map(v=>({axis:v.axis,lambda:v.lambda,cutLambda:v.cutLambda,declaredTp:v.declaredDominantPeriodS,cut:v.retainedCutDominant,stories:v.stories})),modalCoverage:ms.directions.map(v=>({id:v.id,ratio:v.cumulativeRatio,gap:v.boundaryStatus})),maxError,maxEigenResidual,maxPeriodError,candidateCount:count,recordedEnvelopeCandidateCount:recorded,partCount:env.partCount,componentCount:components,criticalRigid,observations,negatives,documentBytes:JSON.stringify(doc).length},null,2));
+console.log(JSON.stringify({model:caseName,checked,storyChecks,driftChecks,ampChecks,ampFactors,amplification:{plan:aa.plan.rows,initialContactCompatible:aa.initialContactCompatible,conditionalContactCompatible:aa.conditionalContactCompatible,cases:aa.cases.map(v=>({id:v.id,forces:v.forces,contactChangeDofs:v.contactChangeDofs,equilibriumError:v.equilibriumError}))},b3:{status:b3.status,checked:b3.checkedCount,candidate:b3.candidateCount,unresolved:b3.unresolvedCount,continuous:b3.continuousCount,foundation:b3.foundationCount},driftExceeded,maxUtilization,driftLimit:dl.directions.map(v=>({axis:v.axis,lambda:v.lambda,cutLambda:v.cutLambda,declaredTp:v.declaredDominantPeriodS,cut:v.retainedCutDominant,stories:v.stories})),modalCoverage:ms.directions.map(v=>({id:v.id,ratio:v.cumulativeRatio,gap:v.boundaryStatus})),maxError,maxEigenResidual,maxPeriodError,candidateCount:count,recordedEnvelopeCandidateCount:recorded,partCount:env.partCount,componentCount:components,criticalRigid,observations,negatives,documentBytes:JSON.stringify(doc).length},null,2));
 }`;
-const name=process.argv[2]??'R1';new Function('self','postMessage','caseName','assert',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./eccentric_candidates.js')+'\n'+read('./story_irregularity.js')+'\n'+read('./modal_sufficiency.js')+'\n'+read('./story_cases.js')+'\n'+read('./drift_limit.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name,assert);
+const name=process.argv[2]??'R1';new Function('self','postMessage','caseName','assert',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./eccentric_candidates.js')+'\n'+read('./story_irregularity.js')+'\n'+read('./modal_sufficiency.js')+'\n'+read('./story_cases.js')+'\n'+read('./drift_limit.js')+'\n'+read('./a1_amplification.js')+'\n'+read('./b3_geometry.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name,assert);

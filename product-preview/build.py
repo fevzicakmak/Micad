@@ -9,7 +9,7 @@ def build():
     i=engine.rfind('</html>')
     assert i>=0
     modules=[(ROOT/'v69j-vertical-shell-gravity'/p).read_text(encoding='utf-8') for p in ('live_gravity.js','active_gravity.js')]
-    dynamic='\n'.join((HERE/p).read_text(encoding='utf-8') for p in ('eccentric_candidates.js','story_irregularity.js','modal_sufficiency.js','story_cases.js','drift_limit.js','dynamic_form.js'))
+    dynamic='\n'.join((HERE/p).read_text(encoding='utf-8') for p in ('eccentric_candidates.js','story_irregularity.js','modal_sufficiency.js','story_cases.js','drift_limit.js','a1_amplification.js','b3_geometry.js','dynamic_form.js'))
     form=(HERE/'static_form.js').read_text(encoding='utf-8')
     for s in [*modules,dynamic,form]:
         assert '</script' not in s.lower(), 'Unexpected script terminator'

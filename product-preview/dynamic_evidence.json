@@ -33571,13 +33571,13 @@
   "normVerified": false,
   "designAllowed": false,
   "sha256": {
-    "product-preview/dynamic_form.js": "988968ea2f474b95c04215d198688ad5cba278c84cf5bfe28a32d4da660c646f",
+    "product-preview/dynamic_form.js": "287ec9b20d6159cab48e384e42cd5e43332661281fd97a37cf0b4ab0ab6b6138",
     "product-preview/reduction_engine_test.mjs": "3a1152f60b158f0e0fbe473b1ed3caedf35fcf53d812a179b94226d5dc964374",
-    "product-preview/dynamic_browser_test.py": "8823f362d7aafe455e484019317910f5158b263ea1a516e2a8122961531968e2",
-    ".github/workflows/product-preview.yml": "e46b89f637ff0cfc17595f8ea24a3332239d73b90af74a7d2262bdeef963503b",
+    "product-preview/dynamic_browser_test.py": "ebcf7f867e1ec3a574bcb0b299c00be898228e18ccf04f2776a16334c690a57b",
+    ".github/workflows/product-preview.yml": "fc60b665eeca81ce461ffec49ff513e9661f2e536dfd5ba4ddd6501c1f729872",
     "v69j-vertical-review/worker_test.py": "c50d415311a57a609e18b9f4aa177d6fd76709af594cd66a6bb3b09b433dd3cc",
-    "product-preview/index.html": "036ee0b6bb3a32d51beb58acddc59642e58918e9eded92a9fb708b13755d9804",
-    "product-preview/build.py": "03757936095657d656433eafbf92043503f16508d6856999c5737b3b58fd85cb",
+    "product-preview/index.html": "b8e0e319d56734015d89aac3f24bd844f7cad7391823b9a00db89b72ec2d81ee",
+    "product-preview/build.py": "ab33f9d775e0f5ceb2bcc1d3bbd79174dcfee6cf810316913d84e3cf6a5e727f",
     "product-preview/static_form.js": "d5f5a85e14796c3cef88203e8fc19f06e5c0f6625b5e6c5fa522f8e787568bff",
     "product-preview/dynamic_engine_test.mjs": "8ad43b6386105c651b007bad170f556e0d7c29c63c890f80ac0e270ac1dc9316",
     "product-preview/adaptive_engine_test.mjs": "d4560f026bb829e2ee99d69cf8a214cb37164d9b69da7b30319a6fc9c0100d4c",
@@ -33589,14 +33589,18 @@
     "v69j-vertical-shell-gravity/live_gravity.js": "ec2084b30d3b2a7959bcb5a7a1d878be6183040a53d0f123f09f47690125bbb8",
     "product-preview/eccentric_candidates.js": "17a71cf2a0ea652c8b9cd3d3de40f8cc67a433542f63a2227b4f208ef0c22f42",
     "product-preview/eccentric_candidates_test.mjs": "9b87e9d009603d2ddeba37bf4d6a9d60c656bf04f5a043075d842b619a043f01",
-    "product-preview/full_eccentric_engine_test.mjs": "835da8110df8cc97413ed189a3cf8674abca5a3a296dc899d2302a153c54da7f",
+    "product-preview/full_eccentric_engine_test.mjs": "dc9d579dd7ef3ecf80c63c91dbfb8437b5048e250c53485663a95eaaaad1e3d8",
     "product-preview/story_irregularity.js": "d549b84f01525da2ce968b33c26ca239f1a4d1713d2580b6a11e47dcbcb4de01",
     "product-preview/story_irregularity_test.mjs": "c24c4c2b610ec109e010b838c8f21a70c92b362b59e9b83b88b5cca6b22eb767",
     "product-preview/modal_sufficiency.js": "8a1f1aa4abf1092e58f9d35289a841b680b4d2f3c0627da5ed82998d1f6c1d13",
     "product-preview/modal_sufficiency_test.mjs": "acae03194dd00efca669c0c0ae18af9d030486ca93b1adaea0227c0125deec73",
-    "product-preview/story_cases.js": "0c5ba6c3d2c560558500767c5b38dfdf5c05788abbe0792faf0b0361273b5cb4",
+    "product-preview/story_cases.js": "58f24c56da22bfa2ad2aaba1ec4704b8a15917fe75f3b3647444e0409f56df5b",
     "product-preview/drift_limit.js": "b1e8ca2270591bdf5c6fee08a7cd09458d055d1e8278bceb97c04cf84398105c",
-    "product-preview/drift_limit_test.mjs": "7e7be0deb9c94cd5d8561bffefb3687c5ed9af0559b13fea2ae070c99c22fb22"
+    "product-preview/drift_limit_test.mjs": "7e7be0deb9c94cd5d8561bffefb3687c5ed9af0559b13fea2ae070c99c22fb22",
+    "product-preview/a1_amplification.js": "7b673ef8af48facc405241f26cd5cfca4908f1d4f518e0894fa898e5112aa176",
+    "product-preview/a1_amplification_test.mjs": "2f362608401847c912e20a21871fe4943d2b6cfb1a9a871ed6d12f5fa9756196",
+    "product-preview/b3_geometry.js": "93fc84c4f9b592fff3d0219d80e18c5eec2091344f2edbcf9e0d30e432fce9e6",
+    "product-preview/b3_geometry_test.mjs": "fad9ac289544e6e420c9048e7df25e5693df44847a0650d5cde1bd44c22d2839"
   },
   "previousModelEvidenceSource": "20963272d3aaa6c104cb60c24d227516c02a3f52",
   "reductionModels": [
@@ -40727,5 +40731,669 @@
     "TBDY 2018 4.9.1 declared DD2/DD3 from same site/soil, RC kappa 1, uniform attached or documented flexible connection. No automatic hazard data or normative connection test audit.",
     "Primary lambda from declared uncapped direction-specific dominant Tp; retained physical cut modal dominant available as independent proxy; mismatch and DD3>DD2 warnings; no normative period or modal sufficiency confirmation.",
     "Only existing conditional eccentric story envelopes; gamma branches independent; no amplified A1, B3, second-order or RC transfer. All design locks preserved."
+  ],
+  "a1b3SourceCommit": "1738bc1a4a43f6ab2ff749186c0c5294e56e4104",
+  "a1b3Models": [
+    {
+      "model": "R1",
+      "checked": 6090,
+      "storyChecks": 84,
+      "driftChecks": 32,
+      "ampChecks": 54,
+      "ampFactors": [
+        1
+      ],
+      "amplification": {
+        "plan": [
+          {
+            "floor": 0,
+            "name": "Zemin kat",
+            "eta": 1.0347348868243516,
+            "sourceCase": "EX+",
+            "sourceAxis": "X",
+            "factor": 1,
+            "baseEccentricityXM": 0.22000000000000003,
+            "baseEccentricityYM": 0.22000000000000003,
+            "amplifiedEccentricityXM": 0.22000000000000003,
+            "amplifiedEccentricityYM": 0.22000000000000003,
+            "cases": [
+              {
+                "id": "EX+",
+                "axis": "X",
+                "eta": 1.0347348868243516,
+                "minDeltaM": 0.0006816496836145915,
+                "maxDeltaM": 0.0007307077595587481,
+                "averageDeltaM": 0.0007061787215866698,
+                "averageRatio": 0.0002353929071955566,
+                "transverseMinM": 0,
+                "transverseMaxM": 4,
+                "planTransverseMinM": -0.2,
+                "planTransverseMaxM": 4.2,
+                "coverageBasis": "MATCHED_VERTICAL_ENDPOINT_SAMPLES_NOT_FULL_PLAN_PERIMETER"
+              },
+              {
+                "id": "EX-",
+                "axis": "X",
+                "eta": 1.0347348868243076,
+                "minDeltaM": 0.000681649683614621,
+                "maxDeltaM": 0.0007307077595587151,
+                "averageDeltaM": 0.000706178721586668,
+                "averageRatio": 0.00023539290719555602,
+                "transverseMinM": 0,
+                "transverseMaxM": 4,
+                "planTransverseMinM": -0.2,
+                "planTransverseMaxM": 4.2,
+                "coverageBasis": "MATCHED_VERTICAL_ENDPOINT_SAMPLES_NOT_FULL_PLAN_PERIMETER"
+              },
+              {
+                "id": "EY+",
+                "axis": "Y",
+                "eta": 1.0347348868243391,
+                "minDeltaM": 0.001209116700697446,
+                "maxDeltaM": 0.001296136383026939,
+                "averageDeltaM": 0.0012526265418621924,
+                "averageRatio": 0.0004175421806207308,
+                "transverseMinM": 0,
+                "transverseMaxM": 4,
+                "planTransverseMinM": -0.2,
+                "planTransverseMaxM": 4.2,
+                "coverageBasis": "MATCHED_VERTICAL_ENDPOINT_SAMPLES_NOT_FULL_PLAN_PERIMETER"
+              },
+              {
+                "id": "EY-",
+                "axis": "Y",
+                "eta": 1.034734886824313,
+                "minDeltaM": 0.0012091167006974867,
+                "maxDeltaM": 0.0012961363830269147,
+                "averageDeltaM": 0.0012526265418622007,
+                "averageRatio": 0.00041754218062073356,
+                "transverseMinM": 0,
+                "transverseMaxM": 4,
+                "planTransverseMinM": -0.2,
+                "planTransverseMaxM": 4.2,
+                "coverageBasis": "MATCHED_VERTICAL_ENDPOINT_SAMPLES_NOT_FULL_PLAN_PERIMETER"
+              }
+            ],
+            "b2": {
+              "status": "NOT_APPLICABLE",
+              "eta": null,
+              "sourceCase": null,
+              "neighborFloor": null,
+              "thresholdExceeded": null,
+              "comparisons": []
+            }
+          }
+        ],
+        "initialContactCompatible": true,
+        "conditionalContactCompatible": true,
+        "cases": [
+          {
+            "id": "AEX+",
+            "forces": [
+              {
+                "floor": 0,
+                "heightFromBaseM": 3,
+                "massT": 16.285449159498913,
+                "forceKN": 25.724408053691274,
+                "factor": 1,
+                "dxM": 0,
+                "dyM": 0.22000000000000003,
+                "shiftedCenterM": [
+                  1.9999999999999996,
+                  2.2199999999999998
+                ],
+                "addedTorsionKNM": -5.659369771812081,
+                "anchorTorsionKNM": -29.454447221476503
+              }
+            ],
+            "contactChangeDofs": [],
+            "equilibriumError": 1.1269064162259136e-11
+          },
+          {
+            "id": "AEX-",
+            "forces": [
+              {
+                "floor": 0,
+                "heightFromBaseM": 3,
+                "massT": 16.285449159498913,
+                "forceKN": 25.724408053691274,
+                "factor": 1,
+                "dxM": 0,
+                "dyM": -0.22000000000000003,
+                "shiftedCenterM": [
+                  1.9999999999999996,
+                  1.7799999999999996
+                ],
+                "addedTorsionKNM": 5.659369771812081,
+                "anchorTorsionKNM": -18.135707677852338
+              }
+            ],
+            "contactChangeDofs": [],
+            "equilibriumError": 8.165794520179412e-12
+          },
+          {
+            "id": "AEY+",
+            "forces": [
+              {
+                "floor": 0,
+                "heightFromBaseM": 3,
+                "massT": 16.285449159498913,
+                "forceKN": 45.630199999999995,
+                "factor": 1,
+                "dxM": 0.22000000000000003,
+                "dyM": 0,
+                "shiftedCenterM": [
+                  2.2199999999999998,
+                  1.9999999999999996
+                ],
+                "addedTorsionKNM": 10.038644,
+                "anchorTorsionKNM": 52.24657899999998
+              }
+            ],
+            "contactChangeDofs": [],
+            "equilibriumError": 2.6483015741596158e-11
+          },
+          {
+            "id": "AEY-",
+            "forces": [
+              {
+                "floor": 0,
+                "heightFromBaseM": 3,
+                "massT": 16.285449159498913,
+                "forceKN": 45.630199999999995,
+                "factor": 1,
+                "dxM": -0.22000000000000003,
+                "dyM": 0,
+                "shiftedCenterM": [
+                  1.7799999999999996,
+                  1.9999999999999996
+                ],
+                "addedTorsionKNM": -10.038644,
+                "anchorTorsionKNM": 32.16929099999998
+              }
+            ],
+            "contactChangeDofs": [],
+            "equilibriumError": 2.1294082268995002e-11
+          }
+        ]
+      },
+      "b3": {
+        "status": "CONDITIONAL_B3_GEOMETRY_DIAGNOSTIC",
+        "checked": 4,
+        "candidate": 0,
+        "unresolved": 0,
+        "continuous": 0,
+        "foundation": 4
+      },
+      "maxError": 1.9253063007327304e-11,
+      "maxEigenResidual": 1.3688618399194964e-7,
+      "maxPeriodError": 3.586353436446643e-12,
+      "documentBytes": 9253807
+    },
+    {
+      "model": "W2-offset",
+      "checked": 65994,
+      "storyChecks": 372,
+      "driftChecks": 56,
+      "ampChecks": 170,
+      "ampFactors": [
+        1.2554411450657683,
+        1.2856484587118446
+      ],
+      "amplification": {
+        "plan": [
+          {
+            "floor": 0,
+            "name": "Zemin kat",
+            "eta": 1.344557640599579,
+            "sourceCase": "EY-",
+            "sourceAxis": "Y",
+            "factor": 1.2554411450657683,
+            "baseEccentricityXM": 0.41999999999999993,
+            "baseEccentricityYM": 0.22000000000000003,
+            "amplifiedEccentricityXM": 0.5272852809276226,
+            "amplifiedEccentricityYM": 0.2761970519144691,
+            "cases": [
+              {
+                "id": "EX+",
+                "axis": "X",
+                "eta": 1.2576632976324107,
+                "minDeltaM": 0.0009622369058760946,
+                "maxDeltaM": 0.0016302171727304495,
+                "averageDeltaM": 0.001296227039303272,
+                "averageRatio": 0.0004050709497822725,
+                "transverseMinM": 0,
+                "transverseMaxM": 4,
+                "planTransverseMinM": -0.2,
+                "planTransverseMaxM": 4.2,
+                "coverageBasis": "MATCHED_VERTICAL_ENDPOINT_SAMPLES_NOT_FULL_PLAN_PERIMETER"
+              },
+              {
+                "id": "EX-",
+                "axis": "X",
+                "eta": 1.2127499865355154,
+                "minDeltaM": 0.0009696543630800768,
+                "maxDeltaM": 0.001493741880796446,
+                "averageDeltaM": 0.0012316981219382614,
+                "averageRatio": 0.0003849056631057067,
+                "transverseMinM": 0,
+                "transverseMaxM": 4,
+                "planTransverseMinM": -0.2,
+                "planTransverseMaxM": 4.2,
+                "coverageBasis": "MATCHED_VERTICAL_ENDPOINT_SAMPLES_NOT_FULL_PLAN_PERIMETER"
+              },
+              {
+                "id": "EY+",
+                "axis": "Y",
+                "eta": 1.253486781573539,
+                "minDeltaM": 0.003029826175784109,
+                "maxDeltaM": 0.005087447841601766,
+                "averageDeltaM": 0.004058637008692937,
+                "averageRatio": 0.0012683240652165428,
+                "transverseMinM": 0,
+                "transverseMaxM": 8,
+                "planTransverseMinM": -0.2,
+                "planTransverseMaxM": 8.2,
+                "coverageBasis": "MATCHED_VERTICAL_ENDPOINT_SAMPLES_NOT_FULL_PLAN_PERIMETER"
+              },
+              {
+                "id": "EY-",
+                "axis": "Y",
+                "eta": 1.344557640599579,
+                "minDeltaM": 0.00285248860257821,
+                "maxDeltaM": 0.00585152193829553,
+                "averageDeltaM": 0.00435200527043687,
+                "averageRatio": 0.0013600016470115218,
+                "transverseMinM": 0,
+                "transverseMaxM": 8,
+                "planTransverseMinM": -0.2,
+                "planTransverseMaxM": 8.2,
+                "coverageBasis": "MATCHED_VERTICAL_ENDPOINT_SAMPLES_NOT_FULL_PLAN_PERIMETER"
+              }
+            ],
+            "b2": {
+              "status": "CONDITIONAL_B2_INITIAL_ENVELOPE",
+              "eta": 1.0044089019529574,
+              "sourceCase": "EX+",
+              "neighborFloor": 1,
+              "thresholdExceeded": false,
+              "comparisons": [
+                {
+                  "caseId": "EX+",
+                  "axis": "X",
+                  "neighborFloor": 1,
+                  "eta": 1.0044089019529574
+                },
+                {
+                  "caseId": "EX-",
+                  "axis": "X",
+                  "neighborFloor": 1,
+                  "eta": 1.0027906918262903
+                },
+                {
+                  "caseId": "EY+",
+                  "axis": "Y",
+                  "neighborFloor": 1,
+                  "eta": 0.9557628199811093
+                },
+                {
+                  "caseId": "EY-",
+                  "axis": "Y",
+                  "neighborFloor": 1,
+                  "eta": 0.9555852460332918
+                }
+              ]
+            }
+          },
+          {
+            "floor": 1,
+            "name": "1. Kat",
+            "eta": 1.3606372700117604,
+            "sourceCase": "EY-",
+            "sourceAxis": "Y",
+            "factor": 1.2856484587118446,
+            "baseEccentricityXM": 0.41999999999999993,
+            "baseEccentricityYM": 0.22000000000000003,
+            "amplifiedEccentricityXM": 0.5399723526589747,
+            "amplifiedEccentricityYM": 0.28284266091660587,
+            "cases": [
+              {
+                "id": "EX+",
+                "axis": "X",
+                "eta": 1.229347589531322,
+                "minDeltaM": 0.0009323958696111773,
+                "maxDeltaM": 0.0014873613567215963,
+                "averageDeltaM": 0.0012098786131663868,
+                "averageRatio": 0.00040329287105546227,
+                "transverseMinM": 0,
+                "transverseMaxM": 4,
+                "planTransverseMinM": -0.2,
+                "planTransverseMaxM": 4.2,
+                "coverageBasis": "MATCHED_VERTICAL_ENDPOINT_SAMPLES_NOT_FULL_PLAN_PERIMETER"
+              },
+              {
+                "id": "EX-",
+                "axis": "X",
+                "eta": 1.1804900639312537,
+                "minDeltaM": 0.0009436685579613385,
+                "maxDeltaM": 0.0013593384378737354,
+                "averageDeltaM": 0.001151503497917537,
+                "averageRatio": 0.00038383449930584564,
+                "transverseMinM": 0,
+                "transverseMaxM": 4,
+                "planTransverseMinM": -0.2,
+                "planTransverseMaxM": 4.2,
+                "coverageBasis": "MATCHED_VERTICAL_ENDPOINT_SAMPLES_NOT_FULL_PLAN_PERIMETER"
+              },
+              {
+                "id": "EY+",
+                "axis": "Y",
+                "eta": 1.266703430618391,
+                "minDeltaM": 0.0029193153356995294,
+                "maxDeltaM": 0.005042852926348651,
+                "averageDeltaM": 0.00398108413102409,
+                "averageRatio": 0.0013270280436746967,
+                "transverseMinM": 0,
+                "transverseMaxM": 8,
+                "planTransverseMinM": -0.2,
+                "planTransverseMaxM": 8.2,
+                "coverageBasis": "MATCHED_VERTICAL_ENDPOINT_SAMPLES_NOT_FULL_PLAN_PERIMETER"
+              },
+              {
+                "id": "EY-",
+                "axis": "Y",
+                "eta": 1.3606372700117604,
+                "minDeltaM": 0.0027298486537897897,
+                "maxDeltaM": 0.005809431243992184,
+                "averageDeltaM": 0.004269639948890987,
+                "averageRatio": 0.0014232133162969958,
+                "transverseMinM": 0,
+                "transverseMaxM": 8,
+                "planTransverseMinM": -0.2,
+                "planTransverseMaxM": 8.2,
+                "coverageBasis": "MATCHED_VERTICAL_ENDPOINT_SAMPLES_NOT_FULL_PLAN_PERIMETER"
+              }
+            ],
+            "b2": {
+              "status": "CONDITIONAL_B2_INITIAL_ENVELOPE",
+              "eta": 1.0464791123042945,
+              "sourceCase": "EY-",
+              "neighborFloor": 0,
+              "thresholdExceeded": false,
+              "comparisons": [
+                {
+                  "caseId": "EX+",
+                  "axis": "X",
+                  "neighborFloor": 0,
+                  "eta": 0.9956104511375946
+                },
+                {
+                  "caseId": "EX-",
+                  "axis": "X",
+                  "neighborFloor": 0,
+                  "eta": 0.9972170744612638
+                },
+                {
+                  "caseId": "EY+",
+                  "axis": "Y",
+                  "neighborFloor": 0,
+                  "eta": 1.04628468391328
+                },
+                {
+                  "caseId": "EY-",
+                  "axis": "Y",
+                  "neighborFloor": 0,
+                  "eta": 1.0464791123042945
+                }
+              ]
+            }
+          }
+        ],
+        "initialContactCompatible": false,
+        "conditionalContactCompatible": false,
+        "cases": [
+          {
+            "id": "AEX+",
+            "forces": [
+              {
+                "floor": 0,
+                "heightFromBaseM": 3.2,
+                "massT": 53.18462471894075,
+                "forceKN": 59.53008498573201,
+                "factor": 1.2554411450657683,
+                "dxM": 0,
+                "dyM": 0.2761970519144691,
+                "shiftedCenterM": [
+                  4.371383706282844,
+                  1.9048133456316219
+                ],
+                "addedTorsionKNM": -16.44203397327698,
+                "anchorTorsionKNM": -49.398858987745065
+              },
+              {
+                "floor": 1,
+                "heightFromBaseM": 6.2,
+                "massT": 37.893816950742654,
+                "forceKN": 84.33693246393253,
+                "factor": 1.2856484587118446,
+                "dxM": 0,
+                "dyM": 0.28284266091660587,
+                "shiftedCenterM": [
+                  4.207797715570615,
+                  2.075044945345984
+                ],
+                "addedTorsionKNM": -23.85408239164276,
+                "anchorTorsionKNM": -84.34072301654133
+              }
+            ],
+            "contactChangeDofs": [],
+            "equilibriumError": 3.294872942378684e-11
+          },
+          {
+            "id": "AEX-",
+            "forces": [
+              {
+                "floor": 0,
+                "heightFromBaseM": 3.2,
+                "massT": 53.18462471894075,
+                "forceKN": 59.53008498573201,
+                "factor": 1.2554411450657683,
+                "dxM": 0,
+                "dyM": -0.2761970519144691,
+                "shiftedCenterM": [
+                  4.371383706282844,
+                  1.352419241802684
+                ],
+                "addedTorsionKNM": 16.44203397327698,
+                "anchorTorsionKNM": -16.514791041191113
+              },
+              {
+                "floor": 1,
+                "heightFromBaseM": 6.2,
+                "massT": 37.893816950742654,
+                "forceKN": 84.33693246393253,
+                "factor": 1.2856484587118446,
+                "dxM": 0,
+                "dyM": -0.28284266091660587,
+                "shiftedCenterM": [
+                  4.207797715570615,
+                  1.509359623512772
+                ],
+                "addedTorsionKNM": 23.85408239164276,
+                "anchorTorsionKNM": -36.632558233255814
+              }
+            ],
+            "contactChangeDofs": [],
+            "equilibriumError": 3.3996466992205647e-11
+          },
+          {
+            "id": "AEY+",
+            "forces": [
+              {
+                "floor": 0,
+                "heightFromBaseM": 3.2,
+                "massT": 53.18462471894075,
+                "forceKN": 105.59503170088178,
+                "factor": 1.2554411450657683,
+                "dxM": 0.5272852809276226,
+                "dyM": 0,
+                "shiftedCenterM": [
+                  4.898668987210466,
+                  1.6286162937171529
+                ],
+                "addedTorsionKNM": 55.67870595496066,
+                "anchorTorsionKNM": 403.76044791816764
+              },
+              {
+                "floor": 1,
+                "heightFromBaseM": 6.2,
+                "massT": 37.893816950742654,
+                "forceKN": 149.59765401340414,
+                "factor": 1.2856484587118446,
+                "dxM": 0.5399723526589747,
+                "dyM": 0,
+                "shiftedCenterM": [
+                  4.74777006822959,
+                  1.792202284429378
+                ],
+                "addedTorsionKNM": 80.77859718988114,
+                "anchorTorsionKNM": 549.4377859377969
+              }
+            ],
+            "contactChangeDofs": [
+              1443,
+              1521,
+              1599,
+              1677
+            ],
+            "equilibriumError": 5.2635033446111145e-11
+          },
+          {
+            "id": "AEY-",
+            "forces": [
+              {
+                "floor": 0,
+                "heightFromBaseM": 3.2,
+                "massT": 53.18462471894075,
+                "forceKN": 105.59503170088178,
+                "factor": 1.2554411450657683,
+                "dxM": -0.5272852809276226,
+                "dyM": 0,
+                "shiftedCenterM": [
+                  3.844098425355221,
+                  1.6286162937171529
+                ],
+                "addedTorsionKNM": -55.67870595496066,
+                "anchorTorsionKNM": 292.4030360082464
+              },
+              {
+                "floor": 1,
+                "heightFromBaseM": 6.2,
+                "massT": 37.893816950742654,
+                "forceKN": 149.59765401340414,
+                "factor": 1.2856484587118446,
+                "dxM": -0.5399723526589747,
+                "dyM": 0,
+                "shiftedCenterM": [
+                  3.667825362911641,
+                  1.792202284429378
+                ],
+                "addedTorsionKNM": -80.77859718988114,
+                "anchorTorsionKNM": 387.88059155803467
+              }
+            ],
+            "contactChangeDofs": [
+              1047,
+              1053,
+              1131
+            ],
+            "equilibriumError": 4.412153009540723e-11
+          }
+        ]
+      },
+      "b3": {
+        "status": "CONDITIONAL_B3_GEOMETRY_DIAGNOSTIC",
+        "checked": 16,
+        "candidate": 0,
+        "unresolved": 0,
+        "continuous": 8,
+        "foundation": 8
+      },
+      "maxError": 2.8005930907681886e-11,
+      "maxEigenResidual": 8.949771648947042e-7,
+      "maxPeriodError": 0,
+      "documentBytes": 25774413
+    }
+  ],
+  "a1b3Units": [
+    {
+      "status": "OK",
+      "positiveScenarios": 3,
+      "negativeScenarios": 13,
+      "exactThresholds": 3,
+      "amplifiedFactor": 1.5625,
+      "maximumSupportedFactor": 2.777777777777778
+    },
+    {
+      "status": "OK",
+      "positiveScenarios": 6,
+      "negativeScenarios": 6,
+      "cases": {
+        "a": {
+          "status": "B3_GEOMETRY_CANDIDATE",
+          "clauses": [
+            "a"
+          ]
+        },
+        "b": {
+          "status": "B3_GEOMETRY_CANDIDATE",
+          "clauses": [
+            "b"
+          ]
+        },
+        "c": {
+          "status": "B3_GEOMETRY_CANDIDATE",
+          "clauses": [
+            "c",
+            "d"
+          ]
+        },
+        "d": {
+          "status": "B3_GEOMETRY_CANDIDATE",
+          "clauses": [
+            "d"
+          ]
+        },
+        "direct": {
+          "status": "DIRECT_ALIGNED_VERTICAL_GEOMETRY",
+          "clauses": []
+        },
+        "unknown": {
+          "status": "BLOCKED",
+          "clauses": []
+        }
+      }
+    }
+  ],
+  "a1b3LocalRegression": {
+    "passed": 29,
+    "failed": 0,
+    "build": "success",
+    "javascriptSyntax": "success",
+    "pythonSyntax": "success",
+    "browser": "local Chromium binary missing, exit 127; new CI pending"
+  },
+  "a1b3PriorCI": {
+    "commit": "1738bc1a4a43f6ab2ff749186c0c5294e56e4104",
+    "workflowsPassed": 31,
+    "workflowsTotal": 31,
+    "productPreviewRun": 50449177519,
+    "conclusion": "success"
+  },
+  "a1b3Scope": [
+    "Initial signed EQL paired endpoint samples only; not full plan perimeter. Per-floor common factor across four signed cases and both horizontal directions; modal mass and CQC unchanged.",
+    "Four re-solves on frozen contact tangent; W2 contact incompatible, numerical candidates only.",
+    "B2 same-case adjacent-story average ratio; B3 geometry candidates, no transfer/connection/normative proof.",
+    "No normative approval, second-order/design transfer or real mobile acceptance."
   ]
 }

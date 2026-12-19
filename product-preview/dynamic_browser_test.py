@@ -147,7 +147,10 @@ def main():
         prepare_form(multi_form)
         panel=multi.locator('#miniProductDynamic')
         expect(panel).to_be_visible()
+        panel.get_by_role('button',name='B3 düşey süreklilik ön kontrolü',exact=True).click()
+        expect(panel.locator('[data-b3-preflight]')).to_contain_text('16 düşey eleman')
         fill_dynamic()
+        expect(panel.locator('[data-b3-preflight]')).to_be_hidden()
         panel.get_by_role('button',name='Dinamik tanıyı çalıştır',exact=True).click()
         dl=panel.get_by_role('button',name='Dinamik tanı JSON indir',exact=True)
         expect(dl).to_be_enabled(timeout=240000)
@@ -299,6 +302,24 @@ def main():
         fe=final['fullEccentric']
         ee=final['eccentricEnvelope']
         assert fe['status']=='CONDITIONAL_FULL_LEVEL_ECCENTRIC_DIAGNOSTIC',fe.get('reason')
+        b3=final['b3']
+        assert b3['status']=='CONDITIONAL_B3_GEOMETRY_DIAGNOSTIC',b3.get('reason')
+        assert b3['checkedCount']==16 and not b3['normativeIrregularityVerified']
+        expect(panel.locator('[data-b3-geometry]')).to_contain_text('16 düşey eleman')
+        amp=fe['a1Amplification']
+        assert not amp['designAllowed'] and not amp['normVerified']
+        expect(panel.locator('[data-a1-amplification]')).to_contain_text('4.7.4')
+        if amp['status']=='CONDITIONAL_AMPLIFIED_EQUIVALENT_STATIC_DIAGNOSTIC':
+            assert {v['id'] for v in amp['cases']}=={'EX+','EX-','EY+','EY-'}
+            assert not amp['modalAmplificationApplied']
+            for row in amp['plan']['rows']:
+                eta=max(v['eta'] for v in row['cases'])
+                assert abs(row['factor']-((eta/1.2)**2 if eta>1.2 else 1))<1e-9
+            expect(panel.locator('[data-a1-amplification]')).to_contain_text('Dbi')
+        else:
+            assert amp['status']=='BLOCKED' and amp['reason']
+            expect(panel.locator('[data-a1-amplification]')).to_contain_text('A1 büyütme engellendi')
+
         assert ee['status']=='CONDITIONAL_ECCENTRIC_COMPONENT_ENVELOPE',ee.get('reason')
         assert ee['basis']=='EXTENDED_4_11_4_12' and ee['matchedCaseCount']==2
         assert len(fe['caseSummaries'])==5 and fe['modeCount']==len(final['modes'])==8

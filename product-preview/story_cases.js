@@ -80,6 +80,38 @@ const productStoryCases=(()=>{
    eql:{status:'CONDITIONAL_EQUIVALENT_STATIC_INITIAL_ECCENTRICITY',projectedMassT:mT,periodS,spectralKN,minKN,V,roofKN,forces,stories:eqlStories,equilibriumError:residual,conditionalContactCompatible:changed.length===0,contactChangeDofs:changed,irregularity,
    scope:'A1/B2 başlangıç taraması; 4.7 kat kütle dağılımı, beyanlı dönem, gerçek rijit sistem teğeti. Yalnız başlangıç ±%5, büyütülmüş dışmerkezlik ve normatif karar yok.'}};
  }
+ // 4.7.4 is an equivalent-static rule, not a modal mass amplification.
+ // Repeat only the four static loads on the same rigid physical tangent;
+ // neither the six modal alternatives nor their CQC envelopes are changed.
+ function amplifiedStatic({locks,req,basis,groups,floorMass,story,caseDirections,plan,base,factor,matches}){
+  need(plan?.status==='CONDITIONAL_A1_AMPLIFICATION_PLAN'&&matches(plan,req)&&plan.rows.length===groups.length&&floorMass.length===groups.length&&factor,'A1 büyütme planı veya rijit teğet eksik');
+  const {n,reducedDofs,T}=basis,ids=['EX+','EX-','EY+','EY-'],cases=[];
+  for(const id of ids){
+   const axis=id[1],k=axis==='X'?0:1,sign=id[2]==='+'?1:-1,initial=caseDirections.find(v=>v.id===id),old=initial?.storyCase?.eql;
+   need(initial&&matches(initial,req)&&initial.axis===axis&&old?.status==='CONDITIONAL_EQUIVALENT_STATIC_INITIAL_ECCENTRICITY'&&old.forces.length===groups.length,'Büyütülmüş yük başlangıç kaydı');
+   const b=new Float64Array(reducedDofs),forces=old.forces.map((f,i)=>{
+    const fl=groups[i],fm=floorMass[i],row=plan.rows[i];
+    need(f.floor===i&&row.floor===i&&close(f.massT,fm.massT)&&finite(f.forceKN)&&f.forceKN>0&&finite(row.factor)&&row.factor>=1&&row.factor<=(2/1.2)**2+1e-9,'A1 kat kuvvet/dışmerkezlik katsayısı');
+    const dxM=k===1?sign*row.amplifiedEccentricityXM:0,dyM=k===0?sign*row.amplifiedEccentricityYM:0;
+    need(close(Math.abs(k===0?dyM:dxM),.05*(k===0?fm.widthYM:fm.widthXM)*row.factor),'Büyütülen kat dışmerkezliği');
+    const [x,y]=fm.centerM,[a,b0]=fl.xyz,shiftedCenterM=[x+dxM,y+dyM],momentArmM=k===0?-(shiftedCenterM[1]-b0):shiftedCenterM[0]-a,
+      point=new Map(T[k===0?fl.ix:fl.iy]);for(const [j,v] of T[fl.rot])point.set(j,(point.get(j)||0)+momentArmM*v);
+    for(const [j,v] of point)b[j]+=f.forceKN*v;
+    return {...f,factor:row.factor,dxM,dyM,shiftedCenterM,addedTorsionKNM:f.forceKN*(k===0?-dyM:dxM),anchorTorsionKNM:f.forceKN*momentArmM};
+   });
+   const V=sum(forces.map(v=>v.forceKN));need(close(V,old.V),'A1 büyütmede yatay kuvvet değişmemeli');
+   const {q,residual}=factor.solve(b),u=T.slice(0,n).map(r=>rowDot(r,q)),changed=base.contacts.filter(c=>[c.downM-u[c.dof-1],c.downM+u[c.dof-1]].some(v=>Math.abs(v)<=1e-8||(v>0)!==(c.state==='COMPRESSION'))).map(c=>c.dof);
+   const geo=geometry({basis,groups,floorMass,story,axis});
+   const stories=geo.map(s=>{
+    const appliedKN=sum(forces.filter(f=>groups[f.floor].z>s.cutZM).map(v=>v.forceKN)),restoringKN=sum(Array.from(s.kw,(v,i)=>v*u[i])),error=Math.abs(appliedKN-restoringKN)/Math.max(1,Math.abs(appliedKN),Math.abs(restoringKN));need(error<1e-7,'Büyütülmüş eşdeğer kat kesit dengesi');
+    const pairs=s.pairs.map(p=>({...p,deltaM:u[p.upperDofs[k]-1]-u[p.lowerDofs[k]-1]}));
+    return {floor:s.floor,name:s.name,heightM:s.heightM,cutZM:s.cutZM,appliedKN,restoringKN,error,expectedPairCount:pairs.length,coverageVerified:true,pairs};
+   });
+   const amplifiedId='A'+id,report=storyIrregularityDiagnostic({locks,caseId:amplifiedId,axis,modelKind:'RIGID_EQUIVALENT_STATIC_CONDITIONAL',stories});
+   cases.push({id:amplifiedId,initialId:id,axis,sign,V,forces,stories,equilibriumError:residual,conditionalContactCompatible:!changed.length,contactChangeDofs:changed,report});
+  }
+  return {...locks,...req,status:'CONDITIONAL_AMPLIFIED_EQUIVALENT_STATIC_DIAGNOSTIC',method:'TBDY_4_7_4_EQL_ONLY',fixedTangent:true,modalAmplificationApplied:false,normativeIrregularityVerified:false,plan,cases,initialContactCompatible:plan.conditionalContactCompatible,conditionalContactCompatible:cases.every(v=>v.conditionalContactCompatible),scope:'Özgün dört 4.7 eşdeğer deprem yükü aynı rijit teğette kat bazlı aday Dbi ile bir kez yeniden çözülmüştür; bu sonuç modal kütle, spektrum, CQC, katsayı, yönetmelik uygunluğu veya tasarım onayı değildir. Başlangıç uç kapsamı koşulludur; temas değişimi yeniden çözülmedi.'};
+ }
  function envelope({locks,req,physicalBase,fullEccentric,reduction,story,parameters,g,matches}){
   need(matches(physicalBase,req)&&matches(fullEccentric,req)&&fullEccentric.caseDirections.length===6,'Kat zarfı model kimliği');
   const cases=fullEccentric.caseDirections;need(cases.every(v=>v.storyCase?.status==='CONDITIONAL_ECCENTRIC_STORY_CASE'),'Altı rijit kat cevabı gerekli');
@@ -103,5 +135,5 @@ const productStoryCases=(()=>{
   });
   return {...locks,...req,status:'CONDITIONAL_ECCENTRIC_STORY_ENVELOPE',directions,irregularityCases:cases.map(v=>({id:v.id,axis:v.axis,contactCompatible:v.storyCase.eql.conditionalContactCompatible,report:v.storyCase.eql.irregularity})),driftLimitStatus:'BLOCKED_DD3_AND_NONSTRUCTURAL_CONNECTION_DECLARATION_MISSING',normativeIrregularityVerified:false,scope:'Esnek merkez ve rijit merkez/±5% kat kesitleri ve ayrı öteleme β (Tp kırpma ve min eşdeğer yük yok) ile R/I etkin uç farkı zarfları; DD3, bağlantı, normatif kütle, B3 ve tasarım kararı açık.'};
  }
- return {prepareFactor,caseResponse,envelope,driftScales};
+ return {prepareFactor,caseResponse,envelope,driftScales,amplifiedStatic};
 })();
