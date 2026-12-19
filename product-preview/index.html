@@ -12364,6 +12364,274 @@ const eccentricComponentEnvelope=({locks,req,physicalBase,scaled,extended,cases,
   scope:'Ayrı esnek sıfır ve rijit sıfır/±%5 modellerinin kendi azaltılmış CQC ve koşullu taban ölçekleri üzerinden yalnız kolon/perde fiziksel istasyon tek bileşen Kartezyen zarfı. Dört X ve dört Y kökeninin 100/30 adayları monoton büyüklükle tam zarflanır; sayım temsil edilen adaylar, kayıt yalnız kritik yön çifti. Kiriş, döşeme ve radye dışmerkezli aktarım dışı. Birleşik temas, modal yeterlilik, normatif onay ve eşzamanlı tasarım vektörü yok.'};
 };
 
+// Endpoint-sample irregularity arithmetic; not a code classification.
+// TBDY 2018 Table 3.6/Fig. 3.1 requires ±5% equivalent static (4.7).
+// Modal CQC magnitudes are non-simultaneous; no normative decision from them.
+const storyIrregularityDiagnostic=({locks={},caseId,axis,modelKind,stories}={})=>{
+ const need=(ok,m)=>{if(!ok)throw Error(m)},finite=Number.isFinite;
+ const locked={...locks,designAllowed:false,realDesignAllowed:false,dynamicDesignAllowed:false,rcDesignAllowed:false,combinationTransferAllowed:false,normVerified:false,adequacyConfirmed:false};
+ const types=['RIGID_EQUIVALENT_STATIC_CONDITIONAL','RIGID_MODAL_CQC','FLEX_MODAL_CQC'];
+ need(typeof caseId==='string'&&caseId.length>0&&['X','Y'].includes(axis)&&types.includes(modelKind)&&Array.isArray(stories)&&stories.length>0,'Düzensizlik durum kimliği/kat verisi');
+ const rigid=modelKind!=='FLEX_MODAL_CQC',staticCase=modelKind==='RIGID_EQUIVALENT_STATIC_CONDITIONAL',perp=axis==='X'?1:0;
+ const status='CONDITIONAL_IRREGULARITY_DIAGNOSTIC',blocked=reason=>({status:'BLOCKED',reason,eta:null,thresholdExceeded:null});
+ const ids=new Set(stories.map(r=>r.floor));
+ need(ids.size===stories.length&&stories.every(r=>Number.isInteger(r.floor)&&r.floor>=0&&finite(r.heightM)&&r.heightM>0),'Kat numarası/yüksekliği');
+ const contiguous=stories.every((_,i)=>ids.has(i));
+ const rows=stories.slice().sort((a,b)=>a.floor-b.floor).map(r=>{
+  const out={floor:r.floor,name:r.name??'Kat '+(r.floor+1),heightM:r.heightM,coverage:{basis:'MATCHED_VERTICAL_ENDPOINT_SAMPLES_NOT_FULL_PLAN_PERIMETER',pairCount:0,transverseCount:0,complete:false},a1:blocked('Uç kapsamı eksik'),b2:{status:'BLOCKED',reason:'Uç kapsamı eksik',comparisons:[],eta:null,thresholdExceeded:null}};
+  const pairs=r.pairs??r.drift?.pairs;
+  if(r.coverageVerified===false||r.basement===true||!Array.isArray(pairs)||pairs.length<2){out.a1.reason='En az iki doğrulanmış, bodrum dışı düşey uç çifti gerekli';return out;}
+  const vals=[],seen=new Set();
+  for(const p of pairs){
+   const delta=p.deltaM??p.deltaCqcM;
+   if(typeof p.element!=='string'||!p.element||!Array.isArray(p.xyM)||p.xyM.length!==2||!p.xyM.every(finite)||!finite(delta)||(!staticCase&&delta<0)){out.a1.reason='Geçersiz uç çifti/magnitüdü';return out;}
+   const x=p.xyM.slice(),key=JSON.stringify([p.element,x]);if(seen.has(key)){out.a1.reason='Tekrarlı düşey uç eşleştirmesi';return out;}seen.add(key);
+   vals.push({element:p.element,xyM:x,signedDeltaM:staticCase?delta:null,deltaM:Math.abs(delta)});
+  }
+  if(r.expectedPairCount!==undefined&&(!Number.isInteger(r.expectedPairCount)||r.expectedPairCount!==vals.length)){out.a1.reason='Beklenen düşey uç kapsamı tamamlanmadı';return out;}
+  if(r.expectedPairKeys!==undefined&&(!Array.isArray(r.expectedPairKeys)||r.expectedPairKeys.length!==vals.length||new Set(r.expectedPairKeys).size!==vals.length||r.expectedPairKeys.some(key=>!seen.has(key)))){out.a1.reason='Beklenen düşey uç kimliği uyuşmuyor';return out;}
+  const coords=vals.map(v=>v.xyM[perp]).sort((a,b)=>a-b),distinct=[];
+  for(const x of coords)if(!distinct.length||Math.abs(x-distinct[distinct.length-1])>1e-7)distinct.push(x);
+  const span=coords[coords.length-1]-coords[0];
+  out.coverage={basis:'MATCHED_VERTICAL_ENDPOINT_SAMPLES_NOT_FULL_PLAN_PERIMETER',pairCount:vals.length,transverseCount:distinct.length,transverseSpanM:span,transverseMinM:coords[0],transverseMaxM:coords[coords.length-1],expectedPairCount:r.expectedPairCount??null,complete:distinct.length>=2&&r.coverageVerified!==false};
+  const max=vals.reduce((a,b)=>b.deltaM>a.deltaM?b:a),min=vals.reduce((a,b)=>b.deltaM<a.deltaM?b:a);
+  const mean=vals.reduce((z,v)=>z+v.deltaM/vals.length,0),avg=rigid?(max.deltaM/2+min.deltaM/2):mean;
+  out.minDeltaM=min.deltaM;out.maxDeltaM=max.deltaM;out.minPair=min;out.maxPair=max;out.sampleAverageDeltaM=mean;out.averageDeltaM=avg;out.averageRatio=avg/r.heightM;
+  out.averageMethod=rigid?'RIGID_ENDPOINT_MIN_MAX_MIDRANGE':'FLEX_ENDPOINT_SAMPLE_ARITHMETIC_MEAN_NOT_CODE_AVERAGE';
+  if(!out.coverage.complete){out.a1.reason='Deprem yönüne dik eksende iki farklı konum gerekli';return out;}
+  if(!finite(avg)||!finite(out.averageRatio)||!(avg>1e-12)){out.a1.reason='Sıfır veya çözülebilirlik sınırı altında ortalama öteleme';return out;}
+  const eta=max.deltaM/avg;
+  if(!finite(eta)||eta<1-1e-10){out.a1.reason='Burulma oranı sayısal kapsamı';return out;}
+  out.a1={status,eta,threshold:1.2,thresholdExceeded:eta>1.2,initialAmplificationFactor:staticCase?(eta>2?null:eta>1.2?(eta/1.2)**2:1):null,
+   method:out.averageMethod,eligibleForNormativeClassification:false};
+  return out;
+ });
+ const map=new Map(rows.map(r=>[r.floor,r]));
+ for(const r of rows){
+  const b={status:'BLOCKED',comparisons:[],eta:null,threshold:2,thresholdExceeded:null,eligibleForNormativeClassification:false};
+  r.b2=b;
+  if(!contiguous){b.reason='Kat dizisi eksik veya sıralaması belirsiz';continue;}
+  if(rows.length===1){b.status='NOT_APPLICABLE';b.reason='Tek kat: komşu kat bulunmuyor';continue;}
+  if(r.a1.status!==status){b.reason='Bu katın öteleme örnek kapsamı yetersiz';continue;}
+  for(const [offset,neighbor] of [[-1,'LOWER'],[1,'UPPER']]){
+   const q=map.get(r.floor+offset);if(!q)continue;
+   if(q.a1.status!==status||!(q.averageRatio>0)){b.comparisons.push({neighbor,floor:q.floor,status:'BLOCKED',reason:'Komşu kat kapsamı/sıfır payda',eta:null,thresholdExceeded:null});continue;}
+   const eta=r.averageRatio/q.averageRatio;
+   b.comparisons.push(finite(eta)?{neighbor,floor:q.floor,status,eta,thresholdExceeded:eta>2}:{neighbor,floor:q.floor,status:'BLOCKED',reason:'B2 sayısal taşma',eta:null,thresholdExceeded:null});
+  }
+  const ok=b.comparisons.filter(v=>v.status===status);
+  if(ok.length!==b.comparisons.length||!ok.length){b.reason='Bir veya daha fazla komşu kat denetimi engellendi';continue;}
+  const critical=ok.reduce((a,v)=>v.eta>a.eta?v:a);
+  b.status=status;b.eta=critical.eta;b.thresholdExceeded=critical.thresholdExceeded;b.criticalNeighborFloor=critical.floor;b.criticalNeighbor=critical.neighbor;
+ }
+ const a1Exceeded=rows.filter(r=>r.a1.thresholdExceeded===true).length,b2Exceeded=rows.filter(r=>r.b2.thresholdExceeded===true).length;
+ return {...locked,status,caseId,axis,modelKind,stories:rows,a1Exceeded,b2Exceeded,
+  a1Blocked:rows.filter(r=>r.a1.status==='BLOCKED').length,b2Blocked:rows.filter(r=>r.b2.status==='BLOCKED').length,b2NotApplicable:rows.filter(r=>r.b2.status==='NOT_APPLICABLE').length,
+  complete:contiguous&&rows.every(r=>r.a1.status===status&&r.b2.status!=='BLOCKED'),normativeClassification:false,
+  scope:'Bodrum dışı eşleşmiş düşey uç örnekleri; tam plan çevresi ve normatif bina/kat modeli onayı yok. A1/B2 yalnız 4.7 eşdeğer deprem yükü + ±%5 koşuluyla sınıflandırılabilir. Modal CQC eşzamanlı değildir ve yönetmelik sınıflandırması oluşturmaz. Eşdeğer statik ilk koşullu hesapta D_bi yalnız bilgi, büyütülmüş yeniden çözüm uygulanmadı.'};
+};
+
+// Physical-cut modal coverage diagnostic for the flexible central model and
+// the six horizontal directions recovered from the five rigid eccentric models.
+// TBDY 2018 4.8.1.2 + Annex 4B: 95% each axis, all individual >3%; largest
+// required retained count across axes. The projected FE cut masses are not
+// certified code building masses. Bessel bounds and adjacent Ritz gaps cannot
+// certify completeness of the eigenspectrum or omitted response accuracy.
+const modalSufficiencyDiagnostic=({locks={},req,physicalBase,flexModes,adaptive,flexBoundary=null,fullEccentric,fullEccentricRequested=fullEccentric!=null&&fullEccentric.status!=='NOT_REQUESTED',matches})=>{
+ const keys=Object.keys(locks),safeLocks=Object.fromEntries(keys.map(k=>[k,false])),
+  identity={...safeLocks,modelHash:req?.modelHash??null,inputHash:req?.inputHash??null,optionHash:req?.optionHash??null,adequacyConfirmed:false,normVerified:false,designAllowed:false};
+ const threshold=Object.freeze({cumulative:.95,individual:.03,numericalPadding:1e-6,relativeGap:1e-5}),
+  wanted=[['FLEX_X','X'],['FLEX_Y','Y'],['EX0','X'],['EX+','X'],['EX-','X'],['EY0','Y'],['EY+','Y'],['EY-','Y']];
+ const scope='Beyanlı fiziksel taban kesitinin kütle vektörüne göre X/Y kütle izdüşümü; 95% ve 3% Bessel payı, yakın Ritz özdeğer aralığı. Normatif bina kütlesi, üç boyutlu tam özdeğer sayımı, tüm alternatiflerin çapraz doğrultusu ve tasarım yeterliliği onaylanmadı.';
+ const need=(x,message)=>{if(!x)throw Error(message)},finite=Number.isFinite,
+  close=(a,b,t=1e-8)=>finite(a)&&finite(b)&&Math.abs(a-b)<=t*Math.max(1,Math.abs(a),Math.abs(b)),
+  pos=v=>finite(v)&&v>0, small=v=>finite(v)&&v>=0&&v<1e-6,
+  validReq=!!req&&['modelHash','inputHash','optionHash'].every(k=>typeof req[k]==='string'&&req[k].length>0),
+  safe=v=>!!v&&typeof matches==='function'&&matches(v,req)&&['modelHash','inputHash','optionHash'].every(k=>v[k]===req[k])&&keys.every(k=>v[k]===false);
+ const empty=(status,reason,directions=[])=>({...identity,status,thresholds:threshold,allChecksReached:false,coverageScopeComplete:false,directions,missingDirections:wanted.filter(([id])=>!directions.some(v=>v.id===id)).map(([id])=>id),reason,scope});
+ const modalRatio=(row,massT)=>{
+  need(Array.isArray(row.modes)&&row.modes.length>=2&&pos(massT),'Geçerli taban kütlesi/modları gerekli');
+  const modalFractions=row.modes.map((mode,i)=>{
+   need(mode.mode===i+1&&pos(mode.periodS)&&finite(mode.gammaPart),'Taban modal vektör dizisi');
+   if(i)need(mode.periodS<=row.modes[i-1].periodS*(1+1e-9),'Modal periyot sırası');
+   const ratio=mode.gammaPart**2/massT;need(finite(ratio)&&ratio>=0&&ratio<=1.000001,'Taban modal kütle oranı');return ratio;
+  });
+  const cumulativeRatio=modalFractions.reduce((sum,v)=>sum+v,0);
+  need(cumulativeRatio<=1.000001,'Taban modal kütle kapanışı');
+  const omittedRatioUpper=Math.max(0,1-cumulativeRatio)+threshold.numericalPadding,
+   threshold95Reached=cumulativeRatio>=threshold.cumulative,
+   omittedAbove3Excluded=omittedRatioUpper<=threshold.individual,
+   significantModes=modalFractions.flatMap((v,i)=>v>threshold.individual?[i+1]:[]);
+  const declared=row.coverage;
+  need(declared&&close(declared.cumulativeRatio,cumulativeRatio,1e-9)&&close(declared.omittedRatioUpper,omittedRatioUpper,1e-9)&&declared.threshold95Reached===threshold95Reached&&declared.omittedAbove3Excluded===omittedAbove3Excluded&&JSON.stringify(declared.significantModes)===JSON.stringify(significantModes),'Taban modal kapsam kaydı yeniden hesapla uyuşmuyor');
+  return {massT,retainedCount:row.modes.length,modalFractions,cumulativeRatio,omittedRatioUpper,threshold95Reached,omittedAbove3Excluded,significantModes};
+ };
+ const boundaryAudit=(boundary,count,lastLambda)=>{
+  if(boundary==null)return {boundary:null,boundaryClosed:false,boundaryStatus:'LOOKAHEAD_UNAVAILABLE'};
+  need(boundary.retained===count&&boundary.lookaheadMode===count+1&&pos(lastLambda)&&pos(boundary.lastLambda)&&pos(boundary.nextLambda)&&close(boundary.lastLambda,lastLambda,1e-7)&&boundary.nextLambda>=boundary.lastLambda*(1-1e-9),'Komşu özdeğer/mod kimliği');
+  need(close(boundary.tolerance,threshold.relativeGap,1e-12)&&Number.isInteger(boundary.groupFirst)&&boundary.groupFirst>=1&&boundary.groupFirst<=count,'Yakın özdeğer grubu/tolerans kaydı');
+  const relativeGap=Math.max(0,boundary.nextLambda-boundary.lastLambda)/Math.max(boundary.lastLambda,boundary.nextLambda),closed=relativeGap>threshold.relativeGap;
+  need(close(relativeGap,boundary.relativeGap,1e-9)&&closed===boundary.closed,'Mod kesim aralığı kaydı');
+  return {boundary:{retained:count,lookaheadMode:count+1,lastLambda:boundary.lastLambda,nextLambda:boundary.nextLambda,relativeGap,tolerance:threshold.relativeGap,groupFirst:boundary.groupFirst,closed},boundaryClosed:closed,boundaryStatus:closed?'ADJACENT_RITZ_GAP_CLOSED':'RETAINED_CLUSTER_OPEN'};
+ };
+ const direction=(id,axis,row,massT,boundary,lastLambda)=>{
+  const calc=modalRatio(row,massT),cut=boundaryAudit(boundary,calc.retainedCount,lastLambda),
+   gaps=[...(!calc.threshold95Reached?['MASS_COVERAGE_BELOW_95']:[]),...(!calc.omittedAbove3Excluded?['OMITTED_INDIVIDUAL_OVER_3_NOT_EXCLUDED']:[]),...(!cut.boundaryClosed?[cut.boundaryStatus]:[])];
+  return {id,axis,...calc,...cut,gaps,allChecksReached:gaps.length===0,status:gaps.length?'DIAGNOSTIC_INCOMPLETE':'DIAGNOSTIC_THRESHOLDS_AND_GAP_REACHED'};
+ };
+ try{
+  need(keys.length&&keys.every(k=>locks[k]===false)&&validReq,'Kimlik/güvenlik kilidi');
+  if(physicalBase?.status==='NOT_REQUESTED'&&!fullEccentricRequested)return empty('NOT_REQUESTED','Fiziksel taban incelemesi istenmedi');
+  need(physicalBase?.status==='DECLARED_NO_BASEMENT_PHYSICAL_CUT'&&safe(physicalBase)&&pos(physicalBase.massT),'Aynı beyanlı fiziksel taban/kütle kapsamı gerekli');
+  need(Array.isArray(flexModes)&&flexModes.length>=2&&flexModes.every((v,i)=>v.mode===i+1&&pos(v.lambda)&&pos(v.periodS)&&small(v.residual)&&close(v.lambda,(2*Math.PI/v.periodS)**2,1e-7)),'Esnek fiziksel mod kimliği/kalıntısı');
+  const count=flexModes.length;
+  if(adaptive!=null){
+   need(keys.every(k=>adaptive[k]===false)&&adaptive.selectedCount===count,'Esnek seçilmiş mod sayısı/kilidi');
+   if(adaptive.selectedBoundary&&flexBoundary)need(JSON.stringify(adaptive.selectedBoundary)===JSON.stringify(flexBoundary),'Esnek komşu mod kayıtları uyuşmuyor');
+  }
+  const fb=flexBoundary??adaptive?.selectedBoundary??null,flexLast=flexModes.at(-1).lambda;
+  need(Array.isArray(physicalBase.directions)&&physicalBase.directions.length===2&&physicalBase.directions.every((v,i)=>v.axis===['X','Y'][i]&&Array.isArray(v.modes)&&v.modes.length===count&&v.modes.every((a,j)=>a.mode===flexModes[j].mode&&close(a.periodS,flexModes[j].periodS,1e-8))),'Esnek X/Y taban yön kapsamı/mod eşleşmesi');
+  const directions=physicalBase.directions.map(v=>direction('FLEX_'+v.axis,v.axis,v,physicalBase.massT,fb,flexLast));
+  if(!fullEccentricRequested){
+   return empty('DIAGNOSTIC_INCOMPLETE','Tam dışmerkezlik yönleri istenmedi; yalnız esnek tanı',directions);
+  }
+  need(fullEccentric?.status==='CONDITIONAL_FULL_LEVEL_ECCENTRIC_DIAGNOSTIC'&&safe(fullEccentric)&&fullEccentric.modeCount===count,'Tam dışmerkezlik çözümü ve ortak tutulan mod sayısı gerekli');
+  const records=fullEccentric.caseDirections,summaries=fullEccentric.caseSummaries;
+  need(Array.isArray(records)&&Array.isArray(summaries)&&summaries.length===5,'Rijit model/yön kayıtları gerekli');
+  const summaryMap=new Map(),recordsMap=new Map();
+  for(const v of summaries){
+   need(v&&['RIGID_ZERO','EX+','EX-','EY+','EY-'].includes(v.id)&&!summaryMap.has(v.id)&&Array.isArray(v.periodsS)&&v.periodsS.length===count&&v.periodsS.every(pos)&&Array.isArray(v.residuals)&&v.residuals.length===count&&v.residuals.every(small)&&small(v.massOrthError)&&small(v.stiffOrthError),'Rijit özçözüm kayıt/kütle ortogonalliği');
+   summaryMap.set(v.id,v);
+  }
+  const allowed=new Map(wanted.slice(2)),first=records[0];let commonMass=null;
+  for(const v of records){
+   need(v&&allowed.has(v.id)&&v.axis===allowed.get(v.id)&&!recordsMap.has(v.id)&&safe(v)&&typeof v.contactHash==='string'&&v.contactHash.length>0&&v.contactHash===first.contactHash&&typeof v.geometryHash==='string'&&v.geometryHash.length>0&&v.geometryHash===first.geometryHash,'Rijit yön kimliği/ağ/temas eşleşmesi');
+   need(v.scale?.axis===v.axis&&pos(v.scale.massT),'Rijit taban kütlesi');if(commonMass==null)commonMass=v.scale.massT;else need(close(v.scale.massT,commonMass,1e-8),'Rijit alternatifler taban kütlesi farklı');
+   recordsMap.set(v.id,v);
+  }
+  for(const [id,axis] of wanted.slice(2)){
+   const v=recordsMap.get(id);
+   if(!v)continue;
+   const sm=summaryMap.get(id.endsWith('0')?'RIGID_ZERO':id);
+   need(sm&&Array.isArray(v.modes)&&v.modes.length===count&&v.modes.every((a,j)=>a.mode===j+1&&close(a.periodS,sm.periodsS[j],1e-8)),'Rijit model/yön mod dizisi');
+   need(v.boundary&&sm.boundary&&JSON.stringify(v.boundary)===JSON.stringify(sm.boundary),'Rijit komşu mod kaydı');
+   const lastLambda=(2*Math.PI/v.modes.at(-1).periodS)**2;
+   directions.push(direction(id,axis,v,v.scale.massT,v.boundary,lastLambda));
+  }
+  const missingDirections=wanted.filter(([id])=>!directions.some(v=>v.id===id)).map(([id])=>id),coverageScopeComplete=missingDirections.length===0,allChecksReached=coverageScopeComplete&&directions.every(v=>v.allChecksReached);
+  return {...identity,status:allChecksReached?'DIAGNOSTIC_THRESHOLDS_AND_GAPS_REACHED':'DIAGNOSTIC_INCOMPLETE',thresholds:threshold,allChecksReached,coverageScopeComplete,retainedCount:count,directions,missingDirections,
+   reason:missingDirections.length?'Rijit yön kaydı eksik':allChecksReached?null:'Bir veya daha fazla tanı kütle/özdeğer koşulu sağlanmadı',scope};
+ }catch(err){return empty('BLOCKED',err.message)}
+};
+
+// Conditional story response on the same physical mesh. Virtual mass rows
+// belong to the rigid diaphragm model only, never to physical end motion.
+// A1/B2 initially evaluated from separate linear equivalent-static load
+// cases, not ratios of independently combined CQC peaks.
+const productStoryCases=(()=>{
+ const need=(ok,m)=>{if(!ok)throw Error(m)},finite=Number.isFinite,sum=a=>a.reduce((s,v)=>s+v,0),close=(a,b,t=1e-8)=>finite(a)&&finite(b)&&Math.abs(a-b)<=t*Math.max(1,Math.abs(a),Math.abs(b));
+ const norm=a=>Math.sqrt(sum(Array.from(a,v=>v*v))),rowDot=(row,u)=>sum(row.map(([j,v])=>v*u[j]));
+ const key=p=>p.element+'|'+p.lowerDofs.join(',')+'|'+p.upperDofs.join(',');
+ function geometry({basis,groups,floorMass,story,axis}){
+  const {m,n,N}=basis,k=axis==='X'?0:1,d=story?.directions?.find(v=>v.axis===axis);
+  need(d&&d.stories.length===groups.length&&groups.length===floorMass.length,'Özgün kat geometri kaydı gerekli');
+  const fullK=sparse63eRows(m.upper,n);
+  return d.stories.map((s,i)=>{
+   need(s.floor===i&&s.heightM>0&&finite(s.heightM)&&s.shear.status==='DISCRETE_SECTION_ELASTIC_DIAGNOSTIC'&&s.drift.status==='PAIRED_VERTICAL_ENDPOINT_ELASTIC_DIAGNOSTIC','Özgün kat kesiti veya uç eşleştirmesi eksik');
+   const z=s.shear.zM,above=m.nodes.filter(v=>v.xyzM[2]>z),w=new Float64Array(n);
+   need(above.length>0&&above.length<m.nodes.length&&m.nodes.every(v=>Math.abs(v.xyzM[2]-z)>1e-7),'Kat ağ kesiti');
+   for(const v of above)w[v.dofs[k]-1]=1;
+   for(const r of m.rows){const a=Math.max(...r.terms.map(v=>Math.abs(v.coef)));need(a>0&&r.rhs===0&&Math.abs(sum(r.terms.map(v=>w[v.dof-1]*v.coef/a)))<1e-9,'Kat kesiti sanal öteleme kısıtı')}
+   for(const f of groups)need(f.nodes.every(v=>(v.xyzM[2]>z)===(f.z>z)),'Kat kesiti diyafram düzlemini kesiyor');
+   const ids=above.map(v=>v.dofs[k]-1).concat(groups.flatMap((f,j)=>f.z>z?[N+3*j+k]:[])),kw=sparse63eMV(fullK,w),pairs=s.drift.pairs.map(({element,cls,xyM,lowerDofs,upperDofs})=>({element,cls,xyM,lowerDofs,upperDofs}));
+   need(pairs.length&&new Set(pairs.map(key)).size===pairs.length&&pairs.every(v=>v.lowerDofs.concat(v.upperDofs).every(j=>Number.isInteger(j)&&j>=1&&j<=n)),'Kat uç kimliği');
+   return {floor:i,name:s.name,heightM:s.heightM,cutZM:z,elementKeys:s.shear.elementKeys,ids,kw,pairs};
+  });
+ }
+ function prepareFactor(K,n){
+  const H=sparse63eRows(K,n),D=Float64Array.from(H,(r,i)=>1/Math.sqrt(r.get(i)));
+  need(D.every(v=>finite(v)&&v>0),'Eşdeğer yük rijitlik köşegeni');
+  const A=H.map((r,i)=>new Map([...r].map(([j,v])=>[j,v*D[i]*D[j]]))),budget={work:0,limit:240000000,stored:0,factors:0,peak:0},F=contact61rFactor(A,0,budget);
+  need(F,'Eşdeğer yük rijitliği pozitif tanımlı değil');
+  return {solve(b){
+   const x=contact61rBack(F,Float64Array.from(b,(v,i)=>v*D[i]));need(x,'Eşdeğer yük çözümü');
+   const q=Array.from(x,(v,i)=>v*D[i]),kq=sparse63eMV(H,q),residual=norm(kq.map((v,i)=>v-b[i]))/Math.max(1,norm(b));
+   need(q.every(finite)&&residual<1e-7,'Eşdeğer yük denge kalanı');return {q,residual};
+  }};
+ }
+ function driftScales(scale,parameters,axis,g){
+  // Relative-displacement scale excludes empirical Tp cap and minimum
+  // equivalent base force (4.9.1.1). Still only conditional parameters.
+  const SaR=spectrum68uh.ordinate(parameters,scale.Tp,axis).SaR,baseKN=scale.massT*g*SaR,RI=parameters[axis].R/parameters.I;
+  need(finite(baseKN)&&baseKN>0&&finite(RI)&&RI>=1,'Öteleme ölçek girdisi');
+  return scale.candidates.map(c=>({gammaE:c.gammaE,forceBeta:c.beta,driftBeta:Math.max(1,c.gammaE*baseKN/scale.modalKN),unclippedPeriodS:scale.Tp,driftEquivalentKN:baseKN,RI}));
+ }
+ function caseResponse({locks,basis,groups,floorMass,story,axis,id,e,sp,modes,scale,massModel,parameters,g,base,factor,baseZ}){
+  const k=axis==='X'?0:1,{n,N,reducedDofs,T}=basis,{fullMassDiagonal:mass,T:TT}=massModel;
+  need(modes.length===e.modes.length&&modes.every((v,i)=>v.mode===e.modes[i].mode&&finite(v.coef)),'Kat modal kuvvet eşleşmesi');
+  const geo=geometry({basis,groups,floorMass,story,axis}),cqc=v=>spectrum63gCombine(v,sp.correlation).cqc,branches=driftScales(scale,parameters,axis,g);
+  const stories=geo.map(s=>{
+   const signed=modes.map((v,j)=>{
+    const vec=e.modes[j].fullVector,acc=v.coef*e.modes[j].lambda,inertiaKN=sum(s.ids.map(i=>mass[i]*vec[i]))*acc,restoringKN=sum(Array.from(s.kw,(a,i)=>a*vec[i]))*v.coef;
+    const error=Math.abs(inertiaKN-restoringKN)/Math.max(1,Math.abs(inertiaKN),Math.abs(restoringKN));need(error<2e-5,'Dışmerkez kat kesit modal dengesi');
+    return {mode:v.mode,inertiaKN,restoringKN,error};
+   });
+   const shearCqcKN=cqc(signed.map(v=>v.inertiaKN)),restoringCqcKN=cqc(signed.map(v=>v.restoringKN));need(close(shearCqcKN,restoringCqcKN,2e-5),'Dışmerkez kat kesit CQC');
+   const pairs=s.pairs.map(p=>{
+    const deltaM=modes.map((v,j)=>(e.modes[j].fullVector[p.upperDofs[k]-1]-e.modes[j].fullVector[p.lowerDofs[k]-1])*v.coef),deltaCqcM=cqc(deltaM);
+    return {...p,deltaCqcM,ratio:deltaCqcM/s.heightM};
+   });
+   const max=pairs.reduce((a,b)=>a.deltaCqcM>=b.deltaCqcM?a:b);
+   return {floor:s.floor,name:s.name,heightM:s.heightM,cutZM:s.cutZM,elementKeys:s.elementKeys,shearCqcKN,restoringCqcKN,maxModalEquilibriumError:Math.max(...signed.map(v=>v.error)),pairs,maxDeltaM:max.deltaCqcM,maxRatio:max.ratio};
+  });
+  // A1 and B2: initial ±5% EQL force distribution, separate from CQC.
+  // Use projected above-base level mass, not the alternative modal
+  // physical cut mass (the latter may contain leftover base-share nodes).
+  const mT=sum(floorMass.map(f=>f.massT)),weightH=sum(floorMass.map(f=>f.massT*(f.levelZM-baseZ))),roofFrac=.0075*floorMass.length;
+  need(weightH>0&&mT>0&&roofFrac<1&&floorMass.every(f=>f.levelZM>baseZ&&f.massT>0),'Eşdeğer deprem yükü kat kütlesi/kotu');
+  const periodS=Math.min(scale.Tp,1.4*scale.TpA),spectralKN=mT*g*spectrum68uh.ordinate(parameters,periodS,axis).SaR,minKN=.04*mT*g*parameters.I*parameters.SDS,V=Math.max(spectralKN,minKN),roofKN=roofFrac*V;
+  const forces=floorMass.map((f,i)=>({floor:i,heightFromBaseM:f.levelZM-baseZ,massT:f.massT,forceKN:(V-roofKN)*f.massT*(f.levelZM-baseZ)/weightH+(i===floorMass.length-1?roofKN:0)}));
+  need(close(sum(forces.map(v=>v.forceKN)),V)&&V>0,'Eşdeğer kat yükleri toplamı');
+  const b=new Float64Array(reducedDofs);
+  for(const f of forces)for(const [j,c] of TT[N+3*f.floor+k])b[j]+=f.forceKN*c;
+  const {q,residual}=factor.solve(b),u=T.slice(0,n).map(r=>rowDot(r,q));
+  const checked=base.contacts.map(c=>({dof:c.dof,downPlusM:c.downM-u[c.dof-1],downMinusM:c.downM+u[c.dof-1],state:c.state}));
+  const changed=checked.filter(c=>[c.downPlusM,c.downMinusM].some(v=>Math.abs(v)<=1e-8||(v>0)!==(c.state==='COMPRESSION'))).map(c=>c.dof);
+  const eqlStories=geo.map(s=>{
+   const appliedKN=sum(forces.filter(f=>groups[f.floor].z>s.cutZM).map(v=>v.forceKN)),restoringKN=sum(Array.from(s.kw,(v,i)=>v*u[i])),error=Math.abs(appliedKN-restoringKN)/Math.max(1,Math.abs(appliedKN),Math.abs(restoringKN));need(error<1e-7,'Eşdeğer kat kesit dengesi');
+   return {floor:s.floor,name:s.name,heightM:s.heightM,cutZM:s.cutZM,appliedKN,restoringKN,error,expectedPairCount:s.pairs.length,coverageVerified:true,pairs:s.pairs.map(p=>({...p,deltaM:u[p.upperDofs[k]-1]-u[p.lowerDofs[k]-1]}))};
+  });
+  const irregularity=storyIrregularityDiagnostic({locks,caseId:id,axis,modelKind:'RIGID_EQUIVALENT_STATIC_CONDITIONAL',stories:eqlStories});
+  return {status:'CONDITIONAL_ECCENTRIC_STORY_CASE',id,axis,stories,branches,
+   eql:{status:'CONDITIONAL_EQUIVALENT_STATIC_INITIAL_ECCENTRICITY',projectedMassT:mT,periodS,spectralKN,minKN,V,roofKN,forces,stories:eqlStories,equilibriumError:residual,conditionalContactCompatible:changed.length===0,contactChangeDofs:changed,irregularity,
+   scope:'A1/B2 başlangıç taraması; 4.7 kat kütle dağılımı, beyanlı dönem, gerçek rijit sistem teğeti. Yalnız başlangıç ±%5, büyütülmüş dışmerkezlik ve normatif karar yok.'}};
+ }
+ function envelope({locks,req,physicalBase,fullEccentric,reduction,story,parameters,g,matches}){
+  need(matches(physicalBase,req)&&matches(fullEccentric,req)&&fullEccentric.caseDirections.length===6,'Kat zarfı model kimliği');
+  const cases=fullEccentric.caseDirections;need(cases.every(v=>v.storyCase?.status==='CONDITIONAL_ECCENTRIC_STORY_CASE'),'Altı rijit kat cevabı gerekli');
+  const directions=['X','Y'].map(axis=>{
+   const flex=physicalBase.directions.find(v=>v.axis===axis),red=reduction.directions.find(v=>v.axis===axis),baseStories=red.stories,rCases=cases.filter(v=>v.axis===axis);
+   need(rCases.length===3&&new Set(rCases.map(v=>v.id)).size===3&&baseStories.length>0&&baseStories.every(v=>v.shear.status==='REDUCED_SECTION_DIAGNOSTIC'&&v.drift.status==='REDUCED_ENDPOINT_DIAGNOSTIC'),'Esnek kat cevap kapsamı');
+   const fBranches=driftScales(flex.scale,parameters,axis,g),stories=baseStories.map((s,i)=>{
+    const rigid=rCases.map(v=>{const row=v.storyCase.stories[i];need(row.floor===s.floor&&close(row.heightM,s.heightM)&&close(row.cutZM,s.shear.zM)&&row.pairs.length===s.drift.pairs.length&&row.pairs.every((p,j)=>key(p)===key(s.drift.pairs[j])),'Kat/istasyon etiket uyuşmazlığı');return {id:v.id,row,branches:v.storyCase.branches}});
+    const alternatives=[{id:'FLEX_'+axis,row:{shearCqcKN:s.shear.cqcKN,pairs:s.drift.pairs},branches:fBranches},...rigid];
+    const branches=fBranches.map((f,j)=>{
+     const shear=alternatives.map(a=>({id:a.id,value:a.row.shearCqcKN*a.branches[j].forceBeta})).reduce((a,b)=>a.value>=b.value?a:b);
+     const pairs=s.drift.pairs.map((p,h)=>{
+      const vals=alternatives.map(a=>{const br=a.branches[j];need(br.gammaE===f.gammaE,'Kat gamma koşulu');return {id:a.id,deltaReducedM:a.row.pairs[h].deltaCqcM*br.driftBeta,effectiveM:a.row.pairs[h].deltaCqcM*br.driftBeta*br.RI}});
+      const z=vals.reduce((a,b)=>a.effectiveM>=b.effectiveM?a:b);return {element:p.element,xyM:p.xyM,criticalCase:z.id,reducedDeltaM:z.deltaReducedM,effectiveDeltaM:z.effectiveM,effectiveRatio:z.effectiveM/s.heightM};
+     });
+     const drift=pairs.reduce((a,b)=>a.effectiveDeltaM>=b.effectiveDeltaM?a:b);
+     return {gammaE:f.gammaE,shearCqcKN:shear.value,shearCase:shear.id,maxEffectiveDeltaM:drift.effectiveDeltaM,maxEffectiveRatio:drift.effectiveRatio,criticalCase:drift.criticalCase,criticalElement:drift.element,criticalXYM:drift.xyM,pairs};
+    });
+    return {floor:s.floor,name:s.name,heightM:s.heightM,cutZM:s.shear.zM,branches};
+   });return {axis,stories};
+  });
+  return {...locks,...req,status:'CONDITIONAL_ECCENTRIC_STORY_ENVELOPE',directions,irregularityCases:cases.map(v=>({id:v.id,axis:v.axis,contactCompatible:v.storyCase.eql.conditionalContactCompatible,report:v.storyCase.eql.irregularity})),driftLimitStatus:'BLOCKED_DD3_AND_NONSTRUCTURAL_CONNECTION_DECLARATION_MISSING',normativeIrregularityVerified:false,scope:'Esnek merkez ve rijit merkez/±5% kat kesitleri ve ayrı öteleme β (Tp kırpma ve min eşdeğer yük yok) ile R/I etkin uç farkı zarfları; DD3, bağlantı, normatif kütle, B3 ve tasarım kararı açık.'};
+ }
+ return {prepareFactor,caseResponse,envelope,driftScales};
+})();
+
 /* Product modal/elastic-spectrum diagnostic. Reuse the existing assembly,
    remeshed G+Q contact solve, sparse eigensolver and elastic spectrum helpers.
    No normative design, force transfer or implicit site parameters. */
@@ -13231,7 +13499,7 @@ const miniCadDynamicProduct=(()=>{
  // not just nodes already moving rigidly. Horizontal COM rows + polar mass
  // are virtual mass-only rows; physical displacement/stiffness rows never
  // shift. Base/raft horizontal shares remain at original nodes, as does UZ.
- function fullEccentricDiagnostic(r,p,base,owners,floors,internal,o,progress,physical,physicalBase,scaled,req,inspectCase,retainedCount=o.modeCount){
+ function fullEccentricDiagnostic(r,p,base,owners,floors,internal,o,progress,physical,physicalBase,scaled,req,inspectCase,retainedCount=o.modeCount,story=null){
   need(o.fullEccentric?.confirm&&physicalBase?.status==='DECLARED_NO_BASEMENT_PHYSICAL_CUT'&&matches(physicalBase,req)&&matches(scaled,req)&&scaled.status==='CONDITIONAL_SCALED_PARTIAL_COMPONENT_CANDIDATES','Aynı beyanlı fiziksel taban ve ölçekli özgün adaylar gerekli');
   const bins=internal.levelBins,profile=o.reduction.scale,g=r.mass.gravity,baseZ=physicalBase.baseZM??physicalBase.baseZ;
   need(Array.isArray(bins)&&bins.length===floors.length+2&&bins[0].key==='raft'&&bins[1].key==='base'&&finite(baseZ),'Doğrulanmış kat kütlesi defteri gerekli');
@@ -13271,6 +13539,9 @@ const miniCadDynamicProduct=(()=>{
   const wanted=p.els.filter(f=>upperIds.has(f.id)&&['column','wall'].includes(r.classes[f.element]));
   need(wanted.length&&wanted.length*count<=10000,'Dışmerkezlik sonuç kaynak sınırı');
   const ops=wanted.map(f=>({f,op:modalElementOperator(f)}));
+  let storyFactor=null,storyFactorError=null;
+  try{if(story)storyFactor=productStoryCases.prepareFactor(K,reducedDofs)}catch(err){storyFactorError=err.message}
+  const parameters={SDS:o.SDS,SD1:o.SD1,TA:.2*o.SD1/o.SDS,TB:o.SD1/o.SDS,TL:6,damping:.05,I:o.reduction.I,X:o.reduction.X,Y:o.reduction.Y};
   for(const [axis,sign] of [['NONE',0],['X',1],['X',-1],['Y',1],['Y',-1]]){
    progress('Tüm kat kütlesi · '+axis+(sign>0?'+':sign<0?'-':'0'));
    const TT=T.slice(),mass=residual.slice(),translationAxes=axes.slice(),offsets=groups.map((f,i)=>{
@@ -13322,6 +13593,10 @@ const miniCadDynamicProduct=(()=>{
      return {id:f.id,element:f.element,cls:r.classes[f.element],stations:op.stations.map((s,i)=>({at:s.at,cqc:op.order.map((_,j)=>cqc(response.map(v=>v[i][j])))}))};
     });
     const data={...locks,...req,id,axis:ax,contactHash:pattern.hash,geometryHash:scaled.geometryHash,scale,parts,modes,coverage:adequacy(modes.map(v=>v.gammaPart**2/massT)),restoringCqcKN,boundary};
+    try{
+     need(storyFactor,'Kat eşdeğer yük çözümü: '+(storyFactorError??'özgün kat kaydı yok'));
+     data.storyCase=productStoryCases.caseResponse({locks,basis,groups,floorMass,story,axis:ax,id,e,sp,modes,scale,massModel,parameters,g,base,factor:storyFactor,baseZ});
+    }catch(err){data.storyCase={...locks,status:'BLOCKED',id,axis:ax,reason:err.message}}
     caseDirections.push(data);directions.push(data);
    }
    caseSummaries.push({id:axis==='NONE'?'RIGID_ZERO':'E'+axis+(sign>0?'+':'-'),offsets,periodsS:e.modes.map(v=>v.periodS),residuals:e.modes.map(v=>v.residual),massOrthError:e.massOrthError,stiffOrthError:e.stiffOrthError,boundary,totalDirectionalMassT:e.totalDirectionalMassT});
@@ -13574,7 +13849,15 @@ const miniCadDynamicProduct=(()=>{
    const missing=missingModeDiagnostic(e,sp,coverage,partition,physicalLevels,a.r.mass.gravity);
    return {e,sp,internal,partition,coverage,physicalLevels,missing};
   };
-  const scan=o.adaptive?adaptiveScan(d,o,evaluate,progress):{result:evaluate(validatedModes(d,sparse68tnSolve(d,o.modeCount),o.modeCount)),audit:{...locks,status:'NOT_REQUESTED',selectedCount:o.modeCount,selectedBoundary:null,attempts:[]}};
+  let fixedBoundary=null;
+  const fixedSolve=()=>{
+   if(o.fullEccentric&&d.reducedDofs>o.modeCount)try{
+    const all=validatedModes(d,sparse68tnSolve(d,o.modeCount+1),o.modeCount+1);
+    fixedBoundary=cutoff(all,o.modeCount);return modalPrefix(all,o.modeCount);
+   }catch(err){fixedBoundary=null}
+   return validatedModes(d,sparse68tnSolve(d,o.modeCount),o.modeCount);
+  };
+  const scan=o.adaptive?adaptiveScan(d,o,evaluate,progress):{result:evaluate(fixedSolve()),audit:{...locks,status:'NOT_REQUESTED',selectedCount:o.modeCount,selectedBoundary:null,attempts:[]}};
   const {e,sp,internal,partition,coverage,physicalLevels,missing}=scan.result;
   progress('Fiziksel kat kesiti ve uç ötelemeleri denetleniyor');
   let story;try{story=storyResponse(r,p,d,e,sp,owners,M.floors,physicalLevels,a.r.mass.gravity)}catch(err){story={...locks,status:'BLOCKED',reason:err.message}}
@@ -13608,11 +13891,17 @@ const miniCadDynamicProduct=(()=>{
   let fullEccentric={...locks,status:'NOT_REQUESTED',fullShiftAuthorized:false},eccentricEnvelope={...locks,status:'NOT_REQUESTED',records:[]};
   if(o.fullEccentric)try{
    need(physicalLevels.status==='PHYSICAL_LEVEL_TRIBUTARY_DIAGNOSTIC','Geometrik kat kütlesi doğrulanmadı');
-   fullEccentric=fullEccentricDiagnostic(r,p,base,owners,M.floors,internal,o,progress,d,physicalBase,scaledCombinations,req,inspectEccentricCase,e.modes.length);
+   fullEccentric=fullEccentricDiagnostic(r,p,base,owners,M.floors,internal,o,progress,d,physicalBase,scaledCombinations,req,inspectEccentricCase,e.modes.length,story);
    eccentricEnvelope=eccentricComponentEnvelope({locks,req,physicalBase,scaled:scaledCombinations,extended:extendedEffects,cases:fullEccentric.caseDirections,actions,componentCandidates,matches});
   }catch(err){
    if(fullEccentric.status==='NOT_REQUESTED')fullEccentric={...locks,status:'BLOCKED',fullShiftAuthorized:false,reason:err.message};
    eccentricEnvelope={...locks,status:'BLOCKED',records:[],reason:err.message};
+  }
+  let eccentricStory={...locks,status:'NOT_REQUESTED'},modalSufficiency={...locks,status:'NOT_REQUESTED'};
+  if(o.fullEccentric){
+   progress('Kat öteleme, eşdeğer yük ve modal kapsam incelemesi');
+   try{eccentricStory=productStoryCases.envelope({locks,req,physicalBase,fullEccentric,reduction,story,parameters:reduction.parameters,g:a.r.mass.gravity,matches})}catch(err){eccentricStory={...locks,status:'BLOCKED',reason:err.message}}
+   try{modalSufficiency=modalSufficiencyDiagnostic({locks,req,physicalBase,flexModes:e.modes,adaptive:scan.audit,flexBoundary:fixedBoundary,fullEccentric,fullEccentricRequested:true,matches})}catch(err){modalSufficiency={...locks,status:'BLOCKED',reason:err.message}}
   }
   need(matches(req,request(input,o)),'Proje veya girdi değişti');
   return {...locks,...req,scope:'ACTIVE_PROJECT_MODAL_ELASTIC_DIAGNOSTIC',options:o,
@@ -13621,7 +13910,7 @@ const miniCadDynamicProduct=(()=>{
    fullDofs:d.fullDofs,reducedDofs:d.reducedDofs,massOrthError:e.massOrthError,stiffOrthError:e.stiffOrthError,
    totalDirectionalMassT:e.totalDirectionalMassT,cumulativeRatio:e.cumulativeRatio,
    modes:e.modes.map(({mode,lambda,periodS,frequencyHz,residual,participation,effectiveMassT,effectiveRatio,cumulativeRatio})=>({mode,lambda,periodS,frequencyHz,residual,participation,effectiveMassT,effectiveRatio,cumulativeRatio})),
-   spectrum:sp,reduction,physicalBase,scaledCombinationCandidates:scaledCombinations,additionalEffects,extendedEffectCandidates:extendedEffects,massPartition:partition,physicalLevels,storyResponse:story,modalElementActions:actions,combinationCandidates:combinations,modalCoverage:coverage,adaptiveModal:scan.audit,missingMode:missing,eccentric,fullEccentric,eccentricEnvelope,limitations:['Kısıtlı brüt toplam model kütlesi (radye dahil); yönetmelik üstyapı kütlesi değildir.','G+Q ayrık temas teğeti sabittir; temas değiştirme ve ikinci mertebe yok.','Yatay toplam atalet, tasarım taban kesmesi değildir; beyanlı azaltma ve koşullu ölçek ayrı tanıdır; tam dışmerkezlik, normatif kat kesmesi ve tam yük birleşimi yok.','Modal kapsam taraması normatif yeterlilik değildir; eksik mod için yalnız teorik elastik atalet sınırı, kesin tasarım kapalı.']};
+   spectrum:sp,reduction,physicalBase,scaledCombinationCandidates:scaledCombinations,additionalEffects,extendedEffectCandidates:extendedEffects,massPartition:partition,physicalLevels,storyResponse:story,modalElementActions:actions,combinationCandidates:combinations,modalCoverage:coverage,adaptiveModal:scan.audit,missingMode:missing,eccentric,fullEccentric,eccentricEnvelope,eccentricStory,modalSufficiency,limitations:['Kısıtlı brüt toplam model kütlesi (radye dahil); yönetmelik üstyapı kütlesi değildir.','G+Q ayrık temas teğeti sabittir; temas değiştirme ve ikinci mertebe yok.','Yatay toplam atalet, tasarım taban kesmesi değildir; beyanlı azaltma ve koşullu ölçek ayrı tanıdır; tam dışmerkezlik, normatif kat kesmesi ve tam yük birleşimi yok.','Modal kapsam taraması normatif yeterlilik değildir; eksik mod için yalnız teorik elastik atalet sınırı, kesin tasarım kapalı.']};
  }
  function mount(parent,getInput){
   const el=(tag,txt,p=parent)=>{const x=document.createElement(tag);if(txt)x.textContent=txt;p.append(x);return x};
@@ -13841,6 +14130,25 @@ const miniCadDynamicProduct=(()=>{
     for(const c of ex.cases)el('p',c.id+' · T1 '+c.periodsS[0].toFixed(5)+' s · '+c.offsets.map(v=>'kat '+(v.floor+1)+': Δx '+v.dxM.toFixed(3)+' m / Δy '+v.dyM.toFixed(3)+' m').join(' · '),summary);
     el('p','Tam dışmerkezlik ve tasarım kapalı; yalnız doğrudan hareketi doğrulanmış kütle kaydırıldı.',summary);
    }else if(ex.status==='BLOCKED')el('p','Dışmerkezlik engellendi: '+ex.reason,summary);
+   const es=d.eccentricStory,ms=d.modalSufficiency;
+   if(es?.status==='CONDITIONAL_ECCENTRIC_STORY_ENVELOPE'){
+    const section=el('section','',summary);section.dataset.eccentricStory='true';
+    el('h4','Dışmerkezlik: kat kesiti ve etkin göreli öteleme (koşullu)',section);
+    for(const a of es.directions)for(const s of a.stories)for(const b of s.branches)
+     el('p',a.axis+' · '+s.name+' · γ '+b.gammaE+' · kesit '+b.shearCqcKN.toFixed(3)+' kN ('+b.shearCase+') · etkin uç farkı '+(b.maxEffectiveDeltaM*1000).toFixed(3)+' mm · δ/h %'+(100*b.maxEffectiveRatio).toFixed(3)+' ('+b.criticalCase+')',section);
+    el('p','DD-3 ve dolgu/cephe bağlantısı beyanı eksik; etkin öteleme sınırı değerlendirilmedi.',section);
+    el('h4','A1/B2 · ayrı eşdeğer deprem yükü başlangıç taraması',section);
+    for(const a of es.irregularityCases)for(const s of a.report.stories){
+     const a1=s.a1,b2=s.b2,val=v=>finite(v)?v.toFixed(3):'—';
+     el('p',a.id+' · '+s.name+' · A1 η '+val(a1.eta)+(a1.thresholdExceeded===true?' (eşik aşıldı)':'')+' · B2 η '+val(b2.eta)+(b2.thresholdExceeded===true?' (eşik aşıldı)':'')+(a.contactCompatible?'':' · temas değişimi olası'),section);
+    }
+    el('p','Koşullu geometrik uç taraması; B3, nihai dışmerkezlik büyütmesi, normatif düzensizlik ve hesap yöntemi seçimi onaylanmadı.',section);
+   }else if(es?.status==='BLOCKED')el('p','Dışmerkezli kat denetimi engellendi: '+es.reason,summary);
+   if(ms?.directions?.length){
+    const section=el('section','',summary);section.dataset.modalSufficiency='true';el('h4','Fiziksel taban modal kapsamı · sekiz yön kaydı',section);
+    for(const v of ms.directions)el('p',v.id+' · kapsam %'+(100*v.cumulativeRatio).toFixed(2)+' · atlanan tek mod ≤ %'+(100*v.omittedRatioUpper).toFixed(2)+' · '+(v.boundaryClosed?'komşu grup kapalı':'komşu grup açık/belirsiz'),section);
+    el('p','Sayısal tarama '+(ms.allChecksReached?'eşikleri sağladı':'eksik veya yetersiz')+'; kesin yönetmelik yeterliliği ve tasarım kapalı.',section);
+   }else if(ms?.status==='BLOCKED')el('p','Modal taban kapsamı engellendi: '+ms.reason,summary);
    const fe=d.fullEccentric,ee=d.eccentricEnvelope;
    if(fe?.status==='CONDITIONAL_FULL_LEVEL_ECCENTRIC_DIAGNOSTIC'){
     el('h4','Tüm kat paylarıyla ±%5 ek dışmerkezlik',summary);

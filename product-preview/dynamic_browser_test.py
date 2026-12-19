@@ -295,6 +295,14 @@ def main():
         assert {v['id'] for v in fe['caseDirections']}=={'EX0','EY0','EX+','EX-','EY+','EY-'}
         assert all(v['cls'] in ('column','wall') for v in ee['records'])
         assert not ee['designAllowed'] and not ee['simultaneousVector']
+        es,ms=final['eccentricStory'],final['modalSufficiency']
+        assert es['status']=='CONDITIONAL_ECCENTRIC_STORY_ENVELOPE',es.get('reason')
+        assert es['driftLimitStatus']=='BLOCKED_DD3_AND_NONSTRUCTURAL_CONNECTION_DECLARATION_MISSING'
+        assert not es['normativeIrregularityVerified'] and len(es['irregularityCases'])==6
+        assert ms['status']=='DIAGNOSTIC_INCOMPLETE' and len(ms['directions'])==8 and not ms['allChecksReached']
+        expect(panel.locator('[data-eccentric-story]')).to_contain_text('A1/B2')
+        expect(panel.locator('[data-eccentric-story]')).to_contain_text('DD-3')
+        expect(panel.locator('[data-modal-sufficiency]')).to_contain_text('eksik veya yetersiz')
         panel.locator('select[data-modal-inspect="element"]').select_option(wall['key'])
         panel.locator('select[data-modal-inspect="part"]').select_option(wall['partIds'][-1])
         panel.locator('select[data-modal-inspect="station"]').select_option('2')
