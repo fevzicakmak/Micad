@@ -280,6 +280,16 @@ def main():
         panel.locator('input[data-dynamic="eccentric"]').check()
         panel.locator('input[data-dynamic="fullEccentric"]').check()
         panel.locator('input[data-dynamic="fullEccentricSource"]').fill('Synthetic confirmed footprint and tributary mass')
+        panel.locator('input[data-dynamic="driftLimit"]').check()
+        panel.locator('input[data-dynamic="driftDD2"]').check()
+        panel.locator('input[data-dynamic="driftSameSite"]').check()
+        for key,value in dict(driftSDS='.5',driftSD1='.10',driftDD3Source='Synthetic DD3 same site',driftMaterialSource='Synthetic RC',driftConnectionSource='Synthetic documented detail').items():
+            panel.locator(f'input[data-dynamic="{key}"]').fill(value)
+        panel.locator('select[data-dynamic="driftConnection"]').select_option('FLEXIBLE_DOCUMENTED')
+        panel.get_by_role('button',name='Dinamik tanıyı çalıştır',exact=True).click()
+        expect(panel.get_by_role('status')).to_contain_text('RED:')
+        expect(dl).to_be_disabled()
+        panel.locator('input[data-dynamic="driftFlexibleProof"]').check()
         panel.get_by_role('button',name='Dinamik tanıyı çalıştır',exact=True).click()
         expect(dl).to_be_enabled(timeout=240000)
         expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Tüm kat paylarıyla ±%5')
@@ -297,11 +307,24 @@ def main():
         assert not ee['designAllowed'] and not ee['simultaneousVector']
         es,ms=final['eccentricStory'],final['modalSufficiency']
         assert es['status']=='CONDITIONAL_ECCENTRIC_STORY_ENVELOPE',es.get('reason')
-        assert es['driftLimitStatus']=='BLOCKED_DD3_AND_NONSTRUCTURAL_CONNECTION_DECLARATION_MISSING'
+        assert es['driftLimitStatus']=='CONDITIONAL_DRIFT_LIMIT_DIAGNOSTIC'
+        drift=final['driftLimit']
+        assert drift['status']=='CONDITIONAL_DRIFT_LIMIT_DIAGNOSTIC',drift.get('reason')
+        assert not drift['designAllowed'] and not drift['normVerified']
+        for a in drift['directions']:
+            lam=.25 if a['axis']=='X' else .5
+            assert abs(a['lambda']-lam)<1e-8
+            origin=next(v for v in es['directions'] if v['axis']==a['axis'])
+            for st,src in zip(a['stories'],origin['stories']):
+                for b,z in zip(st['branches'],src['branches']):
+                    assert abs(b['weightedRatio']-lam*z['maxEffectiveRatio'])<1e-8
+                    assert b['limitRatio']==.016
+                    assert abs(b['utilization']-b['weightedRatio']/.016)<1e-8
         assert not es['normativeIrregularityVerified'] and len(es['irregularityCases'])==6
         assert ms['status']=='DIAGNOSTIC_INCOMPLETE' and len(ms['directions'])==8 and not ms['allChecksReached']
         expect(panel.locator('[data-eccentric-story]')).to_contain_text('A1/B2')
-        expect(panel.locator('[data-eccentric-story]')).to_contain_text('DD-3')
+        expect(panel.locator('[data-drift-limit]')).to_contain_text('DD-3 / DD-2')
+        expect(panel.locator('[data-drift-limit]')).to_contain_text('kesin tasarım kapalı')
         expect(panel.locator('[data-modal-sufficiency]')).to_contain_text('eksik veya yetersiz')
         panel.locator('select[data-modal-inspect="element"]').select_option(wall['key'])
         panel.locator('select[data-modal-inspect="part"]').select_option(wall['partIds'][-1])
@@ -316,11 +339,11 @@ def main():
         beam=next(v for v in actions['elements'] if v['cls']=='beam')
         panel.locator('select[data-modal-inspect="element"]').select_option(beam['key'])
         expect(panel.locator('[data-combination-values]')).to_contain_text('özgün esnek çözümü kullanın')
-        panel.locator('input[data-dynamic="fullEccentricSource"]').fill('Changed source')
+        panel.locator('input[data-dynamic="driftSD1"]').fill('.11')
         expect(dl).to_be_disabled()
         expect(panel.locator('[data-dynamic-summary]')).to_be_hidden()
         browser.close()
-        print('W2-offset Chromium: full tributary eccentricity, 5 modal solves, 6 directions, locked 4.11/4.12 column/wall envelope, beam exclusion, stale source invalidation')
+        print('W2-offset Chromium: full tributary eccentricity, 5 modal solves, 6 directions, locked 4.11/4.12 column/wall envelope, beam exclusion, DD3/connection evidence, locked drift limit and stale DD3 invalidation')
         print('W2-offset Chromium: adaptive 4→8, reduced spectrum, conditional base and additional 4.11/4.12 candidates, locked JSON, snow edit invalidation')
         print('W2-offset Chromium: 2×2 slab connection proof, five experimental modal cases and locked JSON')
         print('R1 Chromium: real modal/spectrum Worker, locked JSON download, missing-input rejection, spectrum and static edit invalidation (including non-bubbling input/change), explicit cancel and refresh/close Worker termination')

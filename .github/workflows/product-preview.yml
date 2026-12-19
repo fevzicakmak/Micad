@@ -44,6 +44,7 @@ jobs:
       - run: node product-preview/eccentric_candidates_test.mjs
       - run: node product-preview/story_irregularity_test.mjs
       - run: node product-preview/modal_sufficiency_test.mjs
+      - run: node product-preview/drift_limit_test.mjs
       - run: node product-preview/full_eccentric_engine_test.mjs R1
       - run: node product-preview/full_eccentric_engine_test.mjs W2-offset
       - run: python -m pip install playwright

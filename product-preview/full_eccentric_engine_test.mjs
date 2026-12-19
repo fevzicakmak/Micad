@@ -14,7 +14,8 @@ const snow=owners.filter(v=>v.type==='Döşeme').map(v=>({element:v.key,pressure
 const earth=owners.filter(v=>v.type==='Perde').map((v,i)=>{const ring=geometry.surfaces.find(x=>x.element===v.key).ring,dx=ring[1][0]-ring[0][0],dy=ring[1][1]-ring[0][1],len=Math.hypot(dx,dy),p=i===0?.05:0;return {element:v.key,hx:p*dy/len,hy:-p*dx/len}});
 const profile={confirm:true,source:'Synthetic coefficients',I:1.2,X:{R:8,D:3},Y:{R:7,D:2.5},scale:{confirm:true,source:'Synthetic periods',irregularity:'UNKNOWN',X:{Tp:.9,TpA:.25},Y:{Tp:.12,TpA:.4},base:{confirm:true,kind:'NO_BASEMENT_DECLARED',baseZM:0,source:'Synthetic no basement'}}};
 const effects={confirm:true,separateFromGravity:true,dts:'3',localExclusion:false,verticalSource:'Synthetic DTS 3',snowSource:'Synthetic uniform roof pressure',earthSource:'Synthetic signed normal pressure',snow,earth};
-const opts={modeCount:8,eccentric:true,fullEccentric:{confirm:true,source:'Synthetic floor footprint / mass relocation'},adaptive:false,SDS:1,SD1:.4,source:'Synthetic spectrum',confirm:true,reduction:profile,effects};
+const driftInput={confirm:true,DD2Confirmed:true,sameSiteSoil:true,DD3:{SDS:.5,SD1:.10,source:'Synthetic DD3 same site'},material:'RC',materialSource:'Synthetic RC reference',connection:caseName==='R1'?'ATTACHED':'FLEXIBLE_DOCUMENTED',connectionSource:'Synthetic partition detail',flexibleTestConfirmed:caseName!=='R1'};
+const opts={driftLimit:driftInput,modeCount:8,eccentric:true,fullEccentric:{confirm:true,source:'Synthetic floor footprint / mass relocation'},adaptive:false,SDS:1,SD1:.4,source:'Synthetic spectrum',confirm:true,reduction:profile,effects};
 const sum=a=>a.reduce((s,x)=>s+x,0),dot=(a,b)=>sum(a.map((x,i)=>x*b[i])),mv=(A,x)=>A.map(row=>dot(row,x)),norm=a=>Math.sqrt(sum(Array.from(a,x=>x*x)));
 let checked=0,maxError=0,maxEigenResidual=0,maxPeriodError=0;const close=(a,b,t=1e-8,label='')=>{assert.ok(Number.isFinite(a)&&Number.isFinite(b),label+' nonfinite '+a+' / '+b);const er=Math.abs(a-b)/Math.max(1,Math.abs(a),Math.abs(b));maxError=Math.max(maxError,er);checked++;assert.ok(er<=t,label+' '+a+' != '+b+' relative '+er)};
 const massRows=(T,diag,axes)=>T.map((row,i)=>({row,m:diag[i],axis:axes[i]}));
@@ -117,7 +118,7 @@ function observe({basis,massModel,e,offsets,floorMass,levelBins,axis,sign,r,p,ca
 const doc=api.solve(input,opts,()=>{},observe),env=doc.eccentricEnvelope;
 assert.equal(env?.status,'CONDITIONAL_ECCENTRIC_COMPONENT_ENVELOPE', JSON.stringify({eccentric:doc.eccentric?.reason,env:env?.reason,observations:observations.length}));
 assert.equal(doc.fullEccentric.status,'CONDITIONAL_FULL_LEVEL_ECCENTRIC_DIAGNOSTIC');assert.equal(doc.fullEccentric.fullShiftAuthorized,false);assert.equal(observations.length,5);assert.deepEqual(Object.keys(casesIndependent).sort(),['EX0','EX+','EX-','EY0','EY+','EY-'].sort());
-const se=doc.eccentricStory,ms=doc.modalSufficiency;assert.equal(se.status,'CONDITIONAL_ECCENTRIC_STORY_ENVELOPE',se.reason);assert.equal(se.driftLimitStatus,'BLOCKED_DD3_AND_NONSTRUCTURAL_CONNECTION_DECLARATION_MISSING');assert.equal(se.normativeIrregularityVerified,false);assert.equal(se.irregularityCases.length,6);
+const se=doc.eccentricStory,ms=doc.modalSufficiency;assert.equal(se.status,'CONDITIONAL_ECCENTRIC_STORY_ENVELOPE',se.reason);assert.equal(se.driftLimitStatus,'CONDITIONAL_DRIFT_LIMIT_DIAGNOSTIC');assert.equal(se.normativeIrregularityVerified,false);assert.equal(se.irregularityCases.length,6);
 assert.equal(ms.status,'DIAGNOSTIC_INCOMPLETE',ms.reason);assert.equal(ms.directions.length,8);assert.equal(ms.coverageScopeComplete,true);assert.equal(ms.allChecksReached,false);
 for(const d of ms.directions){assert.equal(d.retainedCount,8);assert.ok(d.boundary);close(d.cumulativeRatio,sum(d.modalFractions));assert.equal(d.threshold95Reached,d.cumulativeRatio>=.95);}
 for(const d of se.directions){const base=doc.reduction.directions.find(v=>v.axis===d.axis),fb=doc.physicalBase.directions.find(v=>v.axis===d.axis),prof=profile.scale[d.axis],alt=Object.values(casesIndependent).filter(v=>v.axis===d.axis);
@@ -128,6 +129,31 @@ for(const d of se.directions){const base=doc.reduction.directions.find(v=>v.axis
   close(b.shearCqcKN,Math.max(bs.shear.cqcKN*f.beta,...alt.map(v=>v.story.stories[i].shearCqcKN*v.beta[b.gammaE])));
   for(const [k,p] of b.pairs.entries())close(p.effectiveDeltaM,Math.max(bs.drift.pairs[k].deltaCqcM*driftBeta*RI,...alt.map(v=>v.story.stories[i].pairs[k].deltaCqcM*v.story.branches[j].driftBeta*RI)),1e-6);
  }}
+// Independent 4.34 arithmetic at the declared (unclipped) Tp and at the
+// independently selected retained physical-cut dominant mode. The source
+// envelope above was already reconstructed from station end displacements.
+const dl=doc.driftLimit;
+assert.equal(dl.status,'CONDITIONAL_DRIFT_LIMIT_DIAGNOSTIC',dl.reason);assert.equal(dl.directions.length,2);
+const SaElastic=(t,sds,sd1)=>{const a=.2*sd1/sds,b=sd1/sds;return t<a?sds*(.4+.6*t/a):t<=b?sds:t<=6?sd1/t:6*sd1/t**2;};
+let driftChecks=0,driftExceeded=0,maxUtilization=0;const expectedLimit=caseName==='R1'?.008:.016;
+for(const d of dl.directions){
+ const before=checked,fb=doc.physicalBase.directions.find(v=>v.axis===d.axis),source=se.directions.find(v=>v.axis===d.axis),tp=profile.scale[d.axis].Tp;
+ const cut=fb.modes.reduce((a,b)=>b.gammaPart**2>a.gammaPart**2?b:a),cutLambda=SaElastic(cut.periodS,.5,.1)/SaElastic(cut.periodS,1,.4);
+ const lambda=d.axis==='X'?.25:.5;
+ close(d.declaredDominantPeriodS,tp);close(d.lambda,lambda);close(d.cutLambda,cutLambda);assert.equal(d.retainedCutDominant.mode,cut.mode);close(d.retainedCutDominant.periodS,cut.periodS);
+ assert.equal(d.stories.length,source.stories.length);
+ for(const [i,s] of d.stories.entries()){
+  assert.equal(s.floor,source.stories[i].floor);assert.equal(s.branches.length,source.stories[i].branches.length);
+  for(const [j,b] of s.branches.entries()){
+   const ub=source.stories[i].branches[j],want=ub.maxEffectiveRatio*lambda,util=want/expectedLimit;
+   close(b.gammaE,ub.gammaE);close(b.weightedRatio,want);close(b.limitRatio,expectedLimit);close(b.utilization,util);close(b.cutWeightedRatio,ub.maxEffectiveRatio*cutLambda);close(b.cutUtilization,ub.maxEffectiveRatio*cutLambda/expectedLimit);
+   assert.equal(b.thresholdExceeded,want>expectedLimit);assert.equal(b.criticalCase,ub.criticalCase);assert.equal(b.criticalElement,ub.criticalElement);assert.deepEqual(b.criticalXYM,ub.criticalXYM);
+   if(b.thresholdExceeded)driftExceeded++;maxUtilization=Math.max(maxUtilization,util);
+  }
+ }
+ driftChecks+=checked-before;
+}
+assert.equal(dl.exceededCount,driftExceeded);assert.equal(dl.normVerified,false);assert.equal(dl.designAllowed,false);assert.equal(dl.adequacyConfirmed,false);
 assert.equal(env.basis,'EXTENDED_4_11_4_12');assert.equal(env.matchedCaseCount,2);
 const statMap=new Map(doc.additionalEffects.cases.map(v=>[v.id,new Map([...v.staticResult.frames,...v.staticResult.shells].map(f=>[f.id,f]))])),flexMap=new Map(doc.reduction.elementActions.parts.map(v=>[v.id,v])),targets=doc.modalElementActions.parts.filter(v=>v.cls==='column'||v.cls==='wall');
 assert.equal(env.records.length,targets.length);assert.deepEqual(env.records.map(v=>v.id).sort(),targets.map(v=>v.id).sort());
@@ -152,7 +178,8 @@ assert.equal(env.candidateCount,count);assert.equal(env.recordedEnvelopeCandidat
 for(const v of [doc,doc.fullEccentric,env])for(const k of ['designAllowed','realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed','combinationTransferAllowed','adequacyConfirmed','normVerified'])assert.equal(v[k],false,k);
 assert.equal(env.combinedContactVerified,false);assert.equal(env.simultaneousVector,false);
 const req=api.request(input,opts),reject=(name,fn)=>{try{fn();return {name,rejected:false}}catch(err){return {name,rejected:true,reason:err.message}}},negatives=[reject('no eccentric opt in',()=>api.options({...opts,eccentric:false})),reject('no explicit full proof',()=>api.options({...opts,fullEccentric:{...opts.fullEccentric,confirm:false}})),reject('blank proof source',()=>api.options({...opts,fullEccentric:{...opts.fullEccentric,source:''}})),reject('missing base declaration',()=>api.options({...opts,reduction:{...profile,scale:{...profile.scale,base:null}}}))];
-assert.ok(negatives.every(v=>v.rejected),JSON.stringify(negatives));assert.ok(!api.matches(req,api.request(input,{...opts,fullEccentric:{...opts.fullEccentric,source:'Changed source'}})));
-console.log(JSON.stringify({model:caseName,checked,storyChecks,modalCoverage:ms.directions.map(v=>({id:v.id,ratio:v.cumulativeRatio,gap:v.boundaryStatus})),maxError,maxEigenResidual,maxPeriodError,candidateCount:count,recordedEnvelopeCandidateCount:recorded,partCount:env.partCount,componentCount:components,criticalRigid,observations,negatives,documentBytes:JSON.stringify(doc).length},null,2));
+negatives.push(reject('missing DD2 identity',()=>api.options({...opts,driftLimit:{...driftInput,DD2Confirmed:false}})),reject('missing DD3 source',()=>api.options({...opts,driftLimit:{...driftInput,DD3:{...driftInput.DD3,source:''}}})),reject('missing flexible proof',()=>api.options({...opts,driftLimit:{...driftInput,connection:'FLEXIBLE_DOCUMENTED',flexibleTestConfirmed:false}})),reject('drift without full eccentricity',()=>api.options({...opts,fullEccentric:null})));
+assert.ok(negatives.every(v=>v.rejected),JSON.stringify(negatives));assert.ok(!api.matches(req,api.request(input,{...opts,driftLimit:{...driftInput,DD3:{...driftInput.DD3,SD1:.11}}})));assert.equal(api.options({...opts,driftLimit:null}).driftLimit,null);assert.ok(!api.matches(req,api.request(input,{...opts,fullEccentric:{...opts.fullEccentric,source:'Changed source'}})));
+console.log(JSON.stringify({model:caseName,checked,storyChecks,driftChecks,driftExceeded,maxUtilization,driftLimit:dl.directions.map(v=>({axis:v.axis,lambda:v.lambda,cutLambda:v.cutLambda,declaredTp:v.declaredDominantPeriodS,cut:v.retainedCutDominant,stories:v.stories})),modalCoverage:ms.directions.map(v=>({id:v.id,ratio:v.cumulativeRatio,gap:v.boundaryStatus})),maxError,maxEigenResidual,maxPeriodError,candidateCount:count,recordedEnvelopeCandidateCount:recorded,partCount:env.partCount,componentCount:components,criticalRigid,observations,negatives,documentBytes:JSON.stringify(doc).length},null,2));
 }`;
-const name=process.argv[2]??'R1';new Function('self','postMessage','caseName','assert',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./eccentric_candidates.js')+'\n'+read('./story_irregularity.js')+'\n'+read('./modal_sufficiency.js')+'\n'+read('./story_cases.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name,assert);
+const name=process.argv[2]??'R1';new Function('self','postMessage','caseName','assert',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./eccentric_candidates.js')+'\n'+read('./story_irregularity.js')+'\n'+read('./modal_sufficiency.js')+'\n'+read('./story_cases.js')+'\n'+read('./drift_limit.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name,assert);

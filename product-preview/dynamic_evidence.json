@@ -33571,13 +33571,13 @@
   "normVerified": false,
   "designAllowed": false,
   "sha256": {
-    "product-preview/dynamic_form.js": "c4101cfe24afa72d02503c419c73acef071914756a2e51c3bba2f186c38cdc7c",
+    "product-preview/dynamic_form.js": "988968ea2f474b95c04215d198688ad5cba278c84cf5bfe28a32d4da660c646f",
     "product-preview/reduction_engine_test.mjs": "3a1152f60b158f0e0fbe473b1ed3caedf35fcf53d812a179b94226d5dc964374",
-    "product-preview/dynamic_browser_test.py": "4cb42026394ebe9e7dd9cc21972f69a063f8a454fc583bd2f6522ba3e6b6c76f",
-    ".github/workflows/product-preview.yml": "a1ee9e624d9310fbc91236139b5bd4ebdad551920f180138f9f0b964a62e77f1",
+    "product-preview/dynamic_browser_test.py": "8823f362d7aafe455e484019317910f5158b263ea1a516e2a8122961531968e2",
+    ".github/workflows/product-preview.yml": "e46b89f637ff0cfc17595f8ea24a3332239d73b90af74a7d2262bdeef963503b",
     "v69j-vertical-review/worker_test.py": "c50d415311a57a609e18b9f4aa177d6fd76709af594cd66a6bb3b09b433dd3cc",
-    "product-preview/index.html": "da100b9ea3c1e2d38fb37b7879ead7ae5fa092bf9f7bcb9131d419325d144472",
-    "product-preview/build.py": "df6f6c906fdc458db699de3ce4c41068d8020ad6bf24e6762e2fdb74287423b8",
+    "product-preview/index.html": "036ee0b6bb3a32d51beb58acddc59642e58918e9eded92a9fb708b13755d9804",
+    "product-preview/build.py": "03757936095657d656433eafbf92043503f16508d6856999c5737b3b58fd85cb",
     "product-preview/static_form.js": "d5f5a85e14796c3cef88203e8fc19f06e5c0f6625b5e6c5fa522f8e787568bff",
     "product-preview/dynamic_engine_test.mjs": "8ad43b6386105c651b007bad170f556e0d7c29c63c890f80ac0e270ac1dc9316",
     "product-preview/adaptive_engine_test.mjs": "d4560f026bb829e2ee99d69cf8a214cb37164d9b69da7b30319a6fc9c0100d4c",
@@ -33589,12 +33589,14 @@
     "v69j-vertical-shell-gravity/live_gravity.js": "ec2084b30d3b2a7959bcb5a7a1d878be6183040a53d0f123f09f47690125bbb8",
     "product-preview/eccentric_candidates.js": "17a71cf2a0ea652c8b9cd3d3de40f8cc67a433542f63a2227b4f208ef0c22f42",
     "product-preview/eccentric_candidates_test.mjs": "9b87e9d009603d2ddeba37bf4d6a9d60c656bf04f5a043075d842b619a043f01",
-    "product-preview/full_eccentric_engine_test.mjs": "24359d8511988e763b3c23d64805875d74d29dba19fc4a45bf00d72849ecd685",
+    "product-preview/full_eccentric_engine_test.mjs": "835da8110df8cc97413ed189a3cf8674abca5a3a296dc899d2302a153c54da7f",
     "product-preview/story_irregularity.js": "d549b84f01525da2ce968b33c26ca239f1a4d1713d2580b6a11e47dcbcb4de01",
     "product-preview/story_irregularity_test.mjs": "c24c4c2b610ec109e010b838c8f21a70c92b362b59e9b83b88b5cca6b22eb767",
     "product-preview/modal_sufficiency.js": "8a1f1aa4abf1092e58f9d35289a841b680b4d2f3c0627da5ed82998d1f6c1d13",
     "product-preview/modal_sufficiency_test.mjs": "acae03194dd00efca669c0c0ae18af9d030486ca93b1adaea0227c0125deec73",
-    "product-preview/story_cases.js": "0c5ba6c3d2c560558500767c5b38dfdf5c05788abbe0792faf0b0361273b5cb4"
+    "product-preview/story_cases.js": "0c5ba6c3d2c560558500767c5b38dfdf5c05788abbe0792faf0b0361273b5cb4",
+    "product-preview/drift_limit.js": "b1e8ca2270591bdf5c6fee08a7cd09458d055d1e8278bceb97c04cf84398105c",
+    "product-preview/drift_limit_test.mjs": "7e7be0deb9c94cd5d8561bffefb3687c5ed9af0559b13fea2ae070c99c22fb22"
   },
   "previousModelEvidenceSource": "20963272d3aaa6c104cb60c24d227516c02a3f52",
   "reductionModels": [
@@ -39672,5 +39674,1058 @@
     "Drift limit blocked: DD3 and nonstructural connection declaration missing.",
     "Physical cut mass coverage, not certified code building mass; all eight direction checks incomplete on R1/W2.",
     "Fixed G+Q tangent; possible contact changes separately flagged; no nonlinear second order or capacity transfer."
+  ],
+  "driftLimitSourceCommit": "0c9e847870243b8d1a85cd4f1583159ac84ccc42",
+  "driftLimitModels": [
+    {
+      "model": "R1",
+      "checked": 6036,
+      "storyChecks": 84,
+      "driftChecks": 32,
+      "driftExceeded": 0,
+      "maxUtilization": 0.14364877228337541,
+      "driftLimit": [
+        {
+          "axis": "X",
+          "lambda": 0.25,
+          "cutLambda": 0.5,
+          "declaredTp": 0.9,
+          "cut": {
+            "mode": 4,
+            "periodS": 0.11648410902547339,
+            "massFraction": 0.5382253780385734
+          },
+          "stories": [
+            {
+              "floor": 0,
+              "name": "Zemin kat",
+              "heightM": 3,
+              "cutZM": 1.375,
+              "branches": [
+                {
+                  "gammaE": 0.8,
+                  "pairCount": 4,
+                  "RI": 6.666666666666667,
+                  "effectiveDeltaM": 0.004052939148080502,
+                  "effectiveRatio": 0.001350979716026834,
+                  "weightedRatio": 0.0003377449290067085,
+                  "limitRatio": 0.008,
+                  "utilization": 0.04221811612583856,
+                  "thresholdExceeded": false,
+                  "cutWeightedRatio": 0.000675489858013417,
+                  "cutUtilization": 0.08443623225167712,
+                  "cutThresholdExceeded": false,
+                  "criticalCase": "EX0",
+                  "criticalElement": "0:0:R1-0-0",
+                  "criticalXYM": [
+                    0,
+                    0
+                  ]
+                },
+                {
+                  "gammaE": 0.9,
+                  "pairCount": 4,
+                  "RI": 6.666666666666667,
+                  "effectiveDeltaM": 0.004052939148080502,
+                  "effectiveRatio": 0.001350979716026834,
+                  "weightedRatio": 0.0003377449290067085,
+                  "limitRatio": 0.008,
+                  "utilization": 0.04221811612583856,
+                  "thresholdExceeded": false,
+                  "cutWeightedRatio": 0.000675489858013417,
+                  "cutUtilization": 0.08443623225167712,
+                  "cutThresholdExceeded": false,
+                  "criticalCase": "EX0",
+                  "criticalElement": "0:0:R1-0-0",
+                  "criticalXYM": [
+                    0,
+                    0
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "axis": "Y",
+          "lambda": 0.5,
+          "cutLambda": 0.5,
+          "declaredTp": 0.12,
+          "cut": {
+            "mode": 5,
+            "periodS": 0.11648410902543947,
+            "massFraction": 0.5382253780386997
+          },
+          "stories": [
+            {
+              "floor": 0,
+              "name": "Zemin kat",
+              "heightM": 3,
+              "cutZM": 1.375,
+              "branches": [
+                {
+                  "gammaE": 0.8,
+                  "pairCount": 4,
+                  "RI": 5.833333333333334,
+                  "effectiveDeltaM": 0.006129014284090687,
+                  "effectiveRatio": 0.002043004761363562,
+                  "weightedRatio": 0.001021502380681781,
+                  "limitRatio": 0.008,
+                  "utilization": 0.12768779758522264,
+                  "thresholdExceeded": false,
+                  "cutWeightedRatio": 0.001021502380681781,
+                  "cutUtilization": 0.12768779758522264,
+                  "cutThresholdExceeded": false,
+                  "criticalCase": "EY+",
+                  "criticalElement": "0:1:R1-0-1",
+                  "criticalXYM": [
+                    4,
+                    0
+                  ]
+                },
+                {
+                  "gammaE": 0.9,
+                  "pairCount": 4,
+                  "RI": 5.833333333333334,
+                  "effectiveDeltaM": 0.006895141069602021,
+                  "effectiveRatio": 0.002298380356534007,
+                  "weightedRatio": 0.0011491901782670034,
+                  "limitRatio": 0.008,
+                  "utilization": 0.14364877228337541,
+                  "thresholdExceeded": false,
+                  "cutWeightedRatio": 0.0011491901782670034,
+                  "cutUtilization": 0.14364877228337541,
+                  "cutThresholdExceeded": false,
+                  "criticalCase": "EY+",
+                  "criticalElement": "0:1:R1-0-1",
+                  "criticalXYM": [
+                    4,
+                    0
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "modalCoverage": [
+        {
+          "id": "FLEX_X",
+          "ratio": 0.9056918374304131,
+          "gap": "ADJACENT_RITZ_GAP_CLOSED"
+        },
+        {
+          "id": "FLEX_Y",
+          "ratio": 0.9056918375594425,
+          "gap": "ADJACENT_RITZ_GAP_CLOSED"
+        },
+        {
+          "id": "EX0",
+          "ratio": 0.9052072600284619,
+          "gap": "ADJACENT_RITZ_GAP_CLOSED"
+        },
+        {
+          "id": "EX+",
+          "ratio": 0.9048044468617944,
+          "gap": "ADJACENT_RITZ_GAP_CLOSED"
+        },
+        {
+          "id": "EX-",
+          "ratio": 0.9048044468583323,
+          "gap": "ADJACENT_RITZ_GAP_CLOSED"
+        },
+        {
+          "id": "EY0",
+          "ratio": 0.9052072600396122,
+          "gap": "ADJACENT_RITZ_GAP_CLOSED"
+        },
+        {
+          "id": "EY+",
+          "ratio": 0.9048044468699439,
+          "gap": "ADJACENT_RITZ_GAP_CLOSED"
+        },
+        {
+          "id": "EY-",
+          "ratio": 0.9048044468719476,
+          "gap": "ADJACENT_RITZ_GAP_CLOSED"
+        }
+      ],
+      "maxError": 1.9253063007327304e-11,
+      "maxEigenResidual": 1.3688618399194964e-7,
+      "maxPeriodError": 3.586353436446643e-12,
+      "candidateCount": 49152,
+      "recordedEnvelopeCandidateCount": 3072,
+      "partCount": 8,
+      "componentCount": 96,
+      "criticalRigid": 288,
+      "observations": [
+        {
+          "axis": "NONE",
+          "sign": 0,
+          "periods": [
+            0.4782152361707916,
+            0.4706963593113528,
+            0.47069635931616244,
+            0.11759249204998413,
+            0.11759249204998795,
+            0.08144112580433335,
+            0.07500433449781989,
+            0.07500433449781917
+          ],
+          "floorMass": [
+            {
+              "floor": 0,
+              "massT": 16.285449159498913,
+              "centerM": [
+                1.9999999999999996,
+                1.9999999999999996
+              ],
+              "JzTM2": 78.30594190761713,
+              "widthXM": 4.4,
+              "widthYM": 4.4,
+              "dxM": 0,
+              "dyM": 0
+            }
+          ],
+          "total": [
+            54.677764578117916,
+            54.677764578117916,
+            54.6777645781179
+          ],
+          "maxMatrixError": 7.105427357601002e-15,
+          "independentModes": true
+        },
+        {
+          "axis": "X",
+          "sign": 1,
+          "periods": [
+            0.48350059097520603,
+            0.47069635930911596,
+            0.46607410803374033,
+            0.11759249204996658,
+            0.11759131899640225,
+            0.08144112580433341,
+            0.07503181128357922,
+            0.07500433449781951
+          ],
+          "floorMass": [
+            {
+              "floor": 0,
+              "massT": 16.285449159498913,
+              "centerM": [
+                1.9999999999999996,
+                1.9999999999999996
+              ],
+              "JzTM2": 78.30594190761713,
+              "widthXM": 4.4,
+              "widthYM": 4.4,
+              "dxM": 0,
+              "dyM": 0.22000000000000003
+            }
+          ],
+          "total": [
+            54.677764578117916,
+            54.677764578117916,
+            54.6777645781179
+          ],
+          "maxMatrixError": 1.0658141036401503e-14,
+          "independentModes": true
+        },
+        {
+          "axis": "X",
+          "sign": -1,
+          "periods": [
+            0.48350059097250603,
+            0.4706963593105542,
+            0.4660741080405233,
+            0.1175924920499709,
+            0.11759131899641136,
+            0.08144112580433255,
+            0.07503181128357911,
+            0.07500433449781925
+          ],
+          "floorMass": [
+            {
+              "floor": 0,
+              "massT": 16.285449159498913,
+              "centerM": [
+                1.9999999999999996,
+                1.9999999999999996
+              ],
+              "JzTM2": 78.30594190761713,
+              "widthXM": 4.4,
+              "widthYM": 4.4,
+              "dxM": 0,
+              "dyM": -0.22000000000000003
+            }
+          ],
+          "total": [
+            54.677764578117916,
+            54.677764578117916,
+            54.6777645781179
+          ],
+          "maxMatrixError": 5.329070518200751e-15,
+          "independentModes": true
+        },
+        {
+          "axis": "Y",
+          "sign": 1,
+          "periods": [
+            0.48350059097362297,
+            0.47069635931552206,
+            0.466074108035232,
+            0.11759249204998966,
+            0.11759131899637532,
+            0.08144112580433362,
+            0.07503181128357912,
+            0.07500433449781994
+          ],
+          "floorMass": [
+            {
+              "floor": 0,
+              "massT": 16.285449159498913,
+              "centerM": [
+                1.9999999999999996,
+                1.9999999999999996
+              ],
+              "JzTM2": 78.30594190761713,
+              "widthXM": 4.4,
+              "widthYM": 4.4,
+              "dxM": 0.22000000000000003,
+              "dyM": 0
+            }
+          ],
+          "total": [
+            54.677764578117916,
+            54.677764578117916,
+            54.6777645781179
+          ],
+          "maxMatrixError": 5.329070518200751e-15,
+          "independentModes": true
+        },
+        {
+          "axis": "Y",
+          "sign": -1,
+          "periods": [
+            0.4835005909706871,
+            0.4706963593130593,
+            0.4660741080342414,
+            0.11759249204997535,
+            0.1175913189963883,
+            0.08144112580433303,
+            0.07503181128357911,
+            0.07500433449781989
+          ],
+          "floorMass": [
+            {
+              "floor": 0,
+              "massT": 16.285449159498913,
+              "centerM": [
+                1.9999999999999996,
+                1.9999999999999996
+              ],
+              "JzTM2": 78.30594190761713,
+              "widthXM": 4.4,
+              "widthYM": 4.4,
+              "dxM": -0.22000000000000003,
+              "dyM": 0
+            }
+          ],
+          "total": [
+            54.677764578117916,
+            54.677764578117916,
+            54.6777645781179
+          ],
+          "maxMatrixError": 7.105427357601002e-15,
+          "independentModes": true
+        }
+      ],
+      "negatives": [
+        {
+          "name": "no eccentric opt in",
+          "rejected": true,
+          "reason": "Tam kat kütlesi için dışmerkezlik ve fiziksel taban ölçek beyanı gerekli"
+        },
+        {
+          "name": "no explicit full proof",
+          "rejected": true,
+          "reason": "Tam kat kütlesi için dışmerkezlik ve fiziksel taban ölçek beyanı gerekli"
+        },
+        {
+          "name": "blank proof source",
+          "rejected": true,
+          "reason": "Kat kütlesi ve plan boyutu beyan kaynağı gerekli"
+        },
+        {
+          "name": "missing base declaration",
+          "rejected": true,
+          "reason": "Tam kat kütlesi için dışmerkezlik ve fiziksel taban ölçek beyanı gerekli"
+        },
+        {
+          "name": "missing DD2 identity",
+          "rejected": true,
+          "reason": "Aktif DD-2 ve aynı saha/zemin için DD-3 açık beyanı gerekli"
+        },
+        {
+          "name": "missing DD3 source",
+          "rejected": true,
+          "reason": "DD-3 spektrum kaynağı gerekli"
+        },
+        {
+          "name": "missing flexible proof",
+          "rejected": true,
+          "reason": "Esnek birleşim için 1.4 kapsamındaki deneysel belge beyanı gerekli"
+        },
+        {
+          "name": "drift without full eccentricity",
+          "rejected": true,
+          "reason": "Etkin öteleme sınırı için fiziksel taban ve tam dışmerkezlik tanısı gerekli"
+        }
+      ],
+      "documentBytes": 9231490
+    },
+    {
+      "model": "W2-offset",
+      "checked": 65824,
+      "storyChecks": 372,
+      "driftChecks": 56,
+      "driftExceeded": 0,
+      "maxUtilization": 0.29168115969589414,
+      "driftLimit": [
+        {
+          "axis": "X",
+          "lambda": 0.25,
+          "cutLambda": 0.25,
+          "declaredTp": 0.9,
+          "cut": {
+            "mode": 3,
+            "periodS": 0.8208038336730026,
+            "massFraction": 0.3473623504595889
+          },
+          "stories": [
+            {
+              "floor": 0,
+              "name": "Zemin kat",
+              "heightM": 3.2,
+              "cutZM": 1.2000000000000002,
+              "branches": [
+                {
+                  "gammaE": 0.8,
+                  "pairCount": 12,
+                  "RI": 6.666666666666667,
+                  "effectiveDeltaM": 0.004809552529447145,
+                  "effectiveRatio": 0.0015029851654522327,
+                  "weightedRatio": 0.0003757462913630582,
+                  "limitRatio": 0.016,
+                  "utilization": 0.023484143210191134,
+                  "thresholdExceeded": false,
+                  "cutWeightedRatio": 0.0003757462913630582,
+                  "cutUtilization": 0.023484143210191134,
+                  "cutThresholdExceeded": false,
+                  "criticalCase": "EX+",
+                  "criticalElement": "0:5:W2-0-5",
+                  "criticalXYM": [
+                    8,
+                    4
+                  ]
+                },
+                {
+                  "gammaE": 0.9,
+                  "pairCount": 12,
+                  "RI": 6.666666666666667,
+                  "effectiveDeltaM": 0.004809552529447145,
+                  "effectiveRatio": 0.0015029851654522327,
+                  "weightedRatio": 0.0003757462913630582,
+                  "limitRatio": 0.016,
+                  "utilization": 0.023484143210191134,
+                  "thresholdExceeded": false,
+                  "cutWeightedRatio": 0.0003757462913630582,
+                  "cutUtilization": 0.023484143210191134,
+                  "cutThresholdExceeded": false,
+                  "criticalCase": "EX+",
+                  "criticalElement": "0:5:W2-0-5",
+                  "criticalXYM": [
+                    8,
+                    4
+                  ]
+                }
+              ]
+            },
+            {
+              "floor": 1,
+              "name": "1. Kat",
+              "heightM": 3,
+              "cutZM": 4.325,
+              "branches": [
+                {
+                  "gammaE": 0.8,
+                  "pairCount": 12,
+                  "RI": 6.666666666666667,
+                  "effectiveDeltaM": 0.004104035885810861,
+                  "effectiveRatio": 0.0013680119619369536,
+                  "weightedRatio": 0.0003420029904842384,
+                  "limitRatio": 0.016,
+                  "utilization": 0.0213751869052649,
+                  "thresholdExceeded": false,
+                  "cutWeightedRatio": 0.0003420029904842384,
+                  "cutUtilization": 0.0213751869052649,
+                  "cutThresholdExceeded": false,
+                  "criticalCase": "EX+",
+                  "criticalElement": "1:14:W2-1-14",
+                  "criticalXYM": [
+                    7.95,
+                    4
+                  ]
+                },
+                {
+                  "gammaE": 0.9,
+                  "pairCount": 12,
+                  "RI": 6.666666666666667,
+                  "effectiveDeltaM": 0.004104035885810861,
+                  "effectiveRatio": 0.0013680119619369536,
+                  "weightedRatio": 0.0003420029904842384,
+                  "limitRatio": 0.016,
+                  "utilization": 0.0213751869052649,
+                  "thresholdExceeded": false,
+                  "cutWeightedRatio": 0.0003420029904842384,
+                  "cutUtilization": 0.0213751869052649,
+                  "cutThresholdExceeded": false,
+                  "criticalCase": "EX+",
+                  "criticalElement": "1:14:W2-1-14",
+                  "criticalXYM": [
+                    7.95,
+                    4
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "axis": "Y",
+          "lambda": 0.5,
+          "cutLambda": 0.25,
+          "declaredTp": 0.12,
+          "cut": {
+            "mode": 2,
+            "periodS": 0.8421983528527657,
+            "massFraction": 0.4286408496837873
+          },
+          "stories": [
+            {
+              "floor": 0,
+              "name": "Zemin kat",
+              "heightM": 3.2,
+              "cutZM": 1.2000000000000002,
+              "branches": [
+                {
+                  "gammaE": 0.8,
+                  "pairCount": 12,
+                  "RI": 5.833333333333334,
+                  "effectiveDeltaM": 0.026549467335875168,
+                  "effectiveRatio": 0.00829670854246099,
+                  "weightedRatio": 0.004148354271230495,
+                  "limitRatio": 0.016,
+                  "utilization": 0.2592721419519059,
+                  "thresholdExceeded": false,
+                  "cutWeightedRatio": 0.0020741771356152473,
+                  "cutUtilization": 0.12963607097595295,
+                  "cutThresholdExceeded": false,
+                  "criticalCase": "EY+",
+                  "criticalElement": "0:3:W2-0-3",
+                  "criticalXYM": [
+                    0,
+                    4
+                  ]
+                },
+                {
+                  "gammaE": 0.9,
+                  "pairCount": 12,
+                  "RI": 5.833333333333334,
+                  "effectiveDeltaM": 0.029868150752859566,
+                  "effectiveRatio": 0.009333797110268613,
+                  "weightedRatio": 0.004666898555134307,
+                  "limitRatio": 0.016,
+                  "utilization": 0.29168115969589414,
+                  "thresholdExceeded": false,
+                  "cutWeightedRatio": 0.0023334492775671533,
+                  "cutUtilization": 0.14584057984794707,
+                  "cutThresholdExceeded": false,
+                  "criticalCase": "EY+",
+                  "criticalElement": "0:3:W2-0-3",
+                  "criticalXYM": [
+                    0,
+                    4
+                  ]
+                }
+              ]
+            },
+            {
+              "floor": 1,
+              "name": "1. Kat",
+              "heightM": 3,
+              "cutZM": 4.325,
+              "branches": [
+                {
+                  "gammaE": 0.8,
+                  "pairCount": 12,
+                  "RI": 5.833333333333334,
+                  "effectiveDeltaM": 0.02411659218754474,
+                  "effectiveRatio": 0.008038864062514913,
+                  "weightedRatio": 0.0040194320312574566,
+                  "limitRatio": 0.016,
+                  "utilization": 0.251214501953591,
+                  "thresholdExceeded": false,
+                  "cutWeightedRatio": 0.0020097160156287283,
+                  "cutUtilization": 0.1256072509767955,
+                  "cutThresholdExceeded": false,
+                  "criticalCase": "EY-",
+                  "criticalElement": "1:13:W2-1-13",
+                  "criticalXYM": [
+                    0,
+                    0.05
+                  ]
+                },
+                {
+                  "gammaE": 0.9,
+                  "pairCount": 12,
+                  "RI": 5.833333333333334,
+                  "effectiveDeltaM": 0.027131166210987833,
+                  "effectiveRatio": 0.009043722070329278,
+                  "weightedRatio": 0.004521861035164639,
+                  "limitRatio": 0.016,
+                  "utilization": 0.2826163146977899,
+                  "thresholdExceeded": false,
+                  "cutWeightedRatio": 0.0022609305175823194,
+                  "cutUtilization": 0.14130815734889496,
+                  "cutThresholdExceeded": false,
+                  "criticalCase": "EY-",
+                  "criticalElement": "1:13:W2-1-13",
+                  "criticalXYM": [
+                    0,
+                    0.05
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "modalCoverage": [
+        {
+          "id": "FLEX_X",
+          "ratio": 0.8168739439233197,
+          "gap": "ADJACENT_RITZ_GAP_CLOSED"
+        },
+        {
+          "id": "FLEX_Y",
+          "ratio": 0.8304872640847071,
+          "gap": "ADJACENT_RITZ_GAP_CLOSED"
+        },
+        {
+          "id": "EX0",
+          "ratio": 0.8287404449071797,
+          "gap": "ADJACENT_RITZ_GAP_CLOSED"
+        },
+        {
+          "id": "EX+",
+          "ratio": 0.8280630205602101,
+          "gap": "ADJACENT_RITZ_GAP_CLOSED"
+        },
+        {
+          "id": "EX-",
+          "ratio": 0.8296712732200535,
+          "gap": "ADJACENT_RITZ_GAP_CLOSED"
+        },
+        {
+          "id": "EY0",
+          "ratio": 0.8383425127395785,
+          "gap": "ADJACENT_RITZ_GAP_CLOSED"
+        },
+        {
+          "id": "EY+",
+          "ratio": 0.8400651711539293,
+          "gap": "ADJACENT_RITZ_GAP_CLOSED"
+        },
+        {
+          "id": "EY-",
+          "ratio": 0.839751297667571,
+          "gap": "ADJACENT_RITZ_GAP_CLOSED"
+        }
+      ],
+      "maxError": 2.8005930907681886e-11,
+      "maxEigenResidual": 8.949771648947042e-7,
+      "maxPeriodError": 0,
+      "candidateCount": 933888,
+      "recordedEnvelopeCandidateCount": 58368,
+      "partCount": 88,
+      "componentCount": 1824,
+      "criticalRigid": 6516,
+      "observations": [
+        {
+          "axis": "NONE",
+          "sign": 0,
+          "periods": [
+            0.9062315373155088,
+            0.8428944709220595,
+            0.8212708891000234,
+            0.21731968814238492,
+            0.16200125780688487,
+            0.11167664911953301,
+            0.09576540422973111,
+            0.08003388452374365
+          ],
+          "floorMass": [
+            {
+              "floor": 0,
+              "massT": 53.18462471894075,
+              "centerM": [
+                4.371383706282844,
+                1.6286162937171529
+              ],
+              "JzTM2": 586.8940302518557,
+              "widthXM": 8.4,
+              "widthYM": 4.4,
+              "dxM": 0,
+              "dyM": 0
+            },
+            {
+              "floor": 1,
+              "massT": 37.893816950742654,
+              "centerM": [
+                4.207797715570615,
+                1.792202284429378
+              ],
+              "JzTM2": 382.96760374072073,
+              "widthXM": 8.4,
+              "widthYM": 4.4,
+              "dxM": 0,
+              "dyM": 0
+            }
+          ],
+          "total": [
+            171.57280008973518,
+            171.57280008973518,
+            171.5728000897354
+          ],
+          "maxMatrixError": 3.197442310920451e-14,
+          "independentModes": false
+        },
+        {
+          "axis": "X",
+          "sign": 1,
+          "periods": [
+            0.8983513050073598,
+            0.8385305148864972,
+            0.8331593095768307,
+            0.21784594642265567,
+            0.16341487402632074,
+            0.11120748140930062,
+            0.0957672793987404,
+            0.07994825016601578
+          ],
+          "floorMass": [
+            {
+              "floor": 0,
+              "massT": 53.18462471894075,
+              "centerM": [
+                4.371383706282844,
+                1.6286162937171529
+              ],
+              "JzTM2": 586.8940302518557,
+              "widthXM": 8.4,
+              "widthYM": 4.4,
+              "dxM": 0,
+              "dyM": 0.22000000000000003
+            },
+            {
+              "floor": 1,
+              "massT": 37.893816950742654,
+              "centerM": [
+                4.207797715570615,
+                1.792202284429378
+              ],
+              "JzTM2": 382.96760374072073,
+              "widthXM": 8.4,
+              "widthYM": 4.4,
+              "dxM": 0,
+              "dyM": 0.22000000000000003
+            }
+          ],
+          "total": [
+            171.57280008973518,
+            171.57280008973518,
+            171.5728000897354
+          ],
+          "maxMatrixError": 4.263256414560601e-14,
+          "independentModes": false
+        },
+        {
+          "axis": "X",
+          "sign": -1,
+          "periods": [
+            0.918820764830793,
+            0.8454300038191951,
+            0.8081705924632185,
+            0.21685964121020376,
+            0.16053112018048663,
+            0.11218404403315244,
+            0.09576152404421148,
+            0.08012559787616061
+          ],
+          "floorMass": [
+            {
+              "floor": 0,
+              "massT": 53.18462471894075,
+              "centerM": [
+                4.371383706282844,
+                1.6286162937171529
+              ],
+              "JzTM2": 586.8940302518557,
+              "widthXM": 8.4,
+              "widthYM": 4.4,
+              "dxM": 0,
+              "dyM": -0.22000000000000003
+            },
+            {
+              "floor": 1,
+              "massT": 37.893816950742654,
+              "centerM": [
+                4.207797715570615,
+                1.792202284429378
+              ],
+              "JzTM2": 382.96760374072073,
+              "widthXM": 8.4,
+              "widthYM": 4.4,
+              "dxM": 0,
+              "dyM": -0.22000000000000003
+            }
+          ],
+          "total": [
+            171.57280008973518,
+            171.57280008973518,
+            171.5728000897354
+          ],
+          "maxMatrixError": 4.618527782440651e-14,
+          "independentModes": false
+        },
+        {
+          "axis": "Y",
+          "sign": 1,
+          "periods": [
+            0.9354534801187145,
+            0.8377119997337357,
+            0.8019280431150578,
+            0.21306827574023302,
+            0.16280175516959308,
+            0.11176208415956708,
+            0.09576516980538669,
+            0.0799271636556221
+          ],
+          "floorMass": [
+            {
+              "floor": 0,
+              "massT": 53.18462471894075,
+              "centerM": [
+                4.371383706282844,
+                1.6286162937171529
+              ],
+              "JzTM2": 586.8940302518557,
+              "widthXM": 8.4,
+              "widthYM": 4.4,
+              "dxM": 0.42000000000000004,
+              "dyM": 0
+            },
+            {
+              "floor": 1,
+              "massT": 37.893816950742654,
+              "centerM": [
+                4.207797715570615,
+                1.792202284429378
+              ],
+              "JzTM2": 382.96760374072073,
+              "widthXM": 8.4,
+              "widthYM": 4.4,
+              "dxM": 0.42000000000000004,
+              "dyM": 0
+            }
+          ],
+          "total": [
+            171.57280008973518,
+            171.57280008973518,
+            171.5728000897354
+          ],
+          "maxMatrixError": 3.197442310920451e-14,
+          "independentModes": false
+        },
+        {
+          "axis": "Y",
+          "sign": -1,
+          "periods": [
+            0.8964122009432728,
+            0.8514843595227557,
+            0.8238244336841458,
+            0.22136027908345607,
+            0.16121923413788916,
+            0.11173960973877692,
+            0.0957599137878321,
+            0.08031699503065119
+          ],
+          "floorMass": [
+            {
+              "floor": 0,
+              "massT": 53.18462471894075,
+              "centerM": [
+                4.371383706282844,
+                1.6286162937171529
+              ],
+              "JzTM2": 586.8940302518557,
+              "widthXM": 8.4,
+              "widthYM": 4.4,
+              "dxM": -0.42000000000000004,
+              "dyM": 0
+            },
+            {
+              "floor": 1,
+              "massT": 37.893816950742654,
+              "centerM": [
+                4.207797715570615,
+                1.792202284429378
+              ],
+              "JzTM2": 382.96760374072073,
+              "widthXM": 8.4,
+              "widthYM": 4.4,
+              "dxM": -0.42000000000000004,
+              "dyM": 0
+            }
+          ],
+          "total": [
+            171.57280008973518,
+            171.57280008973518,
+            171.5728000897354
+          ],
+          "maxMatrixError": 3.907985046680551e-14,
+          "independentModes": false
+        }
+      ],
+      "negatives": [
+        {
+          "name": "no eccentric opt in",
+          "rejected": true,
+          "reason": "Tam kat kütlesi için dışmerkezlik ve fiziksel taban ölçek beyanı gerekli"
+        },
+        {
+          "name": "no explicit full proof",
+          "rejected": true,
+          "reason": "Tam kat kütlesi için dışmerkezlik ve fiziksel taban ölçek beyanı gerekli"
+        },
+        {
+          "name": "blank proof source",
+          "rejected": true,
+          "reason": "Kat kütlesi ve plan boyutu beyan kaynağı gerekli"
+        },
+        {
+          "name": "missing base declaration",
+          "rejected": true,
+          "reason": "Tam kat kütlesi için dışmerkezlik ve fiziksel taban ölçek beyanı gerekli"
+        },
+        {
+          "name": "missing DD2 identity",
+          "rejected": true,
+          "reason": "Aktif DD-2 ve aynı saha/zemin için DD-3 açık beyanı gerekli"
+        },
+        {
+          "name": "missing DD3 source",
+          "rejected": true,
+          "reason": "DD-3 spektrum kaynağı gerekli"
+        },
+        {
+          "name": "missing flexible proof",
+          "rejected": true,
+          "reason": "Esnek birleşim için 1.4 kapsamındaki deneysel belge beyanı gerekli"
+        },
+        {
+          "name": "drift without full eccentricity",
+          "rejected": true,
+          "reason": "Etkin öteleme sınırı için fiziksel taban ve tam dışmerkezlik tanısı gerekli"
+        }
+      ],
+      "documentBytes": 25712128
+    }
+  ],
+  "driftLimitUnit": {
+    "status": "OK",
+    "positiveScenarios": 8,
+    "negativeScenarios": 27,
+    "notRequested": 1,
+    "testedBranches": 8,
+    "thresholdEquality": true,
+    "governing": {
+      "axis": "X",
+      "floor": 1,
+      "name": "K1",
+      "gammaE": 0.9,
+      "pairCount": 2,
+      "RI": 4,
+      "effectiveDeltaM": 0.048,
+      "effectiveRatio": 0.016,
+      "weightedRatio": 0.011428571428571429,
+      "limitRatio": 0.008,
+      "utilization": 1.4285714285714286,
+      "thresholdExceeded": true,
+      "cutWeightedRatio": 0.004,
+      "cutUtilization": 0.5,
+      "cutThresholdExceeded": false,
+      "criticalCase": "EX+",
+      "criticalElement": "q1",
+      "criticalXYM": [
+        1,
+        2
+      ]
+    },
+    "cutGoverning": {
+      "axis": "Y",
+      "floor": 1,
+      "name": "K1",
+      "gammaE": 0.9,
+      "pairCount": 2,
+      "RI": 4,
+      "effectiveDeltaM": 0.096,
+      "effectiveRatio": 0.032,
+      "weightedRatio": 0.008,
+      "limitRatio": 0.008,
+      "utilization": 1,
+      "thresholdExceeded": false,
+      "cutWeightedRatio": 0.01882352941176471,
+      "cutUtilization": 2.3529411764705888,
+      "cutThresholdExceeded": true,
+      "criticalCase": "EY+",
+      "criticalElement": "q1",
+      "criticalXYM": [
+        1,
+        2
+      ]
+    },
+    "exceededCount": 3
+  },
+  "driftLimitLocalRegression": {
+    "passed": 27,
+    "failed": 0,
+    "detail": "26 CI Node calls plus adaptive R1 24; two extended full eccentric integrations rerun after final drift option validation; DD3 browser acceptance added, local Chromium executable failed to launch (code 127), CI pending.",
+    "build": "success",
+    "javascriptSyntax": "success",
+    "pythonSyntax": "success"
+  },
+  "driftLimitPriorCI": {
+    "commit": "0c9e847870243b8d1a85cd4f1583159ac84ccc42",
+    "workflowsPassed": 31,
+    "workflowsTotal": 31,
+    "productPreviewRun": 50448644351,
+    "conclusion": "success"
+  },
+  "driftLimitScope": [
+    "TBDY 2018 4.9.1 declared DD2/DD3 from same site/soil, RC kappa 1, uniform attached or documented flexible connection. No automatic hazard data or normative connection test audit.",
+    "Primary lambda from declared uncapped direction-specific dominant Tp; retained physical cut modal dominant available as independent proxy; mismatch and DD3>DD2 warnings; no normative period or modal sufficiency confirmation.",
+    "Only existing conditional eccentric story envelopes; gamma branches independent; no amplified A1, B3, second-order or RC transfer. All design locks preserved."
   ]
 }
