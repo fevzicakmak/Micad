@@ -47,6 +47,8 @@ jobs:
       - run: node product-preview/drift_limit_test.mjs
       - run: node product-preview/a1_amplification_test.mjs
       - run: node product-preview/b3_geometry_test.mjs
+      - run: node product-preview/second_order_test.mjs
+      - run: node product-preview/vertical_requirement_test.mjs
       - run: node product-preview/full_eccentric_engine_test.mjs R1
       - run: node product-preview/full_eccentric_engine_test.mjs W2-offset
       - run: python -m pip install playwright

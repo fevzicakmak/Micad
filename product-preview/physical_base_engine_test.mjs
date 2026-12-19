@@ -39,7 +39,7 @@ const negatives=[
 ];
 return {doc,independent,negatives,g,changedHash:!api.matches(req,api.request(input,{...opts,reduction:{...profile,scale:{...profile.scale,base:{...profile.scale.base,baseZM:.1}}}}))};
 }`;
-const name=process.argv[2]??'R1',out=new Function('self','postMessage','caseName',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name);
+const name=process.argv[2]??'R1',out=new Function('self','postMessage','caseName',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./eccentric_candidates.js')+'\n'+read('./story_irregularity.js')+'\n'+read('./modal_sufficiency.js')+'\n'+read('./story_cases.js')+'\n'+read('./drift_limit.js')+'\n'+read('./a1_amplification.js')+'\n'+read('./b3_geometry.js')+'\n'+read('./second_order.js')+'\n'+read('./vertical_requirement.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name);
 const {doc,independent,negatives,g,changedHash}=out,b=doc.physicalBase,q=doc.scaledCombinationCandidates,p=doc.reduction.parameters,C=doc.spectrum.correlation;
 const close=(a,b,t=1e-8)=>assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=t*Math.max(1,Math.abs(a),Math.abs(b)),a+' != '+b);
 const cqc=v=>Math.sqrt(Math.max(0,v.reduce((s,x,i)=>s+x*v.reduce((t,y,j)=>t+C[i][j]*y,0),0)));

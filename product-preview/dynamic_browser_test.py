@@ -310,7 +310,7 @@ def main():
         assert not amp['designAllowed'] and not amp['normVerified']
         expect(panel.locator('[data-a1-amplification]')).to_contain_text('4.7.4')
         if amp['status']=='CONDITIONAL_AMPLIFIED_EQUIVALENT_STATIC_DIAGNOSTIC':
-            assert {v['id'] for v in amp['cases']}=={'EX+','EX-','EY+','EY-'}
+            assert {v['id'] for v in amp['cases']}=={'AEX+','AEX-','AEY+','AEY-'}
             assert not amp['modalAmplificationApplied']
             for row in amp['plan']['rows']:
                 eta=max(v['eta'] for v in row['cases'])
@@ -341,6 +341,22 @@ def main():
                     assert abs(b['weightedRatio']-lam*z['maxEffectiveRatio'])<1e-8
                     assert b['limitRatio']==.016
                     assert abs(b['utilization']-b['weightedRatio']/.016)<1e-8
+        so=final['secondOrder']
+        assert so['status']=='CONDITIONAL_SECOND_ORDER_INDICATOR',so.get('reason')
+        assert not so['designAllowed'] and not so['normVerified']
+        assert final['verticalRequirement']['status']=='DECLARED_DTS_OUTSIDE_4_4_3_1'
+        expect(panel.locator('[data-vertical-requirement]')).to_contain_text('4.4.3.1')
+        expect(panel.locator('[data-second-order]')).to_contain_text('İkinci mertebe göstergesi')
+        expect(panel.locator('[data-second-order]')).to_contain_text('βII iç kuvvetlere uygulanmadı')
+        for direction in so['directions']:
+            for branch in direction['branches']:
+                values=[r['theta'] for ca in branch['cases'] for r in ca['stories']]
+                assert len(branch['cases'])==4 and len(values)==8
+                assert abs(max(values)-branch['thetaMax'])<1e-9
+                for ca in branch['cases']:
+                    for row in ca['stories']:
+                        expected=row['avgReducedDeltaM']*row['cumulativeWeightKN']/(row['scaledShearKN']*row['heightM'])
+                        assert abs(expected-row['theta'])<1e-9
         assert not es['normativeIrregularityVerified'] and len(es['irregularityCases'])==6
         assert ms['status']=='DIAGNOSTIC_INCOMPLETE' and len(ms['directions'])==8 and not ms['allChecksReached']
         expect(panel.locator('[data-eccentric-story]')).to_contain_text('A1/B2')

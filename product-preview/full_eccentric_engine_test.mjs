@@ -188,6 +188,45 @@ for(const c of aa.cases){
  assert.deepEqual(c.contactChangeDofs,changed);assert.equal(c.conditionalContactCompatible,changed.length===0);
 }
 const ampChecks=checked-ampBefore;if(caseName==='W2-offset')assert.ok(ampFactors.some(v=>v>1));else assert.ok(ampFactors.every(v=>v===1));
+// 4.35: independently compute the arithmetic from the verified paired
+// displacement and section results, taking one mean per source member.
+// Never combine independently controlling displacement and shear cases.
+const so=doc.secondOrder,vr=doc.verticalRequirement;
+assert.equal(so.status,'CONDITIONAL_SECOND_ORDER_INDICATOR',so.reason);
+assert.equal(so.designAllowed,false);assert.equal(so.normVerified,false);
+assert.equal(vr.status,'DECLARED_DTS_OUTSIDE_4_4_3_1',vr.reason);assert.equal(vr.normVerified,false);
+const highReq=api.request(input,{...opts,effects:{...effects,dts:'1',localExclusion:true}}),highB3=api.b3Preflight(input,highReq);
+const highVr=verticalRequirementDiagnostic({locks:{designAllowed:false,normVerified:false},req:highReq,geometry:amBuild(),classes:input.classes,floors:M.floors,footprintCm:source=>shape(source),b3:highB3,dts:'1',declaredExclusion:true});
+assert.equal(highVr.status,'SPECIAL_VERTICAL_SCOPE_UNRESOLVED',highVr.reason);assert.equal(highVr.candidateCount,0);assert.ok(highVr.unresolvedCount>0);assert.equal(highVr.approximationBlocked,true);assert.equal(highVr.canApplyApproximation,false);
+
+const soBefore=checked,soMax=[];
+for(const direction of so.directions){
+ const axis=direction.axis,dp=profile[axis],fp=profile.scale[axis],limit=.12*dp.D/(.5*dp.R);
+ const flex=doc.reduction.directions.find(v=>v.axis===axis),cut=doc.physicalBase.directions.find(v=>v.axis===axis);
+ close(direction.limitTheta,limit);
+ for(const branch of direction.branches){
+  let maximum=-Infinity,criticalCase=null,criticalFloor=null;const gamma=branch.gammaE;
+  assert.equal(branch.cases.length,4);assert.deepEqual(branch.cases.map(v=>v.id).sort(),['FLEX_'+axis,'E'+axis+'0','E'+axis+'+','E'+axis+'-'].sort());
+  for(const c of branch.cases){
+   const rigid=casesIndependent[c.id],isFlex=c.id.startsWith('FLEX_'),scale=isFlex?cut.scale:doc.fullEccentric.caseDirections.find(v=>v.id===c.id).scale;
+   const betaV=Math.max(1,gamma*Math.max(scale.massT*observedGravity*SaR(Math.min(fp.Tp,1.4*fp.TpA),axis),.04*scale.massT*observedGravity*profile.I*opts.SDS)/scale.modalKN);
+   const betaD=Math.max(1,gamma*scale.massT*observedGravity*SaR(fp.Tp,axis)/scale.modalKN);
+   for(const row of c.stories){
+    const i=row.floor,source=isFlex?flex.stories[i]:rigid.story.stories[i],pairs=isFlex?source.drift.pairs:source.pairs;
+    const elements=new Map();for(const q of pairs){if(!elements.has(q.element))elements.set(q.element,[]);elements.get(q.element).push(q.deltaCqcM)}
+    const avg=sum([...elements.values()].map(a=>sum(a)/a.length))/elements.size*betaD;
+    const shear=(isFlex?source.shear.cqcKN:source.shearCqcKN)*betaV,W=sum(ifloors.slice(i).map(v=>v.massT))*observedGravity,theta=avg*W/(shear*source.heightM);
+    close(row.levelWeightKN,ifloors[i].massT*observedGravity);close(row.cumulativeWeightKN,W);close(row.avgReducedDeltaM,avg);close(row.scaledShearKN,shear);close(row.forceBeta,betaV);close(row.driftBeta,betaD);close(row.theta,theta);assert.equal(row.elementCount,elements.size);assert.equal(row.sampleCount,pairs.length);
+    if(theta>maximum){maximum=theta;criticalCase=c.id;criticalFloor=i;}
+   }
+  }
+  close(branch.thetaMax,maximum);close(branch.betaII,maximum>limit?.88+.5*dp.R/dp.D*maximum:1);assert.equal(branch.thresholdExceeded,maximum>limit);
+  close(branch.thetaMax,branch.cases.find(v=>v.id===branch.criticalCase).stories.find(v=>v.floor===branch.criticalFloor).theta);
+  soMax.push({axis,gammaE:gamma,thetaMax:maximum,limitTheta:limit,betaII:branch.betaII,criticalCase:branch.criticalCase,criticalFloor:branch.criticalFloor});
+ }
+}
+const secondOrderChecks=checked-soBefore;
+
 assert.equal(env.basis,'EXTENDED_4_11_4_12');assert.equal(env.matchedCaseCount,2);
 const statMap=new Map(doc.additionalEffects.cases.map(v=>[v.id,new Map([...v.staticResult.frames,...v.staticResult.shells].map(f=>[f.id,f]))])),flexMap=new Map(doc.reduction.elementActions.parts.map(v=>[v.id,v])),targets=doc.modalElementActions.parts.filter(v=>v.cls==='column'||v.cls==='wall');
 assert.equal(env.records.length,targets.length);assert.deepEqual(env.records.map(v=>v.id).sort(),targets.map(v=>v.id).sort());
@@ -214,6 +253,6 @@ assert.equal(env.combinedContactVerified,false);assert.equal(env.simultaneousVec
 const req=api.request(input,opts),reject=(name,fn)=>{try{fn();return {name,rejected:false}}catch(err){return {name,rejected:true,reason:err.message}}},negatives=[reject('no eccentric opt in',()=>api.options({...opts,eccentric:false})),reject('no explicit full proof',()=>api.options({...opts,fullEccentric:{...opts.fullEccentric,confirm:false}})),reject('blank proof source',()=>api.options({...opts,fullEccentric:{...opts.fullEccentric,source:''}})),reject('missing base declaration',()=>api.options({...opts,reduction:{...profile,scale:{...profile.scale,base:null}}}))];
 negatives.push(reject('missing DD2 identity',()=>api.options({...opts,driftLimit:{...driftInput,DD2Confirmed:false}})),reject('missing DD3 source',()=>api.options({...opts,driftLimit:{...driftInput,DD3:{...driftInput.DD3,source:''}}})),reject('missing flexible proof',()=>api.options({...opts,driftLimit:{...driftInput,connection:'FLEXIBLE_DOCUMENTED',flexibleTestConfirmed:false}})),reject('drift without full eccentricity',()=>api.options({...opts,fullEccentric:null})));
 assert.ok(negatives.every(v=>v.rejected),JSON.stringify(negatives));assert.ok(!api.matches(req,api.request(input,{...opts,driftLimit:{...driftInput,DD3:{...driftInput.DD3,SD1:.11}}})));assert.equal(api.options({...opts,driftLimit:null}).driftLimit,null);assert.ok(!api.matches(req,api.request(input,{...opts,fullEccentric:{...opts.fullEccentric,source:'Changed source'}})));
-console.log(JSON.stringify({model:caseName,checked,storyChecks,driftChecks,ampChecks,ampFactors,amplification:{plan:aa.plan.rows,initialContactCompatible:aa.initialContactCompatible,conditionalContactCompatible:aa.conditionalContactCompatible,cases:aa.cases.map(v=>({id:v.id,forces:v.forces,contactChangeDofs:v.contactChangeDofs,equilibriumError:v.equilibriumError}))},b3:{status:b3.status,checked:b3.checkedCount,candidate:b3.candidateCount,unresolved:b3.unresolvedCount,continuous:b3.continuousCount,foundation:b3.foundationCount},driftExceeded,maxUtilization,driftLimit:dl.directions.map(v=>({axis:v.axis,lambda:v.lambda,cutLambda:v.cutLambda,declaredTp:v.declaredDominantPeriodS,cut:v.retainedCutDominant,stories:v.stories})),modalCoverage:ms.directions.map(v=>({id:v.id,ratio:v.cumulativeRatio,gap:v.boundaryStatus})),maxError,maxEigenResidual,maxPeriodError,candidateCount:count,recordedEnvelopeCandidateCount:recorded,partCount:env.partCount,componentCount:components,criticalRigid,observations,negatives,documentBytes:JSON.stringify(doc).length},null,2));
+console.log(JSON.stringify({model:caseName,checked,storyChecks,driftChecks,ampChecks,ampFactors,secondOrderChecks,secondOrderMax:soMax,verticalRequirementStatus:vr.status,highVerticalRequirement:{status:highVr.status,candidateCount:highVr.candidateCount,unresolvedCount:highVr.unresolvedCount,approximationBlocked:highVr.approximationBlocked},amplification:{plan:aa.plan.rows,initialContactCompatible:aa.initialContactCompatible,conditionalContactCompatible:aa.conditionalContactCompatible,cases:aa.cases.map(v=>({id:v.id,forces:v.forces,contactChangeDofs:v.contactChangeDofs,equilibriumError:v.equilibriumError}))},b3:{status:b3.status,checked:b3.checkedCount,candidate:b3.candidateCount,unresolved:b3.unresolvedCount,continuous:b3.continuousCount,foundation:b3.foundationCount},driftExceeded,maxUtilization,driftLimit:dl.directions.map(v=>({axis:v.axis,lambda:v.lambda,cutLambda:v.cutLambda,declaredTp:v.declaredDominantPeriodS,cut:v.retainedCutDominant,stories:v.stories})),modalCoverage:ms.directions.map(v=>({id:v.id,ratio:v.cumulativeRatio,gap:v.boundaryStatus})),maxError,maxEigenResidual,maxPeriodError,candidateCount:count,recordedEnvelopeCandidateCount:recorded,partCount:env.partCount,componentCount:components,criticalRigid,observations,negatives,documentBytes:JSON.stringify(doc).length},null,2));
 }`;
-const name=process.argv[2]??'R1';new Function('self','postMessage','caseName','assert',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./eccentric_candidates.js')+'\n'+read('./story_irregularity.js')+'\n'+read('./modal_sufficiency.js')+'\n'+read('./story_cases.js')+'\n'+read('./drift_limit.js')+'\n'+read('./a1_amplification.js')+'\n'+read('./b3_geometry.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name,assert);
+const name=process.argv[2]??'R1';new Function('self','postMessage','caseName','assert',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./eccentric_candidates.js')+'\n'+read('./story_irregularity.js')+'\n'+read('./modal_sufficiency.js')+'\n'+read('./story_cases.js')+'\n'+read('./drift_limit.js')+'\n'+read('./a1_amplification.js')+'\n'+read('./b3_geometry.js')+'\n'+read('./second_order.js')+'\n'+read('./vertical_requirement.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name,assert);

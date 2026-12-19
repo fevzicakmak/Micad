@@ -49,7 +49,7 @@ const summarize=q=>({status:q.status,cases:q.cases,matchedCaseCount:q.matchedCas
 return {doc,checked,maxIndependentError,staticDifferenceCount,samples,negatives,badStatic:summarize(badStatic),badIdentity:summarize(badIdentity),badContact:summarize(badContact),synthetic:[api.componentCandidates(-20,10,5),api.componentCandidates(5,0,0),api.componentCandidates(2,1,10)]};
 }`;
 const name=process.argv[2]??'R1';
-const out=new Function('self','postMessage','caseName',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name);
+const out=new Function('self','postMessage','caseName',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./eccentric_candidates.js')+'\n'+read('./story_irregularity.js')+'\n'+read('./modal_sufficiency.js')+'\n'+read('./story_cases.js')+'\n'+read('./drift_limit.js')+'\n'+read('./a1_amplification.js')+'\n'+read('./b3_geometry.js')+'\n'+read('./second_order.js')+'\n'+read('./vertical_requirement.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name);
 const {doc,checked,maxIndependentError,staticDifferenceCount,samples,negatives,badStatic,badIdentity,badContact,synthetic}=out,r=doc.combinationCandidates;
 assert.equal(r.status,'MATCHED_PARTIAL_ELASTIC_COMPONENT_CANDIDATES',r.reason);
 assert.equal(r.matchedCaseCount,2);assert.equal(r.partCount,name==='R1'?176:396);

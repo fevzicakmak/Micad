@@ -19,7 +19,7 @@ const blocked=api.reducedResponse(doc,doc.spectrum,profile,{status:'BLOCKED'},do
 const boundaries=['X','Y'].map(axis=>[0,p.TA,p.TB,p.TL,10,20].map(T=>spectrum68uh.ordinate(p,T,axis)));
 return {doc,original,negatives,hashChanged,synthetic,blocked:blocked.directions.map(v=>v.scale),boundaries,g:staticGravityAssembly69j.assemble(input).r.mass.gravity};
 }`;
-const name=process.argv[2]??'R1',out=new Function('self','postMessage','caseName',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name);
+const name=process.argv[2]??'R1',out=new Function('self','postMessage','caseName',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./eccentric_candidates.js')+'\n'+read('./story_irregularity.js')+'\n'+read('./modal_sufficiency.js')+'\n'+read('./story_cases.js')+'\n'+read('./drift_limit.js')+'\n'+read('./a1_amplification.js')+'\n'+read('./b3_geometry.js')+'\n'+read('./second_order.js')+'\n'+read('./vertical_requirement.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name);
 const {doc,original,negatives,hashChanged,synthetic,blocked,boundaries,g}=out,r=doc.reduction,p=r.parameters,C=doc.spectrum.correlation;
 const close=(a,b,t=1e-8)=>assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=t*Math.max(1,Math.abs(a),Math.abs(b)),a+' != '+b);
 const analytical=(T,axis)=>{const {R,D}=p[axis],sa=T<p.TA?p.SDS*(.4+.6*T/p.TA):T<=p.TB?p.SDS:T<=p.TL?p.SD1/T:p.SD1*p.TL/T**2,ra=T<=p.TB?D+(R/p.I-D)*T/p.TB:R/p.I;return {sa,ra,red:sa/ra}};
@@ -29,7 +29,11 @@ assert.equal(r.status,'DECLARED_REDUCED_HORIZONTAL_DIAGNOSTIC',r.reason);
 assert.equal(r.elementActions.status,'REDUCED_MODAL_ELEMENT_STATISTICS',r.elementActions.reason);
 assert.ok(negatives.every(x=>x.rejected),JSON.stringify(negatives));assert.ok(hashChanged.every(Boolean));
 assert.ok(blocked.every(v=>v.status==='BLOCKED'));
-for(const k of ['spectrum','modes','physicalLevels','storyResponse','massPartition'])assert.deepEqual(doc[k],original[k],k);
+for(const k of ['spectrum','modes','storyResponse','massPartition'])assert.deepEqual(doc[k],original[k],k);
+// Physical mass numbers remain identical; the new explicit provenance
+// tracks each option set instead of treating a stale report as current.
+const {optionHash:phNew,...phData}=doc.physicalLevels,{optionHash:phOld,...phOriginal}=original.physicalLevels;
+assert.equal(phNew,doc.optionHash);assert.equal(phOld,original.optionHash);assert.notEqual(phNew,phOld);assert.deepEqual(phData,phOriginal,'physicalLevels');
 assert.deepEqual(doc.modalElementActions.parts,original.modalElementActions.parts);
 assert.deepEqual(doc.combinationCandidates.records,original.combinationCandidates.records);
 assert.equal(original.reduction.status,'NOT_REQUESTED');

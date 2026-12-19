@@ -59,8 +59,8 @@ const miniCadDynamicProduct=(()=>{
   const source=(v,label)=>{need(typeof v==='string'&&v.trim()&&v.trim().length<=300,label+' gerekli');return v.trim()};
   const number=(v,label)=>{need((typeof v==='number'||typeof v==='string'&&v.trim())&&finite(Number(v)),label+' gerekli');return Number(v)};
   need(raw.confirm===true&&raw.separateFromGravity===true&&['1','1a','2','2a','3','3a','4','4a'].includes(raw.dts),'DTS ve G/Q içinde tekrarlanmayan ek yük beyanı gerekli');
-  const high=['1','1a','2','2a'].includes(raw.dts);
-  need(!high||raw.localExclusion===true,'DTS 1/2 için özel düşey modal eleman bulunmadığına ilişkin kaynaklı beyan gerekli');
+  // A high-DTS preflight must be available without forcing a negative declaration.
+  // The downstream whole-model approximation gate never treats that declaration as proof.
   const rows=(v,label,build)=>{
    need(Array.isArray(v)&&v.length<=600&&v.every(x=>typeof x?.element==='string'&&x.element.trim())&&new Set(v.map(x=>x.element)).size===v.length,label+' kapsam/kimliği');
    return v.map(build).sort((a,b)=>a.element.localeCompare(b.element));
@@ -1147,7 +1147,7 @@ const miniCadDynamicProduct=(()=>{
  // the special local-modal analysis in 4.4.3.1. Solve each full STATIC
  // baseline with its actual declared snow/earth effects and effective G
  // coefficient; do not add responses from differing unilateral contacts.
- function additionalEffectCases(r,p,raw,source,o,base,owners,req){
+ function additionalEffectCases(r,p,raw,source,o,base,owners,req,verticalRequirement=null){
   if(!o.effects)return {...locks,status:'NOT_REQUESTED',cases:[]};
   need(base?.model===r.id&&base.modelHash===req.modelHash&&base.inputHash===req.inputHash&&base.weights.G===1&&base.weights.Q===1&&base.equilibriumError<1e-7,'Aynı G+Q statik taban kimliği gerekli');
   const q=o.effects,expectedSnow=owners.filter(v=>r.classes[v.key]==='slab').map(v=>v.key),expectedEarth=owners.filter(v=>['wall','basementWall'].includes(r.classes[v.key])).map(v=>v.key),sameKeys=(list,expected)=>list.length===expected.length&&new Set(list.map(v=>v.element)).size===expected.length&&expected.every(id=>list.some(v=>v.element===id));
@@ -1155,7 +1155,9 @@ const miniCadDynamicProduct=(()=>{
   need(expectedSnow.length>0&&owners.every(v=>['column','beam','slab','wall','basementWall','raft'].includes(r.classes[v.key])),'Ek yük sınıf kapsamı doğrulanmadı');
   const inventory=verticalIntegration69j.inventory(r,raw,q.dts),local=inventory.rows.filter(v=>v.reasons.length);
   if(local.length)return {...locks,...req,status:'BLOCKED_SPECIAL_VERTICAL_MODAL_REQUIRED',cases:[],inventory:inventory.rows,reason:'4.4.3.1 özel yerel düşey modal adayları: '+local.map(v=>v.element).join(', ')};
-  need(!['1','1a','2','2a'].includes(q.dts)||q.localExclusion===true,'Özel düşey modal kapsam beyanı gerekli');
+  if(['1','1a','2','2a'].includes(q.dts)&&(!matches(verticalRequirement??{},req)||verticalRequirement.canApplyApproximation!==true))
+   return {...locks,...req,status:verticalRequirement?.candidateCount>0?'BLOCKED_SPECIAL_VERTICAL_MODAL_REQUIRED':'BLOCKED_SPECIAL_VERTICAL_SCOPE_UNRESOLVED',cases:[],inventory:inventory.rows,reason:'4.4.3.1 özel düşey modal kapsamı geometrik olarak doğrulanamadı; yalnız kullanıcı beyanı tüm yapı için yaklaşık düşey deprem hesabına yetmez.'};
+
   const E_Z_G=2*o.SDS/3;need(finite(E_Z_G)&&E_Z_G>0,'Yaklaşık düşey deprem katsayısı');
   const loads=[...q.snow.map(v=>({element:v.element,kind:'S',q:[0,0,-v.pressureKNm2]})),...q.earth.map(v=>({element:v.element,kind:'H',q:[v.hx,v.hy,0]}))],batch=liveGravity69j.prepareEffectBatch(r,source,p,loads),pattern=combinationContactPattern(base,p.m.n);
   need(p.snowMass&&Math.abs(p.snowMass.totalSnowKN+batch.audit.resultS[2])<=1e-8*Math.max(1,p.snowMass.totalSnowKN),'Statik kar yükü ile %30 modal kar kütlesi eşleşmiyor');
@@ -1212,6 +1214,10 @@ const miniCadDynamicProduct=(()=>{
  function solve(input,raw,progress=()=>{},inspectEccentricCase=null){
   const o=options(raw),req=request(input,o);
   let b3;try{b3=b3Preflight(input,req)}catch(err){b3={...locks,...req,status:'BLOCKED',reason:err.message}}
+  let verticalRequirement={...locks,...req,status:'NOT_REQUESTED'};
+  if(o.effects)try{verticalRequirement=verticalRequirementDiagnostic({locks,req,geometry:amBuild(),classes:input.classes,floors:M.floors,footprintCm:source=>shape(source),b3,dts:o.effects.dts,declaredExclusion:o.effects.localExclusion===true})}
+  catch(err){verticalRequirement={...locks,...req,status:'BLOCKED',canApplyApproximation:false,reason:err.message}}
+
   progress('Analitik montaj');
   const a=staticGravityAssembly69j.assemble(input);
   need(a.modelHash===req.modelHash&&a.inputHash===req.inputHash,'Montaj kimliği uyuşmuyor');
@@ -1230,7 +1236,7 @@ const miniCadDynamicProduct=(()=>{
    const sp=spectrum(e,o,a.r.mass.gravity,e.modes.length),internal={};let partition,physicalLevels;
    try{partition=massPartition(r,p,a.source,d,e,sp,owners,M.floors,internal)}catch(err){partition={...locks,status:'BLOCKED',reason:err.message}}
    const coverage=modalCoverage(e,partition);
-   try{physicalLevels=physicalLevelMass(r,p,d,e,sp,owners,M.floors,internal,partition)}catch(err){physicalLevels={...locks,status:'BLOCKED',reason:err.message}}
+   try{physicalLevels={...physicalLevelMass(r,p,d,e,sp,owners,M.floors,internal,partition),...req}}catch(err){physicalLevels={...locks,status:'BLOCKED',reason:err.message}}
    const missing=missingModeDiagnostic(e,sp,coverage,partition,physicalLevels,a.r.mass.gravity);
    return {e,sp,internal,partition,coverage,physicalLevels,missing};
   };
@@ -1265,7 +1271,7 @@ const miniCadDynamicProduct=(()=>{
   progress('Beyanlı kar, yatay zemin itkisi ve yaklaşık düşey deprem statik durumları');
   let additionalEffects={...locks,status:'NOT_REQUESTED',cases:[]},extendedEffects={...locks,status:'NOT_REQUESTED',cases:[],records:[]};
   if(o.effects){
-   try{additionalEffects=additionalEffectCases(r,p,a.raw,a.source,o,base,owners,req)}catch(err){additionalEffects={...locks,status:'BLOCKED',cases:[],reason:err.message}}
+   try{additionalEffects=additionalEffectCases(r,p,a.raw,a.source,o,base,owners,req,verticalRequirement)}catch(err){additionalEffects={...locks,status:'BLOCKED',cases:[],reason:err.message}}
    try{extendedEffects=extendedEffectCandidates(additionalEffects,scaledCombinations,actions,req)}catch(err){extendedEffects={...locks,status:'BLOCKED',cases:[],records:[],reason:err.message}}
   }
   let eccentric={...locks,fullShiftAuthorized:false,status:'NOT_REQUESTED'};
@@ -1294,6 +1300,12 @@ const miniCadDynamicProduct=(()=>{
    try{driftLimit=driftLimitDiagnostic({locks,req,options:o,parameters:reduction?.parameters??sp.parameters,eccentricStory,physicalBase,matches})}catch(err){driftLimit={...locks,...req,status:'BLOCKED',reason:err.message}}
    eccentricStory={...eccentricStory,driftLimitStatus:driftLimit.status};
   }
+  let secondOrder={...locks,...req,status:'NOT_REQUESTED'};
+  if(o.fullEccentric){
+   progress('İkinci mertebe göstergesi (4.35–4.37), eşleşmiş kat durumları');
+   try{secondOrder=secondOrderDiagnostic({locks,req,physicalBase,fullEccentric,reduction,physicalLevels,parameters:reduction.parameters,g:a.r.mass.gravity,matches,driftScales:productStoryCases.driftScales,materialDeclaration:o.driftLimit})}
+   catch(err){secondOrder={...locks,...req,status:'BLOCKED',reason:err.message}}
+  }
   need(matches(req,request(input,o)),'Proje veya girdi değişti');
   return {...locks,...req,scope:'ACTIVE_PROJECT_MODAL_ELASTIC_DIAGNOSTIC',options:o,
    snowMass:p.snowMass?{...locks,status:'DECLARED_SNOW_MASS_DIAGNOSTIC',factor:p.snowMass.factor,totalSnowKN:p.snowMass.totalSnowKN,addedMassT:p.snowMass.totalMassT,beforeMassT:p.snowMass.beforeMassT,afterMassT:p.snowMass.afterMassT}:{...locks,status:'NOT_REQUESTED'},
@@ -1301,7 +1313,7 @@ const miniCadDynamicProduct=(()=>{
    fullDofs:d.fullDofs,reducedDofs:d.reducedDofs,massOrthError:e.massOrthError,stiffOrthError:e.stiffOrthError,
    totalDirectionalMassT:e.totalDirectionalMassT,cumulativeRatio:e.cumulativeRatio,
    modes:e.modes.map(({mode,lambda,periodS,frequencyHz,residual,participation,effectiveMassT,effectiveRatio,cumulativeRatio})=>({mode,lambda,periodS,frequencyHz,residual,participation,effectiveMassT,effectiveRatio,cumulativeRatio})),
-   spectrum:sp,reduction,physicalBase,scaledCombinationCandidates:scaledCombinations,additionalEffects,extendedEffectCandidates:extendedEffects,massPartition:partition,physicalLevels,storyResponse:story,modalElementActions:actions,combinationCandidates:combinations,modalCoverage:coverage,adaptiveModal:scan.audit,missingMode:missing,eccentric,fullEccentric,eccentricEnvelope,eccentricStory,modalSufficiency,driftLimit,b3,limitations:['Kısıtlı brüt toplam model kütlesi (radye dahil); yönetmelik üstyapı kütlesi değildir.','G+Q ayrık temas teğeti sabittir; temas değiştirme ve ikinci mertebe yok.','Yatay toplam atalet, tasarım taban kesmesi değildir; beyanlı azaltma ve koşullu ölçek ayrı tanıdır; tam dışmerkezlik, normatif kat kesmesi ve tam yük birleşimi yok.','Modal kapsam taraması normatif yeterlilik değildir; eksik mod için yalnız teorik elastik atalet sınırı, kesin tasarım kapalı.']};
+   spectrum:sp,reduction,physicalBase,scaledCombinationCandidates:scaledCombinations,additionalEffects,extendedEffectCandidates:extendedEffects,massPartition:partition,physicalLevels,storyResponse:story,modalElementActions:actions,combinationCandidates:combinations,modalCoverage:coverage,adaptiveModal:scan.audit,missingMode:missing,eccentric,fullEccentric,eccentricEnvelope,eccentricStory,modalSufficiency,driftLimit,b3,secondOrder,verticalRequirement,limitations:['Kısıtlı brüt toplam model kütlesi (radye dahil); yönetmelik üstyapı kütlesi değildir.','G+Q ayrık temas teğeti sabittir; temas değiştirme ve geometrik ikinci mertebe çözümü yok; yalnız koşullu gösterge.','Yatay toplam atalet, tasarım taban kesmesi değildir; beyanlı azaltma ve koşullu ölçek ayrı tanıdır; tam dışmerkezlik, normatif kat kesmesi ve tam yük birleşimi yok.','Modal kapsam taraması normatif yeterlilik değildir; eksik mod için yalnız teorik elastik atalet sınırı, kesin tasarım kapalı.']};
  }
  function mount(parent,getInput){
   const el=(tag,txt,p=parent)=>{const x=document.createElement(tag);if(txt)x.textContent=txt;p.append(x);return x};
@@ -1352,7 +1364,7 @@ const miniCadDynamicProduct=(()=>{
   const dl=el('label','DTS ',extraBox);dl.style.display='block';const dts=el('select','',dl);dts.dataset.dynamic='effectsDTS';
   for(const value of ['','1','1a','2','2a','3','3a','4','4a']){const opt=el('option',value||'DTS seçin',dts);opt.value=value}
   const separate=ef('Beyan edilen S/H, mevcut G/Q içinde yok','separateEffects','checkbox');
-  const local=ef('DTS 1/2: 4.4.3.1 özel düşey modal eleman yok (beyan)','localExclusion','checkbox'),vs=ef('DTS ve düşey kapsam kaynağı','verticalSource','text'),sSource=ef('Kar yükü kaynağı (yoksa gerekçesi)','snowSource','text'),hSource=ef('Yatay zemin itkisi kaynağı (yoksa gerekçesi)','earthSource','text');
+  const local=ef('DTS 1/2: özel düşey modal eleman yok (isteğe bağlı beyan; doğrulama yerine geçmez)','localExclusion','checkbox'),vs=ef('DTS ve düşey kapsam kaynağı','verticalSource','text'),sSource=ef('Kar yükü kaynağı (yoksa gerekçesi)','snowSource','text'),hSource=ef('Yatay zemin itkisi kaynağı (yoksa gerekçesi)','earthSource','text');
   el('p','Her döşeme ve perde için kN/m² girin; uygulanmıyorsa açıkça 0. H bileşenleri işaretli global X/Y ve perdeye normal olmalı. Üniform yüzey yükü; proje kar/zemin hesabı otomatik yapılmaz.',extraBox);
   const surfaceOwners=amBuild().elements;
   const snowFields=surfaceOwners.filter(v=>v.type==='Döşeme').map(v=>({element:v.key,pressure:ef(v.floorName+' · '+v.name+' S (kN/m²)','snow:'+v.key)}));
@@ -1412,6 +1424,20 @@ const miniCadDynamicProduct=(()=>{
    if(scaled?.status==='CONDITIONAL_SCALED_PARTIAL_COMPONENT_CANDIDATES')el('p','Koşullu ölçekli birleşim adayları: '+scaled.partCount+' üstyapı ağ parçası · '+scaled.candidateCount+' tek bileşen adayı · kesin aktarım kapalı.',summary);
    else if(scaled?.status==='BLOCKED')el('p','Koşullu birleşim engellendi: '+scaled.reason,summary);
    const effects=d.additionalEffects,extended=d.extendedEffectCandidates;
+   const vr=d.verticalRequirement;
+   if(vr&&vr.status!=='NOT_REQUESTED'){
+    const section=el('section','',summary);section.dataset.verticalRequirement='true';
+    el('h4','Özel düşey deprem · 4.4.3.1 kapsam ön kontrolü',section);
+    if(vr.status==='DECLARED_DTS_OUTSIDE_4_4_3_1')el('p','Beyanlı DTS '+vr.dts+' özel düşey modal madde kapsamı dışında; DTS ve saha doğrulanmadı.',section);
+    else{
+     el('p',(vr.candidateCount??0)+' özel düşey modal aday · '+(vr.unresolvedCount??0)+' belirsiz · kesin kapsam kapalı.',section);
+     for(const v of vr.candidates??[])el('p',String(v.name??v.element??v.key??'Eleman')+' · '+String(v.reason??v.clause??'özel kapsam adayı'),section);
+     for(const v of vr.unresolved??[])el('p',String(v.name??v.element??v.key??'Eleman')+' · '+String(v.reason??'belirsiz'),section);
+     if(vr.reason)el('p',vr.reason,section);
+    }
+    el('p','Bu ön kontrol özel yerel modal çözüm değildir; normatif onay verilmez.',section);
+   }
+
    if(effects?.status==='DECLARED_ADDITIONAL_STATIC_EFFECTS'){
     el('h4','Kar / yatay zemin itkisi / yaklaşık düşey deprem',summary);
     el('p','EZ/G = '+effects.verticalFactor.toFixed(4)+' · S toplam Fz '+effects.sourceAudit.resultS[2].toFixed(3)+' kN · H toplam Fx/Fy '+effects.sourceAudit.resultH.slice(0,2).map(v=>v.toFixed(3)).join(' / ')+' kN · modal kar kütlesi '+effects.snowMassT.toFixed(4)+' t (%30)',summary);
@@ -1587,6 +1613,18 @@ const miniCadDynamicProduct=(()=>{
     el('p',driftResult.exceededCount+' beyanlı Tp ile, '+driftResult.cutExceededCount+' tutulan taban modu ile koşullu sınır aşımı. Beyanlı hâkim periyot, mod kapsamı, bağlantı ve normatif bina modeli bağımsız onaylanmadı; kesin tasarım kapalı.',section);
    }else if(driftResult?.status==='BLOCKED'){
     const section=el('section','',summary);section.dataset.driftLimit='true';el('p','Etkin öteleme sınırı engellendi: '+driftResult.reason,section);
+   }
+   const so=d.secondOrder;
+   if(so?.status==='CONDITIONAL_SECOND_ORDER_INDICATOR'){
+    const section=el('section','',summary);section.dataset.secondOrder='true';
+    el('h4','İkinci mertebe göstergesi · 4.35–4.37 (koşullu)',section);
+    for(const a of so.directions)for(const br of a.branches){
+     el('p',a.axis+' · γ '+br.gammaE+' · θmax '+br.thetaMax.toFixed(5)+' / '+a.limitTheta.toFixed(5)+' · βII '+br.betaII.toFixed(5)+' · '+(br.thresholdExceeded?'eşik aşıldı':'koşullu eşik aşılmadı')+' · '+br.criticalCase,section);
+     for(const c of br.cases)for(const st of c.stories)el('p',c.id+' · '+st.name+' · WΣ '+st.cumulativeWeightKN.toFixed(2)+' kN · Δort '+(1000*st.avgReducedDeltaM).toFixed(3)+' mm · V '+st.scaledShearKN.toFixed(2)+' kN · θ '+st.theta.toFixed(5),section);
+    }
+    el('p','Betonarme Ch=0,5 koşullu; kat ağırlığı ve kolon/perde örnekleri doğrulanmış normatif bina modeli değildir. βII iç kuvvetlere uygulanmadı; stabilite ve kesin tasarım kapalı.',section);
+   }else if(so?.status==='BLOCKED'){
+    const section=el('section','',summary);section.dataset.secondOrder='true';el('p','İkinci mertebe göstergesi engellendi: '+so.reason,section);
    }
    const fe=d.fullEccentric,ee=d.eccentricEnvelope,amp=fe?.a1Amplification;
    const bs=el('section','',summary);bs.dataset.b3Geometry='true';showB3(d.b3,bs);

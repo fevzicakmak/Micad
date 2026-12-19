@@ -33571,25 +33571,25 @@
   "normVerified": false,
   "designAllowed": false,
   "sha256": {
-    "product-preview/dynamic_form.js": "287ec9b20d6159cab48e384e42cd5e43332661281fd97a37cf0b4ab0ab6b6138",
-    "product-preview/reduction_engine_test.mjs": "3a1152f60b158f0e0fbe473b1ed3caedf35fcf53d812a179b94226d5dc964374",
-    "product-preview/dynamic_browser_test.py": "ebcf7f867e1ec3a574bcb0b299c00be898228e18ccf04f2776a16334c690a57b",
-    ".github/workflows/product-preview.yml": "fc60b665eeca81ce461ffec49ff513e9661f2e536dfd5ba4ddd6501c1f729872",
+    "product-preview/dynamic_form.js": "caac77b794a1b9dc8507c13ffb6e68ae7ce2ece0b3eccd4a247f1f6ff1012b87",
+    "product-preview/reduction_engine_test.mjs": "075bf1f6703101fc2a98be15eca42d48649352be12f74913e814fdf0741330b6",
+    "product-preview/dynamic_browser_test.py": "74260658cb68334c7ed39249bbdcd89df1d811ae9aa8a5b8c05218c5652af636",
+    ".github/workflows/product-preview.yml": "9e59d59043fe5050b294e06707d509a1ea1a2b2f016cc56cfcd675254cdf0d1f",
     "v69j-vertical-review/worker_test.py": "c50d415311a57a609e18b9f4aa177d6fd76709af594cd66a6bb3b09b433dd3cc",
-    "product-preview/index.html": "b8e0e319d56734015d89aac3f24bd844f7cad7391823b9a00db89b72ec2d81ee",
-    "product-preview/build.py": "ab33f9d775e0f5ceb2bcc1d3bbd79174dcfee6cf810316913d84e3cf6a5e727f",
+    "product-preview/index.html": "1f3c7eef9c140bf0066dd54efd9678f6d4dce338f5fe27a0051d8b7b5e5ebf45",
+    "product-preview/build.py": "4c2aa4afc95c6e1dd1ec06686ef93672513fbacb1ecb09a1dd553510cf0d394b",
     "product-preview/static_form.js": "d5f5a85e14796c3cef88203e8fc19f06e5c0f6625b5e6c5fa522f8e787568bff",
-    "product-preview/dynamic_engine_test.mjs": "8ad43b6386105c651b007bad170f556e0d7c29c63c890f80ac0e270ac1dc9316",
-    "product-preview/adaptive_engine_test.mjs": "d4560f026bb829e2ee99d69cf8a214cb37164d9b69da7b30319a6fc9c0100d4c",
-    "product-preview/story_engine_test.mjs": "18a4832600b15ab1d8b8be263f76acd6487a90130d66edd7fca53422467ab9b5",
-    "product-preview/modal_actions_engine_test.mjs": "d7bec073537e1e713d88666f2625ff12dc1f7ebde048ca86cef03f7719581dbc",
-    "product-preview/combination_engine_test.mjs": "79785b901f7ea070a2befaa7008e25d0cf06d4b1ea98e1b05d4f462393e070ba",
-    "product-preview/physical_base_engine_test.mjs": "3e887bb7dbba130a5b9158017dbc6f2e150f480b177ff316ceb688fa2ec73658",
-    "product-preview/additional_effects_engine_test.mjs": "897aab1c1f0b784b152ce8f3f27a2104a91dcbe8cf167f97909f113652cfa779",
+    "product-preview/dynamic_engine_test.mjs": "1ecc6cbad8fb9e399c51cd4d325cfb2152a320d219d5ad0eedc9de34efafdd66",
+    "product-preview/adaptive_engine_test.mjs": "04056dec937f243ba4c3ff58d023f4dd72141b41b98e261cc460eadd815898ac",
+    "product-preview/story_engine_test.mjs": "79ffbc7c4bf90868b35978e93b2f9a18d594f18cba126ccff77021b2fb32ef76",
+    "product-preview/modal_actions_engine_test.mjs": "4494fba8199d4b81429e344bc0a6e0767b56a63daf904274658c06ade0193eb3",
+    "product-preview/combination_engine_test.mjs": "95da9556eed0d231ab6645ba427ea650b16f9cdb6bef0d0f12e0b3acc25adf4e",
+    "product-preview/physical_base_engine_test.mjs": "e0c8e4c50366f6b86ae47604c5f7ffa1e6b1bf224861207c95ca02df592321f8",
+    "product-preview/additional_effects_engine_test.mjs": "fc2395ccbaec99542949328c912bc14f810b13773d9be8614fc8cc25f0e7e6bb",
     "v69j-vertical-shell-gravity/live_gravity.js": "ec2084b30d3b2a7959bcb5a7a1d878be6183040a53d0f123f09f47690125bbb8",
     "product-preview/eccentric_candidates.js": "17a71cf2a0ea652c8b9cd3d3de40f8cc67a433542f63a2227b4f208ef0c22f42",
     "product-preview/eccentric_candidates_test.mjs": "9b87e9d009603d2ddeba37bf4d6a9d60c656bf04f5a043075d842b619a043f01",
-    "product-preview/full_eccentric_engine_test.mjs": "dc9d579dd7ef3ecf80c63c91dbfb8437b5048e250c53485663a95eaaaad1e3d8",
+    "product-preview/full_eccentric_engine_test.mjs": "6bf852725a489ca7475a76d361ef367d1f6e757eea6323ab549a0c69f0ef7e27",
     "product-preview/story_irregularity.js": "d549b84f01525da2ce968b33c26ca239f1a4d1713d2580b6a11e47dcbcb4de01",
     "product-preview/story_irregularity_test.mjs": "c24c4c2b610ec109e010b838c8f21a70c92b362b59e9b83b88b5cca6b22eb767",
     "product-preview/modal_sufficiency.js": "8a1f1aa4abf1092e58f9d35289a841b680b4d2f3c0627da5ed82998d1f6c1d13",
@@ -33600,7 +33600,11 @@
     "product-preview/a1_amplification.js": "7b673ef8af48facc405241f26cd5cfca4908f1d4f518e0894fa898e5112aa176",
     "product-preview/a1_amplification_test.mjs": "2f362608401847c912e20a21871fe4943d2b6cfb1a9a871ed6d12f5fa9756196",
     "product-preview/b3_geometry.js": "93fc84c4f9b592fff3d0219d80e18c5eec2091344f2edbcf9e0d30e432fce9e6",
-    "product-preview/b3_geometry_test.mjs": "fad9ac289544e6e420c9048e7df25e5693df44847a0650d5cde1bd44c22d2839"
+    "product-preview/b3_geometry_test.mjs": "fad9ac289544e6e420c9048e7df25e5693df44847a0650d5cde1bd44c22d2839",
+    "product-preview/second_order.js": "bb63fea763bef1e07129c49db094a4c18321e58f3789b3aa1a00620197ece4fc",
+    "product-preview/second_order_test.mjs": "759d3e9df2f7b94b6c3f8eabaf7fa4a53745030bd9bd1bf2552341e2627def73",
+    "product-preview/vertical_requirement.js": "900095aa5cf1abfc7cc4fe2dcc3e14196fe0a51d8dd61fdca52cf9f85fb3fe66",
+    "product-preview/vertical_requirement_test.mjs": "c0ef902239bc6cacc81ce1879c0a6191001af66315a58b22870b0c807e6e7482"
   },
   "previousModelEvidenceSource": "20963272d3aaa6c104cb60c24d227516c02a3f52",
   "reductionModels": [
@@ -41395,5 +41399,214 @@
     "Four re-solves on frozen contact tangent; W2 contact incompatible, numerical candidates only.",
     "B2 same-case adjacent-story average ratio; B3 geometry candidates, no transfer/connection/normative proof.",
     "No normative approval, second-order/design transfer or real mobile acceptance."
+  ],
+  "secondOrderSourceCommit": "59c898fcb341ed838b9a719839aea47506972372",
+  "secondOrderModels": [
+    {
+      "model": "R1",
+      "checked": 6216,
+      "storyChecks": 84,
+      "driftChecks": 32,
+      "ampChecks": 54,
+      "ampFactors": [
+        1
+      ],
+      "secondOrderChecks": 126,
+      "secondOrderMax": [
+        {
+          "axis": "X",
+          "gammaE": 0.8,
+          "thetaMax": 0.00148213891149238,
+          "limitTheta": 0.09,
+          "betaII": 1,
+          "criticalCase": "EX+",
+          "criticalFloor": 0
+        },
+        {
+          "axis": "X",
+          "gammaE": 0.9,
+          "thetaMax": 0.0013805994394409677,
+          "limitTheta": 0.09,
+          "betaII": 1,
+          "criticalCase": "EX0",
+          "criticalFloor": 0
+        },
+        {
+          "axis": "Y",
+          "gammaE": 0.8,
+          "thetaMax": 0.001482249520808335,
+          "limitTheta": 0.08571428571428572,
+          "betaII": 1,
+          "criticalCase": "EY-",
+          "criticalFloor": 0
+        },
+        {
+          "axis": "Y",
+          "gammaE": 0.9,
+          "thetaMax": 0.001482249520808335,
+          "limitTheta": 0.08571428571428572,
+          "betaII": 1,
+          "criticalCase": "EY-",
+          "criticalFloor": 0
+        }
+      ],
+      "verticalRequirementStatus": "DECLARED_DTS_OUTSIDE_4_4_3_1",
+      "highVerticalRequirement": {
+        "status": "SPECIAL_VERTICAL_SCOPE_UNRESOLVED",
+        "candidateCount": 0,
+        "unresolvedCount": 3,
+        "approximationBlocked": true
+      },
+      "b3": {
+        "status": "CONDITIONAL_B3_GEOMETRY_DIAGNOSTIC",
+        "checked": 4,
+        "candidate": 0,
+        "unresolved": 0,
+        "continuous": 0,
+        "foundation": 4
+      },
+      "maxError": 1.9253063007327304e-11,
+      "maxEigenResidual": 1.3688618399194964e-7,
+      "maxPeriodError": 3.586353436446643e-12,
+      "documentBytes": 9277011
+    },
+    {
+      "model": "W2-offset",
+      "checked": 66232,
+      "storyChecks": 372,
+      "driftChecks": 56,
+      "ampChecks": 170,
+      "ampFactors": [
+        1.2554411450657683,
+        1.2856484587118446
+      ],
+      "secondOrderChecks": 238,
+      "secondOrderMax": [
+        {
+          "axis": "X",
+          "gammaE": 0.8,
+          "thetaMax": 0.0012775332586167274,
+          "limitTheta": 0.09,
+          "betaII": 1,
+          "criticalCase": "EX+",
+          "criticalFloor": 0
+        },
+        {
+          "axis": "X",
+          "gammaE": 0.9,
+          "thetaMax": 0.001135585118770424,
+          "limitTheta": 0.09,
+          "betaII": 1,
+          "criticalCase": "EX+",
+          "criticalFloor": 0
+        },
+        {
+          "axis": "Y",
+          "gammaE": 0.8,
+          "thetaMax": 0.0043120890457641,
+          "limitTheta": 0.08571428571428572,
+          "betaII": 1,
+          "criticalCase": "EY+",
+          "criticalFloor": 0
+        },
+        {
+          "axis": "Y",
+          "gammaE": 0.9,
+          "thetaMax": 0.0043120890457641,
+          "limitTheta": 0.08571428571428572,
+          "betaII": 1,
+          "criticalCase": "EY+",
+          "criticalFloor": 0
+        }
+      ],
+      "verticalRequirementStatus": "DECLARED_DTS_OUTSIDE_4_4_3_1",
+      "highVerticalRequirement": {
+        "status": "SPECIAL_VERTICAL_SCOPE_UNRESOLVED",
+        "candidateCount": 0,
+        "unresolvedCount": 3,
+        "approximationBlocked": true
+      },
+      "b3": {
+        "status": "CONDITIONAL_B3_GEOMETRY_DIAGNOSTIC",
+        "checked": 16,
+        "candidate": 0,
+        "unresolved": 0,
+        "continuous": 8,
+        "foundation": 8
+      },
+      "maxError": 2.8005930907681886e-11,
+      "maxEigenResidual": 8.949771648947042e-7,
+      "maxPeriodError": 0,
+      "documentBytes": 25827051
+    }
+  ],
+  "secondOrderUnits": [
+    {
+      "status": "OK",
+      "independentNumericChecks": 200,
+      "negativeScenarios": 27,
+      "conditionalThetaMax": [
+        [
+          0.0921875,
+          0.08194444444444444
+        ],
+        [
+          0.03333333333333334,
+          0.03333333333333334
+        ]
+      ],
+      "candidateBetaII": [
+        [
+          1.0029166666666667,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "weights": [
+        150,
+        50
+      ]
+    },
+    {
+      "status": "OK",
+      "positiveCandidates": 4,
+      "unresolvedCases": 5,
+      "highDtsVariants": 3,
+      "lowDtsVariants": 4,
+      "notRequested": 1,
+      "staleIdentity": 1,
+      "negativeScenarios": 10,
+      "beamThresholdM": 20,
+      "cantileverThresholdM": 5,
+      "tiltOffsetM": 0.75
+    }
+  ],
+  "secondOrderLocalRegression": {
+    "passed": 31,
+    "failed": 0,
+    "initialFailures": 2,
+    "initialFailureReason": "Only optionHash changed on physicalLevels after explicit provenance addition; numerical data strict equality and distinct option identity asserted; both reruns passed.",
+    "build": "success",
+    "javascriptSyntax": "success",
+    "pythonSyntax": "success",
+    "browser": "local Chromium binary missing, exit 127; new CI pending",
+    "additionalEffectsRerun": "both R1/W2 with high-DTS scope blocked with and without negative declaration",
+    "fullRerun": "both R1/W2 final build logic"
+  },
+  "secondOrderPriorCI": {
+    "commit": "59c898fcb341ed838b9a719839aea47506972372",
+    "workflowsPassed": 30,
+    "workflowsTotal": 31,
+    "productPreviewRun": 50451550600,
+    "conclusion": "failure",
+    "failedStep": "dynamic_browser_test.py line 313: A1 actual AEX+/AEX-/AEY+/AEY- identifiers; assertion expected EX+/EX-/EY+/EY-. Corrected in current test; new CI pending."
+  },
+  "secondOrderScope": [
+    "TBDY 2018 4.9.2.1–4; conditional same signed modal alternative / gamma branch; CQC endpoint samples with equal element weighting; separate reduced drift/force scales, no effective R/I multiplier.",
+    "Weight geometric level mass*g, excluding raft/base share; unverified RC applicability Ch=0.5; betaII candidate never applied. No geometric P–Delta solve, stability approval or RC transfer.",
+    "TBDY 4.4.3.1 a–d conservative geometry preflight; high DTS approximation scope blocked with or without negative declaration. Actual local modal response and load transfer open."
   ]
 }

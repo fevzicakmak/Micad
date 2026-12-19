@@ -42,7 +42,7 @@ const badK=api.storyResponse({classes},{...mesh,m:{...mesh.m,upper:upper.map(([i
 return {doc,independent,simple,badConstraint,badPair,badK};}
 `;
 const name=process.argv[2]??'R1';
-const {doc,independent,simple,badConstraint,badPair,badK}=new Function('self','postMessage','caseName',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name);
+const {doc,independent,simple,badConstraint,badPair,badK}=new Function('self','postMessage','caseName',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./eccentric_candidates.js')+'\n'+read('./story_irregularity.js')+'\n'+read('./modal_sufficiency.js')+'\n'+read('./story_cases.js')+'\n'+read('./drift_limit.js')+'\n'+read('./a1_amplification.js')+'\n'+read('./b3_geometry.js')+'\n'+read('./second_order.js')+'\n'+read('./vertical_requirement.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name);
 const report=doc.storyResponse;
 assert.equal(report.status,'ELASTIC_STORY_RESPONSE_DIAGNOSTIC',JSON.stringify(report));
 assert.equal(report.modeCount,8);assert.ok(report.maxEquilibriumError<2e-5);

@@ -57,7 +57,7 @@ const negatives=[reject('missing static part',()=>api.modalElementActions(r,p,d,
 return {doc,maxIndependentError,checked,selected,axialResult,bendResult,membraneResult,curvatureResult,negatives};
 }`;
 const name=process.argv[2]??'R1';
-const out=new Function('self','postMessage','caseName',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name);
+const out=new Function('self','postMessage','caseName',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./eccentric_candidates.js')+'\n'+read('./story_irregularity.js')+'\n'+read('./modal_sufficiency.js')+'\n'+read('./story_cases.js')+'\n'+read('./drift_limit.js')+'\n'+read('./a1_amplification.js')+'\n'+read('./b3_geometry.js')+'\n'+read('./second_order.js')+'\n'+read('./vertical_requirement.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name);
 const {doc,maxIndependentError,checked,selected,axialResult,bendResult,membraneResult,curvatureResult,negatives}=out,r=doc.modalElementActions;
 const close=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<=t*Math.max(1,Math.abs(a),Math.abs(b)),a+' != '+b);
 assert.equal(r.status,'SIGNED_MODAL_ELEMENT_ACTION_DIAGNOSTIC',r.reason);assert.equal(r.modeCount,8);

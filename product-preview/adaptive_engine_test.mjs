@@ -23,7 +23,7 @@ const omitted=api.omittedInertiaBound(10,{cumulativeRatio:.8},5,{cumulativeRatio
 return {doc,distinct,rejected,successful,open,failed,fallback,missingScope,omitted,maxAllowed:api.options({...opts,maxModeCount:32}).maxModeCount};
 `;
 const name=process.argv[2]??'R1',cap=Number(process.argv[3]??16);
-const out=new Function('self','postMessage','caseName','cap',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name,cap);
+const out=new Function('self','postMessage','caseName','cap',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./eccentric_candidates.js')+'\n'+read('./story_irregularity.js')+'\n'+read('./modal_sufficiency.js')+'\n'+read('./story_cases.js')+'\n'+read('./drift_limit.js')+'\n'+read('./a1_amplification.js')+'\n'+read('./b3_geometry.js')+'\n'+read('./second_order.js')+'\n'+read('./vertical_requirement.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name,cap);
 const {doc,successful,open,failed,fallback,missingScope,omitted}=out,a=doc.adaptiveModal,first=a.attempts[0],last=a.attempts.find(v=>v.retained===a.selectedCount&&v.boundary);
 assert.equal(out.distinct,true);assert.equal(out.rejected,4);assert.equal(out.maxAllowed,32);
 assert.equal(successful.status,'DIAGNOSTIC_THRESHOLDS_AND_GAP_REACHED');assert.equal(successful.selectedCount,7);assert.equal(successful.attempts[0].boundary.closed,false);

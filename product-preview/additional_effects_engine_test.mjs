@@ -37,7 +37,7 @@ const normalized=api.options(opts),negatives=[
  reject('blank snow',()=>api.options({...opts,effects:{...effects,snow:snow.map((v,j)=>j?v:{...v,pressureKNm2:''})}})),
  reject('negative snow',()=>api.options({...opts,effects:{...effects,snow:snow.map((v,j)=>j?v:{...v,pressureKNm2:-1})}})),
  reject('missing provenance',()=>api.options({...opts,effects:{...effects,earthSource:''}})),
- reject('high DTS missing special check',()=>api.options({...opts,effects:{...effects,dts:'1'}})),
+ reject('high DTS missing provenance',()=>api.options({...opts,effects:{...effects,dts:'1',verticalSource:''}})),
  reject('stale G+Q base',()=>api.additionalEffectCases(r,p,a.raw,a.source,normalized,{...base,inputHash:'stale'},owners,req)),
  reject('tampered extra contact',()=>api.extendedEffectCandidates({...doc.additionalEffects,cases:doc.additionalEffects.cases.map((c,i)=>i?c:{...c,staticResult:{...c.staticResult,contactHash:'bad'}})},doc.scaledCombinationCandidates,doc.modalElementActions,req)),
  reject('stale source',()=>api.extendedEffectCandidates({...doc.additionalEffects,optionHash:'old'},doc.scaledCombinationCandidates,doc.modalElementActions,req)),
@@ -51,11 +51,20 @@ if(earth.length){
 let special=null;
 const beam=a.raw.find(f=>f.kind==='frame'&&r.classes[f.element]==='beam');
 try{const high={...normalized,effects:{...normalized.effects,dts:'1',localExclusion:true}},long=a.raw.map(v=>v===beam?{...v,to:[v.from[0]+25,v.from[1],v.from[2]]}:v);special=api.additionalEffectCases(r,p,long,a.source,high,base,owners,req)}catch(err){special={status:'BLOCKED',reason:err.message}}
+const highRaw={...opts,effects:{...effects,dts:'1',localExclusion:true}},highNorm=api.options(highRaw),highReq=api.request(input,highNorm),highB3=api.b3Preflight(input,highReq);
+const highScope=verticalRequirementDiagnostic({locks:{designAllowed:false,normVerified:false},req:highReq,geometry:amBuild(),classes:input.classes,floors:M.floors,footprintCm:source=>shape(source),b3:highB3,dts:'1',declaredExclusion:true});
+// Reuse current real static tangent safely for this direct gate test;
+// same model/input, high DTS options identity, no extra static solve.
+const highBlocked=api.additionalEffectCases(r,p,a.raw,a.source,highNorm,base,owners,highReq,highScope);
+const highNoClaim=api.options({...opts,effects:{...effects,dts:'1',localExclusion:false}}),highNoClaimReq=api.request(input,highNoClaim);
+const noClaimScope=verticalRequirementDiagnostic({locks:{designAllowed:false,normVerified:false},req:highNoClaimReq,geometry:amBuild(),classes:input.classes,floors:M.floors,footprintCm:source=>shape(source),b3:api.b3Preflight(input,highNoClaimReq),dts:'1',declaredExclusion:false});
+const noClaimBlocked=api.additionalEffectCases(r,p,a.raw,a.source,highNoClaim,base,owners,highNoClaimReq,noClaimScope);
+
 const blockedEvery=api.extendedEffectCandidates({...doc.additionalEffects,cases:doc.additionalEffects.cases.map(c=>({...c,status:'STATIC_EFFECTS_CONTACT_UNMATCHED'}))},doc.scaledCombinationCandidates,doc.modalElementActions,req);
-return {doc,independent,independentMass,Sdirect,Hdirect,negatives,special:{status:special.status,reason:special.reason},blockedEvery:blockedEvery.status,changedHash:!api.matches(req,api.request(input,{...opts,effects:{...effects,snow:snow.map((v,i)=>i?v:{...v,pressureKNm2:v.pressureKNm2+.1})}}))};
+return {doc,independent,independentMass,Sdirect,Hdirect,negatives,highBlocked:highBlocked.status,highScope:highScope.status,noClaimBlocked:noClaimBlocked.status,special:{status:special.status,reason:special.reason},blockedEvery:blockedEvery.status,changedHash:!api.matches(req,api.request(input,{...opts,effects:{...effects,snow:snow.map((v,i)=>i?v:{...v,pressureKNm2:v.pressureKNm2+.1})}}))};
 }`;
-const name=process.argv[2]??'R1',out=new Function('self','postMessage','caseName',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name);
-const {doc,independent,independentMass,Sdirect,Hdirect,negatives,special,blockedEvery,changedHash}=out,e=doc.additionalEffects,x=doc.extendedEffectCandidates;
+const name=process.argv[2]??'R1',out=new Function('self','postMessage','caseName',worker+'\n'+read('../v69j-vertical-shell-gravity/live_gravity.js')+'\n'+read('../v69j-vertical-shell-gravity/active_gravity.js')+'\n'+read('./eccentric_candidates.js')+'\n'+read('./story_irregularity.js')+'\n'+read('./modal_sufficiency.js')+'\n'+read('./story_cases.js')+'\n'+read('./drift_limit.js')+'\n'+read('./a1_amplification.js')+'\n'+read('./b3_geometry.js')+'\n'+read('./second_order.js')+'\n'+read('./vertical_requirement.js')+'\n'+read('./dynamic_form.js')+'\n'+read('./static_form.js')+'\n'+main)({},()=>{},name);
+const {doc,independent,independentMass,Sdirect,Hdirect,negatives,special,highBlocked,highScope,noClaimBlocked,blockedEvery,changedHash}=out,e=doc.additionalEffects,x=doc.extendedEffectCandidates;
 const close=(a,b,t=1e-8)=>assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=t*Math.max(1,Math.abs(a),Math.abs(b)),a+' != '+b);
 assert.equal(e.status,'DECLARED_ADDITIONAL_STATIC_EFFECTS',e.reason);
 assert.equal(e.verticalMethod,'APPROXIMATE_4_10_DECLARED_SCOPE');close(e.verticalFactor,2/3);
@@ -73,7 +82,7 @@ for(const [i,c] of e.cases.entries()){
  assert.ok(v.globalAudit.maxRelativeResidual<1e-7&&v.globalAudit.maxSourceRelativeResidual<1e-7&&v.nodalError<1e-7);
 }
 assert.ok(changedHash&&negatives.every(v=>v.rejected),JSON.stringify(negatives));
-assert.equal(special.status,'BLOCKED_SPECIAL_VERTICAL_MODAL_REQUIRED',JSON.stringify(special));assert.equal(blockedEvery,'BLOCKED');
+assert.equal(special.status,'BLOCKED_SPECIAL_VERTICAL_MODAL_REQUIRED',JSON.stringify(special));assert.equal(highScope,'SPECIAL_VERTICAL_SCOPE_UNRESOLVED');assert.equal(highBlocked,'BLOCKED_SPECIAL_VERTICAL_SCOPE_UNRESOLVED');assert.equal(noClaimBlocked,highBlocked);assert.equal(blockedEvery,'BLOCKED');
 assert.equal(x.status,'CONDITIONAL_4_11_4_12_COMPONENT_CANDIDATES',x.reason);
 assert.ok(x.matchedCaseCount>0);
 const staticMaps=new Map(e.cases.filter(v=>v.staticResult).map(c=>[c.id,new Map([...c.staticResult.frames,...c.staticResult.shells].map(f=>[f.id,f]))]));
